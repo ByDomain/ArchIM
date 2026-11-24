@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/ordering/ordering.update_fulfillment_state.json",
+  "title": "ordering.update_fulfillment_state",
+  "description": "Distributed Bus command a fulfiller in another deployment sends to the ordering service. A failed fulfillment carries at least one issue; a repeated report of the final state is ignored.",
+  "type": "object",
+  "required": ["orderId", "status"],
+  "properties": {
+    "orderId": { "type": "string", "format": "uuid" },
+    "status": { "enum": ["not-started", "in-progress", "partially-completed", "completed", "failed"] },
+    "issues": { "type": "array", "items": { "$ref": "issue.json" } }
+  },
+  "if": { "properties": { "status": { "const": "failed" } } },
+  "then": { "required": ["issues"], "properties": { "issues": { "minItems": 1 } } },
+  "examples": [
+    { "orderId": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b", "status": "completed" },
+    {
+      "orderId": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "status": "failed",
+      "issues": [{ "code": "PARTNER_UNAVAILABLE", "severity": "error", "foundAt": "2026-11-24T10:00:00+00:00", "context": { "region": "PL-MA" } }]
+    }
+  ]
+}

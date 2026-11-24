@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/ordering/ordering.order_finished.json",
+  "title": "OrderFinished",
+  "description": "The reply an orderer in another deployment receives at its ReplyTo when the order reaches a final state. failed: cancelled with an error issue. context: the orderer's ReplyTo context, unchanged.",
+  "type": "object",
+  "required": ["orderId", "processId", "status", "failed", "issues", "context"],
+  "properties": {
+    "orderId": { "type": "string", "format": "uuid" },
+    "processId": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["fulfilled", "cancelled"] },
+    "failed": { "type": "boolean" },
+    "issues": { "type": "array", "items": { "$ref": "issue.json" } },
+    "context": { "type": ["object", "array"], "additionalProperties": { "type": "string" } }
+  },
+  "examples": [
+    { "orderId": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b", "processId": "service-visit", "status": "fulfilled", "failed": false, "issues": [], "context": { "attempt": "1" } }
+  ]
+}

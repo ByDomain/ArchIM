@@ -1,0 +1,6 @@
+/bin
+/vendor/
+/.local/
+/.phpunit.cache/
+/.php-cs-fixer.cache
+/var/

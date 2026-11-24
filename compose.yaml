@@ -1,0 +1,56 @@
+# Local development environment of ArchIM.
+# Host ports are shifted from the defaults so they do not collide with other projects;
+# override them with ARCHIM_DB_PORT, ARCHIM_AMQP_PORT, ARCHIM_AMQP_UI_PORT.
+name: archim
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: archim
+      POSTGRES_PASSWORD: archim
+      POSTGRES_DB: archim
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "${ARCHIM_DB_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U archim -d archim"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: archim
+      RABBITMQ_DEFAULT_PASS: archim
+    ports:
+      - "${ARCHIM_AMQP_PORT:-55672}:5672"
+      - "${ARCHIM_AMQP_UI_PORT:-55673}:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Optional: run tooling in a container with the same PHP setup as CI
+  # (docker compose --profile php run --rm php bin/phpunit).
+  php:
+    profiles: ["php"]
+    build: docker/php
+    working_dir: /app
+    volumes:
+      - ./:/app
+    environment:
+      DATABASE_DSN: pgsql://archim:archim@postgres:5432/archim
+      AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+volumes:
+  postgres-data:

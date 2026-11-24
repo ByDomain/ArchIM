@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+use Symplify\MonorepoBuilder\ComposerJsonManipulator\ValueObject\ComposerJsonSection;
+use Symplify\MonorepoBuilder\Config\MBConfig;
+
+return static function (MBConfig $mbConfig): void {
+    $mbConfig->packageDirectories([__DIR__ . '/packages']);
+    $mbConfig->defaultBranch('master');
+    $mbConfig->dataToAppend([
+        ComposerJsonSection::REQUIRE => [
+            "beberlei/assert" => "^3.3",
+        ],
+        ComposerJsonSection::REQUIRE_DEV => [
+            "friendsofphp/php-cs-fixer" => "^3.95",
+            "php-coveralls/php-coveralls" => "^2.9",
+            "phpstan/phpstan" => "^2.2",
+            "phpunit/phpunit" => "^13.0",
+            "symplify/monorepo-builder" => "12.7.*",
+        ],
+    ]);
+};

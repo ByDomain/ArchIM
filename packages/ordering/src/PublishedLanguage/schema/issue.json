@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/ordering/issue.json",
+  "title": "Issue",
+  "type": "object",
+  "required": ["code", "severity", "foundAt"],
+  "properties": {
+    "code": { "type": "string", "minLength": 1 },
+    "severity": { "enum": ["notice", "warning", "error"] },
+    "foundAt": { "type": "string", "format": "date-time" },
+    "context": { "type": ["object", "array"] }
+  }
+}

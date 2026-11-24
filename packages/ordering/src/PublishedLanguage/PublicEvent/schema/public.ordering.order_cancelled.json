@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/ordering/public.ordering.order_cancelled.json",
+  "title": "public.ordering.order_cancelled",
+  "description": "An order was cancelled by Ordering. When fulfillmentStarted, the fulfiller of processId stops fulfilling it. id is the order id.",
+  "type": "object",
+  "required": ["id", "version", "processId", "fulfillmentStarted"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "version": { "type": "integer", "minimum": 1 },
+    "processId": { "type": "string", "minLength": 1 },
+    "fulfillmentStarted": { "type": "boolean" }
+  },
+  "examples": [
+    { "id": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b", "version": 3, "processId": "service-visit", "fulfillmentStarted": true }
+  ]
+}

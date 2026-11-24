@@ -1,0 +1,24 @@
+{
+  "name": "bydomain/archim-party",
+  "require": {
+    "php": "^8.5",
+    "bydomain/archim-common": "^0.1",
+    "bydomain/archim-messaging": "^0.1",
+    "ecotone/dbal": "^1.328",
+    "ecotone/pdo-event-sourcing": "^1.328",
+    "ecotone/symfony-bundle": "^1.328",
+    "munusphp/munus": "^0.17.0",
+    "ramsey/uuid": "^4.9"
+  },
+  "autoload": {
+    "psr-4": {
+      "ByDomain\\ArchIM\\Party\\": "src/"
+    }
+  },
+  "type": "library",
+  "autoload-dev": {
+    "psr-4": {
+      "ByDomain\\ArchIM\\Party\\": "tests/"
+    }
+  }
+}

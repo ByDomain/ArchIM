@@ -1,0 +1,40 @@
+<p align="center">
+  <img src="../archim-logo-dark.svg" alt="ArchIM — Archetype-based Information Management" width="480">
+</p>
+
+# Architecture decision records
+
+Each decision is recorded with its context, the options considered, the consequences, and the next step of its
+evolution (see [comparing options, ADRs, reversibility](../knowledge-base/modeling/10-comparing-options-adrs-reversibility.md)).
+File names: `NNNN-short-title.md`. A superseded ADR stays, with a link to the one that replaces it.
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](./0001-monorepo-with-separately-deployable-modules.md) | Monorepo with separately deployable modules | Accepted |
+| [0002](./0002-ecotone-open-source-first.md) | Ecotone open-source features first | Accepted |
+| [0003](./0003-integration-through-public-events-over-amqp-with-outbox.md) | Integration through public events over AMQP with an outbox | Accepted |
+| [0004](./0004-deployment-unit-per-module.md) | Deployment unit per module | Accepted |
+| [0005](./0005-product-references-parties.md) | Product references parties | Accepted |
+| [0006](./0006-ordering-across-deployments.md) | Ordering across deployments | Accepted |
+| [0007](./0007-authentication-with-symfony-security.md) | Authentication with Symfony Security and OIDC access tokens | Accepted |
+
+## Open decisions
+
+- Erasure of personal data in event-sourced Party and CRM.
+- Multi-tenancy: a deployment per customer or tenant-aware modules.
+- Adoption of the Ecotone Enterprise licence (planned later; supersedes 0002).
+
+## Template
+
+```markdown
+# NNNN. Title
+
+- Status: Proposed | Accepted | Superseded by NNNN
+- Date: YYYY-MM-DD
+
+## Context
+## Options
+## Decision
+## Consequences
+## Next evolution step
+```

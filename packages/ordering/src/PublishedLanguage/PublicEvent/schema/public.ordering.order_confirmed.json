@@ -1,0 +1,349 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/ordering/public.ordering.order_confirmed.json",
+  "title": "public.ordering.order_confirmed",
+  "description": "An order was confirmed: the fulfiller of processId starts fulfilling it. id is the order id, version the order's version.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "processId",
+    "parties",
+    "lines"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "processId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parties": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/partyInOrder"
+      }
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "productId",
+          "quantity",
+          "specification",
+          "parties",
+          "pricing"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quantity": {
+            "type": "object",
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "properties": {
+              "amount": {
+                "type": "string",
+                "pattern": "^[0-9]+(\\.[0-9]+)?$"
+              },
+              "unit": {
+                "type": "object",
+                "required": [
+                  "symbol",
+                  "name"
+                ],
+                "properties": {
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "specification": {
+            "type": [
+              "object",
+              "array"
+            ],
+            "description": "Attributes the orderer chose; an empty specification is an empty array."
+          },
+          "parties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/partyInOrder"
+            }
+          },
+          "pricing": {
+            "$ref": "#/$defs/pricing"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "partyInOrder": {
+      "type": "object",
+      "required": [
+        "partySnapshot",
+        "roles"
+      ],
+      "properties": {
+        "partySnapshot": {
+          "type": "object",
+          "required": [
+            "partyId",
+            "name",
+            "addresses",
+            "identifiers"
+          ],
+          "properties": {
+            "partyId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "addresses": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "address"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "email",
+                      "geo"
+                    ]
+                  },
+                  "address": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "identifiers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "value"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$"
+          }
+        }
+      }
+    },
+    "money": {
+      "type": "object",
+      "required": [
+        "amount",
+        "currencyCode"
+      ],
+      "properties": {
+        "amount": {
+          "type": "string"
+        },
+        "currencyCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "breakdown": {
+      "type": "object",
+      "required": [
+        "componentName",
+        "role",
+        "attributes",
+        "unitPrice",
+        "totalPrice",
+        "children"
+      ],
+      "properties": {
+        "componentName": {
+          "type": "string"
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attributes": {
+          "type": [
+            "object",
+            "array"
+          ]
+        },
+        "unitPrice": {
+          "$ref": "#/$defs/money"
+        },
+        "totalPrice": {
+          "$ref": "#/$defs/money"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/breakdown"
+          }
+        }
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "required": [
+        "type",
+        "isDefinitive"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "NotPricedYet",
+            "CalculatedPricing",
+            "EstimatedPricing",
+            "ArbitraryPricing"
+          ]
+        },
+        "isDefinitive": {
+          "type": "boolean"
+        },
+        "unitPrice": {
+          "$ref": "#/$defs/money"
+        },
+        "totalPrice": {
+          "$ref": "#/$defs/money"
+        },
+        "breakdownItems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/breakdown"
+          }
+        },
+        "reason": {
+          "type": "string"
+        },
+        "pricedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The moment the price comes from; the price agreed then holds even if the pricing rules change."
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "NotPricedYet"
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "unitPrice",
+          "totalPrice",
+          "pricedAt"
+        ]
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "version": 2,
+      "processId": "service-visit",
+      "parties": [
+        {
+          "partySnapshot": {
+            "partyId": "52409130-f7d0-4a67-8aa0-04b615fff7d7",
+            "name": "Acme",
+            "addresses": [
+              {
+                "type": "email",
+                "address": {
+                  "email": "orders@acme.example"
+                }
+              }
+            ],
+            "identifiers": []
+          },
+          "roles": [
+            "ORDERER",
+            "PAYER"
+          ]
+        }
+      ],
+      "lines": [
+        {
+          "id": "9a1e6b2c-7d4f-4e3a-8b5c-1f2e3d4c5b6a",
+          "productId": "coffee-machine-service",
+          "quantity": {
+            "amount": "2",
+            "unit": {
+              "symbol": "h",
+              "name": "hours"
+            }
+          },
+          "specification": {
+            "model": "X1"
+          },
+          "parties": [],
+          "pricing": {
+            "type": "CalculatedPricing",
+            "isDefinitive": true,
+            "unitPrice": {
+              "amount": "120.0000000000",
+              "currencyCode": "PLN"
+            },
+            "totalPrice": {
+              "amount": "240.0000000000",
+              "currencyCode": "PLN"
+            },
+            "breakdownItems": [],
+            "pricedAt": "2026-11-24T09:00:00.000000+00:00"
+          }
+        }
+      ]
+    }
+  ]
+}

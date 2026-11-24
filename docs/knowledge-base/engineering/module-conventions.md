@@ -1,0 +1,149 @@
+# Module conventions
+
+How an ArchIM module is laid out, how it talks to other modules, how it is tested and how it becomes a separately
+deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order in which modules are built is in the
+[roadmap](../target-model/roadmap.md).
+
+## Repository
+
+- One GitHub repository, managed as a monorepo with `symplify/monorepo-builder` (`monorepo-builder.php`). Every module
+  is a library package in `packages/<module>` with its own `composer.json` (`bydomain/archim-<module>`) and namespace
+  `ByDomain\ArchIM\<Module>`, plus a runtime package `packages/<module>-app` (`bydomain/archim-<module>-app`) once it
+  is deployed.
+- The root `composer.json` is generated from the packages (`bin/monorepo-builder merge`) and lists every package in
+  `replace`. `bin/monorepo-builder validate` runs in CI and fails on diverging dependency versions.
+- Packages are developed together and tagged together (`bin/monorepo-builder release <version>`): one version number
+  for the whole repository. Deployment is per module, not per tag.
+- `packages/common` is the shared kernel and stays small: generic value types (`Validity`, `ZipCode`,
+  `GlobalLocationNumber`), Ecotone modelling helpers and their converters. A type moves there only when it is genuinely
+  generic and stateless. Never put a stateful model or a module's language there.
+- `packages/messaging` (`ByDomain\ArchIM\Messaging`) is the infrastructure every module uses to talk to others: the
+  `PublicEvent` contract, the transactional [outbox](./outbox.md) and its forwarder, the `public.*` headers. It
+  depends on `ecotone/dbal` and `ecotone/amqp`, which is why it is not part of `common`.
+
+## Inside a package
+
+```
+packages/<module>/
+  composer.json
+  api/openapi.yaml                 HTTP contract of the module
+  src/
+    <domain classes>               aggregates, value objects, policies (root namespace of the module)
+    Event/                         private (event-sourcing) events, never referenced from outside the module
+    PublishedLanguage/             what other code may use: identifiers, commands, queries, gateways,
+      PublicEvent/                 public events and their JSON schemas
+    ReadModel/                     query handlers and read DTOs
+    Infrastructure/
+      Converter/                   hand-written Ecotone converters of the module's types and of its event-sourcing events
+      Projection/                  projections
+      PublicEvent/                 translators from private to public events
+      Http/                        controllers (thin: request → command/query → response)
+  tests/                           mirrors src/
+```
+
+- `PublishedLanguage/` is the only namespace another package may reference, and only within the same deployment
+  (tests, tooling). Across deployments, modules know each other only through HTTP and public events.
+- `PublishedLanguage/` holds only what may be used from outside: identifiers, commands another module may send,
+  queries, gateways and public events. It never references `Event/` or `Infrastructure/`; the module's
+  `PublishedLanguageBoundaryTest` enforces it ([public events](./public-events.md#architecture-safeguard)).
+- Gateways (`#[BusinessMethod]` interfaces) are the entry points of the application layer; HTTP controllers and ACL
+  handlers call gateways, not the command bus directly. A gateway call does not go through the command bus, so
+  `withTransactionOnCommandBus` does not cover it: every gateway interface carries `#[DbalTransaction]` (checked by the
+  package's `PublishedLanguageBoundaryTest`), otherwise state and outbox rows are written in separate transactions.
+
+## Deployment unit
+
+- Each module is deployed on its own: its HTTP API, its outbox forwarder, its consumers and its projections run from
+  one container image built for that module. Several modules may share a runtime in a small installation, but the
+  code never assumes it.
+- Each module has its own database (or at least its own PostgreSQL schema and credentials) with its own event store,
+  `enqueue` and `ecotone_deduplication` tables. No module reads another module's tables or streams.
+- The runtime of a module (Symfony kernel, configuration per environment, routing, migrations, Dockerfile, process
+  definitions) lives in a separate runtime package `packages/<module>-app` (`"type": "project"`), which requires
+  `packages/<module>` and holds no domain logic ([ADR 0004](../../adr/0004-deployment-unit-per-module.md)).
+
+## Security
+
+Every `*-app` authenticates with Symfony Security as decided in
+[ADR 0007](../../adr/0007-authentication-with-symfony-security.md):
+
+- a stateless `api` firewall with the `access_token` authenticator and the `oidc` handler (discovery, issuers, the
+  module's audience `archim-<module>`, asymmetric algorithms only);
+- the shared claims-based user provider (account `sub`, `party_id`, roles);
+- `access_control` requires authentication; rights are checked with `#[IsGranted(attribute, subject)]` on controllers
+  and decided by the module's voters, strategy `unanimous`;
+- `401` / `403` as `application/problem+json`.
+
+## Integration
+
+| Need | Mechanism |
+|---|---|
+| A user interface or an external system reads or changes a module | the module's HTTP API ([HTTP API changes](./http-api-changes.md)) |
+| A module reacts to a fact of another module | public event over AMQP ([public events](./public-events.md)) through the owner's [outbox](./outbox.md) |
+| A module needs data of another module to decide | its own projection of the owner's public events, or a snapshot taken at the moment of decision; never a synchronous query inside a consistency rule |
+| A module asks another module to do something | the other module's HTTP API, called from an asynchronous step with a retry, or a command message the other module publishes as part of its published language (Distributed Bus `sendCommand`, JSON, for example `ordering.update_fulfillment_state`) |
+| A module answers a request of another module | the requester's `ReplyTo` (`packages/messaging`), sent from a durable channel; across deployments over the Distributed Bus with `reply.target.*` headers ([ADR 0006](../../adr/0006-ordering-across-deployments.md)) |
+
+## Ecotone licence boundary
+
+Until the Enterprise licence is adopted ([ADR 0002](../../adr/0002-ecotone-open-source-first.md)) only Apache-2.0
+features are used. In the installed Ecotone 1.328 the following raise a `LicensingException` without the licence
+(checked in `vendor/ecotone`):
+
+- Orchestrator (`#[Orchestrator]`);
+- Distributed Bus with Service Map;
+- asynchronous gateways, and `#[ErrorChannel]` / `#[DelayedRetry]` on gateways;
+- `#[Deduplicated]` on gateways (it is free on handlers);
+- `#[InstantRetry]` attribute;
+- projections v2 with partitioning, streaming, polling, rebuild/deployment features or async backfill, and
+  multi-tenant connections with them;
+- dynamic message channels;
+- multi-tenant connection factory;
+- batch forwarding of messages between channels;
+- in `ecotone/amqp`: high-throughput publishing (batch publishing, non-blocking confirmations), AMQP stream channels
+  and the `#[AmqpConsumer]` attribute.
+
+Free and used by ArchIM: aggregates (event-sourced and state-stored), sagas, command/query/event buses, gateways,
+interceptors, DBAL message channels, `CombinedMessageChannel`, `#[Deduplicated]` on handlers, dead letter, PDO event
+sourcing with standard projections, AMQP channels and the plain Distributed Bus (`ecotone/amqp`; verified in the
+[foundation spike](./outbox.md#testing)). Re-check the list on every
+Ecotone upgrade.
+
+## Tests
+
+Each package has its own `packages/<module>/phpunit.xml.dist` (its tests, its `src` as the coverage source) and runs in
+CI on its own; the root `phpunit.xml.dist` runs every package together. A new package gets both: its own file and a
+suite in the root one.
+
+Code coverage uses pcov, switched on per run, not in `phpunit.xml.dist` (a run without a coverage driver would warn,
+and warnings fail the build):
+
+- `composer test:coverage` — every package; HTML in `var/coverage/html`, Clover in `var/coverage/clover.xml`, a summary
+  on the console;
+- `composer test:coverage -- -c packages/<module>/phpunit.xml.dist` — one package, measured against its own code only.
+
+pcov is limited to `packages/` (`-d pcov.directory=packages`; the setting cannot be changed from `phpunit.xml.dist`).
+There is no mandatory threshold ([testing guidelines](./testing-guidelines.md)): coverage points at untested code in a
+review, it does not prove a module is well tested.
+
+| Tier | Tooling | Use for |
+|---|---|---|
+| Unit | `PHPUnit\Framework\TestCase` | value objects, policies, validators, calculators |
+| Model, in memory | Ecotone Lite through `packages/common/tests/FlowTestSupportMother.php` | aggregates, command and query handlers, sagas; assert on recorded events |
+| Model, database | Ecotone Lite with DBAL on PostgreSQL in a container | projections, repositories, outbox, deduplication |
+| Functional HTTP | the module's kernel with `KernelBrowser`, responses validated against `api/openapi.yaml`; requests carry `Authorization: Bearer` tokens signed by a test key set (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
+| Contract | JSON schemas of public events and the OpenAPI definition | provider side in the owner, consumer stubs validated in consumers |
+| Architecture | reflection tests (or PHPArkitect) per package | dependency rules between packages, public-event rules |
+
+Practices behind the tiers are in [testing guidelines](./testing-guidelines.md); the choice per problem class in
+[testing strategy](../modeling/16-testing-strategy.md).
+
+## Quality gates in CI (GitHub Actions)
+
+`.github/workflows/ci.yml`. For the whole repository: `monorepo-builder validate`, `phpstan`, `php-cs-fixer` (dry run,
+blocking). Per changed package (`dorny/paths-filter`; a package's suite also runs when a package it depends on
+changed): the package's tests with its own `phpunit.xml.dist`, including its architecture tests, with code coverage
+(pcov) of that package; the coverage summary goes to the job summary, the HTML and Clover reports and the JUnit log to
+the `test-<module>` artifact. The integration group runs against PostgreSQL and RabbitMQ service containers, with
+coverage as well (`test-integration`). A container image is built and deployed only
+for modules whose package, or a package they depend on, changed.

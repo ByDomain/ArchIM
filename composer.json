@@ -1,0 +1,76 @@
+{
+    "name": "bydomain/archim",
+    "description": "Archetype-based Information Management System",
+    "type": "project",
+    "license": "proprietary",
+    "prefer-stable": true,
+    "authors": [
+        {
+            "name": "Piotr Zając",
+            "email": "piotr.zajac@unixslayer.pl"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "ByDomain\\ArchIM\\": "packages/common/src/",
+            "ByDomain\\ArchIM\\Messaging\\": "packages/messaging/src/",
+            "ByDomain\\ArchIM\\Ordering\\": "packages/ordering/src/",
+            "ByDomain\\ArchIM\\Party\\": "packages/party/src/",
+            "ByDomain\\ArchIM\\Product\\": "packages/product/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ByDomain\\ArchIM\\": "packages/common/tests/",
+            "ByDomain\\ArchIM\\Messaging\\": "packages/messaging/tests/",
+            "ByDomain\\ArchIM\\Ordering\\": "packages/ordering/tests/",
+            "ByDomain\\ArchIM\\Party\\": "packages/party/tests/",
+            "ByDomain\\ArchIM\\Product\\": "packages/product/tests/"
+        }
+    },
+    "config": {
+        "bin-dir": "bin",
+        "optimize-autoloader": true,
+        "preferred-install": {
+            "*": "dist"
+        },
+        "sort-packages": true,
+        "process-timeout": 2000
+    },
+    "require": {
+        "php": "^8.5",
+        "ext-bcmath": "*",
+        "beberlei/assert": "^3.3",
+        "ecotone/amqp": "^1.328",
+        "ecotone/dbal": "^1.328",
+        "ecotone/ecotone": "^1.328",
+        "ecotone/pdo-event-sourcing": "^1.328",
+        "ecotone/symfony-bundle": "^1.328",
+        "munusphp/munus": "^0.17.0",
+        "ramsey/uuid": "^4.9"
+    },
+    "minimum-stability": "stable",
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "opis/json-schema": "^2.6",
+        "php-coveralls/php-coveralls": "^2.9",
+        "phpstan/phpstan": "^2.2",
+        "phpunit/phpunit": "^13.0",
+        "symplify/monorepo-builder": "12.7.*"
+    },
+    "replace": {
+        "bydomain/archim-common": "self.version",
+        "bydomain/archim-messaging": "self.version",
+        "bydomain/archim-ordering": "self.version",
+        "bydomain/archim-party": "self.version",
+        "bydomain/archim-product": "self.version"
+    },
+    "scripts": {
+        "test": "bin/phpunit",
+        "test:coverage": "@php -d pcov.enabled=1 -d pcov.directory=packages bin/phpunit --coverage-html var/coverage/html --coverage-clover var/coverage/clover.xml --coverage-text --only-summary-for-coverage-text"
+    },
+    "scripts-descriptions": {
+        "test": "Unit and model tests of every package (append e.g. -- -c packages/party/phpunit.xml.dist for one package)",
+        "test:coverage": "Tests with code coverage (pcov): HTML in var/coverage/html, Clover in var/coverage/clover.xml; append -- -c packages/<package>/phpunit.xml.dist for one package"
+    }
+}

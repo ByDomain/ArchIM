@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/ordering/public.ordering.order_line_removed.json",
+  "title": "public.ordering.order_line_removed",
+  "description": "A line was removed from a confirmed order, with the reason: the fulfiller of processId stops fulfilling it. id is the order id.",
+  "type": "object",
+  "required": ["id", "version", "processId", "lineId", "reason"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "version": { "type": "integer", "minimum": 1 },
+    "processId": { "type": "string", "minLength": 1 },
+    "lineId": { "type": "string", "format": "uuid" },
+    "reason": { "type": "string", "minLength": 1 }
+  },
+  "examples": [
+    { "id": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b", "version": 3, "processId": "service-visit", "lineId": "9a1e6b2c-7d4f-4e3a-8b5c-1f2e3d4c5b6a", "reason": "Customer withdrew the grinder service" }
+  ]
+}

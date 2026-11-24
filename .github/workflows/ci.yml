@@ -1,0 +1,162 @@
+# ArchIM pipeline (docs/knowledge-base/engineering/module-conventions.md, roadmap phase 0).
+# Packages are tested on their own; a package's suite runs when the package or a package it depends on changed.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+    tags: ['*']
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PHP_VERSION: '8.5'
+  # same extensions as the local image (docker/php/Dockerfile)
+  PHP_EXTENSIONS: bcmath, intl, pdo_pgsql, sockets, amqp
+
+jobs:
+  validate:
+    name: validate (${{ matrix.check }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: monorepo
+            run: bin/monorepo-builder validate
+          - check: phpstan
+            run: php -d memory_limit=1G bin/phpstan analyse --no-progress -c phpstan.neon.dist
+          - check: coding-standard
+            run: bin/php-cs-fixer fix --dry-run --diff
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - uses: ramsey/composer-install@v3
+      - run: ${{ matrix.run }}
+
+  # Which packages to test: a package is tested when it or a package it depends on changed.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            common: &shared
+              - 'packages/common/**'
+              - 'composer.lock'
+              - 'phpunit.xml.dist'
+              - '.github/workflows/ci.yml'
+            messaging: &messaging
+              - *shared
+              - 'packages/messaging/**'
+            party:
+              - *messaging
+              - 'packages/party/**'
+            ordering:
+              - *messaging
+              - 'packages/ordering/**'
+            product:
+              - *shared
+              - 'packages/product/**'
+
+  # One package per job, with its own phpunit.xml.dist: tests and code coverage (pcov) of that package only.
+  test:
+    name: test (${{ matrix.package }})
+    needs: changes
+    if: needs.changes.outputs.packages != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: pcov
+          ini-values: pcov.directory=packages
+      - uses: ramsey/composer-install@v3
+      - name: Tests with code coverage
+        run: >-
+          bin/phpunit -c "packages/${{ matrix.package }}/phpunit.xml.dist" --colors=never
+          --log-junit "var/junit/${{ matrix.package }}.xml"
+          --coverage-clover "var/coverage/${{ matrix.package }}/clover.xml"
+          --coverage-html "var/coverage/${{ matrix.package }}/html"
+          --coverage-text="var/coverage/${{ matrix.package }}/summary.txt" --only-summary-for-coverage-text
+      - name: Coverage summary
+        if: always()
+        run: |
+          { echo "### Coverage: ${{ matrix.package }}"; echo '```'; cat "var/coverage/${{ matrix.package }}/summary.txt" 2>/dev/null || echo 'no report'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-${{ matrix.package }}
+          path: |
+            var/junit/${{ matrix.package }}.xml
+            var/coverage/${{ matrix.package }}/
+
+  # Real PostgreSQL and RabbitMQ: outbox, event store, Distributed Bus (slow by nature, kept apart from unit suites).
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: archim
+          POSTGRES_PASSWORD: archim
+          POSTGRES_DB: archim_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U archim" --health-interval 5s --health-timeout 5s --health-retries 10
+      rabbitmq:
+        image: rabbitmq:4-management-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: archim
+          RABBITMQ_DEFAULT_PASS: archim
+        ports: ['5672:5672']
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping" --health-interval 10s --health-timeout 10s --health-retries 10
+    env:
+      DATABASE_DSN: pgsql://archim:archim@localhost:5432/archim_test
+      AMQP_DSN: amqp://archim:archim@localhost:5672/%2f
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: pcov
+          ini-values: pcov.directory=packages
+      - uses: ramsey/composer-install@v3
+      - name: Integration tests with code coverage
+        run: >-
+          bin/phpunit --group integration --colors=never
+          --log-junit var/junit/integration.xml
+          --coverage-clover var/coverage/integration/clover.xml
+          --coverage-html var/coverage/integration/html
+          --coverage-text=var/coverage/integration/summary.txt --only-summary-for-coverage-text
+      - name: Coverage summary
+        if: always()
+        run: |
+          { echo "### Coverage: integration"; echo '```'; cat var/coverage/integration/summary.txt 2>/dev/null || echo 'no report'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-integration
+          path: |
+            var/junit/integration.xml
+            var/coverage/integration/

@@ -1,0 +1,204 @@
+# Roadmap
+
+The order in which ArchIM modules are built, and what "done" means for each step. The map of contexts
+is in the [target model](./README.md); the rules every module follows are in
+[module conventions](../engineering/module-conventions.md).
+
+The order follows the dependency direction: generic upstreams first (Party, Product), specific modules after them
+(Catalog, CRM), integration last (Syndication). Phases 3 and 4 do not depend on each other and can run in parallel
+or in the order the first customer needs.
+
+Phases 1–5 deliver the modules as libraries (`packages/<module>`): the model, its read models, its published
+language and the contracts of its messages, tested in CI. Running them (the `*-app` runtime packages, HTTP APIs,
+authentication, databases and deployment) is planned later, in [runtime and deployment](#runtime-and-deployment).
+
+## Overview
+
+| Phase | Module | Goal | Depends on |
+|---|---|---|---|
+| 0 | Foundations | a green pipeline and verified messaging between modules (outbox, AMQP, consumer) | — |
+| 1 | Party | stable library: read models, search, contracts of its public events, erasure of personal data; the base of CRM | 0 |
+| 1b | Ordering | stable library: orders coordinating fulfillment by process, with a reply to the orderer, across deployments | 0 |
+| 2 | Product | persistent, versioned product definitions with composition, relationships and product–party links; the base of PIM | 0 (1 for product–party links) |
+| 3 | Catalog | minimal PIM: the Catalog library over Product's and Party's public events | 2 (Party for references) |
+| 4 | CRM | minimal CRM: the CRM library over Party (interactions, consents, then pipeline) | 1 |
+| 5 | Syndication | first channel connector and first import | 2, 3 |
+| 6 | Later | first release, runtime and deployment (`*-app`), Assets, Pricing, Ecotone Enterprise | as needed |
+
+## Phase 0 — Foundations
+
+**Status: done (2026-11-25)** — the pipeline is green on `master`; the exit criteria below are met.
+
+| Item | Status |
+|---|---|
+| `packages/common` as a real package; inter-package dependencies; `monorepo-builder merge` / `validate` green | ✅ |
+| `quantity` types (`Unit`, `Quantity`) in `packages/common/src/Quantity` | ✅ |
+| Unused code removed from `src` (operating scopes outside ArchIM's domain, gateway queries without handlers) | ✅ |
+| Common and Product suites green (strict PHPUnit flags); Product fixed for Doctrine DBAL 4 | ✅ |
+| PHPStan level 5 green; two real defects fixed (`TEXT` identifiers not deserialisable, optional-before-required parameters) | ✅ |
+| Local environment: `compose.yaml` (PostgreSQL 18 with a database per module, RabbitMQ 4), `docker/php` image | ✅ |
+| Spike: outbox atomicity, free Distributed Bus over AMQP, deduplication — `bin/phpunit --group integration` | ✅ |
+| `packages/messaging`: `PublicEvent`, transactional outbox (`PublicEventOutbox`, `OutboxConfig`) replacing the spike; an event nobody subscribes to no longer blocks the outbox | ✅ |
+| Party: private events moved out of the published language (`Event/`), public events and their translator, boundary test | ✅ |
+| Gateways (`#[BusinessMethod]`) bypass `withTransactionOnCommandBus`: every gateway carries `#[DbalTransaction]`, enforced by the boundary tests | ✅ |
+| `ReplyTo` / `ReplySender` in `packages/messaging`, also across deployments (Distributed Bus, `reply.target.*` headers) | ✅ |
+| `.github/workflows/ci.yml` (GitHub Actions): validate, per-package tests by changed paths, integration job with service containers | ✅ |
+| Party suite aligned with the current API (business time on commands and events, `Role` objects, in-memory event-sourced repository); all tests green (744 with Messaging and Ordering) | ✅ |
+| Defects found while aligning Party: capability validity ended at the recording time instead of `validTo`; `RegisterPerson` / `RegisterCompany` defaults unusable (now `registeredAt` precedes the optional arrays) | ✅ fixed |
+| Coding standard: code formatted once with `php-cs-fixer` (PER-CS); CI job blocking | ✅ |
+| Authentication decision: Symfony Security, stateless `access_token` firewall with the `oidc` handler ([ADR 0007](../../adr/0007-authentication-with-symfony-security.md)) | ✅ |
+| Default branch: `master` (decided 2026-11-24, matches `monorepo-builder.php`) | ✅ |
+
+
+**Repository and build**
+
+- The repository is on GitHub with `master` as the default branch (as declared in `monorepo-builder.php`); the
+  workflow runs on pushes to `master`, on tags and on pull requests.
+- Make every package a real package: `packages/common` has no `composer.json` and is not listed in the root
+  `replace`; add it and run `bin/monorepo-builder merge` and `validate`.
+- Make the suite run. Today `bin/phpunit` stops before running any test:
+  - `ByDomain\ArchIM\EcotoneMessagingTestCase` (used by the Party projection tests) does not exist;
+  - the Party projections tested in `packages/party/tests/Infrastructure/Projection/` have no sources;
+  - `packages/product` uses `ByDomain\ArchIM\Quantity\Unit`, but there is no `quantity` package;
+  - `phpunit.xml.dist` has no test suite for `packages/common`.
+- Local environment: Docker Compose with PHP 8.5, PostgreSQL and RabbitMQ.
+
+**Architecture spike** (one throw-away module or a minimal real one)
+
+- Install `ecotone/amqp`; verify that `DistributedBus` publishing and `#[Distributed]` consumers work without the
+  Enterprise licence in the installed version.
+- Verify that the DBAL outbox channel and the PDO event store share one transaction ([outbox](../engineering/outbox.md#testing)).
+- Decide authentication ([identity and access](./contexts/identity-and-access.md)) and record it in an ADR: done,
+  [ADR 0007](../../adr/0007-authentication-with-symfony-security.md).
+
+**CI/CD on GitHub Actions**
+
+- Per changed package: `php-cs-fixer --dry-run`, `phpstan`, the package's tests, architecture tests. For the
+  repository: `monorepo-builder validate`.
+
+**Exit criteria**: the pipeline is green on the default branch; the integration tests prove on PostgreSQL and
+RabbitMQ that a public event leaves through the outbox atomically with the state change and that a second deployment
+consumes it exactly once in effect (deduplicated, idempotent).
+
+## Phase 1 — Party
+
+Scope ([card](./contexts/party.md)):
+
+- Projections and read models (party, current addresses, relationships) with their database tests.
+- Search by name and by registered identifier (queries in `ReadModel/`).
+- Hand-written converters of the event-sourcing events for the PDO event store (decided 2026-11-25, as in Ordering).
+- JSON schemas of the public events with contract tests (private and public events are already separated and
+  translated, phase 0).
+- Decide and implement erasure of personal data before production data is stored.
+
+**Exit criteria**: the Party library is stable: model, read models and public events covered in CI by model,
+database, contract and architecture tests; its public events are consumed by a contract test on the consumer side;
+architecture tests prevent other packages from importing Party internals. Party is the first candidate for the
+[first release](#phase-6--later).
+
+## Phase 1b — Ordering
+
+**Status: done (2026-11-25)** — all scope delivered and green locally; the exit criteria are met once CI is green on
+`master` with these changes. Started on 2026-11-24, before Product
+([card](./contexts/ordering.md), [ADR 0006](../../adr/0006-ordering-across-deployments.md)). Done:
+
+- the model, local and remote fulfillment, the reply address, the price snapshot, the DBAL repository with the outbox;
+- queries across orders (`OrderQueriesGateway`, answered from the stored orders with GIN indexes);
+- JSON schemas of the public events, of `ordering.update_fulfillment_state` and of `OrderFinished`, with contract tests
+  from both sides;
+- the whole remote flow on PostgreSQL and RabbitMQ (`RemoteFulfillmentFlowIntegrationTest`): a fulfiller in another
+  service fulfils and fails orders through `public.ordering.order_confirmed` and `ordering.update_fulfillment_state`,
+  and an orderer in another service receives `OrderFinished`. It found a name clash: the reply channel is now
+  `ordering.replies`, because the Distributed Bus consumer of the `ordering` service is an endpoint named `ordering`.
+
+- decided: orders carry no business date on their transitions, Ordering being an orchestration model
+  ([card](./contexts/ordering.md#decisions));
+- reopened on 2026-11-25 after a review against the Ordering archetype, and delivered: `Order` is event-sourced, so
+  the history of changes after placement (what, when, why) is kept; hand-written event converters; the queries read a
+  synchronous projection of the order stream; the moment of pricing (`pricedAt`) in the price snapshot; a line removed
+  from a confirmed order is published with its reason (`public.ordering.order_line_removed`).
+
+**Exit criteria**: the Ordering library is stable: the remote flow above is green on RabbitMQ in CI, the contracts of
+every message Ordering sends or accepts are tested, and the architecture tests guard its published language.
+
+## Phase 2 — Product
+
+Scope ([card](./contexts/product.md)):
+
+- Persistent repository replacing `JsonFileProductTypeRepository`; versioned definitions with a draft → publish
+  workflow.
+- Product relationships as separate entities with a closed vocabulary — commercial (`REPLACED_BY`,
+  `COMPLEMENTED_BY`, `COMPATIBLE_WITH`, …) and structural (`CONSISTS_OF` with quantities, `SPARE_PART_FOR`,
+  `ACCESSORY_FOR`) — created through defining policies (no self-links, no cycles), with a graph read model for
+  components, where-used and related products.
+- Product–party links (manufacturer, brand owner, importer) after Party publishes public events
+  ([ADR 0005](../../adr/0005-product-references-parties.md)).
+- Public events carrying the published definition, with JSON schemas and contract tests.
+
+**Exit criteria**: a definition can be drafted, published and queried as valid at a date through Product's
+gateways; a multi-level composition can be exploded and a component's where-used listed; the manufacturers of an
+assembly's components can be listed (the pen example in the [Product card](./contexts/product.md)); a published
+version is consumed by a contract test standing in for Catalog.
+
+## Phase 3 — Catalog (minimal PIM)
+
+Scope ([card](./contexts/catalog.md)): catalog entries referencing published definition versions, categories,
+validity, channels and locales, completeness per channel, search read model; projections of Product and Party public
+events.
+
+**Exit criteria**: the Catalog library, fed only by Product's and Party's public events, covers one channel in tests;
+withdrawing a definition is reflected in the catalog through events only.
+
+## Phase 4 — CRM (minimal CRM)
+
+Scope ([card](./contexts/crm.md)), in this order: interaction timeline, consents, then leads and opportunities.
+CRM delegates writes of party data to Party (Party's commands; its HTTP API once modules are deployed) and reads Party
+through its own projection of Party's public events.
+
+**Exit criteria**: the CRM library, together with Party, covers one team's process in tests; CRM holds no customer
+master data of its own.
+
+## Phase 5 — Syndication
+
+Scope ([card](./contexts/syndication.md)): the first channel connector (export) and the first import, both chosen
+with the first customer.
+
+## Phase 6 — Later
+
+- **First release**: tagged with `bin/monorepo-builder release` (one version for every package) as soon as the first
+  module is stable (Party is the first candidate, phase 1); until then nothing is tagged.
+- **Runtime and deployment** (`*-app`): to be planned; see [below](#runtime-and-deployment).
+- **Assets** (digital assets for catalog entries) and **Pricing** (price components instead of prices on products).
+- **Ecotone Enterprise**: adopt when a named need appears — an Orchestrator for multi-step processes, Distributed Bus
+  with Service Map, partitioned or streaming projections for read-model scale, multi-tenant projections. Record the
+  adoption in an ADR that supersedes [ADR 0002](../../adr/0002-ecotone-open-source-first.md).
+
+### Runtime and deployment
+
+Not planned yet; collected here so that nothing decided so far is lost:
+
+- Runtime packages `packages/<module>-app` ([ADR 0004](../../adr/0004-deployment-unit-per-module.md)), `party-app` as
+  the first candidate: Symfony kernel, configuration per environment, own database and migrations (today the schema
+  comes from Ecotone and the libraries, for example the `OrdersProjection` initialization), processes (HTTP API, outbox forwarder,
+  consumers); how an image resolves local packages (Composer `path` repositories or the root `composer.json`).
+- HTTP API v1 of every module with its OpenAPI definition ([HTTP API changes](../engineering/http-api-changes.md)).
+- Authentication and authorisation as in [ADR 0007](../../adr/0007-authentication-with-symfony-security.md): the
+  `api` firewall, the claims-based user provider shared by all `*-app` packages, voters, problem+json for 401 and 403,
+  functional tests with tokens signed by a test key set; `ext-gmp` in the runtime image.
+- Container images built in CI and pushed to the GitHub Container Registry (`ghcr.io`) only when a module or a package
+  it depends on changed; deployment per module.
+- First end-to-end check: a module deployed on its own to a staging environment accepts an authenticated HTTP command
+  and publishes the public event through the outbox, consumed exactly once in effect by a second deployment.
+
+## Definition of done for a module
+
+- Tests of the package green in CI: model, database, contract and architecture tests.
+- JSON schemas of the messages the module publishes or accepts updated; breaking changes released as new versions
+  next to the old ones.
+- Card in `target-model/contexts/` updated: status table and open points.
+
+Once modules are deployed, also:
+
+- OpenAPI definition updated.
+- Migrations and post-deploy steps (projection initialisation, backfills) listed in the module's release notes.
+- Outbox forwarder and consumers of the module running after deployment; outbox backlog and dead letter checked.

@@ -1,0 +1,13 @@
+parameters:
+    # Level 5 is the starting gate; level 6 currently reports ~70 missing array value types (raise it in phase 1).
+    level: 5
+    paths:
+        - packages/common/src
+        - packages/messaging/src
+        - packages/ordering/src
+        - packages/party/src
+        - packages/product/src
+    tmpDir: var/phpstan
+    ignoreErrors:
+        # Shared-kernel traits are offered to aggregates of other packages; an unused one is not a defect.
+        - identifier: trait.unused

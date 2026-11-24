@@ -1,0 +1,65 @@
+# 0004. Deployment unit per module
+
+- Status: Accepted
+- Date: 2026-11-24
+
+## Context
+
+Packages in `packages/` hold the domain, the Ecotone handlers and the module's adapters. A deployable module also
+needs a runtime: a Symfony kernel, configuration per environment, routing, migrations, process definitions (HTTP,
+outbox forwarder, consumers) and a container image.
+
+Two forces shape where the runtime lives:
+
+- generic modules are libraries that may be reused on their own; a library should not drag the runtime's
+  dependencies with it;
+- the repository should stay simple: every module in one place.
+
+Note that the module packages are not framework-free anyway: `packages/party` and `packages/product` already require
+`ecotone/symfony-bundle`.
+
+## Options
+
+1. **`apps/<module>/` next to `packages/`**: a separate top-level directory for runtimes.
+2. **A runtime package next to the module package, both in `packages/`**: `packages/<module>` (library) and
+   `packages/<module>-app` (runtime).
+3. **Runtime inside the module package**: one directory per module; the package's `require` carries the runtime
+   dependencies, and its distribution as a library must exclude application files (`export-ignore`).
+4. **One application with modules switched on by configuration**: every deployment carries every module's code.
+
+## Decision
+
+Option 2. Everything lives in `packages/`:
+
+```
+packages/
+  common/                 shared kernel (library)
+  party/                  bydomain/archim-party       — "type": "library"; domain, published language, adapters
+  party-app/              bydomain/archim-party-app   — "type": "project"; kernel, config, migrations, Dockerfile
+  product/
+  product-app/
+  …
+```
+
+- A `*-app` package requires its module package (and `common`) and contains no domain logic.
+- One container image per `*-app`, built only when the app, its module package or a package they depend on changed
+  (a path filter in the GitHub Actions workflow on `packages/<module>/**`, `packages/<module>-app/**` and the packages
+  it depends on). The same image runs
+  the HTTP API, the outbox forwarder and the consumers as separate processes.
+- `*-app` packages are excluded with `MBConfig::packageDirectoriesExcludes()` if packages are ever split into separate
+  repositories.
+
+## Consequences
+
+- One directory for all modules, and still a clear line between what may be reused (`packages/<module>`)
+  and how ArchIM runs it (`packages/<module>-app`).
+- Runtime dependencies (framework bundles, runtime, logging, drivers) stay in the app's `composer.json`, not in the
+  library's.
+- monorepo-builder merges `*-app` requirements into the root `composer.json` like any other package; that is fine for
+  development.
+
+## To verify with the first runtime package (`packages/party-app`)
+
+- How an app image resolves the local packages it requires: Composer `path` repositories in the app's
+  `composer.json`, or an image built from the root `composer.json` with only the app's autoload and dependencies
+  (see [runtime and deployment](../knowledge-base/target-model/roadmap.md#runtime-and-deployment) in the roadmap).

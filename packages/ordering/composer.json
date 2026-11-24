@@ -1,0 +1,29 @@
+{
+  "name": "bydomain/archim-ordering",
+  "description": "Ordering archetype: event-sourced orders whose confirmation drives a fulfillment process, with a reply to the orderer",
+  "type": "library",
+  "require": {
+    "php": "^8.5",
+    "beberlei/assert": "^3.3",
+    "bydomain/archim-common": "^0.1",
+    "bydomain/archim-messaging": "^0.1",
+    "ecotone/dbal": "^1.328",
+    "ecotone/ecotone": "^1.328",
+    "ecotone/pdo-event-sourcing": "^1.328",
+    "ramsey/uuid": "^4.9"
+  },
+  "autoload": {
+    "psr-4": {
+      "ByDomain\\ArchIM\\Ordering\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "ByDomain\\ArchIM\\Ordering\\": "tests/"
+    }
+  },
+  "require-dev": {
+    "opis/json-schema": "^2.6",
+    "phpunit/phpunit": "^13.0"
+  }
+}

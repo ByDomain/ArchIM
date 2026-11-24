@@ -1,0 +1,163 @@
+# Product
+
+Generic upstream module: the "office of definitions". It answers what can be offered, what it consists of, how
+products relate to each other and which parties stand behind a product — and knows nothing about campaigns,
+channels or customers. The base of the PIM side. Archetype: [Product](../../archetypes/product.md).
+
+## Main questions
+
+- Which product types and packages exist, and which features may vary within which constraints?
+- Are these feature values valid for this product type? Is this selection valid for this package?
+- Which version of a definition was valid on day X, and what replaced what?
+- When does a definition apply (applicability constraints)?
+- What does this product consist of (components, sub-assemblies, quantities), and where is this component used?
+- Which products complement, replace, substitute or are compatible with this one?
+- Which parties stand behind this product (manufacturer, brand owner, importer), since when?
+
+## Model
+
+### Definitions
+
+- `ProductType` (leaf) and `PackageType` (composite) implement `Product`. Features are types with constraints; values
+  are validated in the model. Applicability is a composable constraint evaluated against an `ApplicabilityContext`.
+- Target: a definition has a stable identity and immutable **versions**. A version is drafted, reviewed and
+  **published**; a published version is never changed, a change is a new version with its own validity. The
+  definition is the consistency unit only for "one draft at a time" and "publishing does not overlap validity".
+- Instances (serial numbers, batches) are not kept here; the tracking strategy only says how they would be
+  identified.
+
+### Four kinds of links — do not mix them
+
+| Kind | Question | Example | Where | Consistency |
+|---|---|---|---|---|
+| **Package** | what may the customer choose to get together? | laptop + one of two bags + optional antivirus | `PackageType` with `ProductSet`s and `SelectionRule`s (exists) | part of the package definition version |
+| **Composition** (structure) | what does this product physically or technically consist of? | a pen consists of a refill, a spring and a barrel; the barrel may itself be a sub-assembly | `ProductRelationship` of a structural type, with quantity and unit | eventual; cycle check by policy |
+| **Commercial relationship** | how do products relate in the offer? | model 2024 replaces model 2023; adapter compatible with a stroller | `ProductRelationship` of a commercial type | eventual (soft hints, not invariants) |
+| **Product–party link** | which party stands behind the product? | manufacturer, brand owner, importer, authorised service partner | depends on whose fact it is — see below | eventual |
+
+A package is a choice; a composition is a fact about the product. A package can contain products that themselves
+have a composition, and a component can be sold on its own (a spare part) — it is still one product type, linked twice.
+Product variants (colour, capacity) are neither: they are feature values of one type, or separate types when they
+differ in business, cost or operations (see [the archetype](../../archetypes/product.md)).
+
+### Example: a pen and its components
+
+A pen is not a package — nobody chooses its spring — but production needs a refill, a spring and a barrel, and the
+business wants to know who makes each of them.
+
+```
+ProductType "Pen P-100"
+  ├─ CONSISTS_OF 1 × ProductType "Refill R-7"      ── manufacturer: Party "Ink Works"
+  ├─ CONSISTS_OF 1 × ProductType "Spring S-2"      ── manufacturer: Party "Spring Co"
+  └─ CONSISTS_OF 1 × ProductType "Barrel B-100"    ── manufacturer: Party "Plast Ltd"
+                        └─ CONSISTS_OF 1 × ProductType "Clip C-1" ── manufacturer: Party "Metal Parts"
+ProductType "Refill R-7" ── SPARE_PART_FOR ──▶ "Pen P-100"
+```
+
+- Every component is a `ProductType` in its own right, defined in Product like any other product. A component does
+  not have to be offered: whether it appears in a catalog (for example the refill as a spare part) is Catalog's
+  decision, not Product's.
+- The manufacturer of each component is a product–party link of that component, not of the pen
+  ([ADR 0005](../../../adr/0005-product-references-parties.md)). The pen may have its own manufacturer link as well.
+- Questions this answers through the relationship read model: "what is the pen made of, down to the last level",
+  "which products use spring S-2", "which manufacturers supply components of the pen", "which of our products contain
+  parts from manufacturer X". The last two combine both graphs: composition edges in Product and product–party links
+  to Party.
+
+### Product relationships
+
+- `ProductRelationship` is a separate entity with its own identifier, `from`, `to`, a type and a validity. A
+  `ProductType` does not hold its relationships: with thousands of products and tens of thousands of edges, keeping
+  them inside the definition would make every change lock and load the whole neighbourhood
+  ([graphs](../../archetypes/graphs.md)).
+- Types are a **closed vocabulary** owned by Product (unlike Party, whose relationship names are open):
+  - commercial (from the Product archetype): `UPGRADABLE_TO`, `SUBSTITUTED_BY`, `REPLACED_BY`, `COMPLEMENTED_BY`,
+    `COMPATIBLE_WITH`, `INCOMPATIBLE_WITH`;
+  - structural (ArchIM): `CONSISTS_OF` (assembly → component, with quantity and unit; multi-level through
+    sub-assemblies), `SPARE_PART_FOR`, `ACCESSORY_FOR`.
+- Relationships are directed; a symmetric one (`COMPATIBLE_WITH`) is stored explicitly in both directions, created
+  together by a policy, so that symmetry is visible in the data.
+- Every relationship is created by a factory that asks composable `ProductRelationshipDefiningPolicy`
+  implementations: no relationship of a product with itself; no cycle in `CONSISTS_OF`, `UPGRADABLE_TO` or
+  `REPLACED_BY`; a substitute within the same category; limits of complements per product. Rules differ per customer
+  and are configured, not hard-coded.
+- Relationships reference definitions, not versions, and carry their own validity; a relationship to a withdrawn
+  definition is cleaned up asynchronously. A short window of stale relationships is acceptable because they are
+  information and recommendations, not transactional rules. Two concurrent additions can still close a cycle; the risk
+  is accepted and detected by a periodic check, unless a customer needs structures for manufacturing, in which case
+  the assembly root becomes the consistency unit.
+- Queries: components of an assembly (one level or exploded with multiplied quantities), where-used of a component,
+  related products by type. They run on a read model of the relationship graph.
+
+### Product–party links
+
+Ask whose fact it is — what changes it and who is responsible for it:
+
+- **A fact about the product** — it changes when the product changes, and it is part of the product's identity or
+  compliance data: manufacturer (often together with the manufacturer's part number), brand owner, importer or the
+  party responsible for the product on a market. → kept in **Product** as `ProductPartyLink`: product definition,
+  `PartyId`, a role from a configurable vocabulary, validity. Product stores only the `PartyId`; names and addresses
+  are resolved by consumers from their own projection of Party.
+- **A fact about the party** — it changes when the party's status changes (an authorisation is granted or lapses, a
+  contract ends, a region is added): authorised service partner, certified installer, authorised reseller of a
+  category. → kept in **Party** as a `Capability` with a `ProductScope` (already in
+  `packages/party/src/Capability/OperatingScope/ProductScope.php`) and a validity. "Who may service product X in
+  region Y today" is a capability query in Party.
+- A commercial agreement between a party and us about a product (purchase terms, a service contract for one
+  customer's device) is neither: it belongs to a later module (purchasing, contracts), not to Product or Party.
+
+Product checks that a linked party exists and has a suitable role against its own projection of Party's public
+events, through a `ProductPartyLinkDefiningPolicy`; a party removed later flags its links for review
+([ADR 0005](../../../adr/0005-product-references-parties.md)).
+
+## Published language
+
+- Gateways (target): define and change a draft, publish a version, withdraw a definition; add and invalidate product
+  relationships and product–party links; queries for a type, a version valid at a date, features, validation of
+  feature values (`FeatureValuesValidator` already exists), components, where-used and related products.
+- Public events (target): `public.product.product_type_version_published`,
+  `public.product.package_type_version_published`, `public.product.product_type_withdrawn`,
+  `public.product.product_relationship_added`, `public.product.product_relationship_invalidated`,
+  `public.product.product_party_link_added`, `public.product.product_party_link_invalidated`. Published versions carry
+  the full definition (event-carried state), so consumers do not need to call back.
+- HTTP API (target): `/product/v1/product-types`, `/product/v1/product-types/{id}/versions`,
+  `/product/v1/package-types`, `/product/v1/product-types/{id}/feature-values/validate`,
+  `/product/v1/relationships`, `/product/v1/product-types/{id}/components`, `/product/v1/product-types/{id}/where-used`,
+  `/product/v1/product-types/{id}/parties`, `/product/v1/product-types/{id}/components/parties` (manufacturers of
+  the components of an assembly).
+
+## Dependencies
+
+- Party (asynchronous, ACL): product–party links hold a `PartyId`; Product keeps a projection of Party's public
+  events to check them ([ADR 0005](../../../adr/0005-product-references-parties.md)).
+- Consumers: Catalog (manufacturer and brand on offers, cross-sell and replacement hints, spare parts), Syndication,
+  later Pricing and CRM.
+
+## Status
+
+| Assumption | Status |
+|---|---|
+| Product type, package type, features with constraints, applicability | ✅ |
+| Configuration-based factory for types and constraints | ✅ |
+| Feature values validator in the published language | ✅ |
+| `Quantity\Unit` used by `ProductType` | ⬜ referenced, the `Quantity` package does not exist yet |
+| Persistent repository (today a JSON file repository) | ⬜ |
+| Versioning and publication workflow | ⬜ |
+| Product relationships: commercial and structural types, defining policies, graph read model | ⬜ |
+| Product–party links | ⬜ |
+| Party capabilities scoped to products (service partner, reseller) | 🟡 `ProductScope` exists in Party; product identifiers are plain strings |
+| Public events, outbox, HTTP API, deployment unit | ⬜ |
+
+## Open points
+
+- Whether definitions are event-sourced (full history of drafts) or state-stored with immutable published versions.
+- Where units and quantities live: a `quantity` package (generic, stateless — needed also for component quantities).
+- **Decided (2026-11-24): composition stays a simple relationship** — `CONSISTS_OF` with a quantity and unit, no
+  variants (a component valid only for some feature values of the assembly) and no effectivity by serial number or
+  batch. Next evolution step, only when a named requirement appears: a dedicated structure model (bill of materials
+  with variant conditions and effectivity) next to the relationships, introduced as a parallel model.
+- Role vocabulary of product–party links per customer (manufacturer, brand owner, importer, responsible person).
+- `ProductScope` in Party holds product identifiers as strings; align it with `ProductIdentifier` values and decide
+  how a capability follows a product that is replaced (`REPLACED_BY`).
+- Import of definitions and structures from customers' systems goes through [Syndication](./syndication.md), which
+  calls Product's API.
