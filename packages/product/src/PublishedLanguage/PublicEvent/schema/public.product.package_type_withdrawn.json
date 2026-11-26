@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/product/public.product.package_type_withdrawn.json",
+  "title": "public.product.package_type_withdrawn",
+  "description": "No version of the package type definition is valid from withdrawnFrom on; the withdrawal is final. id is the product identifier.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "withdrawnFrom"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "withdrawnFrom": {
+      "$ref": "product.definitions.json#/$defs/dateTime"
+    }
+  },
+  "examples": [
+    {
+      "id": "7d0c3b4e-5a1f-4f7e-9b2d-1c6a8e3f4b5d",
+      "version": 4,
+      "withdrawnFrom": "2027-09-01T00:00:00.000000+00:00"
+    }
+  ]
+}

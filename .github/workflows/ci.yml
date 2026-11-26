@@ -68,7 +68,7 @@ jobs:
               - *messaging
               - 'packages/ordering/**'
             product:
-              - *shared
+              - *messaging
               - 'packages/product/**'
 
   # One package per job, with its own phpunit.xml.dist: tests and code coverage (pcov) of that package only.

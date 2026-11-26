@@ -12,4 +12,9 @@ final class NotConstraint extends ApplicabilityConstraint
     {
         return !$this->constraint->isSatisfiedBy($context);
     }
+
+    public function toConfig(): array
+    {
+        return ['type' => 'not', 'constraint' => $this->constraint->toConfig()];
+    }
 }

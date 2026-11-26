@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/product/public.product.product_type_withdrawn.json",
+  "title": "public.product.product_type_withdrawn",
+  "description": "No version of the product type definition is valid from withdrawnFrom on; the withdrawal is final. id is the product identifier.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "withdrawnFrom"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "withdrawnFrom": {
+      "$ref": "product.definitions.json#/$defs/dateTime"
+    }
+  },
+  "examples": [
+    {
+      "id": "pen-p100",
+      "version": 4,
+      "withdrawnFrom": "2027-09-01T00:00:00.000000+00:00"
+    }
+  ]
+}

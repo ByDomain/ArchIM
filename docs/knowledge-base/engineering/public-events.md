@@ -19,6 +19,10 @@ and other internal events stay private to the package that records them (target 
   back. Prefer one stable event with a computed value over many granular ones (see [Events](../modeling/04-events.md)).
   One private event gives at most one public event of a name: `public.eventId` is derived from the name, `id` and
   `version`.
+- A private event and its public event are separate classes even when they carry the same value. Product is a
+  deliberate exception in shape, not in classes: a published definition version is stored and published in one shape
+  (`DefinitionShape`, event-carried state), so changing that shape needs both a new public event version and an
+  upcaster ([ADR 0009](../../adr/0009-event-sourced-product-definitions-with-immutable-versions.md)).
 - Public properties hold only scalars, arrays of them, `\DateTimeImmutable` (published as ISO 8601 with
   microseconds) and backed enums; `PublicEventPayload` rejects anything else. Open validity bounds are published as
   `null`, never as the 1970 or year-292277026596 sentinels of `Validity`.
@@ -27,9 +31,10 @@ and other internal events stay private to the package that records them (target 
   the Distributed Bus (`PublishedLanguage/schema/`). Its contract test checks both sides with
   `ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract` (`packages/messaging/tests`): the messages it sends match,
   the examples are accepted, every public event has a schema. Definitions shared by several schemas of a module live
-  next to them (`party.definitions.json`, `issue.json`) and are referenced by a relative `$ref`. Ordering and Party
-  have them; Party's contract test also runs a stand-in consumer in another deployment on every example and on what
-  Party publishes, and an integration test checks the JSON the outbox actually forwards.
+  next to them (`party.definitions.json`, `product.definitions.json`, `issue.json`) and are referenced by a relative
+  `$ref`. Ordering, Party and Product have them; Party's and Product's contract tests also run a stand-in consumer in
+  another deployment on every example and on what the module publishes, and an integration test checks the JSON the
+  outbox actually forwards.
 
 ## Publishing
 
@@ -88,8 +93,8 @@ and other internal events stay private to the package that records them (target 
 
 ## Architecture safeguard
 
-Two architecture tests per publishing module (Party has both, Ordering the first one; a new publishing module copies
-them):
+Two architecture tests per publishing module (Party and Product have both, Ordering the first one; a new publishing
+module copies them):
 
 - `PublishedLanguageBoundaryTest` (the module's own code) fails when the published language references private
   events or infrastructure, a stored event lives outside `Event/` or has a `public.` name, a public event is stored,

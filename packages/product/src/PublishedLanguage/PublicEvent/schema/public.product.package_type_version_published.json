@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/product/public.product.package_type_version_published.json",
+  "title": "public.product.package_type_version_published",
+  "description": "A version of a package type definition was published. It is valid from validFrom until the validFrom of the next published version or the withdrawal (exclusive), and never changes. definition carries the whole definition. id is the product identifier.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "versionNumber",
+    "validFrom",
+    "definition"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "versionNumber": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "validFrom": {
+      "$ref": "product.definitions.json#/$defs/dateTime"
+    },
+    "definition": {
+      "allOf": [
+        {
+          "$ref": "product.definitions.json#/$defs/definition"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "PACKAGE_TYPE"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "id": "7d0c3b4e-5a1f-4f7e-9b2d-1c6a8e3f4b5d",
+      "version": 2,
+      "versionNumber": 1,
+      "validFrom": "2026-12-01T00:00:00.000000+00:00",
+      "definition": {
+        "kind": "PACKAGE_TYPE",
+        "id": {
+          "type": "UUID",
+          "value": "7d0c3b4e-5a1f-4f7e-9b2d-1c6a8e3f4b5d"
+        },
+        "name": "Laptop bundle",
+        "description": "A laptop with a bag",
+        "metadata": [
+          {
+            "key": "season",
+            "value": "autumn"
+          }
+        ],
+        "applicability": {
+          "type": "alwaysTrue"
+        },
+        "trackingStrategy": "INDIVIDUALLY_TRACKED",
+        "productSets": [
+          {
+            "name": "laptops",
+            "products": [
+              {
+                "type": "UUID",
+                "value": "73512532-0198-4b1a-9d39-7640cad93e42"
+              }
+            ]
+          },
+          {
+            "name": "bags",
+            "products": [
+              {
+                "type": "TEXT",
+                "value": "bag-black"
+              },
+              {
+                "type": "TEXT",
+                "value": "bag-grey"
+              }
+            ]
+          },
+          {
+            "name": "antivirus",
+            "products": [
+              {
+                "type": "TEXT",
+                "value": "av-1"
+              }
+            ]
+          }
+        ],
+        "selectionRules": [
+          {
+            "type": "isSubsetOf",
+            "set": "laptops",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "type": "isSubsetOf",
+            "set": "bags",
+            "min": 0,
+            "max": 1
+          },
+          {
+            "type": "ifThen",
+            "condition": {
+              "type": "isSubsetOf",
+              "set": "bags",
+              "min": 1,
+              "max": 1
+            },
+            "then": [
+              {
+                "type": "or",
+                "rules": [
+                  {
+                    "type": "isSubsetOf",
+                    "set": "antivirus",
+                    "min": 0,
+                    "max": 1
+                  },
+                  {
+                    "type": "not",
+                    "rule": {
+                      "type": "isSubsetOf",
+                      "set": "antivirus",
+                      "min": 1,
+                      "max": null
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "and",
+            "rules": [
+              {
+                "type": "isSubsetOf",
+                "set": "antivirus",
+                "min": 0,
+                "max": 2
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

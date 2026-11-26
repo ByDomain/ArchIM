@@ -12,6 +12,14 @@ abstract class ApplicabilityConstraint
 {
     abstract public function isSatisfiedBy(ApplicabilityContext $context): bool;
 
+    /**
+     * The configuration this constraint is created from by `ApplicabilityConstraintFactory`: the stored and published
+     * shape of a definition's applicability.
+     *
+     * @return array<string, mixed>
+     */
+    abstract public function toConfig(): array;
+
     public static function alwaysTrue(): self
     {
         return new AlwaysTrueConstraint();

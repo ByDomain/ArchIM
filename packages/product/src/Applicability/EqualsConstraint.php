@@ -17,4 +17,9 @@ final class EqualsConstraint extends ApplicabilityConstraint
 
         return $value !== null && $value === $this->expectedValue;
     }
+
+    public function toConfig(): array
+    {
+        return ['type' => 'equals', 'parameter' => $this->parameterName, 'value' => $this->expectedValue];
+    }
 }

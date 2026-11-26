@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/product/public.product.product_type_version_published.json",
+  "title": "public.product.product_type_version_published",
+  "description": "A version of a product type definition was published. It is valid from validFrom until the validFrom of the next published version or the withdrawal (exclusive), and never changes. definition carries the whole definition. id is the product identifier.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "versionNumber",
+    "validFrom",
+    "definition"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "versionNumber": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "validFrom": {
+      "$ref": "product.definitions.json#/$defs/dateTime"
+    },
+    "definition": {
+      "allOf": [
+        {
+          "$ref": "product.definitions.json#/$defs/definition"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "PRODUCT_TYPE"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "id": "pen-p100",
+      "version": 2,
+      "versionNumber": 1,
+      "validFrom": "2026-12-01T00:00:00.000000+00:00",
+      "definition": {
+        "kind": "PRODUCT_TYPE",
+        "id": {
+          "type": "TEXT",
+          "value": "pen-p100"
+        },
+        "name": "Pen P-100",
+        "description": "A ballpoint pen",
+        "metadata": [
+          {
+            "key": "category",
+            "value": "writing-instruments"
+          }
+        ],
+        "applicability": {
+          "type": "and",
+          "constraints": [
+            {
+              "type": "in",
+              "parameter": "channel",
+              "values": [
+                "web",
+                "shop"
+              ]
+            },
+            {
+              "type": "not",
+              "constraint": {
+                "type": "equals",
+                "parameter": "region",
+                "value": "XX"
+              }
+            },
+            {
+              "type": "or",
+              "constraints": [
+                {
+                  "type": "greaterThan",
+                  "parameter": "age",
+                  "threshold": 6
+                },
+                {
+                  "type": "lessThan",
+                  "parameter": "age",
+                  "threshold": 3
+                },
+                {
+                  "type": "between",
+                  "parameter": "age",
+                  "min": 3,
+                  "max": 6
+                }
+              ]
+            }
+          ]
+        },
+        "preferredUnit": {
+          "symbol": "pcs",
+          "name": "pieces"
+        },
+        "trackingStrategy": "BATCH_TRACKED",
+        "features": [
+          {
+            "name": "colour",
+            "mandatory": true,
+            "constraint": {
+              "type": "ALLOWED_VALUES",
+              "allowedValues": [
+                "blue",
+                "black"
+              ]
+            }
+          },
+          {
+            "name": "length",
+            "mandatory": false,
+            "constraint": {
+              "type": "NUMERIC_RANGE",
+              "min": 100,
+              "max": 160
+            }
+          },
+          {
+            "name": "tip",
+            "mandatory": false,
+            "constraint": {
+              "type": "DECIMAL_RANGE",
+              "min": "0.5",
+              "max": "1.0"
+            }
+          },
+          {
+            "name": "code",
+            "mandatory": false,
+            "constraint": {
+              "type": "REGEX",
+              "pattern": "^P-[0-9]{3}$"
+            }
+          },
+          {
+            "name": "launch",
+            "mandatory": false,
+            "constraint": {
+              "type": "DATE_RANGE",
+              "min": "2026-01-01",
+              "max": "2026-12-31"
+            }
+          },
+          {
+            "name": "engraving",
+            "mandatory": false,
+            "constraint": {
+              "type": "UNCONSTRAINED",
+              "valueType": "TEXT"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

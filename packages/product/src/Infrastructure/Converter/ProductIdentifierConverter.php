@@ -9,8 +9,18 @@ use ByDomain\ArchIM\Product\TextualProductIdentifier;
 use ByDomain\ArchIM\Product\UuidProductIdentifier;
 use Ecotone\Messaging\Attribute\Converter;
 
+/**
+ * A product identifier as a value (`{type, value}`) and as an aggregate identifier (its string: the definition's
+ * `#[Identifier]` and the event store's `_aggregate_id`).
+ */
 class ProductIdentifierConverter
 {
+    #[Converter]
+    public function toAggregateIdentifier(ProductIdentifier $productIdentifier): string
+    {
+        return (string) $productIdentifier;
+    }
+
     #[Converter]
     public function convertFrom(ProductIdentifier $productIdentifier): array
     {

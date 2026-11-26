@@ -18,4 +18,9 @@ final class InConstraint extends ApplicabilityConstraint
 
         return $value !== null && in_array($value, $this->allowedValues, true);
     }
+
+    public function toConfig(): array
+    {
+        return ['type' => 'in', 'parameter' => $this->parameterName, 'values' => array_values($this->allowedValues)];
+    }
 }

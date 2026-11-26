@@ -1,0 +1,678 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/product/product.definitions.json",
+  "title": "Definitions shared by Product's public events",
+  "$defs": {
+    "dateTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 with microseconds and offset."
+    },
+    "productIdentifier": {
+      "type": "object",
+      "required": [
+        "type",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "TEXT",
+            "UUID"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "UUID"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    "definition": {
+      "description": "A product or package type definition as published (DefinitionShape). Metadata is a list of key and value pairs.",
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "name",
+        "description",
+        "metadata",
+        "applicability",
+        "trackingStrategy"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "PRODUCT_TYPE",
+            "PACKAGE_TYPE"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/productIdentifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "applicability": {
+          "$ref": "#/$defs/applicability"
+        },
+        "trackingStrategy": {
+          "enum": [
+            "UNIQUE",
+            "INDIVIDUALLY_TRACKED",
+            "BATCH_TRACKED",
+            "INDIVIDUALLY_AND_BATCH_TRACKED",
+            "IDENTICAL"
+          ]
+        },
+        "preferredUnit": {
+          "type": "object",
+          "required": [
+            "symbol",
+            "name"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/feature"
+          }
+        },
+        "productSets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "products"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "products": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/productIdentifier"
+                }
+              }
+            }
+          }
+        },
+        "selectionRules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/selectionRule"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "PRODUCT_TYPE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "preferredUnit",
+              "features"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "PACKAGE_TYPE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "productSets",
+              "selectionRules"
+            ]
+          }
+        }
+      ]
+    },
+    "feature": {
+      "type": "object",
+      "required": [
+        "name",
+        "mandatory",
+        "constraint"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mandatory": {
+          "type": "boolean"
+        },
+        "constraint": {
+          "$ref": "#/$defs/featureConstraint"
+        }
+      }
+    },
+    "featureConstraint": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "ALLOWED_VALUES",
+            "NUMERIC_RANGE",
+            "DECIMAL_RANGE",
+            "REGEX",
+            "DATE_RANGE",
+            "UNCONSTRAINED"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ALLOWED_VALUES"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "allowedValues"
+            ],
+            "properties": {
+              "allowedValues": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "NUMERIC_RANGE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "min",
+              "max"
+            ],
+            "properties": {
+              "min": {
+                "type": "integer"
+              },
+              "max": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "DECIMAL_RANGE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "min",
+              "max"
+            ],
+            "properties": {
+              "min": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+              },
+              "max": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "REGEX"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "pattern"
+            ],
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "DATE_RANGE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "min",
+              "max"
+            ],
+            "properties": {
+              "min": {
+                "type": "string",
+                "format": "date"
+              },
+              "max": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "UNCONSTRAINED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "valueType"
+            ],
+            "properties": {
+              "valueType": {
+                "enum": [
+                  "TEXT",
+                  "INTEGER",
+                  "DECIMAL",
+                  "DATE",
+                  "BOOLEAN"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "applicability": {
+      "description": "When a definition applies, evaluated against the parameters of a context.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "alwaysTrue",
+            "equals",
+            "in",
+            "greaterThan",
+            "lessThan",
+            "between",
+            "not",
+            "and",
+            "or"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "equals"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "parameter",
+              "value"
+            ],
+            "properties": {
+              "parameter": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "in"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "parameter",
+              "values"
+            ],
+            "properties": {
+              "parameter": {
+                "type": "string",
+                "minLength": 1
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "greaterThan",
+                  "lessThan"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "parameter",
+              "threshold"
+            ],
+            "properties": {
+              "parameter": {
+                "type": "string",
+                "minLength": 1
+              },
+              "threshold": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "between"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "parameter",
+              "min",
+              "max"
+            ],
+            "properties": {
+              "parameter": {
+                "type": "string",
+                "minLength": 1
+              },
+              "min": {
+                "type": "integer"
+              },
+              "max": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "not"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "constraint"
+            ],
+            "properties": {
+              "constraint": {
+                "$ref": "#/$defs/applicability"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "and",
+                  "or"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "constraints"
+            ],
+            "properties": {
+              "constraints": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/applicability"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "selectionRule": {
+      "description": "A rule a selection of a package must satisfy; sets are referenced by name. A null max is unbounded.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "isSubsetOf",
+            "and",
+            "or",
+            "not",
+            "ifThen"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "isSubsetOf"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "set",
+              "min",
+              "max"
+            ],
+            "properties": {
+              "set": {
+                "type": "string",
+                "minLength": 1
+              },
+              "min": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "max": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "and",
+                  "or"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rules"
+            ],
+            "properties": {
+              "rules": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/selectionRule"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "not"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rule"
+            ],
+            "properties": {
+              "rule": {
+                "$ref": "#/$defs/selectionRule"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ifThen"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "condition",
+              "then"
+            ],
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/selectionRule"
+              },
+              "then": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/selectionRule"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

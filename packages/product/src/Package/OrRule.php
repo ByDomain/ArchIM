@@ -27,4 +27,9 @@ final class OrRule extends SelectionRule
     {
         return array_any($this->rules, static fn($rule) => $rule->isSatisfiedBy($selection));
     }
+
+    public function toConfig(): array
+    {
+        return ['type' => 'or', 'rules' => array_values(array_map(static fn(SelectionRule $rule): array => $rule->toConfig(), $this->rules))];
+    }
 }

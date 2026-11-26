@@ -20,4 +20,9 @@ final class LessThanConstraint extends ApplicabilityConstraint
 
         return $this->threshold > (int) $value;
     }
+
+    public function toConfig(): array
+    {
+        return ['type' => 'lessThan', 'parameter' => $this->parameterName, 'threshold' => $this->threshold];
+    }
 }

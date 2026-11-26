@@ -14,6 +14,13 @@ abstract class SelectionRule implements \Stringable
     /** @param SelectedProduct[] $selection */
     abstract public function isSatisfiedBy(array $selection): bool;
 
+    /**
+     * The configuration this rule is created from by `SelectionRuleFactory`; product sets are referenced by name.
+     *
+     * @return array<string, mixed>
+     */
+    abstract public function toConfig(): array;
+
     public static function isSubsetOf(ProductSet $sourceSet, int $min, int $max): self
     {
         return new IsSubsetOf($sourceSet, $min, $max);

@@ -82,8 +82,8 @@ consumes it exactly once in effect (deduplicated, idempotent).
 
 ## Phase 1 — Party
 
-**Status: done (2026-11-26)**: all scope delivered and green locally. The exit criteria are met once CI is green on
-`master` with these changes ([card](./contexts/party.md)). Delivered:
+**Status: done (2026-11-26)**: the pipeline is green on `master`; the exit criteria are met
+([card](./contexts/party.md)). Delivered:
 
 - Hand-written converters of every private event; all four streams (`party`, `party_relationship`, `addresses`,
   `capabilities`) are stored in the PDO event store and read back whole on PostgreSQL.
@@ -128,17 +128,29 @@ every message Ordering sends or accepts are tested, and the architecture tests g
 
 ## Phase 2 — Product
 
+**Status: in progress.** Delivered in three stages:
+
+- **2a — definitions (done locally, 2026-11-26)**: event-sourced `ProductDefinition` with hand-written converters
+  ([ADR 0009](../../adr/0009-event-sourced-product-definitions-with-immutable-versions.md)); draft → publish →
+  withdraw, versions valid by date; a synchronous read model with `ProductQueriesGateway` (version valid at a date,
+  history, definitions by kind and name); four public events with JSON schemas and contract tests on both sides (a
+  stand-in Catalog), checked on the outbox; `PublishedLanguageBoundaryTest` and `ArchitectureTest`.
+  `JsonFileProductTypeRepository` is removed.
+- **2b — product relationships**: commercial and structural types, defining policies, the graph read model.
+- **2c — product–party links**: links to parties, checked against Product's own projection of Party's public events.
+
 Scope ([card](./contexts/product.md)):
 
-- Persistent repository replacing `JsonFileProductTypeRepository`; versioned definitions with a draft → publish
-  workflow.
-- Product relationships as separate entities with a closed vocabulary — commercial (`REPLACED_BY`,
+- ✅ 2a: persistent definitions replacing `JsonFileProductTypeRepository`; versioned definitions with a draft →
+  publish workflow.
+- 2b: product relationships as separate entities with a closed vocabulary — commercial (`REPLACED_BY`,
   `COMPLEMENTED_BY`, `COMPATIBLE_WITH`, …) and structural (`CONSISTS_OF` with quantities, `SPARE_PART_FOR`,
   `ACCESSORY_FOR`) — created through defining policies (no self-links, no cycles), with a graph read model for
   components, where-used and related products.
-- Product–party links (manufacturer, brand owner, importer) after Party publishes public events
+- 2c: product–party links (manufacturer, brand owner, importer) after Party publishes public events
   ([ADR 0005](../../adr/0005-product-references-parties.md)).
-- Public events carrying the published definition, with JSON schemas and contract tests.
+- ✅ 2a: public events carrying the published definition, with JSON schemas and contract tests; 2b and 2c add the
+  public events of relationships and links.
 
 **Exit criteria**: a definition can be drafted, published and queried as valid at a date through Product's
 gateways; a multi-level composition can be exploded and a component's where-used listed; the manufacturers of an

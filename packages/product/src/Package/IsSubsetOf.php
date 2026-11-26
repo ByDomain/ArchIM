@@ -36,4 +36,10 @@ final class IsSubsetOf extends SelectionRule
 
         return $count >= $this->min && $count <= $this->max;
     }
+
+    /** An unbounded maximum is null. */
+    public function toConfig(): array
+    {
+        return ['type' => 'isSubsetOf', 'set' => $this->sourceSet->name(), 'min' => $this->min, 'max' => $this->max === PHP_INT_MAX ? null : $this->max];
+    }
 }

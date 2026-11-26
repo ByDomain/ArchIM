@@ -22,4 +22,9 @@ final class BetweenConstraint extends ApplicabilityConstraint
 
         return $num >= $this->min && $num <= $this->max;
     }
+
+    public function toConfig(): array
+    {
+        return ['type' => 'between', 'parameter' => $this->parameterName, 'min' => $this->min, 'max' => $this->max];
+    }
 }

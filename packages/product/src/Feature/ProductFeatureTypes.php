@@ -83,6 +83,12 @@ final readonly class ProductFeatureTypes
         );
     }
 
+    /** @return list<ProductFeatureTypeDefinition> in the order they were defined */
+    public function definitions(): array
+    {
+        return array_values($this->features);
+    }
+
     /** @return ProductFeatureType[] */
     public function allFeatures(): array
     {

@@ -13,4 +13,9 @@ final class OrConstraint extends ApplicabilityConstraint
     {
         return array_any($this->constraints, static fn($constraint) => $constraint->isSatisfiedBy($context));
     }
+
+    public function toConfig(): array
+    {
+        return ['type' => 'or', 'constraints' => array_values(array_map(static fn(ApplicabilityConstraint $constraint): array => $constraint->toConfig(), $this->constraints))];
+    }
 }

@@ -20,4 +20,9 @@ final class NotRule extends SelectionRule
     {
         return !$this->rule->isSatisfiedBy($selection);
     }
+
+    public function toConfig(): array
+    {
+        return ['type' => 'not', 'rule' => $this->rule->toConfig()];
+    }
 }

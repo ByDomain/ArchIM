@@ -18,8 +18,8 @@ final readonly class PackageStructure
     private array $selectionRules;
 
     /**
-     * @param array<string, ProductSet> $productSets
-     * @param SelectionRule[]           $selectionRules
+     * @param ProductSet[]    $productSets keyed by their names, whatever keys they are given with
+     * @param SelectionRule[] $selectionRules
      */
     public function __construct(array $productSets, array $selectionRules)
     {
@@ -28,7 +28,12 @@ final readonly class PackageStructure
         Assertion::notEmpty($selectionRules, 'Selection rules');
         Assertion::allIsInstanceOf($selectionRules, SelectionRule::class, 'Selection rules must be a list of SelectionRules');
 
-        $this->productSets = $productSets;
+        $byName = [];
+        foreach ($productSets as $productSet) {
+            $byName[$productSet->name()] = $productSet;
+        }
+        Assertion::count($byName, \count($productSets), 'Product set names must be unique');
+        $this->productSets = $byName;
         $this->selectionRules = $selectionRules;
     }
 

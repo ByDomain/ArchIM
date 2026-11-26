@@ -20,9 +20,16 @@ channels or customers. The base of the PIM side. Archetype: [Product](../../arch
 
 - `ProductType` (leaf) and `PackageType` (composite) implement `Product`. Features are types with constraints; values
   are validated in the model. Applicability is a composable constraint evaluated against an `ApplicabilityContext`.
-- Target: a definition has a stable identity and immutable **versions**. A version is drafted, reviewed and
-  **published**; a published version is never changed, a change is a new version with its own validity. The
-  definition is the consistency unit only for "one draft at a time" and "publishing does not overlap validity".
+- A definition (`ProductDefinition`, event-sourced, stream `product_definition`) has a stable identity and immutable
+  **versions** ([ADR 0009](../../../adr/0009-event-sourced-product-definitions-with-immutable-versions.md)). A draft is
+  defined and redefined (`DefineDraft`, at most one draft), then **published** (`PublishVersion`) as version `n + 1`
+  valid from a business date; a published version is never changed, a change is a new version. Version `n` is valid
+  until the next version's `validFrom` or the withdrawal (`WithdrawDefinition`, final), exclusive. The definition is
+  the consistency unit only for "one draft at a time" and "versions follow each other in time". Its kind (product or
+  package type) is fixed by its first draft. Review before publication is not modelled yet.
+- A definition is stored and published in one lossless shape (`Infrastructure/Converter/DefinitionShape`,
+  `product.definitions.json`): features with their constraints, applicability and selection rules in the configuration
+  their factories read, metadata as a list of key and value pairs.
 - Instances (serial numbers, batches) are not kept here; the tracking strategy only says how they would be
   identified.
 
@@ -112,14 +119,16 @@ events, through a `ProductPartyLinkDefiningPolicy`; a party removed later flags 
 
 ## Published language
 
-- Gateways (target): define and change a draft, publish a version, withdraw a definition; add and invalidate product
-  relationships and product–party links; queries for a type, a version valid at a date, features, validation of
-  feature values (`FeatureValuesValidator` already exists), components, where-used and related products.
-- Public events (target): `public.product.product_type_version_published`,
-  `public.product.package_type_version_published`, `public.product.product_type_withdrawn`,
+- Gateways: `ProductDefinitionGateway` (`defineDraft`, `discardDraft`, `publishVersion`, `withdraw`, `draftOf`);
+  `ReadModel\ProductQueriesGateway` (`versionValidAt`, `versions`, `definitionsValidAt` by kind and part of the name),
+  answered from the synchronous `DefinitionVersionsProjection`; `FeatureValuesValidator`. Target: add and invalidate
+  product relationships and product–party links; components, where-used and related products.
+- Public events: `public.product.product_type_version_published`, `public.product.package_type_version_published`,
+  `public.product.product_type_withdrawn`, `public.product.package_type_withdrawn`, with JSON schemas and examples in
+  `PublishedLanguage/PublicEvent/schema/` (shared definitions in `product.definitions.json`). Published versions carry
+  the full definition (event-carried state), so consumers do not need to call back; drafts are not published. Target:
   `public.product.product_relationship_added`, `public.product.product_relationship_invalidated`,
-  `public.product.product_party_link_added`, `public.product.product_party_link_invalidated`. Published versions carry
-  the full definition (event-carried state), so consumers do not need to call back.
+  `public.product.product_party_link_added`, `public.product.product_party_link_invalidated`.
 - HTTP API (target): `/product/v1/product-types`, `/product/v1/product-types/{id}/versions`,
   `/product/v1/package-types`, `/product/v1/product-types/{id}/feature-values/validate`,
   `/product/v1/relationships`, `/product/v1/product-types/{id}/components`, `/product/v1/product-types/{id}/where-used`,
@@ -140,18 +149,22 @@ events, through a `ProductPartyLinkDefiningPolicy`; a party removed later flags 
 | Product type, package type, features with constraints, applicability | ✅ |
 | Configuration-based factory for types and constraints | ✅ |
 | Feature values validator in the published language | ✅ |
-| `Quantity\Unit` used by `ProductType` | ⬜ referenced, the `Quantity` package does not exist yet |
-| Persistent repository (today a JSON file repository) | ⬜ |
-| Versioning and publication workflow | ⬜ |
+| `Quantity\Unit` used by `ProductType` | ✅ in `packages/common` (`ByDomain\ArchIM\Quantity`) |
+| Persistent definitions (the JSON file repository is removed) | ✅ phase 2a: event-sourced `ProductDefinition` with hand-written converters |
+| Versioning and publication workflow | ✅ phase 2a: draft → publish → withdraw, versions valid by date, read model; review not modelled |
+| Public events of published definitions with JSON schemas and contract tests | ✅ phase 2a, consumer side with a stand-in Catalog |
+| Architecture tests (published language, other packages use only it) | ✅ `PublishedLanguageBoundaryTest`, `ArchitectureTest` |
 | Product relationships: commercial and structural types, defining policies, graph read model | ⬜ |
 | Product–party links | ⬜ |
 | Party capabilities scoped to products (service partner, reseller) | 🟡 `ProductScope` exists in Party; product identifiers are plain strings |
-| Public events, outbox, HTTP API, deployment unit | ⬜ |
+| HTTP API, deployment unit | ⬜ |
 
 ## Open points
 
-- Whether definitions are event-sourced (full history of drafts) or state-stored with immutable published versions.
-- Where units and quantities live: a `quantity` package (generic, stateless — needed also for component quantities).
+- **Decided (2026-11-26): definitions are event-sourced** with immutable published versions
+  ([ADR 0009](../../../adr/0009-event-sourced-product-definitions-with-immutable-versions.md)).
+- Units and quantities live in `packages/common` (`ByDomain\ArchIM\Quantity`), also for component quantities.
+- Review before publication (who approves a draft) is not modelled; add it when a customer needs it.
 - **Decided (2026-11-24): composition stays a simple relationship** — `CONSISTS_OF` with a quantity and unit, no
   variants (a component valid only for some feature values of the assembly) and no effectivity by serial number or
   batch. Next evolution step, only when a named requirement appears: a dedicated structure model (bill of materials

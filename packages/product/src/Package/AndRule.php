@@ -27,4 +27,9 @@ final class AndRule extends SelectionRule
     {
         return array_all($this->rules, static fn($rule) => $rule->isSatisfiedBy($selection));
     }
+
+    public function toConfig(): array
+    {
+        return ['type' => 'and', 'rules' => array_values(array_map(static fn(SelectionRule $rule): array => $rule->toConfig(), $this->rules))];
+    }
 }

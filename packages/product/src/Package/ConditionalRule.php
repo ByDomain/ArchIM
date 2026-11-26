@@ -32,4 +32,13 @@ final class ConditionalRule extends SelectionRule
 
         return true;
     }
+
+    public function toConfig(): array
+    {
+        return [
+            'type' => 'ifThen',
+            'condition' => $this->condition->toConfig(),
+            'then' => array_values(array_map(static fn(SelectionRule $rule): array => $rule->toConfig(), $this->thenRules)),
+        ];
+    }
 }

@@ -10,4 +10,9 @@ final class AlwaysTrueConstraint extends ApplicabilityConstraint
     {
         return true;
     }
+
+    public function toConfig(): array
+    {
+        return ['type' => 'alwaysTrue'];
+    }
 }

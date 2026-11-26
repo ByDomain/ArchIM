@@ -126,6 +126,17 @@ final class DbalPartyQueriesIntegrationTest extends TestCase
     }
 
     #[Test]
+    public function a_name_with_like_wildcards_and_the_escape_character_is_found_literally(): void
+    {
+        $company = PartyId::random();
+        $this->organizations()->registerCompany(new RegisterCompany($company, [OrganizationName::of($this->unique . ' 50%_off! Outlet', OrganizationNameUse::general)], $this->now));
+
+        self::assertEquals([$company], $this->ids($this->search($this->unique . ' 50%_off!')));
+        self::assertSame([], $this->search($this->unique . ' 50x_off!'), '% does not match any character');
+        self::assertSame([], $this->search($this->unique . ' 50%xoff!'), '_ does not match any character');
+    }
+
+    #[Test]
     public function a_renamed_or_expired_organization_name_is_searched_as_it_is_now(): void
     {
         $company = PartyId::random();

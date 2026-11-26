@@ -77,7 +77,7 @@ final readonly class DbalPartyQueries
             'EXISTS (SELECT 1 FROM ' . self::NAMES . ' n WHERE n.party_id = p.party_id AND ' . ReadModelConnection::validAt('n') . '
                 AND lower(n.name) LIKE :pattern ESCAPE \'!\')' . $kind,
             [
-                'pattern' => '%' . addcslashes(mb_strtolower(trim($query->text)), '!%_') . '%',
+                'pattern' => '%' . preg_replace('/[!%_]/', '!$0', mb_strtolower(trim($query->text))) . '%',
                 'validAt' => ReadModelConnection::at($query->validAt ?? $clock->now()),
                 ...($query->kind === null ? [] : ['kind' => $query->kind->value]),
             ],

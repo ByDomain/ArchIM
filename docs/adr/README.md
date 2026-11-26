@@ -18,6 +18,7 @@ File names: `NNNN-short-title.md`. A superseded ADR stays, with a link to the on
 | [0006](./0006-ordering-across-deployments.md) | Ordering across deployments | Accepted |
 | [0007](./0007-authentication-with-symfony-security.md) | Authentication with Symfony Security and OIDC access tokens | Accepted |
 | [0008](./0008-erasure-of-personal-data-by-crypto-shredding.md) | Erasure of personal data by crypto-shredding | Accepted |
+| [0009](./0009-event-sourced-product-definitions-with-immutable-versions.md) | Event-sourced product definitions with immutable versions | Accepted |
 
 ## Open decisions
 

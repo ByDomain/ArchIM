@@ -13,3 +13,8 @@ Rules for date-times, so that no module ever stores or exchanges a time with an 
   ISO 8601 with an explicit offset (`DATE_ATOM`), in UTC.
 - Local time is a presentation concern: a user interface converts to the user's time zone.
 - Validity periods (`packages/common/src/Validity.php`) state whether their ends are inclusive and are compared in UTC.
+  `Validity` includes both ends, as do Party's read models (`valid_to >= :at`). A succession of versions, where the
+  next one starts where the previous one ends, has an exclusive end instead, so that exactly one version is valid at
+  any moment: Product's definition versions are valid from `validFrom` until the next version's `validFrom` or the
+  withdrawal, exclusive (`valid_to > :at`, [ADR 0009](../../adr/0009-event-sourced-product-definitions-with-immutable-versions.md)).
+  Public events and schemas say which one applies.
