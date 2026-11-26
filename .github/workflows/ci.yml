@@ -32,6 +32,8 @@ jobs:
             run: php -d memory_limit=1G bin/phpstan analyse --no-progress -c phpstan.neon.dist
           - check: coding-standard
             run: bin/php-cs-fixer fix --dry-run --diff
+          - check: architecture
+            run: bin/phparkitect check --no-interaction
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2

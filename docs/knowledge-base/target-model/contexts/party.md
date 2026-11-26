@@ -90,7 +90,7 @@ Consumers: CRM, Catalog (manufacturers, brands, suppliers), Product (party roles
 | Aggregate tests aligned with the current API (business time on commands and events, `Role` objects) | ✅ phase 0; aggregates are tested with the in-memory event-sourced repository |
 | Converters for event-sourcing events (needed by the PDO event store) | ✅ phase 1: hand-written, every private event round-trips through JSON; all four streams stored and read back on PostgreSQL |
 | Private events separated from public events in the published language | ✅ private in `Event/`, public in `PublishedLanguage/PublicEvent/`; `PublishedLanguageBoundaryTest` |
-| Other packages use only Party's published language | ✅ `ArchitectureTest` (their `src/` and `tests/`: imports outside `PublishedLanguage\`, subscriptions to private event names) |
+| Other packages use only Party's published language | ✅ `phparkitect.php` (other modules' library code uses no Party class, their tests only `PublishedLanguage\`); `ArchitectureTest` (subscriptions to private event names) |
 | Outbox and public events over AMQP | 🟡 translator and outbox (`packages/messaging`) done and tested; the forwarder runs once the runtime package exists |
 | JSON schemas of public events | ✅ phase 1, with contract tests on both sides |
 | HTTP API with OpenAPI definition | ⬜ |

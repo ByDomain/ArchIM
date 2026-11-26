@@ -93,16 +93,25 @@ and other internal events stay private to the package that records them (target 
 
 ## Architecture safeguard
 
-Two architecture tests per publishing module (Party and Product have both, Ordering the first one; a new publishing
-module copies them):
+`phparkitect.php` (whole repository, `composer phparkitect`, run in CI) fails when:
 
-- `PublishedLanguageBoundaryTest` (the module's own code) fails when the published language references private
-  events or infrastructure, a stored event lives outside `Event/` or has a `public.` name, a public event is stored,
-  badly named (not `public.<module>.<fact_in_past>`) or not unique, or an aggregate applies a public event.
-- `ArchitectureTest` (every other package's `src/` and `tests/`, the module's runtime package exempt) fails when a
-  class of the module is referenced outside its `PublishedLanguage\` (group and alias imports included), or an
+- a module's library code or runtime package uses another module at all, or a module's tests use another module
+  outside its published language; Messaging uses a module; the shared kernel uses a module or Messaging (tests
+  included);
+- a module's published language or read side uses its private events or infrastructure;
+- a class in an `Event` namespace has no `#[NamedEvent]`, a named event lives outside an `Event` namespace or
+  implements `PublicEvent`, or a class in `PublishedLanguage\PublicEvent` does not implement `PublicEvent` or is named;
+- a gateway (`*Gateway` interface of the published language or read side) has no `#[DbalTransaction]`; the
+  reflection test below checks every `#[BusinessMethod]` interface, however it is named.
+
+What a namespace rule cannot see stays in two reflection tests per publishing module (Party and Product have both,
+Ordering the first one; a new publishing module copies them):
+
+- `PublishedLanguageBoundaryTest` (the module's own code) fails when a stored event has a `public.` name, a public
+  event is badly named (not `public.<module>.<fact_in_past>`) or not unique, an aggregate applies a public event, or
+  an interface with a `#[BusinessMethod]` has no `#[DbalTransaction]`.
+- `ArchitectureTest` (every other package's `src/` and `tests/`, the module's runtime package exempt) fails when an
   `#[EventHandler]` subscribes by a string to one of the module's private event names.
 
-Subscribing by class or by a constant to another module's private event needs an import from outside its published
-language, so the first rule covers it. Still to do, with the second publishing module: one shared rule set instead of
-a copy per module, and a rule that only `packages/common` types are shared between modules.
+Subscribing by class or by a constant to another module's private event needs an import of it, which `phparkitect.php`
+rejects. Still to do: one shared reflection test instead of a copy per module.

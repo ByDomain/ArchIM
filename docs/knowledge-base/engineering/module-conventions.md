@@ -57,8 +57,8 @@ packages/<module>/
   state and outbox rows are written in separate transactions.
 - `ReadModel/` is the module's own read side: the HTTP API of the module's deployment uses it, other modules do not
   (they keep their own projections of its public events). It follows the same rule as the published language (no
-  `Event/` or `Infrastructure/`); the module's `ArchitectureTest` fails when another package uses anything of the
-  module outside `PublishedLanguage/` (in its `src/` or `tests/`; the module's own runtime package is exempt) or
+  `Event/` or `Infrastructure/`). `phparkitect.php` fails when another module's library code uses the module at all,
+  or its tests use anything outside `PublishedLanguage/`; the module's `ArchitectureTest` fails when another package
   subscribes to one of its private event names.
 - Projections are `#[ProjectionV2]` with `#[FromAggregateStream]` (or `#[FromStream]` when several aggregate classes
   share a stream, as `Person` and `Organization` share `party`): synchronous, so the read model changes in the
@@ -89,7 +89,9 @@ packages/<module>/
   `enqueue` and `ecotone_deduplication` tables. No module reads another module's tables or streams.
 - The runtime of a module (Symfony kernel, configuration per environment, routing, migrations, Dockerfile, process
   definitions) lives in a separate runtime package `packages/<module>-app` (`"type": "project"`), which requires
-  `packages/<module>` and holds no domain logic ([ADR 0004](../../adr/0004-deployment-unit-per-module.md)).
+  `packages/<module>` and holds no domain logic ([ADR 0004](../../adr/0004-deployment-unit-per-module.md)). Its
+  namespace is `ByDomain\ArchIM\<Module>App`; it may use its own module (infrastructure included) and Messaging, never
+  another module (`phparkitect.php`).
 
 ## Security
 
@@ -143,7 +145,8 @@ Ecotone upgrade.
 
 Each package has its own `packages/<module>/phpunit.xml.dist` (its tests, its `src` as the coverage source) and runs in
 CI on its own; the root `phpunit.xml.dist` runs every package together. A new package gets both: its own file and a
-suite in the root one.
+suite in the root one. A new module is also added to `$modules` in `phparkitect.php`, with the namespaces its
+published language must not reach; the shared kernel and Messaging are selected there by directory, tests included.
 
 Code coverage uses pcov, switched on per run, not in `phpunit.xml.dist` (a run without a coverage driver would warn,
 and warnings fail the build):
@@ -163,7 +166,7 @@ review, it does not prove a module is well tested.
 | Model, database | Ecotone Lite with DBAL on PostgreSQL in a container | projections, repositories, outbox, deduplication |
 | Functional HTTP | the module's kernel with `KernelBrowser`, responses validated against `api/openapi.yaml`; requests carry `Authorization: Bearer` tokens signed by a test key set (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
 | Contract | JSON schemas of public events and the OpenAPI definition | provider side in the owner, consumer stubs validated in consumers |
-| Architecture | reflection tests (or PHPArkitect) per package | dependency rules between packages, public-event rules |
+| Architecture | `phparkitect.php` (phparkitect, whole repository) and reflection tests per package | dependencies between packages (runtime packages included) and inside a module, private and public events; reflection tests keep what a namespace rule cannot see (public names, aggregates applying public events, every `#[BusinessMethod]` interface in a transaction, subscriptions by name) |
 
 Practices behind the tiers are in [testing guidelines](./testing-guidelines.md); the choice per problem class in
 [testing strategy](../modeling/16-testing-strategy.md).
@@ -171,9 +174,9 @@ Practices behind the tiers are in [testing guidelines](./testing-guidelines.md);
 ## Quality gates in CI (GitHub Actions)
 
 `.github/workflows/ci.yml`. For the whole repository: `monorepo-builder validate`, `phpstan`, `php-cs-fixer` (dry run,
-blocking). Per changed package (`dorny/paths-filter`; a package's suite also runs when a package it depends on
-changed): the package's tests with its own `phpunit.xml.dist`, including its architecture tests, with code coverage
-(pcov) of that package; the coverage summary goes to the job summary, the HTML and Clover reports and the JUnit log to
-the `test-<module>` artifact. The integration group runs against PostgreSQL and RabbitMQ service containers, with
-coverage as well (`test-integration`). A container image is built and deployed only
-for modules whose package, or a package they depend on, changed.
+blocking), `phparkitect check` (`composer phparkitect`, rules in `phparkitect.php`). Per changed package
+(`dorny/paths-filter`; a package's suite also runs when a package it depends on changed): the package's tests with its
+own `phpunit.xml.dist`, including its architecture tests, with code coverage (pcov) of that package; the coverage
+summary goes to the job summary, the HTML and Clover reports and the JUnit log to the `test-<module>` artifact. The
+integration group runs against PostgreSQL and RabbitMQ service containers, with coverage as well (`test-integration`).
+A container image is built and deployed only for modules whose package, or a package they depend on, changed.

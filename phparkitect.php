@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+use Arkitect\ClassSet;
+use Arkitect\CLI\Config;
+use Arkitect\Expression\ForClasses\HaveAttribute;
+use Arkitect\Expression\ForClasses\HaveNameMatching;
+use Arkitect\Expression\ForClasses\Implement;
+use Arkitect\Expression\ForClasses\IsInterface;
+use Arkitect\Expression\ForClasses\IsNotInterface;
+use Arkitect\Expression\ForClasses\NotDependsOnTheseNamespaces;
+use Arkitect\Expression\ForClasses\NotHaveAttribute;
+use Arkitect\Expression\ForClasses\NotImplement;
+use Arkitect\Expression\ForClasses\ResideInOneOfTheseNamespaces;
+use Arkitect\Rules\DSL\ArchRule;
+use Arkitect\Rules\Rule;
+use ByDomain\ArchIM\Messaging\PublicEvent;
+use Ecotone\Dbal\DbalTransaction\DbalTransaction;
+use Ecotone\Modelling\Attribute\NamedEvent;
+
+/*
+ * Boundaries of the ArchIM packages (docs/knowledge-base/engineering/module-conventions.md). Run with
+ * `composer phparkitect`; CI runs it on every change.
+ *
+ * - A module (Party, Ordering, Product) never uses another module in its library code: across deployments modules
+ *   know each other only through HTTP and public events. Its tests may use another module's published language.
+ * - A module's runtime package (`<Module>App`, packages/<module>-app) wires its own module and Messaging; it never
+ *   uses another module.
+ * - Messaging uses no module, and the shared kernel (packages/common, selected by directory) uses neither a module nor
+ *   Messaging; nor do their tests.
+ * - A module's published language and read side never reach into its private events or infrastructure.
+ * - Private events are named (#[NamedEvent]) and live in the module's Event namespace; public events live in its
+ *   PublishedLanguage\PublicEvent namespace, implement PublicEvent and are never stored.
+ * - Every gateway runs in a database transaction.
+ *
+ * What a namespace rule cannot express stays in each module's PublishedLanguageBoundaryTest and ArchitectureTest
+ * (public names, aggregates never applying public events, every #[BusinessMethod] interface in a transaction,
+ * subscriptions by name).
+ *
+ * A new module is added to $modules, with the namespaces its published language must not reach.
+ */
+return static function (Config $config): void {
+    $modules = [
+        'Party' => ['Event', 'Infrastructure'],
+        'Ordering' => ['Event', 'Infrastructure', 'Fulfillment', 'RoleValidation'],
+        'Product' => ['Event', 'Infrastructure'],
+    ];
+    $namespace = static fn(string $name): string => 'ByDomain\ArchIM\\' . $name;
+    $moduleNamespaces = array_map($namespace, array_keys($modules));
+
+    $library = ClassSet::fromDir(...glob(__DIR__ . '/packages/*/src', \GLOB_ONLYDIR) ?: []);
+    $tests = ClassSet::fromDir(...glob(__DIR__ . '/packages/*/tests', \GLOB_ONLYDIR) ?: []);
+    $sharedKernel = ClassSet::fromDir(__DIR__ . '/packages/common/src', __DIR__ . '/packages/common/tests');
+    $messaging = ClassSet::fromDir(__DIR__ . '/packages/messaging/src', __DIR__ . '/packages/messaging/tests');
+
+    /** @var list<ArchRule> $libraryRules */
+    $libraryRules = [];
+    /** @var list<ArchRule> $testRules */
+    $testRules = [];
+
+    foreach ($modules as $module => $private) {
+        $others = array_values(array_diff($moduleNamespaces, [$namespace($module)]));
+
+        $libraryRules[] = Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces($namespace($module)))
+            ->should(new NotDependsOnTheseNamespaces($others))
+            ->because('across deployments modules know each other only through HTTP and public events (ADR 0001, ADR 0003)');
+
+        $testRules[] = Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces($namespace($module)))
+            ->should(new NotDependsOnTheseNamespaces($others, array_map(static fn(string $other): string => $other . '\PublishedLanguage', $others)))
+            ->because('tests may use another module only through its published language');
+
+        $libraryRules[] = Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces($namespace($module . 'App')))
+            ->should(new NotDependsOnTheseNamespaces($others))
+            ->because('a runtime package wires its own module and Messaging only (ADR 0004)');
+
+        $libraryRules[] = Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces($namespace($module . '\PublishedLanguage'), $namespace($module . '\ReadModel')))
+            ->should(new NotDependsOnTheseNamespaces(array_map(static fn(string $part): string => $namespace($module . '\\' . $part), $private)))
+            ->because('the published language and the read side never reach into private events or infrastructure');
+    }
+
+    $messagingRule = Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM'))
+        ->should(new NotDependsOnTheseNamespaces($moduleNamespaces))
+        ->because('Messaging is the infrastructure every module uses; it knows none of them');
+
+    $sharedKernelRule = Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM'))
+        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging')]))
+        ->because('the shared kernel holds only generic types and knows no module');
+
+    $libraryRules[] = Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM\*\Event'))
+        ->andThat(new IsNotInterface())
+        ->should(new HaveAttribute(NamedEvent::class))
+        ->because('a stored event is known by its name, never by its class (public-events.md)');
+
+    $libraryRules[] = Rule::allClasses()
+        ->that(new HaveAttribute(NamedEvent::class))
+        ->should(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM\*\Event'))
+        ->because('private events live in the module\'s Event namespace, outside its published language');
+
+    $libraryRules[] = Rule::allClasses()
+        ->that(new HaveAttribute(NamedEvent::class))
+        ->should(new NotImplement(PublicEvent::class))
+        ->because('a public event is never stored');
+
+    $libraryRules[] = Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM\*\PublishedLanguage\PublicEvent'))
+        ->should(new Implement(PublicEvent::class))
+        ->because('a public event is published through the outbox as a PublicEvent');
+
+    $libraryRules[] = Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM\*\PublishedLanguage\PublicEvent'))
+        ->should(new NotHaveAttribute(NamedEvent::class))
+        ->because('a public event is never stored');
+
+    $libraryRules[] = Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM\*\PublishedLanguage', 'ByDomain\ArchIM\*\ReadModel'))
+        ->andThat(new IsInterface())
+        ->andThat(new HaveNameMatching('*Gateway'))
+        ->should(new HaveAttribute(DbalTransaction::class))
+        ->because('a gateway call does not go through the command bus, so without #[DbalTransaction] state and outbox rows are written in separate transactions');
+
+    $config->add($library, ...$libraryRules);
+    $config->add($tests, ...$testRules);
+    $config->add($sharedKernel, $sharedKernelRule);
+    $config->add($messaging, $messagingRule);
+};

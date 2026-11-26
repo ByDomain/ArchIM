@@ -15,24 +15,14 @@ use PHPUnit\Framework\TestCase;
 /**
  * Published language of Ordering (docs/knowledge-base/engineering/module-conventions.md): what other code may use.
  * Private event-sourcing events stay in `Party\Event`, public events in `PublishedLanguage\PublicEvent`.
+ *
+ * What depends on what (published language, read side, private events) is checked by `phparkitect.php`; this test
+ * keeps the rules on names, on aggregates and on gateways: every interface with a `#[BusinessMethod]`, wherever it
+ * is and however it is named, runs in a database transaction (method attributes are beyond a namespace rule).
  */
 final class PublishedLanguageBoundaryTest extends TestCase
 {
     private const string SRC = __DIR__ . '/../src';
-
-    #[Test]
-    public function the_published_language_does_not_reference_private_events_or_infrastructure(): void
-    {
-        $violations = [];
-        foreach ($this->files(self::SRC . '/PublishedLanguage') as $file) {
-            $code = (string) file_get_contents($file);
-            if (preg_match_all('/ByDomain\\\\ArchIM\\\\Ordering\\\\(Event|Infrastructure|Fulfillment|RoleValidation)\\\\\w+/', $code, $matches) > 0) {
-                $violations[] = basename($file) . ': ' . implode(', ', array_unique($matches[0]));
-            }
-        }
-
-        self::assertSame([], $violations);
-    }
 
     #[Test]
     public function private_events_live_outside_the_published_language_under_a_private_name(): void
@@ -98,7 +88,7 @@ final class PublishedLanguageBoundaryTest extends TestCase
     public function every_gateway_runs_in_a_database_transaction(): void
     {
         $gateways = array_filter(
-            $this->classes(self::SRC . '/PublishedLanguage'),
+            $this->classes(self::SRC),
             static fn(\ReflectionClass $class): bool => $class->isInterface() && array_any($class->getMethods(), static fn(\ReflectionMethod $method): bool => $method->getAttributes(BusinessMethod::class) !== []),
         );
 

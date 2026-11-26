@@ -172,7 +172,7 @@ events, through a `ProductPartyLinkDefiningPolicy`; a party removed later flags 
 | Persistent definitions (the JSON file repository is removed) | ✅ phase 2a: event-sourced `ProductDefinition` with hand-written converters |
 | Versioning and publication workflow | ✅ phase 2a: draft → publish → withdraw, versions valid by date, read model; review not modelled |
 | Public events of published definitions with JSON schemas and contract tests | ✅ phase 2a, consumer side with a stand-in Catalog |
-| Architecture tests (published language, other packages use only it) | ✅ `PublishedLanguageBoundaryTest`, `ArchitectureTest` |
+| Architecture tests (published language, other packages use only it) | ✅ `phparkitect.php`, `PublishedLanguageBoundaryTest`, `ArchitectureTest` |
 | Product relationships: commercial and structural types, defining policies, graph read model | ✅ phase 2b: `ProductRelationship`, default and customer policies, components exploded, where-used, related products, clean-up after a withdrawal |
 | Product–party links | ⬜ |
 | Party capabilities scoped to products (service partner, reseller) | 🟡 `ProductScope` exists in Party; product identifiers are plain strings |

@@ -9,26 +9,18 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Product's boundary as seen from the other packages of the monorepo (their `src/` and `tests/`): another module may use
- * only Product's published language (commands, gateways, identifiers, public events) and may subscribe only to Product's
- * public events. Anything else (aggregates, private events, read models, infrastructure) is Product's own and may change
- * without notice. Product's runtime package (`product-app`), which wires Product's infrastructure, is exempt.
+ * Product's boundary as seen from the other packages of the monorepo (their `src/` and `tests/`): another module may
+ * subscribe only to Product's public events, never to one of its private event names. A subscription by name is a string,
+ * which `phparkitect.php` cannot see; the rules on classes another package may use are there. Product's runtime package
+ * (`product-app`) is exempt.
  */
 final class ArchitectureTest extends TestCase
 {
     private const string PACKAGES = __DIR__ . '/../..';
 
-    /** A reference to the Product namespace that does not go into `PublishedLanguage\`, group and alias imports included. */
-    private const string INTERNAL_REFERENCE = '/ByDomain\\\\ArchIM\\\\Product(?!\\\\PublishedLanguage\\\\)(?!\w)[\w\\\\{]*/';
 
     /** A subscription by name to a Product event that is not a public one, by the named or the first positional argument. */
     private const string PRIVATE_SUBSCRIPTION = '/(?:listenTo:\s*|EventHandler\(\s*)[\'"]product\.[^\'"]*[\'"]/';
-
-    #[Test]
-    public function other_packages_use_only_the_published_language_of_product(): void
-    {
-        self::assertSame([], $this->violations(self::INTERNAL_REFERENCE), 'Product internals used outside Product');
-    }
 
     #[Test]
     public function other_packages_subscribe_only_to_public_events_of_product(): void
@@ -38,7 +30,7 @@ final class ArchitectureTest extends TestCase
 
     #[Test]
     #[DataProvider('references_provider')]
-    public function the_rules_recognise_internals_and_let_the_published_language_through(string $pattern, string $code, bool $violation): void
+    public function the_rule_recognises_subscriptions_to_private_names(string $pattern, string $code, bool $violation): void
     {
         self::assertSame($violation ? 1 : 0, preg_match($pattern, $code));
     }
@@ -46,13 +38,6 @@ final class ArchitectureTest extends TestCase
     /** @return iterable<string, array{string, string, bool}> */
     public static function references_provider(): iterable
     {
-        yield 'private event' => [self::INTERNAL_REFERENCE, 'use ByDomain\ArchIM\Product\Event\VersionPublished;', true];
-        yield 'read model' => [self::INTERNAL_REFERENCE, 'use ByDomain\ArchIM\Product\ReadModel\ProductQueriesGateway;', true];
-        yield 'group import' => [self::INTERNAL_REFERENCE, 'use ByDomain\ArchIM\Product\{ProductDefinition, ProductType};', true];
-        yield 'namespace alias' => [self::INTERNAL_REFERENCE, 'use ByDomain\ArchIM\Product as P;', true];
-        yield 'published language' => [self::INTERNAL_REFERENCE, 'use ByDomain\ArchIM\Product\PublishedLanguage\PublicEvent\ProductTypeVersionPublished;', false];
-        yield 'published language group' => [self::INTERNAL_REFERENCE, 'use ByDomain\ArchIM\Product\PublishedLanguage\{ProductDefinitionGateway, FeatureValuesValidator};', false];
-        yield 'another namespace' => [self::INTERNAL_REFERENCE, 'use ByDomain\ArchIM\ProductApp\Kernel;', false];
         yield 'private name' => [self::PRIVATE_SUBSCRIPTION, "#[EventHandler(listenTo: 'product.version_published')]", true];
         yield 'private name, positional' => [self::PRIVATE_SUBSCRIPTION, "#[EventHandler('product.version_published')]", true];
         yield 'public name, positional' => [self::PRIVATE_SUBSCRIPTION, "#[EventHandler('public.product.product_type_version_published')]", false];

@@ -141,6 +141,8 @@ every message Ordering sends or accepts are tested, and the architecture tests g
   self-links, defined products, no duplicates, no cycles); components exploded with multiplied quantities, where-used,
   related products; relationships of a withdrawn definition ended asynchronously; two public events with schemas and
   contract tests.
+- **Before 2c — phparkitect (2026-11-26)**: package boundaries as rules in `phparkitect.php`, checked in CI
+  (`composer phparkitect`); the reflection tests keep only what a namespace rule cannot see.
 - **2c — product–party links**: links to parties, checked against Product's own projection of Party's public events.
 
 Scope ([card](./contexts/product.md)):

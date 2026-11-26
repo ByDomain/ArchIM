@@ -15,6 +15,7 @@ return static function (MBConfig $mbConfig): void {
         ComposerJsonSection::REQUIRE_DEV => [
             "friendsofphp/php-cs-fixer" => "^3.95",
             "php-coveralls/php-coveralls" => "^2.9",
+            "phparkitect/phparkitect" => "^1.3",
             "phpstan/phpstan" => "^2.2",
             "phpunit/phpunit" => "^13.0",
             "symplify/monorepo-builder" => "12.7.*",
