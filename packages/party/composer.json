@@ -2,6 +2,7 @@
   "name": "bydomain/archim-party",
   "require": {
     "php": "^8.5",
+    "ext-sodium": "*",
     "bydomain/archim-common": "^0.1",
     "bydomain/archim-messaging": "^0.1",
     "ecotone/dbal": "^1.328",
@@ -9,6 +10,9 @@
     "ecotone/symfony-bundle": "^1.328",
     "munusphp/munus": "^0.17.0",
     "ramsey/uuid": "^4.9"
+  },
+  "require-dev": {
+    "opis/json-schema": "^2.6"
   },
   "autoload": {
     "psr-4": {

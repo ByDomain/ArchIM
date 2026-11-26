@@ -15,6 +15,6 @@ then the rest of the knowledge base.
 
 | Directory | What you find there |
 |---|---|
-| [knowledge-base/](./knowledge-base/README.md) | target model and roadmap, engineering practices, modeling guidelines, archetypes |
-| [adr/](./adr/README.md) | architecture decision records and the list of open decisions |
-| [architecture/](./architecture/README.md) | C4 diagrams (PlantUML skins; diagrams are added per module) |
+| [knowledge-base/](./docs/knowledge-base/README.md) | target model and roadmap, engineering practices, modeling guidelines, archetypes |
+| [adr/](./docs/adr/README.md) | architecture decision records and the list of open decisions |
+| [architecture/](./docs/architecture/README.md) | C4 diagrams (PlantUML skins; diagrams are added per module) |

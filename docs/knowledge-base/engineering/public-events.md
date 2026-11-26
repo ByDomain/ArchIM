@@ -26,7 +26,10 @@ and other internal events stay private to the package that records them (target 
   (`PublishedLanguage/PublicEvent/schema/<public name>.json`) and for every command or reply it accepts or sends over
   the Distributed Bus (`PublishedLanguage/schema/`). Its contract test checks both sides with
   `ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract` (`packages/messaging/tests`): the messages it sends match,
-  the examples are accepted, every public event has a schema. Ordering has them; Party gets them in phase 1.
+  the examples are accepted, every public event has a schema. Definitions shared by several schemas of a module live
+  next to them (`party.definitions.json`, `issue.json`) and are referenced by a relative `$ref`. Ordering and Party
+  have them; Party's contract test also runs a stand-in consumer in another deployment on every example and on what
+  Party publishes, and an integration test checks the JSON the outbox actually forwards.
 
 ## Publishing
 
@@ -85,13 +88,16 @@ and other internal events stay private to the package that records them (target 
 
 ## Architecture safeguard
 
-Party has `packages/party/tests/PublishedLanguageBoundaryTest.php`; every module that publishes copies it. It fails
-when the published language references private events or infrastructure, a stored event lives outside `Event/` or has
-a `public.` name, a public event is stored, badly named or not unique, or an aggregate applies a public event.
+Two architecture tests per publishing module (Party has both, Ordering the first one; a new publishing module copies
+them):
 
-To do (phase 1, with the second publishing module): an architecture test per package that fails when:
+- `PublishedLanguageBoundaryTest` (the module's own code) fails when the published language references private
+  events or infrastructure, a stored event lives outside `Event/` or has a `public.` name, a public event is stored,
+  badly named (not `public.<module>.<fact_in_past>`) or not unique, or an aggregate applies a public event.
+- `ArchitectureTest` (every other package's `src/` and `tests/`, the module's runtime package exempt) fails when a
+  class of the module is referenced outside its `PublishedLanguage\` (group and alias imports included), or an
+  `#[EventHandler]` subscribes by a string to one of the module's private event names.
 
-- an `#[EventHandler]` subscribes to another package's class or `#[NamedEvent]` name instead of a `public.` name;
-- a class from another package's namespace is imported, except `ByDomain\ArchIM\*` types from `packages/common`;
-- a public event has a `#[NamedEvent]`, is applied by an `#[EventSourcingHandler]`, or its name is not
-  `public.<module>.<fact_in_past>`.
+Subscribing by class or by a constant to another module's private event needs an import from outside its published
+language, so the first rule covers it. Still to do, with the second publishing module: one shared rule set instead of
+a copy per module, and a rule that only `packages/common` types are shared between modules.

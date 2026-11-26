@@ -81,6 +81,16 @@ final class PartyPublicEventTranslator
         ));
     }
 
+    #[EventHandler(listenTo: Event\PersonalDataErased::NAME, endpointId: self::PREFIX . 'personal_data_erased')]
+    public function personalDataErased(Event\PersonalDataErased $event, array $metadata, #[Reference] EventBus $eventBus): void
+    {
+        $this->publish($eventBus, $metadata, static fn(SourceEvent $source) => new Public_\PersonalDataErased(
+            id: $source->aggregateId,
+            version: $source->version,
+            erasedAt: $event->erasedAt,
+        ));
+    }
+
     #[EventHandler(listenTo: Event\OrganizationNameDefined::NAME, endpointId: self::PREFIX . 'organization_name_defined')]
     public function organizationNameDefined(Event\OrganizationNameDefined $event, array $metadata, #[Reference] EventBus $eventBus): void
     {

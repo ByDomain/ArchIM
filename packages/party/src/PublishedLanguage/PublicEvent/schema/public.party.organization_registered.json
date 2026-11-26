@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/party/public.party.organization_registered.json",
+  "title": "public.party.organization_registered",
+  "description": "An organization was registered with its names, roles and registered identifiers. id is the party id.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "names",
+    "roles",
+    "registeredIdentifiers",
+    "registeredAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "use",
+          "validFrom",
+          "validTo"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "use": {
+            "enum": [
+              "general",
+              "legalForm"
+            ]
+          },
+          "validFrom": {
+            "$ref": "party.definitions.json#/$defs/openDateTime"
+          },
+          "validTo": {
+            "$ref": "party.definitions.json#/$defs/openDateTime"
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "$ref": "party.definitions.json#/$defs/role"
+      }
+    },
+    "registeredIdentifiers": {
+      "type": "array",
+      "items": {
+        "$ref": "party.definitions.json#/$defs/registeredIdentifier"
+      }
+    },
+    "registeredAt": {
+      "$ref": "party.definitions.json#/$defs/dateTime"
+    }
+  },
+  "examples": [
+    {
+      "id": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "version": 2,
+      "names": [
+        {
+          "name": "ACME",
+          "use": "general",
+          "validFrom": null,
+          "validTo": null
+        },
+        {
+          "name": "ACME sp. z o.o.",
+          "use": "legalForm",
+          "validFrom": "2026-11-25T10:15:30.123456+00:00",
+          "validTo": null
+        }
+      ],
+      "roles": [
+        "head-office"
+      ],
+      "registeredIdentifiers": [
+        {
+          "type": "VAT",
+          "value": "PL5260250274",
+          "validFrom": null,
+          "validTo": null
+        }
+      ],
+      "registeredAt": "2026-11-25T10:15:30.123456+00:00"
+    }
+  ]
+}

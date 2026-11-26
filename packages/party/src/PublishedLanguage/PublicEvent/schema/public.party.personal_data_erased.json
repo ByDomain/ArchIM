@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/party/public.party.personal_data_erased.json",
+  "title": "public.party.personal_data_erased",
+  "description": "The person's personal data was erased on request (right to erasure). Every consumer erases what it keeps of the person: names, registered identifiers, addresses and anything copied from earlier public events of the party. id is the party id; the party, its roles and relationships stay.",
+  "type": "object",
+  "required": ["id", "version", "erasedAt"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "version": { "type": "integer", "minimum": 1 },
+    "erasedAt": { "$ref": "party.definitions.json#/$defs/dateTime" }
+  },
+  "examples": [
+    { "id": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b", "version": 7, "erasedAt": "2026-11-26T09:00:00.000000+00:00" }
+  ]
+}

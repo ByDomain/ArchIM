@@ -6,6 +6,7 @@ namespace ByDomain\ArchIM\Party;
 
 use ByDomain\ArchIM\Party\Address\Address;
 use ByDomain\ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy;
+use ByDomain\ArchIM\Party\Address\EraseAddresses;
 use ByDomain\ArchIM\Party\Event\EmailAddressDefined;
 use ByDomain\ArchIM\Party\Event\EmailAddressRemoved;
 use ByDomain\ArchIM\Party\Event\EmailAddressUpdated;
@@ -112,6 +113,19 @@ final class Addresses
         }
 
         return [$existing->toAddressRemovedEvent($command->removedAt)];
+    }
+
+    #[CommandHandler(routingKey: EraseAddresses::ROUTING_KEY)]
+    public static function eraseWhenNoAddresses(EraseAddresses $command): array
+    {
+        // A person without addresses has nothing to erase here.
+        return [];
+    }
+
+    #[CommandHandler(routingKey: EraseAddresses::ROUTING_KEY)]
+    public function eraseAddresses(EraseAddresses $command): array
+    {
+        return array_values(array_map(static fn(Address $address): object => $address->toAddressRemovedEvent($command->erasedAt), $this->addresses));
     }
 
     #[EventSourcingHandler]

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/party/public.party.registered_identifier_added.json",
+  "title": "public.party.registered_identifier_added",
+  "description": "The party is known under a registered identifier. id is the party id.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "type",
+    "value",
+    "validFrom",
+    "validTo",
+    "addedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "type": {
+      "enum": [
+        "PASSPORT",
+        "PESEL",
+        "TEXT",
+        "VAT"
+      ]
+    },
+    "value": {
+      "type": "string",
+      "minLength": 1
+    },
+    "validFrom": {
+      "$ref": "party.definitions.json#/$defs/openDateTime"
+    },
+    "validTo": {
+      "$ref": "party.definitions.json#/$defs/openDateTime"
+    },
+    "addedAt": {
+      "$ref": "party.definitions.json#/$defs/dateTime"
+    }
+  },
+  "examples": [
+    {
+      "id": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "version": 2,
+      "type": "PASSPORT",
+      "value": "AB1234567",
+      "validFrom": "2026-11-25T10:15:30.123456+00:00",
+      "validTo": "2027-11-25T00:00:00.000000+00:00",
+      "addedAt": "2026-11-25T10:15:30.123456+00:00"
+    }
+  ]
+}

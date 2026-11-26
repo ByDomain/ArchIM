@@ -25,7 +25,7 @@ abstract class Party
     use WithProtectedAggregateVersioning;
 
     final public const string STREAM = self::AGGREGATE_TYPE;
-    protected const string AGGREGATE_TYPE = 'party';
+    final public const string AGGREGATE_TYPE = 'party';
 
     #[Identifier]
     protected PartyId $partyId;

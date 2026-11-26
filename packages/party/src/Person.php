@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Party;
 
+use ByDomain\ArchIM\Party\Event\PersonalDataErased;
 use ByDomain\ArchIM\Party\Event\PersonalDataUpdated;
 use ByDomain\ArchIM\Party\Event\PersonRegistered;
 use ByDomain\ArchIM\Party\Person\PersonalData;
 use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
 use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRole;
+use ByDomain\ArchIM\Party\PublishedLanguage\Command\ErasePersonalData;
 use ByDomain\ArchIM\Party\PublishedLanguage\Command\RegisterPerson;
 use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
 use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRole;
@@ -82,6 +84,20 @@ final class Person extends Party
         return parent::removeRole($command);
     }
 
+    /**
+     * Always recorded, even when nothing is left to erase: a repeated request forgets the key again. Rejected for an
+     * organization, whose events share the `party` stream but never register a person.
+     */
+    #[CommandHandler(routingKey: PersonGateway::ERASE_PERSONAL_DATA)]
+    public function erasePersonalData(ErasePersonalData $command): array
+    {
+        if (!isset($this->partyId)) {
+            throw new \DomainException(\sprintf('Party %s is not a person.', $command->partyId));
+        }
+
+        return [new PersonalDataErased($this->partyId, $command->erasedAt)];
+    }
+
     #[EventSourcingHandler]
     public function applyPersonRegistered(PersonRegistered $event): void
     {
@@ -93,6 +109,13 @@ final class Person extends Party
     public function applyPersonalDataUpdated(PersonalDataUpdated $event): void
     {
         $this->personalData = $event->personalData;
+    }
+
+    #[EventSourcingHandler]
+    public function applyPersonalDataErased(PersonalDataErased $event): void
+    {
+        $this->personalData = PersonalData::empty();
+        $this->registeredIdentifiers = [];
     }
 
     public function personalData(): PersonalData

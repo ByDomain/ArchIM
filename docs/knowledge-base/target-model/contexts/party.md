@@ -21,16 +21,36 @@ identifiers, addresses and capabilities. The base of the CRM side and of authori
 - `Addresses` and `Capabilities` are separate aggregates per party, each guarded by a defining policy
   (`AddressDefiningPolicy`, `CapabilityDefiningPolicy`).
 - State roles (`Active`, `Suspended`, `Removed`) are kept as roles for now ([open questions](../../modeling/open-questions.md)).
+- Streams in the PDO event store: `party` (persons and organizations), `party_relationship`, `addresses`,
+  `capabilities`. Events are stored through hand-written converters (`Infrastructure/Converter/*EventConverters`,
+  shapes in `StoredValues`): dates in ISO 8601 with microseconds, open validity bounds as null.
+- Data that may be personal (a person's name, every party's registered identifiers and address details) is sealed in
+  the stored events with a key per party; a person's personal data is erased by forgetting the key
+  (crypto-shredding, [ADR 0008](../../../adr/0008-erasure-of-personal-data-by-crypto-shredding.md)).
+
+## Read side
+
+`ReadModel/` is Party's own read side, used by its HTTP API (other modules keep their own projections of Party's
+public events). `PartyQueriesGateway` answers from three synchronous projections (`Infrastructure/ReadModel/`),
+written in the command's transaction:
+
+| Projection | Tables | Queries |
+|---|---|---|
+| `PartiesProjection` (stream `party`) | `party_parties`, `party_names` (every name with its validity), `party_registered_identifiers` | `party(PartyId)` → `PartyRecord`; `searchByName(SearchPartiesByName)`: part of any name valid at a moment, case-insensitive, by kind; `findByRegisteredIdentifier(FindPartiesByRegisteredIdentifier)`: exact value, by type, regardless of the identifier's validity |
+| `AddressesProjection` (stream `addresses`) | `party_addresses` | `addressesByType(FindAddressesByType)`, `addressesByUseType(FindAddressesByUseType)`, valid at a moment (now by default) |
+| `RelationshipsProjection` (stream `party_relationship`) | `party_relationships` | `relationshipsOf(FindPartyRelationships)` (either end), `relationshipsBetween(FindPartiesRelationships)` (directed), valid at a moment |
+
+Search results (`PartySummary`) carry the person's full name or the organization's general name valid at the searched
+moment.
 
 ## Published language
 
 - Commands (in `PublishedLanguage/Command/`): `RegisterPerson`, `RegisterCompany`, `UpdatePersonalData`,
   `DefineOrganizationName`, `InvalidateOrganizationName`, `AddRole`, `RemoveRole`, `AddRegisteredIdentifier`,
   `RemoveRegisteredIdentifier`, `AddPartyRelationship`, `InvalidatePartyRelationship`, `DefineAddress`,
-  `RemoveAddress`, `AddCapability`, `InvalidateCapability`.
+  `RemoveAddress`, `AddCapability`, `InvalidateCapability`, `ErasePersonalData`.
 - Gateways: `PersonGateway`, `OrganizationGateway`, `PartyRelationshipGateway`, `AddressesGateway`,
-  `CapabilitiesGateway`; queries in `ReadModel/` (`FindAddressesByType`, `FindAddressesByUseType`,
-  `FindPartyRelationships`, `FindPartiesRelationships`).
+  `CapabilitiesGateway`; the read side in `ReadModel/` ([above](#read-side)).
 - Private events (event store, `Event/`): never used outside Party. Registration is one fact:
   `PersonRegistered` / `OrganizationRegistered` carry the roles and registered identifiers given at registration
   (the separate `PartyRegistered` was merged into them on 2026-11-24).
@@ -40,7 +60,11 @@ identifiers, addresses and capabilities. The base of the CRM side and of authori
   `public.party.role_added`, `public.party.role_removed`, `public.party.registered_identifier_added`,
   `public.party.registered_identifier_removed`, `public.party.relationship_added`,
   `public.party.relationship_invalidated`, `public.party.address_defined`, `public.party.address_updated`,
-  `public.party.address_removed`, `public.party.capability_added`, `public.party.capability_invalidated`.
+  `public.party.address_removed`, `public.party.capability_added`, `public.party.capability_invalidated`,
+  `public.party.personal_data_erased` (every consumer erases its copy of the person).
+  JSON schemas with examples in `PublishedLanguage/PublicEvent/schema/` (shared definitions in
+  `party.definitions.json`); `ContractTest` checks what Party publishes and runs a stand-in consumer on every example,
+  and `PartyEventStoreIntegrationTest` checks the JSON the outbox forwards.
   `id` is the recording aggregate: the party for the party, addresses and capabilities streams (address and
   capability events also carry `partyId`), the relationship for relationship events; `version` is per that stream.
   Target: `public.party.parties_merged` with the merge of duplicates.
@@ -62,35 +86,37 @@ Consumers: CRM, Catalog (manufacturers, brands, suppliers), Product (party roles
 |---|---|
 | Person and Organization as event-sourced aggregates with roles and registered identifiers | ✅ |
 | Relationships, addresses and capabilities as separate aggregates with policies | ✅ |
-| Projections for read models (party, current addresses, relationships) and their queries | ⬜ the gateway queries (`findByType`, `findByUseType`, `findByParties`, `findByParty`) were removed in phase 0 because no handler existed; query and record classes stay in `ReadModel/` |
+| Projections for read models (party, current addresses, relationships) and their queries | ✅ phase 1: synchronous `ProjectionV2`, `PartyQueriesGateway`, tested on PostgreSQL |
 | Aggregate tests aligned with the current API (business time on commands and events, `Role` objects) | ✅ phase 0; aggregates are tested with the in-memory event-sourced repository |
-| Converters for event-sourcing events (needed by the PDO event store) | ⬜ decided 2026-11-25: hand-written, as for value objects today and as in Ordering (`OrderEventConverters`); implement in phase 1 |
+| Converters for event-sourcing events (needed by the PDO event store) | ✅ phase 1: hand-written, every private event round-trips through JSON; all four streams stored and read back on PostgreSQL |
 | Private events separated from public events in the published language | ✅ private in `Event/`, public in `PublishedLanguage/PublicEvent/`; `PublishedLanguageBoundaryTest` |
+| Other packages use only Party's published language | ✅ `ArchitectureTest` (their `src/` and `tests/`: imports outside `PublishedLanguage\`, subscriptions to private event names) |
 | Outbox and public events over AMQP | 🟡 translator and outbox (`packages/messaging`) done and tested; the forwarder runs once the runtime package exists |
-| JSON schemas of public events | ⬜ |
+| JSON schemas of public events | ✅ phase 1, with contract tests on both sides |
 | HTTP API with OpenAPI definition | ⬜ |
 | Own database, migrations, deployment unit | ⬜ |
-| Search by name and identifier | ⬜ |
+| Search by name and identifier | ✅ phase 1 (`searchByName`, `findByRegisteredIdentifier`) |
 | Merge of duplicate parties | ⬜ |
-| Erasure of personal data compatible with event sourcing | ⬜ to be decided |
+| Erasure of personal data compatible with event sourcing | ✅ phase 1: crypto-shredding ([ADR 0008](../../../adr/0008-erasure-of-personal-data-by-crypto-shredding.md)) |
 | Role types with requirements (`RoleRequirements`) | ⬜ |
 | Capabilities scoped to products (`ProductScope`, `TemporalProductScope`) | 🟡 exist; product identifiers are plain strings, not aligned with `ProductIdentifier` |
 
+## Changes
+
+- 2026-11-24: every invalidation (relationship, capability, organization name) distinguishes `validTo`, the business
+  date until which the fact held, from `invalidatedAt`, the date of the operation. State and decisions use `validTo`;
+  an invalidation can only shorten the validity and never ends it before it started. `PartyRelationshipInvalidated`
+  gained `validTo`; `InvalidateOrganizationName::$invalidateAt` was renamed to `$invalidatedAt`. The redundant
+  `Validity` was removed from `DefineOrganizationName`, `OrganizationNameDefined` and `OrganizationNameUpdated`: the
+  validity of a name is the one inside `OrganizationName`.
+- Phase 1: `RegisteredIdentifierInvalidated`, a private event no command ever recorded, was removed.
+
 ## Open points
 
-- Fixed on 2026-11-24: every invalidation (relationship, capability, organization name) distinguishes `validTo`, the
-  business date until which the fact held, from `invalidatedAt`, the date of the operation. State and decisions use
-  `validTo`; an invalidation can only shorten the validity and never ends it before it started.
-  `PartyRelationshipInvalidated` gained `validTo`; `InvalidateOrganizationName::$invalidateAt` was renamed to
-  `$invalidatedAt`. The redundant `Validity` was removed from `DefineOrganizationName`, `OrganizationNameDefined` and
-  `OrganizationNameUpdated`: the validity of a name is the one inside `OrganizationName`.
-- Found in phase 0, to decide in phase 1:
+- Found in phase 0; they do not block a stable library and are decided with the first customer's identifier rules:
   - `PassportNumber` and `TextualRegisteredIdentifier` carry a `Validity`, `Pesel` and `TaxNumber` do not.
   - Registered identifier policies are hard-coded to `AlwaysAllowRegisteredIdentifierDefiningPolicy` in `Person` and
     `Organization`; restrictions per role (as the archetype describes) need configuration.
-
-- How erasure requests are honoured on event streams (crypto-shredding of personal data, or personal data kept
-  outside events).
 - Whether state roles stay roles or become a separate lifecycle.
 - Multi-tenancy: one deployment per customer, or tenant-aware data in one deployment (Ecotone multi-tenant support
   for projections v2 is Enterprise).

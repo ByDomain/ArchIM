@@ -6,13 +6,13 @@ namespace ByDomain\ArchIM\Party\ReadModel;
 
 use ByDomain\ArchIM\Party\Address\AddressUseType;
 use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use Ecotone\Modelling\Attribute\TargetIdentifier;
 
+/** Addresses of the party for the given use, valid at `validAt` (now when null). */
 final readonly class FindAddressesByUseType
 {
     public function __construct(
-        #[TargetIdentifier]
         public PartyId $partyId,
         public AddressUseType $addressUseType,
+        public ?\DateTimeImmutable $validAt = null,
     ) {}
 }

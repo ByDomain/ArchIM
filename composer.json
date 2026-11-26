@@ -40,6 +40,7 @@
     "require": {
         "php": "^8.5",
         "ext-bcmath": "*",
+        "ext-sodium": "*",
         "beberlei/assert": "^3.3",
         "ecotone/amqp": "^1.328",
         "ecotone/dbal": "^1.328",

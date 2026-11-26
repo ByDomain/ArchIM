@@ -524,9 +524,7 @@ class AddressesTest extends KernelTestCase
         return FlowTestSupportMother::createBuilder()
             ->withClassesToResolve([
                 Addresses::class,
-            ])
-            ->withAddedNamespaces([
-                'ByDomain\ArchIM\Party',
+                ...PartyServices::modelClasses(),
             ])
             ->withContainer([
                 ...PartyServices::all(),

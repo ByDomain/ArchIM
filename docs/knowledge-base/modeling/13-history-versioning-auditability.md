@@ -28,4 +28,4 @@ History is a property of the model — explicit, immutable entries with event ti
 
 - Product type definitions are versioned: a version has a stable identity, immutable content, a validity period and a publication moment; catalog entries and orders reference a version, not "the current" definition.
 - Party already keeps history through event sourcing and validity periods (`packages/common/src/Validity.php`) on roles, names, addresses and capabilities; corrections are new entries, removal is a soft state with history.
-- Personal data in Party and CRM must also support erasure (right to be forgotten); the module card describes how history and erasure coexist (for example crypto-shredding or anonymising events).
+- Personal data in Party and CRM must also support erasure (right to be forgotten); the module card describes how history and erasure coexist; Party uses crypto-shredding ([ADR 0008](../../adr/0008-erasure-of-personal-data-by-crypto-shredding.md)).

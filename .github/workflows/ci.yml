@@ -16,7 +16,7 @@ concurrency:
 env:
   PHP_VERSION: '8.5'
   # same extensions as the local image (docker/php/Dockerfile)
-  PHP_EXTENSIONS: bcmath, intl, pdo_pgsql, sockets, amqp
+  PHP_EXTENSIONS: bcmath, intl, pdo_pgsql, sockets, amqp, sodium
 
 jobs:
   validate:

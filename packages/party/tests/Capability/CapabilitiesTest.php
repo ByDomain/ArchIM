@@ -410,9 +410,7 @@ class CapabilitiesTest extends TestCase
             ->withClassesToResolve([
                 Capabilities::class,
                 CapabilitiesGateway::class,
-            ])
-            ->withAddedNamespaces([
-                'ByDomain\ArchIM\Party',
+                ...PartyServices::modelClasses(),
             ])
             ->withContainer([
                 ...PartyServices::all(),

@@ -291,7 +291,7 @@ final class PartyPublicEventTranslatorTest extends TestCase
     private function bootstrap(): FlowTestSupport
     {
         return FlowTestSupportMother::createBuilder()
-            ->withAddedNamespaces(['ByDomain\ArchIM\Party'])
+            ->withClassesToResolve(PartyServices::modelClasses())
             ->withContainer([
                 ...PartyServices::all(),
                 AddressDefiningPolicy::class => new AlwaysAllowAddressDefiningPolicy(),

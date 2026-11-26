@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/party/public.party.address_defined.json",
+  "title": "public.party.address_defined",
+  "description": "An address of the party was defined. id is the party id (the party's addresses aggregate).",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "partyId",
+    "addressId",
+    "type",
+    "useTypes",
+    "details",
+    "validFrom",
+    "validTo",
+    "definedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "partyId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "addressId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "$ref": "party.definitions.json#/$defs/addressType"
+    },
+    "useTypes": {
+      "type": "array",
+      "items": {
+        "$ref": "party.definitions.json#/$defs/useType"
+      }
+    },
+    "details": {
+      "$ref": "party.definitions.json#/$defs/addressDetails"
+    },
+    "validFrom": {
+      "$ref": "party.definitions.json#/$defs/openDateTime"
+    },
+    "validTo": {
+      "$ref": "party.definitions.json#/$defs/openDateTime"
+    },
+    "definedAt": {
+      "$ref": "party.definitions.json#/$defs/dateTime"
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "party.definitions.json#/$defs/addressWithDetails"
+    }
+  ],
+  "examples": [
+    {
+      "id": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "version": 2,
+      "partyId": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "addressId": "5c2d7e8f-1a2b-4c3d-9e4f-0a1b2c3d4e5f",
+      "type": "GEO",
+      "useTypes": [
+        "BILLING",
+        "SHIPPING"
+      ],
+      "details": {
+        "name": "Office",
+        "street": "Długa",
+        "building": "1",
+        "flat": "2",
+        "city": "Kraków",
+        "zip": "31-147",
+        "country": "PL"
+      },
+      "validFrom": null,
+      "validTo": null,
+      "definedAt": "2026-11-25T10:15:30.123456+00:00"
+    }
+  ]
+}

@@ -1,0 +1,515 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/party/party.definitions.json",
+  "title": "Definitions shared by Party's public events",
+  "$defs": {
+    "dateTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 with microseconds and offset."
+    },
+    "openDateTime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "A bound of a validity; null is open (always from, forever to)."
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A role name, for example client, head-office, subsidiary."
+    },
+    "registeredIdentifier": {
+      "type": "object",
+      "required": [
+        "type",
+        "value",
+        "validFrom",
+        "validTo"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "PASSPORT",
+            "PESEL",
+            "TEXT",
+            "VAT"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validFrom": {
+          "$ref": "party.definitions.json#/$defs/openDateTime"
+        },
+        "validTo": {
+          "$ref": "party.definitions.json#/$defs/openDateTime"
+        }
+      }
+    },
+    "addressType": {
+      "enum": [
+        "EMAIL",
+        "GEO",
+        "GLN"
+      ]
+    },
+    "useType": {
+      "enum": [
+        "BILLING",
+        "MAILING",
+        "SHIPPING",
+        "RESIDENTIAL",
+        "CONTACT"
+      ]
+    },
+    "addressDetails": {
+      "description": "Depends on the address type; see addressWithDetails.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "addressWithDetails": {
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "EMAIL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "GEO"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "street",
+                  "building",
+                  "flat",
+                  "city",
+                  "zip",
+                  "country"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "street": {
+                    "type": "string"
+                  },
+                  "building": {
+                    "type": "string"
+                  },
+                  "flat": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "zip": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "GLN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "type": "object",
+                "required": [
+                  "gln"
+                ],
+                "properties": {
+                  "gln": {
+                    "type": "string",
+                    "pattern": "^[0-9]{13}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "operatingScope": {
+      "type": "object",
+      "required": [
+        "scopeType",
+        "data"
+      ],
+      "properties": {
+        "scopeType": {
+          "enum": [
+            "LOCATION",
+            "PRODUCT",
+            "TEMPORAL_PRODUCT",
+            "PROTOCOL",
+            "QUANTITY",
+            "RESOURCE",
+            "SKILL_LEVEL",
+            "TECHNOLOGY",
+            "TEMPORAL_TECHNOLOGY",
+            "TEMPORAL"
+          ]
+        },
+        "data": {
+          "type": "object"
+        }
+      },
+      "description": "Timestamps inside TEMPORAL_PRODUCT and TEMPORAL_TECHNOLOGY are Unix seconds.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scopeType": {
+                "const": "LOCATION"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "locations"
+                ],
+                "properties": {
+                  "locations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeType": {
+                "const": "PRODUCT"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "products"
+                ],
+                "properties": {
+                  "products": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeType": {
+                "const": "PROTOCOL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "protocols"
+                ],
+                "properties": {
+                  "protocols": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeType": {
+                "const": "RESOURCE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "resources"
+                ],
+                "properties": {
+                  "resources": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeType": {
+                "const": "TECHNOLOGY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "technologies"
+                ],
+                "properties": {
+                  "technologies": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeType": {
+                "const": "TEMPORAL_PRODUCT"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "scopeId",
+                  "validFrom",
+                  "validTo"
+                ],
+                "properties": {
+                  "scopeId": {
+                    "type": "string"
+                  },
+                  "validFrom": {
+                    "type": "integer"
+                  },
+                  "validTo": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeType": {
+                "const": "TEMPORAL_TECHNOLOGY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "techScopeId",
+                  "validFrom",
+                  "validTo"
+                ],
+                "properties": {
+                  "techScopeId": {
+                    "type": "string"
+                  },
+                  "validFrom": {
+                    "type": "integer"
+                  },
+                  "validTo": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeType": {
+                "const": "QUANTITY"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "maxQuantity",
+                  "period"
+                ],
+                "properties": {
+                  "maxQuantity": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "period": {
+                    "enum": [
+                      "PER_DAY",
+                      "PER_WEEK",
+                      "PER_MONTH",
+                      "PER_YEAR",
+                      "UNLIMITED"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeType": {
+                "const": "SKILL_LEVEL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "level",
+                  "rank"
+                ],
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rank": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scopeType": {
+                "const": "TEMPORAL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "days",
+                  "startTime",
+                  "endTime"
+                ],
+                "properties": {
+                  "days": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 7
+                    }
+                  },
+                  "startTime": {
+                    "type": "string"
+                  },
+                  "endTime": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

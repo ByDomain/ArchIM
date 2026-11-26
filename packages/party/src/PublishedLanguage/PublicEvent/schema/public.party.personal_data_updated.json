@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/party/public.party.personal_data_updated.json",
+  "title": "public.party.personal_data_updated",
+  "description": "A person's personal data changed; the payload is the data as it is now. id is the party id.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "firstName",
+    "lastName",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "firstName": {
+      "type": "string"
+    },
+    "lastName": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "$ref": "party.definitions.json#/$defs/dateTime"
+    }
+  },
+  "examples": [
+    {
+      "id": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "version": 2,
+      "firstName": "Jan",
+      "lastName": "Nowak",
+      "updatedAt": "2026-11-25T10:15:30.123456+00:00"
+    }
+  ]
+}

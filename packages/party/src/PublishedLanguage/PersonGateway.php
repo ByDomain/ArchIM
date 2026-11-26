@@ -6,6 +6,7 @@ namespace ByDomain\ArchIM\Party\PublishedLanguage;
 
 use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
 use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRole;
+use ByDomain\ArchIM\Party\PublishedLanguage\Command\ErasePersonalData;
 use ByDomain\ArchIM\Party\PublishedLanguage\Command\RegisterPerson;
 use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
 use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRole;
@@ -27,6 +28,7 @@ interface PersonGateway
     final public const string REMOVE_REGISTERED_IDENTIFIER = 'party.person.remove-registered-identifier';
     final public const string ADD_ROLE = 'party.person.add-role';
     final public const string REMOVE_ROLE = 'party.person.remove-role';
+    final public const string ERASE_PERSONAL_DATA = 'party.person.erase-personal-data';
 
     #[BusinessMethod(self::REGISTER_PERSON)]
     public function register(#[Payload] RegisterPerson $command): void;
@@ -45,4 +47,8 @@ interface PersonGateway
 
     #[BusinessMethod(self::REMOVE_ROLE)]
     public function removeRole(#[Payload] RemoveRole $command): array;
+
+    /** Right to erasure: the person's name, registered identifiers and addresses are erased for good. */
+    #[BusinessMethod(self::ERASE_PERSONAL_DATA)]
+    public function erasePersonalData(#[Payload] ErasePersonalData $command): void;
 }

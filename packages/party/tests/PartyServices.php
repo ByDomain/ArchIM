@@ -4,14 +4,43 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Party;
 
+use ByDomain\ArchIM\Party\Fixture\InMemoryPersonalDataKeys;
+use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PersonalDataEraser;
+use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PersonalDataKeys;
 use ByDomain\ArchIM\Party\Infrastructure\PublicEvent\PartyPublicEventTranslator;
 
-/** Services a Party test container needs: the module's converters and its public event translator. */
+/**
+ * What an in-memory Party test container needs: the module's converters and public event translator, and its classes
+ * without the read side (`ReadModel/`, `Infrastructure/ReadModel/`), which needs PostgreSQL and is tested with it.
+ */
 final class PartyServices
 {
-    /** @return list<object> */
-    public static function all(): array
+    private const array READ_SIDE = ['ReadModel/', 'Infrastructure/ReadModel/'];
+
+    /**
+     * Converters, translator and the personal data keys (in memory unless given) with the eraser that forgets them.
+     *
+     * @return array<int|string, object>
+     */
+    public static function all(PersonalDataKeys $keys = new InMemoryPersonalDataKeys()): array
     {
-        return [...PartyConverters::all(), new PartyPublicEventTranslator()];
+        return [...PartyConverters::all($keys), new PartyPublicEventTranslator(), new PersonalDataEraser(), PersonalDataKeys::class => $keys];
+    }
+
+    /** @return list<class-string> */
+    public static function modelClasses(): array
+    {
+        $src = (string) realpath(\dirname(__DIR__) . '/src');
+        $classes = [];
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            $relative = substr($file->getPathname(), \strlen($src) + 1);
+            if ($file->getExtension() !== 'php' || array_any(self::READ_SIDE, static fn(string $prefix): bool => str_starts_with($relative, $prefix))) {
+                continue;
+            }
+            $classes[] = __NAMESPACE__ . '\\' . str_replace('/', '\\', substr($relative, 0, -4));
+        }
+        sort($classes);
+
+        return $classes;
     }
 }

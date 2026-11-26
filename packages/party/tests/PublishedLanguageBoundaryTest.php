@@ -21,10 +21,10 @@ final class PublishedLanguageBoundaryTest extends TestCase
     private const string SRC = __DIR__ . '/../src';
 
     #[Test]
-    public function the_published_language_does_not_reference_private_events_or_infrastructure(): void
+    public function the_published_language_and_the_read_side_do_not_reference_private_events_or_infrastructure(): void
     {
         $violations = [];
-        foreach ($this->files(self::SRC . '/PublishedLanguage') as $file) {
+        foreach ([...$this->files(self::SRC . '/PublishedLanguage'), ...$this->files(self::SRC . '/ReadModel')] as $file) {
             $code = (string) file_get_contents($file);
             if (preg_match_all('/ByDomain\\\\ArchIM\\\\Party\\\\(Event|Infrastructure)\\\\\w+/', $code, $matches) > 0) {
                 $violations[] = basename($file) . ': ' . implode(', ', array_unique($matches[0]));
@@ -98,7 +98,7 @@ final class PublishedLanguageBoundaryTest extends TestCase
     public function every_gateway_runs_in_a_database_transaction(): void
     {
         $gateways = array_filter(
-            $this->classes(self::SRC . '/PublishedLanguage'),
+            [...$this->classes(self::SRC . '/PublishedLanguage'), ...$this->classes(self::SRC . '/ReadModel')],
             static fn(\ReflectionClass $class): bool => $class->isInterface() && array_any($class->getMethods(), static fn(\ReflectionMethod $method): bool => $method->getAttributes(BusinessMethod::class) !== []),
         );
 

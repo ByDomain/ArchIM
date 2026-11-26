@@ -82,14 +82,20 @@ consumes it exactly once in effect (deduplicated, idempotent).
 
 ## Phase 1 — Party
 
-Scope ([card](./contexts/party.md)):
+**Status: done (2026-11-26)**: all scope delivered and green locally. The exit criteria are met once CI is green on
+`master` with these changes ([card](./contexts/party.md)). Delivered:
 
-- Projections and read models (party, current addresses, relationships) with their database tests.
-- Search by name and by registered identifier (queries in `ReadModel/`).
-- Hand-written converters of the event-sourcing events for the PDO event store (decided 2026-11-25, as in Ordering).
-- JSON schemas of the public events with contract tests (private and public events are already separated and
-  translated, phase 0).
-- Decide and implement erasure of personal data before production data is stored.
+- Hand-written converters of every private event; all four streams (`party`, `party_relationship`, `addresses`,
+  `capabilities`) are stored in the PDO event store and read back whole on PostgreSQL.
+- Synchronous projections and read models (parties with names and registered identifiers, current addresses,
+  relationships), written in the command's transaction, with `PartyQueriesGateway` and database tests.
+- Search by name (part of any name valid at a moment) and by registered identifier.
+- JSON schemas of the 16 public events with contract tests on both sides: what Party publishes, what the outbox
+  forwards, and a stand-in consumer in another deployment reading every example and the published flow.
+- Erasure of personal data by crypto-shredding ([ADR 0008](../../adr/0008-erasure-of-personal-data-by-crypto-shredding.md)):
+  `ErasePersonalData`, `public.party.personal_data_erased`, with no personal data in plain text in the event store.
+- `ArchitectureTest`: other packages (their `src/` and `tests/`) may use only `Party\PublishedLanguage` and subscribe
+  only to Party's public events.
 
 **Exit criteria**: the Party library is stable: model, read models and public events covered in CI by model,
 database, contract and architecture tests; its public events are consumed by a contract test on the consumer side;
@@ -98,8 +104,7 @@ architecture tests prevent other packages from importing Party internals. Party 
 
 ## Phase 1b — Ordering
 
-**Status: done (2026-11-25)** — all scope delivered and green locally; the exit criteria are met once CI is green on
-`master` with these changes. Started on 2026-11-24, before Product
+**Status: done (2026-11-25)** — the pipeline is green on `master`; the exit criteria are met. Started on 2026-11-24, before Product
 ([card](./contexts/ordering.md), [ADR 0006](../../adr/0006-ordering-across-deployments.md)). Done:
 
 - the model, local and remote fulfillment, the reply address, the price snapshot, the DBAL repository with the outbox;

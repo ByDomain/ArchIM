@@ -32,10 +32,10 @@ packages/<module>/
     Event/                         private (event-sourcing) events, never referenced from outside the module
     PublishedLanguage/             what other code may use: identifiers, commands, queries, gateways,
       PublicEvent/                 public events and their JSON schemas
-    ReadModel/                     query handlers and read DTOs
+    ReadModel/                     the read side of the module's own API: query gateway, queries, read records
     Infrastructure/
       Converter/                   hand-written Ecotone converters of the module's types and of its event-sourcing events
-      Projection/                  projections
+      ReadModel/                   projections (ProjectionV2, synchronous) and the DBAL handlers of the queries
       PublicEvent/                 translators from private to public events
       Http/                        controllers (thin: request → command/query → response)
   tests/                           mirrors src/
@@ -47,9 +47,27 @@ packages/<module>/
   queries, gateways and public events. It never references `Event/` or `Infrastructure/`; the module's
   `PublishedLanguageBoundaryTest` enforces it ([public events](./public-events.md#architecture-safeguard)).
 - Gateways (`#[BusinessMethod]` interfaces) are the entry points of the application layer; HTTP controllers and ACL
-  handlers call gateways, not the command bus directly. A gateway call does not go through the command bus, so
+  handlers call gateways, not the command bus directly. The exception is a module's own internal command (not part of
+  its published language) sent by one of its synchronous handlers, inside the transaction that is already open (for
+  example Party's `PersonalDataEraser` sending `EraseAddresses`). A gateway call does not go through the command bus, so
   `withTransactionOnCommandBus` does not cover it: every gateway interface carries `#[DbalTransaction]` (checked by the
   package's `PublishedLanguageBoundaryTest`), otherwise state and outbox rows are written in separate transactions.
+- `ReadModel/` is the module's own read side: the HTTP API of the module's deployment uses it, other modules do not
+  (they keep their own projections of its public events). It follows the same rule as the published language (no
+  `Event/` or `Infrastructure/`); the module's `ArchitectureTest` fails when another package uses anything of the
+  module outside `PublishedLanguage/` (in its `src/` or `tests/`; the module's own runtime package is exempt) or
+  subscribes to one of its private event names.
+- Projections are `#[ProjectionV2]` with `#[FromAggregateStream]` (or `#[FromStream]` when several aggregate classes
+  share a stream, as `Person` and `Organization` share `party`): synchronous, so the read model changes in the
+  command's transaction, together with the events and the outbox rows. They and the query handlers build their DBAL
+  connection from the very `DbalConnectionFactory` service Ecotone uses; another factory instance writes outside the
+  transaction. Tables are created by `#[ProjectionInitialization]` from a static `schemaSql()` (idempotent), until the
+  runtime packages bring migrations.
+- A table that is not a projection's (for example Party's personal data keys) is never created lazily in a command's
+  transaction: PostgreSQL rolls the `CREATE TABLE` back with a rolled-back transaction. Its static `schemaSql()` runs in
+  the module's migration; the integration tests run it before bootstrapping (`PartyDatabase::migrate()`).
+- In-memory model tests resolve the module's classes without the read side (`PartyServices::modelClasses()`), since
+  projections and query handlers need PostgreSQL; the read side is tested on PostgreSQL in the `integration` group.
 
 ## Deployment unit
 
@@ -105,8 +123,9 @@ features are used. In the installed Ecotone 1.328 the following raise a `Licensi
 
 Free and used by ArchIM: aggregates (event-sourced and state-stored), sagas, command/query/event buses, gateways,
 interceptors, DBAL message channels, `CombinedMessageChannel`, `#[Deduplicated]` on handlers, dead letter, PDO event
-sourcing with standard projections, AMQP channels and the plain Distributed Bus (`ecotone/amqp`; verified in the
-[foundation spike](./outbox.md#testing)). Re-check the list on every
+sourcing with standard projections, synchronous global `#[ProjectionV2]` projections (no partitioning, streaming or
+async backfill; Party's read models, run in the integration tests without a licence key), AMQP channels and the plain
+Distributed Bus (`ecotone/amqp`; verified in the [foundation spike](./outbox.md#testing)). Re-check the list on every
 Ecotone upgrade.
 
 ## Tests

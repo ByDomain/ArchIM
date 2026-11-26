@@ -387,9 +387,7 @@ class PersonTest extends TestCase
                 ...PartyServices::all(),
             ])
             ->withInMemoryEventSourcedRepository()
-            ->withAddedNamespaces([
-                'ByDomain\ArchIM\Party',
-            ])
+            ->withClassesToResolve(PartyServices::modelClasses())
             ->build()
         ;
     }
