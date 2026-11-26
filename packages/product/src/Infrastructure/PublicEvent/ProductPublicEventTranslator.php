@@ -9,6 +9,7 @@ use ByDomain\ArchIM\Product\Event;
 use ByDomain\ArchIM\Product\Infrastructure\Converter\DefinitionShape;
 use ByDomain\ArchIM\Product\ProductKind;
 use ByDomain\ArchIM\Product\PublishedLanguage\PublicEvent;
+use ByDomain\ArchIM\Validity;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 use Ecotone\Modelling\EventBus;
@@ -41,6 +42,39 @@ final class ProductPublicEventTranslator
                 ProductKind::PRODUCT_TYPE => new PublicEvent\ProductTypeWithdrawn($source->aggregateId, $source->version, $event->withdrawnFrom),
                 ProductKind::PACKAGE_TYPE => new PublicEvent\PackageTypeWithdrawn($source->aggregateId, $source->version, $event->withdrawnFrom),
             },
+            metadata: $source->publicMetadata(),
+        );
+    }
+
+    #[EventHandler(listenTo: Event\ProductRelationshipAdded::NAME, endpointId: 'product.public_event.relationship_added')]
+    public function relationshipAdded(Event\ProductRelationshipAdded $event, array $metadata, #[Reference] EventBus $eventBus): void
+    {
+        $source = SourceEvent::fromMetadata($metadata);
+        $always = Validity::always();
+
+        $eventBus->publish(
+            new PublicEvent\ProductRelationshipAdded(
+                id: $source->aggregateId,
+                version: $source->version,
+                from: DefinitionShape::identifier($event->from),
+                type: $event->type->value,
+                to: DefinitionShape::identifier($event->to),
+                symmetric: $event->type->isSymmetric(),
+                quantity: $event->quantity?->toArray(),
+                validFrom: $event->validity->validFrom == $always->validFrom ? null : $event->validity->validFrom,
+                validTo: $event->validity->validTo == $always->validTo ? null : $event->validity->validTo,
+            ),
+            metadata: $source->publicMetadata(),
+        );
+    }
+
+    #[EventHandler(listenTo: Event\ProductRelationshipInvalidated::NAME, endpointId: 'product.public_event.relationship_invalidated')]
+    public function relationshipInvalidated(Event\ProductRelationshipInvalidated $event, array $metadata, #[Reference] EventBus $eventBus): void
+    {
+        $source = SourceEvent::fromMetadata($metadata);
+
+        $eventBus->publish(
+            new PublicEvent\ProductRelationshipInvalidated($source->aggregateId, $source->version, DefinitionShape::identifier($event->from), $event->type->value, DefinitionShape::identifier($event->to), $event->validTo),
             metadata: $source->publicMetadata(),
         );
     }

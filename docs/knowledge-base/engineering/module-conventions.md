@@ -47,11 +47,14 @@ packages/<module>/
   queries, gateways and public events. It never references `Event/` or `Infrastructure/`; the module's
   `PublishedLanguageBoundaryTest` enforces it ([public events](./public-events.md#architecture-safeguard)).
 - Gateways (`#[BusinessMethod]` interfaces) are the entry points of the application layer; HTTP controllers and ACL
-  handlers call gateways, not the command bus directly. The exception is a module's own internal command (not part of
-  its published language) sent by one of its synchronous handlers, inside the transaction that is already open (for
-  example Party's `PersonalDataEraser` sending `EraseAddresses`). A gateway call does not go through the command bus, so
-  `withTransactionOnCommandBus` does not cover it: every gateway interface carries `#[DbalTransaction]` (checked by the
-  package's `PublishedLanguageBoundaryTest`), otherwise state and outbox rows are written in separate transactions.
+  handlers call gateways, not the command bus directly. The exception is a module's own handler sending a command of
+  the same module, internal or from its published language: a synchronous handler inside the transaction that is
+  already open (Party's `PersonalDataEraser` sending `EraseAddresses`), or an asynchronous one inside the transaction
+  of the message it handles (Product's `RelationshipsOfWithdrawnDefinitions`). An asynchronous handler that has many
+  changes to make sends one message per change to its channel, so that each change has a transaction of its own.
+  A gateway call does not go through the command bus, so `withTransactionOnCommandBus` does not cover it: every
+  gateway interface carries `#[DbalTransaction]` (checked by the package's `PublishedLanguageBoundaryTest`), otherwise
+  state and outbox rows are written in separate transactions.
 - `ReadModel/` is the module's own read side: the HTTP API of the module's deployment uses it, other modules do not
   (they keep their own projections of its public events). It follows the same rule as the published language (no
   `Event/` or `Infrastructure/`); the module's `ArchitectureTest` fails when another package uses anything of the
@@ -65,7 +68,15 @@ packages/<module>/
   runtime packages bring migrations.
 - A table that is not a projection's (for example Party's personal data keys) is never created lazily in a command's
   transaction: PostgreSQL rolls the `CREATE TABLE` back with a rolled-back transaction. Its static `schemaSql()` runs in
-  the module's migration; the integration tests run it before bootstrapping (`PartyDatabase::migrate()`).
+  the module's migration; the integration tests run it before bootstrapping (`PartyDatabase::migrate()`). The same holds
+  for a projection's table that a command reads before the projection has run (Product's relationship policies read
+  the graph): the migration creates it too (`ProductDatabase::migrate()`).
+- Work a module does after a change, outside the change's transaction (Product's clean-up of the relationships of a
+  withdrawn definition), runs on an internal asynchronous DBAL channel of the module (`product.housekeeping`). The
+  library only describes its channels (`ProductConfig::extensionObjects()`, the DBAL channel, and `inMemory()`); which
+  one is used is configuration: the runtime package loads the DBAL channel and runs its consumer, the model tests use
+  the in-memory queue, and the integration tests the DBAL channel, so that the messages are serialised as in a
+  deployment.
 - In-memory model tests resolve the module's classes without the read side (`PartyServices::modelClasses()`), since
   projections and query handlers need PostgreSQL; the read side is tested on PostgreSQL in the `integration` group.
 

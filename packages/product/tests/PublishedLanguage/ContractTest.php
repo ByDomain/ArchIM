@@ -11,9 +11,15 @@ use ByDomain\ArchIM\Product\Fixtures\CatalogStandIn;
 use ByDomain\ArchIM\Product\Fixtures\Definitions;
 use ByDomain\ArchIM\Product\Infrastructure\Converter\DefinitionShape;
 use ByDomain\ArchIM\Product\ProductTestSupport;
+use ByDomain\ArchIM\Product\PublishedLanguage\Command\AddProductRelationship;
 use ByDomain\ArchIM\Product\PublishedLanguage\Command\DefineDraft;
+use ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
 use ByDomain\ArchIM\Product\PublishedLanguage\Command\PublishVersion;
 use ByDomain\ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
+use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
+use ByDomain\ArchIM\Quantity\Quantity;
+use ByDomain\ArchIM\Quantity\Unit;
+use ByDomain\ArchIM\Validity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -87,6 +93,17 @@ final class ContractTest extends TestCase
         }
         $definitions->defineDraft(new DefineDraft(Definitions::pen($pen->id(), 'Pen P-100 Pro'), new \DateTimeImmutable('2026-11-04T09:00:00+00:00')));
         $definitions->publishVersion(new PublishVersion($pen->id(), new \DateTimeImmutable('2027-03-01T00:00:00+00:00'), new \DateTimeImmutable('2026-11-04T09:00:00+00:00')));
+        $refill = Definitions::pen(name: 'Refill R-7');
+        $other = Definitions::pen(name: 'Pen P-200');
+        foreach ([$refill, $other] as $definition) {
+            $definitions->defineDraft(new DefineDraft($definition, new \DateTimeImmutable('2026-11-02T09:00:00+00:00')));
+            $definitions->publishVersion(new PublishVersion($definition->id(), new \DateTimeImmutable('2026-12-01T00:00:00+00:00'), new \DateTimeImmutable('2026-11-03T09:00:00+00:00')));
+        }
+        $relationships = ProductTestSupport::relationships($ecotone);
+        $composition = ProductRelationshipId::random();
+        $relationships->add(new AddProductRelationship($composition, $pen->id(), ProductRelationshipType::CONSISTS_OF, $refill->id(), new \DateTimeImmutable('2026-11-05T09:00:00+00:00'), Quantity::of(2, Unit::pieces()), Validity::from(new \DateTimeImmutable('2026-12-01T00:00:00+00:00'))));
+        $relationships->add(new AddProductRelationship(ProductRelationshipId::random(), $other->id(), ProductRelationshipType::COMPATIBLE_WITH, $refill->id(), new \DateTimeImmutable('2026-11-05T09:00:00+00:00')));
+        $relationships->invalidate(new InvalidateProductRelationship($composition, new \DateTimeImmutable('2027-06-30T23:59:59+00:00'), new \DateTimeImmutable('2026-11-06T09:00:00+00:00')));
         $definitions->withdraw(new WithdrawDefinition($bundle->id(), new \DateTimeImmutable('2027-01-01T00:00:00+00:00'), new \DateTimeImmutable('2026-11-05T09:00:00+00:00')));
         $catalog = new CatalogStandIn();
 
@@ -101,6 +118,10 @@ final class ContractTest extends TestCase
         self::assertSame(['colour', 'length', 'tip', 'code', 'launch', 'engraving'], $catalog->versions[(string) $pen->id()][0]['features']);
         self::assertSame('Laptop bundle', $catalog->nameAt((string) $bundle->id(), new \DateTimeImmutable('2026-12-31T00:00:00+00:00')));
         self::assertNull($catalog->nameAt((string) $bundle->id(), new \DateTimeImmutable('2027-01-01T00:00:00+00:00')));
+        self::assertSame([(string) $refill->id()], $catalog->related((string) $pen->id(), 'CONSISTS_OF'));
+        self::assertSame('2', $catalog->relationships[(string) $composition]['quantity']);
+        self::assertNotNull($catalog->relationships[(string) $composition]['validTo'], 'invalidated');
+        self::assertSame([(string) $other->id()], $catalog->related((string) $refill->id(), 'COMPATIBLE_WITH'), 'symmetric: seen from the other side');
     }
 
     #[Test]
@@ -113,7 +134,7 @@ final class ContractTest extends TestCase
             $catalog->receive(basename($schemaFile, '.json'), $example);
         }
 
-        self::assertNotSame([], [...$catalog->versions, ...$catalog->withdrawnFrom]);
+        self::assertNotSame([], [...$catalog->versions, ...$catalog->withdrawnFrom, ...$catalog->relationships]);
     }
 
     #[Test]
@@ -132,6 +153,12 @@ final class ContractTest extends TestCase
         $badRule = JsonSchemaContract::examples(self::PUBLIC_EVENTS . 'public.product.package_type_version_published.json')[0];
         $badRule['definition']['selectionRules'][0] = ['type' => 'isSubsetOf', 'set' => 'bags', 'min' => -1, 'max' => null];
         JsonSchemaContract::assertRejects(self::PUBLIC_EVENTS . 'public.product.package_type_version_published.json', $badRule);
+        $relationship = self::PUBLIC_EVENTS . 'public.product.product_relationship_added.json';
+        [$composition, $compatibility] = JsonSchemaContract::examples($relationship);
+        JsonSchemaContract::assertRejects($relationship, ['quantity' => null] + $composition);
+        JsonSchemaContract::assertRejects($relationship, ['quantity' => $composition['quantity']] + $compatibility);
+        JsonSchemaContract::assertRejects($relationship, ['symmetric' => false] + $compatibility);
+        JsonSchemaContract::assertRejects($relationship, ['type' => 'PART_OF'] + $composition);
         self::assertFileExists(self::PUBLIC_EVENTS . self::DEFINITIONS);
     }
 

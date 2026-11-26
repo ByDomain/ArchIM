@@ -15,12 +15,17 @@ use ByDomain\ArchIM\Product\ProductKind;
 use ByDomain\ArchIM\Product\ProductMetadata;
 use ByDomain\ArchIM\Product\ProductName;
 use ByDomain\ArchIM\Product\ProductTrackingStrategy;
+use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
 use ByDomain\ArchIM\Product\TextualProductIdentifier;
+use ByDomain\ArchIM\Quantity\Quantity;
+use ByDomain\ArchIM\Quantity\Unit;
+use ByDomain\ArchIM\Validity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-final class DefinitionEventConvertersTest extends TestCase
+final class ProductEventConvertersTest extends TestCase
 {
     private const string AT = '2026-11-26T09:00:00.123456+00:00';
 
@@ -56,6 +61,15 @@ final class DefinitionEventConvertersTest extends TestCase
         self::assertEquals($bundle, $this->converter('to', Event\DraftDefined::class)($stored)->definition);
     }
 
+    #[Test]
+    public function the_command_ending_a_relationship_survives_the_housekeeping_channel(): void
+    {
+        $command = new \ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship(ProductRelationshipId::random(), new \DateTimeImmutable('2027-02-28T23:59:59.999999+00:00'), new \DateTimeImmutable(self::AT));
+        $converters = new ProductRelationshipEventConverters();
+
+        self::assertEquals($command, $converters->toInvalidateProductRelationship(json_decode(json_encode($converters->fromInvalidateProductRelationship($command), \JSON_THROW_ON_ERROR), true, flags: \JSON_THROW_ON_ERROR)));
+    }
+
     /** @return iterable<string, array{object}> */
     public static function event_provider(): iterable
     {
@@ -68,6 +82,9 @@ final class DefinitionEventConvertersTest extends TestCase
         yield 'draft discarded' => [new Event\DraftDiscarded($pen->id(), $at)];
         yield 'version published' => [new Event\VersionPublished($pen->id(), 3, $pen, $at->modify('+1 month'), $at)];
         yield 'definition withdrawn' => [new Event\DefinitionWithdrawn($bundle->id(), ProductKind::PACKAGE_TYPE, $at->modify('+1 year'), $at)];
+        yield 'composition with a bounded validity' => [new Event\ProductRelationshipAdded(ProductRelationshipId::random(), $pen->id(), $bundle->id(), ProductRelationshipType::CONSISTS_OF, Quantity::of('2.5', Unit::meters()), Validity::between($at, $at->modify('+1 year')), $at)];
+        yield 'compatibility always valid' => [new Event\ProductRelationshipAdded(ProductRelationshipId::random(), $pen->id(), $bundle->id(), ProductRelationshipType::COMPATIBLE_WITH, null, Validity::always(), $at)];
+        yield 'relationship invalidated' => [new Event\ProductRelationshipInvalidated(ProductRelationshipId::random(), $pen->id(), $bundle->id(), ProductRelationshipType::REPLACED_BY, $at->modify('+1 month'), $at)];
     }
 
     /** @return array<string, mixed> as stored: through JSON */
@@ -78,11 +95,12 @@ final class DefinitionEventConvertersTest extends TestCase
 
     private function converter(string $direction, string $eventClass): \Closure
     {
-        $converters = new DefinitionEventConverters();
-        foreach (new \ReflectionObject($converters)->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
-            $type = $direction === 'from' ? $method->getParameters()[0]->getType() : $method->getReturnType();
-            if ($type instanceof \ReflectionNamedType && $type->getName() === $eventClass) {
-                return $method->getClosure($converters);
+        foreach ([new DefinitionEventConverters(), new ProductRelationshipEventConverters()] as $converters) {
+            foreach (new \ReflectionObject($converters)->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+                $type = $direction === 'from' ? $method->getParameters()[0]->getType() : $method->getReturnType();
+                if ($type instanceof \ReflectionNamedType && $type->getName() === $eventClass) {
+                    return $method->getClosure($converters);
+                }
             }
         }
 

@@ -4,15 +4,25 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Product\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Product\Infrastructure\Converter\DefinitionEventConverters;
 use ByDomain\ArchIM\Product\Infrastructure\Converter\DefinitionShape;
+use ByDomain\ArchIM\Product\Infrastructure\Converter\StoredValues;
 use ByDomain\ArchIM\Product\ProductIdentifier;
 use ByDomain\ArchIM\Product\ProductKind;
+use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ByDomain\ArchIM\Product\ReadModel\ComponentRecord;
 use ByDomain\ArchIM\Product\ReadModel\DefinitionSummary;
+use ByDomain\ArchIM\Product\ReadModel\FindComponents;
 use ByDomain\ArchIM\Product\ReadModel\FindDefinitionsValidAt;
+use ByDomain\ArchIM\Product\ReadModel\FindRelatedProducts;
 use ByDomain\ArchIM\Product\ReadModel\FindVersionValidAt;
+use ByDomain\ArchIM\Product\ReadModel\FindWhereUsed;
 use ByDomain\ArchIM\Product\ReadModel\ProductQueriesGateway;
+use ByDomain\ArchIM\Product\ReadModel\ProductRelationshipRecord;
 use ByDomain\ArchIM\Product\ReadModel\PublishedVersionRecord;
+use ByDomain\ArchIM\Product\ReadModel\WhereUsedRecord;
+use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
+use ByDomain\ArchIM\Quantity\Quantity;
+use ByDomain\ArchIM\Quantity\Unit;
 use Doctrine\DBAL\Connection;
 use Ecotone\Messaging\Attribute\Parameter\Payload;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
@@ -21,12 +31,19 @@ use Ecotone\Modelling\Attribute\QueryHandler;
 use Interop\Queue\ConnectionFactory;
 
 /**
- * Answers `ProductQueriesGateway` from the table of `DefinitionVersionsProjection`. A query without a moment asks about
+ * Answers `ProductQueriesGateway` from the tables of `DefinitionVersionsProjection` and `ProductRelationshipsProjection`. A query without a moment asks about
  * now, as told by Ecotone's clock.
  */
 final readonly class DbalProductQueries
 {
     private const string TABLE = DefinitionVersionsProjection::TABLE;
+    private const string EDGES = ProductRelationshipsProjection::TABLE;
+
+    /** Levels followed by an exploded composition or a transitive where-used; far beyond any real structure. */
+    private const int MAX_DEPTH = 100;
+
+    /** The relationship `e` is valid at `:at` (both ends inclusive, null is open). */
+    private const string EDGE_VALID_AT = '(e.valid_from IS NULL OR e.valid_from <= :at) AND (e.valid_to IS NULL OR e.valid_to >= :at)';
 
     /** A version valid at `:at`: from `valid_from` (inclusive) until `valid_to` (exclusive). */
     private const string VALID_AT = 'valid_from <= :at AND (valid_to IS NULL OR valid_to > :at)';
@@ -38,7 +55,7 @@ final readonly class DbalProductQueries
     {
         $row = $this->connection()->fetchAssociative(
             'SELECT * FROM ' . self::TABLE . ' WHERE product_id = :productId AND ' . self::VALID_AT,
-            ['productId' => (string) $query->productId, 'at' => DefinitionEventConverters::date($query->at ?? $clock->now())],
+            ['productId' => (string) $query->productId, 'at' => StoredValues::date($query->at ?? $clock->now())],
         );
 
         return $row === false ? null : self::version($row);
@@ -59,7 +76,7 @@ final readonly class DbalProductQueries
     public function definitionsValidAt(#[Payload] FindDefinitionsValidAt $query, #[Reference] EcotoneClockInterface $clock): array
     {
         $conditions = [self::VALID_AT];
-        $parameters = ['at' => DefinitionEventConverters::date($query->at ?? $clock->now())];
+        $parameters = ['at' => StoredValues::date($query->at ?? $clock->now())];
         if ($query->kind !== null) {
             $conditions[] = 'kind = :kind';
             $parameters['kind'] = $query->kind->value;
@@ -86,6 +103,90 @@ final readonly class DbalProductQueries
             ),
             $rows,
         );
+    }
+
+    /** @return list<ComponentRecord> */
+    #[QueryHandler(ProductQueriesGateway::COMPONENTS)]
+    public function components(#[Payload] FindComponents $query, #[Reference] EcotoneClockInterface $clock): array
+    {
+        $rows = $this->connection()->fetchAllAssociative(
+            'WITH RECURSIVE bom AS (
+                SELECT e.to_id, e.to_id_type, e.from_id, e.from_id_type, 1 AS level, e.quantity_amount, e.quantity_unit_symbol,
+                       e.quantity_unit_name, e.quantity_amount AS total, ARRAY[e.from_id, e.to_id] AS path
+                  FROM ' . self::EDGES . ' e
+                 WHERE e.from_id = :product AND e.type = :type AND ' . self::EDGE_VALID_AT . '
+                UNION ALL
+                SELECT e.to_id, e.to_id_type, e.from_id, e.from_id_type, b.level + 1, e.quantity_amount, e.quantity_unit_symbol,
+                       e.quantity_unit_name, b.total * e.quantity_amount, b.path || e.to_id
+                  FROM ' . self::EDGES . ' e JOIN bom b ON e.from_id = b.to_id
+                 WHERE e.type = :type AND ' . self::EDGE_VALID_AT . ' AND b.level < :maxLevel AND NOT e.to_id = ANY(b.path)
+            )
+            SELECT * FROM bom ORDER BY path',
+            ['product' => (string) $query->productId, 'type' => ProductRelationshipType::CONSISTS_OF->value, 'at' => StoredValues::date($query->at ?? $clock->now()), 'maxLevel' => $query->exploded ? self::MAX_DEPTH : 1],
+        );
+
+        return array_map(static fn(array $row): ComponentRecord => new ComponentRecord(
+            DefinitionShape::toIdentifier(['type' => $row['to_id_type'], 'value' => $row['to_id']]),
+            DefinitionShape::toIdentifier(['type' => $row['from_id_type'], 'value' => $row['from_id']]),
+            (int) $row['level'],
+            self::quantity($row['quantity_amount'], $row),
+            self::quantity($row['total'], $row),
+        ), $rows);
+    }
+
+    /** @return list<WhereUsedRecord> */
+    #[QueryHandler(ProductQueriesGateway::WHERE_USED)]
+    public function whereUsed(#[Payload] FindWhereUsed $query, #[Reference] EcotoneClockInterface $clock): array
+    {
+        $rows = $this->connection()->fetchAllAssociative(
+            'WITH RECURSIVE used AS (
+                SELECT e.from_id, e.from_id_type, e.to_id, e.to_id_type, 1 AS level, e.quantity_amount, e.quantity_unit_symbol,
+                       e.quantity_unit_name, ARRAY[e.to_id, e.from_id] AS path
+                  FROM ' . self::EDGES . ' e
+                 WHERE e.to_id = :product AND e.type = :type AND ' . self::EDGE_VALID_AT . '
+                UNION ALL
+                SELECT e.from_id, e.from_id_type, e.to_id, e.to_id_type, u.level + 1, e.quantity_amount, e.quantity_unit_symbol,
+                       e.quantity_unit_name, u.path || e.from_id
+                  FROM ' . self::EDGES . ' e JOIN used u ON e.to_id = u.from_id
+                 WHERE e.type = :type AND ' . self::EDGE_VALID_AT . ' AND u.level < :maxLevel AND NOT e.from_id = ANY(u.path)
+            )
+            SELECT * FROM used ORDER BY level, from_id',
+            ['product' => (string) $query->productId, 'type' => ProductRelationshipType::CONSISTS_OF->value, 'at' => StoredValues::date($query->at ?? $clock->now()), 'maxLevel' => $query->transitive ? self::MAX_DEPTH : 1],
+        );
+
+        return array_map(static fn(array $row): WhereUsedRecord => new WhereUsedRecord(
+            DefinitionShape::toIdentifier(['type' => $row['from_id_type'], 'value' => $row['from_id']]),
+            DefinitionShape::toIdentifier(['type' => $row['to_id_type'], 'value' => $row['to_id']]),
+            (int) $row['level'],
+            self::quantity($row['quantity_amount'], $row),
+        ), $rows);
+    }
+
+    /** @return list<ProductRelationshipRecord> */
+    #[QueryHandler(ProductQueriesGateway::RELATED_PRODUCTS)]
+    public function relatedProducts(#[Payload] FindRelatedProducts $query, #[Reference] EcotoneClockInterface $clock): array
+    {
+        $type = $query->type === null ? '' : ' AND e.type = :type';
+        $rows = $this->connection()->fetchAllAssociative(
+            'SELECT * FROM ' . self::EDGES . ' e WHERE e.from_id = :product' . $type . ' AND ' . self::EDGE_VALID_AT . ' ORDER BY e.type, e.to_id',
+            ['product' => (string) $query->productId, 'at' => StoredValues::date($query->at ?? $clock->now()), ...($query->type === null ? [] : ['type' => $query->type->value])],
+        );
+
+        return array_map(static fn(array $row): ProductRelationshipRecord => new ProductRelationshipRecord(
+            ProductRelationshipId::ofString($row['relationship_id']),
+            DefinitionShape::toIdentifier(['type' => $row['from_id_type'], 'value' => $row['from_id']]),
+            ProductRelationshipType::from($row['type']),
+            DefinitionShape::toIdentifier(['type' => $row['to_id_type'], 'value' => $row['to_id']]),
+            $row['quantity_amount'] === null ? null : self::quantity($row['quantity_amount'], $row),
+            ReadModelConnection::toDate($row['valid_from']),
+            ReadModelConnection::toDate($row['valid_to']),
+        ), $rows);
+    }
+
+    /** @param array<string, mixed> $row */
+    private static function quantity(string $amount, array $row): Quantity
+    {
+        return Quantity::of($amount, Unit::of($row['quantity_unit_symbol'], $row['quantity_unit_name']));
     }
 
     /** @param array<string, mixed> $row */

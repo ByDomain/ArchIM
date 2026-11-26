@@ -14,38 +14,36 @@ use Ecotone\Messaging\Attribute\Converter;
 /**
  * Hand-written converters of the events of the `product_definition` stream for the event store. Definitions are stored
  * in their published shape (`DefinitionShape`), so the stored shape changes only together with the published language;
- * changing it needs an upcaster for the events already stored. Dates are ISO 8601 with microseconds.
+ * changing it needs an upcaster for the events already stored. Values are stored as described by `StoredValues`.
  */
 final class DefinitionEventConverters
 {
-    public const string DATE_FORMAT = 'Y-m-d\TH:i:s.uP';
-
     #[Converter]
     public function fromDraftDefined(DraftDefined $event): array
     {
         return [
             'productId' => DefinitionShape::identifier($event->productId),
             'definition' => DefinitionShape::of($event->definition),
-            'definedAt' => self::date($event->definedAt),
+            'definedAt' => StoredValues::date($event->definedAt),
         ];
     }
 
     #[Converter]
     public function toDraftDefined(array $event): DraftDefined
     {
-        return new DraftDefined(DefinitionShape::toIdentifier($event['productId']), DefinitionShape::toDefinition($event['definition']), self::toDate($event['definedAt']));
+        return new DraftDefined(DefinitionShape::toIdentifier($event['productId']), DefinitionShape::toDefinition($event['definition']), StoredValues::toDate($event['definedAt']));
     }
 
     #[Converter]
     public function fromDraftDiscarded(DraftDiscarded $event): array
     {
-        return ['productId' => DefinitionShape::identifier($event->productId), 'discardedAt' => self::date($event->discardedAt)];
+        return ['productId' => DefinitionShape::identifier($event->productId), 'discardedAt' => StoredValues::date($event->discardedAt)];
     }
 
     #[Converter]
     public function toDraftDiscarded(array $event): DraftDiscarded
     {
-        return new DraftDiscarded(DefinitionShape::toIdentifier($event['productId']), self::toDate($event['discardedAt']));
+        return new DraftDiscarded(DefinitionShape::toIdentifier($event['productId']), StoredValues::toDate($event['discardedAt']));
     }
 
     #[Converter]
@@ -55,8 +53,8 @@ final class DefinitionEventConverters
             'productId' => DefinitionShape::identifier($event->productId),
             'versionNumber' => $event->versionNumber,
             'definition' => DefinitionShape::of($event->definition),
-            'validFrom' => self::date($event->validFrom),
-            'publishedAt' => self::date($event->publishedAt),
+            'validFrom' => StoredValues::date($event->validFrom),
+            'publishedAt' => StoredValues::date($event->publishedAt),
         ];
     }
 
@@ -67,8 +65,8 @@ final class DefinitionEventConverters
             DefinitionShape::toIdentifier($event['productId']),
             $event['versionNumber'],
             DefinitionShape::toDefinition($event['definition']),
-            self::toDate($event['validFrom']),
-            self::toDate($event['publishedAt']),
+            StoredValues::toDate($event['validFrom']),
+            StoredValues::toDate($event['publishedAt']),
         );
     }
 
@@ -78,8 +76,8 @@ final class DefinitionEventConverters
         return [
             'productId' => DefinitionShape::identifier($event->productId),
             'kind' => $event->kind->value,
-            'withdrawnFrom' => self::date($event->withdrawnFrom),
-            'withdrawnAt' => self::date($event->withdrawnAt),
+            'withdrawnFrom' => StoredValues::date($event->withdrawnFrom),
+            'withdrawnAt' => StoredValues::date($event->withdrawnAt),
         ];
     }
 
@@ -89,18 +87,8 @@ final class DefinitionEventConverters
         return new DefinitionWithdrawn(
             DefinitionShape::toIdentifier($event['productId']),
             ProductKind::from($event['kind']),
-            self::toDate($event['withdrawnFrom']),
-            self::toDate($event['withdrawnAt']),
+            StoredValues::toDate($event['withdrawnFrom']),
+            StoredValues::toDate($event['withdrawnAt']),
         );
-    }
-
-    public static function date(\DateTimeImmutable $date): string
-    {
-        return $date->format(self::DATE_FORMAT);
-    }
-
-    public static function toDate(string $date): \DateTimeImmutable
-    {
-        return \DateTimeImmutable::createFromFormat(self::DATE_FORMAT, $date) ?: throw new \InvalidArgumentException('Not a stored date: ' . $date);
     }
 }

@@ -673,6 +673,60 @@
           }
         }
       ]
+    },
+    "openDateTime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "A bound of a validity, inclusive; null is open (always from, forever to)."
+    },
+    "relationshipType": {
+      "enum": [
+        "UPGRADABLE_TO",
+        "SUBSTITUTED_BY",
+        "REPLACED_BY",
+        "COMPLEMENTED_BY",
+        "COMPATIBLE_WITH",
+        "INCOMPATIBLE_WITH",
+        "CONSISTS_OF",
+        "SPARE_PART_FOR",
+        "ACCESSORY_FOR"
+      ],
+      "description": "Product's closed vocabulary, read as \"from TYPE to\"."
+    },
+    "quantity": {
+      "type": "object",
+      "required": [
+        "amount",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$"
+        },
+        "unit": {
+          "type": "object",
+          "required": [
+            "symbol",
+            "name"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
     }
   }
 }

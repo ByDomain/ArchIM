@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/product/public.product.product_relationship_invalidated.json",
+  "title": "public.product.product_relationship_invalidated",
+  "description": "The relationship id holds no more after validTo (inclusive), for example because a product was withdrawn.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "from",
+    "type",
+    "to",
+    "validTo"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "from": {
+      "$ref": "product.definitions.json#/$defs/productIdentifier"
+    },
+    "type": {
+      "$ref": "product.definitions.json#/$defs/relationshipType"
+    },
+    "to": {
+      "$ref": "product.definitions.json#/$defs/productIdentifier"
+    },
+    "validTo": {
+      "$ref": "product.definitions.json#/$defs/dateTime"
+    }
+  },
+  "examples": [
+    {
+      "id": "5c2f7a1e-9b3d-4c8a-b6e5-1d2f3a4b5c6d",
+      "version": 2,
+      "from": {
+        "type": "TEXT",
+        "value": "pen-p100"
+      },
+      "type": "CONSISTS_OF",
+      "to": {
+        "type": "TEXT",
+        "value": "refill-r7"
+      },
+      "validTo": "2027-08-31T23:59:59.999999+00:00"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ namespace ByDomain\ArchIM\Product\Fixtures;
 /**
  * A consumer of Product's public events in another deployment (as Catalog would be): it reads only the payload as it
  * arrives, decoded JSON, and keeps which version of a definition is valid when, with the name and the features it
- * needs to offer it. It reads only the fields it needs, so the contract it depends on is what the schemas require.
+ * needs to offer it, and how products relate. It reads only the fields it needs, so the contract it depends on is what the schemas require.
  */
 final class CatalogStandIn
 {
@@ -16,6 +16,9 @@ final class CatalogStandIn
 
     /** @var array<string, string> */
     public array $withdrawnFrom = [];
+
+    /** @var array<string, array{from: string, type: string, to: string, symmetric: bool, quantity: ?string, validTo: ?string}> */
+    public array $relationships = [];
 
     /** @param array<string, mixed> $payload */
     public function receive(string $publicName, array $payload): void
@@ -29,7 +32,38 @@ final class CatalogStandIn
                 'features' => array_column($payload['definition']['features'] ?? [], 'name'),
             ],
             'public.product.product_type_withdrawn', 'public.product.package_type_withdrawn' => $this->withdrawnFrom[$payload['id']] = $payload['withdrawnFrom'],
+            'public.product.product_relationship_added' => $this->relationships[$payload['id']] = [
+                'from' => $payload['from']['value'],
+                'type' => $payload['type'],
+                'to' => $payload['to']['value'],
+                'symmetric' => $payload['symmetric'],
+                'quantity' => $payload['quantity']['amount'] ?? null,
+                'validTo' => $payload['validTo'],
+            ],
+            'public.product.product_relationship_invalidated' => $this->relationships[$payload['id']]['validTo'] = $payload['validTo'],
         };
+    }
+
+    /**
+     * Products related to `productId` by `type` (from either side for a symmetric one), ignoring validity.
+     *
+     * @return list<string>
+     */
+    public function related(string $productId, string $type): array
+    {
+        $related = [];
+        foreach ($this->relationships as $relationship) {
+            if ($relationship['type'] !== $type) {
+                continue;
+            }
+            if ($relationship['from'] === $productId) {
+                $related[] = $relationship['to'];
+            } elseif ($relationship['symmetric'] && $relationship['to'] === $productId) {
+                $related[] = $relationship['from'];
+            }
+        }
+
+        return $related;
     }
 
     /** The name of the version valid at `at`, or null. */

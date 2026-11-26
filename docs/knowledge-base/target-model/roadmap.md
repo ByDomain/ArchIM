@@ -136,21 +136,25 @@ every message Ordering sends or accepts are tested, and the architecture tests g
   history, definitions by kind and name); four public events with JSON schemas and contract tests on both sides (a
   stand-in Catalog), checked on the outbox; `PublishedLanguageBoundaryTest` and `ArchitectureTest`.
   `JsonFileProductTypeRepository` is removed.
-- **2b — product relationships**: commercial and structural types, defining policies, the graph read model.
+- **2b — product relationships (done locally, 2026-11-26)**: event-sourced `ProductRelationship` with the closed
+  vocabulary, quantities on compositions, default and customer defining policies against the graph read model (no
+  self-links, defined products, no duplicates, no cycles); components exploded with multiplied quantities, where-used,
+  related products; relationships of a withdrawn definition ended asynchronously; two public events with schemas and
+  contract tests.
 - **2c — product–party links**: links to parties, checked against Product's own projection of Party's public events.
 
 Scope ([card](./contexts/product.md)):
 
 - ✅ 2a: persistent definitions replacing `JsonFileProductTypeRepository`; versioned definitions with a draft →
   publish workflow.
-- 2b: product relationships as separate entities with a closed vocabulary — commercial (`REPLACED_BY`,
+- ✅ 2b: product relationships as separate entities with a closed vocabulary — commercial (`REPLACED_BY`,
   `COMPLEMENTED_BY`, `COMPATIBLE_WITH`, …) and structural (`CONSISTS_OF` with quantities, `SPARE_PART_FOR`,
   `ACCESSORY_FOR`) — created through defining policies (no self-links, no cycles), with a graph read model for
   components, where-used and related products.
 - 2c: product–party links (manufacturer, brand owner, importer) after Party publishes public events
   ([ADR 0005](../../adr/0005-product-references-parties.md)).
-- ✅ 2a: public events carrying the published definition, with JSON schemas and contract tests; 2b and 2c add the
-  public events of relationships and links.
+- ✅ 2a: public events carrying the published definition, with JSON schemas and contract tests; 2b added those of
+  relationships, 2c adds those of links.
 
 **Exit criteria**: a definition can be drafted, published and queried as valid at a date through Product's
 gateways; a multi-level composition can be exploded and a component's where-used listed; the manufacturers of an

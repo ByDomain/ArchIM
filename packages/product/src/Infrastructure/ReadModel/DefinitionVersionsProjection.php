@@ -6,8 +6,8 @@ namespace ByDomain\ArchIM\Product\Infrastructure\ReadModel;
 
 use ByDomain\ArchIM\Product\Event\DefinitionWithdrawn;
 use ByDomain\ArchIM\Product\Event\VersionPublished;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\DefinitionEventConverters;
 use ByDomain\ArchIM\Product\Infrastructure\Converter\DefinitionShape;
+use ByDomain\ArchIM\Product\Infrastructure\Converter\StoredValues;
 use ByDomain\ArchIM\Product\ProductDefinition;
 use ByDomain\ArchIM\Product\ProductKind;
 use Doctrine\DBAL\Connection;
@@ -63,9 +63,9 @@ final readonly class DefinitionVersionsProjection
             'version_number' => $event->versionNumber,
             'kind' => ProductKind::of($event->definition)->value,
             'name' => (string) $event->definition->name(),
-            'valid_from' => DefinitionEventConverters::date($event->validFrom),
+            'valid_from' => StoredValues::date($event->validFrom),
             'valid_to' => null,
-            'published_at' => DefinitionEventConverters::date($event->publishedAt),
+            'published_at' => StoredValues::date($event->publishedAt),
             'definition' => json_encode(DefinitionShape::of($event->definition), \JSON_THROW_ON_ERROR),
         ]);
     }
@@ -104,7 +104,7 @@ final readonly class DefinitionVersionsProjection
     {
         $this->connection()->executeStatement(
             'UPDATE ' . self::TABLE . ' SET valid_to = ? WHERE product_id = ? AND valid_to IS NULL',
-            [DefinitionEventConverters::date($at), $productId],
+            [StoredValues::date($at), $productId],
         );
     }
 

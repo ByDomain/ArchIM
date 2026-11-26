@@ -82,19 +82,37 @@ ProductType "Refill R-7" ── SPARE_PART_FOR ──▶ "Pen P-100"
     `COMPATIBLE_WITH`, `INCOMPATIBLE_WITH`;
   - structural (ArchIM): `CONSISTS_OF` (assembly → component, with quantity and unit; multi-level through
     sub-assemblies), `SPARE_PART_FOR`, `ACCESSORY_FOR`.
-- Relationships are directed; a symmetric one (`COMPATIBLE_WITH`) is stored explicitly in both directions, created
-  together by a policy, so that symmetry is visible in the data.
-- Every relationship is created by a factory that asks composable `ProductRelationshipDefiningPolicy`
-  implementations: no relationship of a product with itself; no cycle in `CONSISTS_OF`, `UPGRADABLE_TO` or
-  `REPLACED_BY`; a substitute within the same category; limits of complements per product. Rules differ per customer
-  and are configured, not hard-coded.
-- Relationships reference definitions, not versions, and carry their own validity; a relationship to a withdrawn
-  definition is cleaned up asynchronously. A short window of stale relationships is acceptable because they are
-  information and recommendations, not transactional rules. Two concurrent additions can still close a cycle; the risk
-  is accepted and detected by a periodic check, unless a customer needs structures for manufacturing, in which case
-  the assembly root becomes the consistency unit.
-- Queries: components of an assembly (one level or exploded with multiplied quantities), where-used of a component,
-  related products by type. They run on a read model of the relationship graph.
+- `ProductRelationship` is an event-sourced aggregate (stream `product_relationship`), `ProductRelationshipType` the
+  vocabulary. `CONSISTS_OF` carries the quantity of the component in one assembly (a positive `Quantity`); no other
+  type has a quantity.
+- Relationships are directed; a symmetric one (`COMPATIBLE_WITH`, `INCOMPATIBLE_WITH`) is one relationship that the
+  read model stores in both directions (a `reverse` row), so that the symmetry is visible in the data and a product
+  sees it from its side; its public event says `symmetric: true`.
+- A relationship is created only when the configured `ProductRelationshipDefiningPolicy` allows it, against a
+  `ProductGraph` (in a deployment `DbalProductGraph`, over the read models in the command's transaction).
+  `ProductRelationshipPolicies::defaults()` composes the rules every customer needs: no relationship of a product with
+  itself (`NoSelfRelationship`); both products published for some time within the relationship's validity
+  (`BothProductsDefined`: a definition's published period runs from its first version's `validFrom` until the
+  withdrawal, exclusive, so a draft is not enough, a relationship wholly before the first version or after the
+  withdrawal is rejected, and a definition withdrawn from a future date still takes relationships starting before); no relationship
+  defined twice for overlapping periods, from either side when symmetric (`NoDuplicate`); no cycle in `CONSISTS_OF`,
+  `UPGRADABLE_TO` or `REPLACED_BY` among relationships overlapping in time (`NoCycle`). Customer rules are added next
+  to them, for example `LimitOfRelationships` (complements per product); a substitute within the same category is
+  such a rule, not written yet. The deployment configures the service.
+- Relationships reference definitions, not versions, and carry their own validity (both ends inclusive, like
+  `Validity`). An invalidation only shortens it. When a definition is withdrawn, `RelationshipsOfWithdrawnDefinitions`
+  ends its relationships just before `withdrawnFrom`, asynchronously on Product's internal `product.housekeeping` DBAL
+  channel: the withdrawal enqueues the event in its transaction, its handler enqueues one
+  `InvalidateProductRelationship` per relationship, and each is handled in a transaction of its own (a failure ends
+  the others and is retried). A short window of stale relationships is acceptable because they are
+  information and recommendations, not transactional rules. A relationship that starts on or after the withdrawal
+  cannot be shortened and stays. Two concurrent additions can still close a cycle; the risk is accepted (a periodic
+  check is not written yet), unless a customer needs structures for manufacturing, in which case the assembly root
+  becomes the consistency unit.
+- Queries (`ProductQueriesGateway`, on the read model `ProductRelationshipsProjection`, valid at a moment): components
+  of an assembly, one level or exploded depth first with the quantities along the path multiplied (`totalQuantity`, in
+  the component's unit), where-used of a component, directly or up to the top assemblies, and related products by
+  type. The tables the policies read are created by the module's migration, before the first relationship.
 
 ### Product–party links
 
@@ -121,13 +139,14 @@ events, through a `ProductPartyLinkDefiningPolicy`; a party removed later flags 
 
 - Gateways: `ProductDefinitionGateway` (`defineDraft`, `discardDraft`, `publishVersion`, `withdraw`, `draftOf`);
   `ReadModel\ProductQueriesGateway` (`versionValidAt`, `versions`, `definitionsValidAt` by kind and part of the name),
-  answered from the synchronous `DefinitionVersionsProjection`; `FeatureValuesValidator`. Target: add and invalidate
-  product relationships and product–party links; components, where-used and related products.
+  answered from the synchronous `DefinitionVersionsProjection`; `ProductRelationshipGateway` (`add`, `invalidate`) and
+  the graph queries of `ProductQueriesGateway` (`components`, `whereUsed`, `relatedProducts`); `FeatureValuesValidator`.
+  Target: add and invalidate product–party links.
 - Public events: `public.product.product_type_version_published`, `public.product.package_type_version_published`,
   `public.product.product_type_withdrawn`, `public.product.package_type_withdrawn`, with JSON schemas and examples in
   `PublishedLanguage/PublicEvent/schema/` (shared definitions in `product.definitions.json`). Published versions carry
-  the full definition (event-carried state), so consumers do not need to call back; drafts are not published. Target:
-  `public.product.product_relationship_added`, `public.product.product_relationship_invalidated`,
+  the full definition (event-carried state), so consumers do not need to call back; drafts are not published.
+  `public.product.product_relationship_added` and `public.product.product_relationship_invalidated`. Target:
   `public.product.product_party_link_added`, `public.product.product_party_link_invalidated`.
 - HTTP API (target): `/product/v1/product-types`, `/product/v1/product-types/{id}/versions`,
   `/product/v1/package-types`, `/product/v1/product-types/{id}/feature-values/validate`,
@@ -154,7 +173,7 @@ events, through a `ProductPartyLinkDefiningPolicy`; a party removed later flags 
 | Versioning and publication workflow | ✅ phase 2a: draft → publish → withdraw, versions valid by date, read model; review not modelled |
 | Public events of published definitions with JSON schemas and contract tests | ✅ phase 2a, consumer side with a stand-in Catalog |
 | Architecture tests (published language, other packages use only it) | ✅ `PublishedLanguageBoundaryTest`, `ArchitectureTest` |
-| Product relationships: commercial and structural types, defining policies, graph read model | ⬜ |
+| Product relationships: commercial and structural types, defining policies, graph read model | ✅ phase 2b: `ProductRelationship`, default and customer policies, components exploded, where-used, related products, clean-up after a withdrawal |
 | Product–party links | ⬜ |
 | Party capabilities scoped to products (service partner, reseller) | 🟡 `ProductScope` exists in Party; product identifiers are plain strings |
 | HTTP API, deployment unit | ⬜ |
