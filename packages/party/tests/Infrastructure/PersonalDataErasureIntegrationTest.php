@@ -163,6 +163,9 @@ final class PersonalDataErasureIntegrationTest extends TestCase
         $found = [];
         foreach ([Party::STREAM, Addresses::STREAM] as $stream) {
             $table = $connection->fetchOne('SELECT stream_name FROM event_streams WHERE real_stream_name = ?', [$stream]);
+            if ($table === false) {
+                continue; // a stream not created yet (a fresh database) holds no events
+            }
             foreach ($texts as $text) {
                 $found = [...$found, ...$connection->fetchFirstColumn(\sprintf('SELECT event_name FROM %s WHERE payload::text LIKE ?', $table), ['%' . $text . '%'])];
             }
