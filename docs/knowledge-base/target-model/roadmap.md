@@ -143,7 +143,14 @@ every message Ordering sends or accepts are tested, and the architecture tests g
   contract tests.
 - **Before 2c — phparkitect (2026-11-26)**: package boundaries as rules in `phparkitect.php`, checked in CI
   (`composer phparkitect`); the reflection tests keep only what a namespace rule cannot see.
-- **2c — product–party links**: links to parties, checked against Product's own projection of Party's public events.
+- **2c — product–party links (done locally, 2026-11-27)**: event-sourced `ProductPartyLink` with Product's own role
+  vocabulary and party identifier; default policies (published product, party known, no duplicates) and customer rules
+  (role vocabulary, parties per role); Product's record of known parties fed by Party's registration events on its own
+  `product.party_events` channel, deduplicated, with a consumer-side contract test on Party's schemas; parties of a
+  product, products of a party, parties of an assembly's components; two public events with schemas and contract
+  tests. Roles are not checked against Party, and links are not flagged for review until Party publishes the removal
+  of a party ([ADR 0005](../../adr/0005-product-references-parties.md#implementation)). Product must be deployed
+  before Party first publishes; a backfill of known parties for an existing installation is not written yet.
 
 Scope ([card](./contexts/product.md)):
 
@@ -153,10 +160,10 @@ Scope ([card](./contexts/product.md)):
   `COMPLEMENTED_BY`, `COMPATIBLE_WITH`, …) and structural (`CONSISTS_OF` with quantities, `SPARE_PART_FOR`,
   `ACCESSORY_FOR`) — created through defining policies (no self-links, no cycles), with a graph read model for
   components, where-used and related products.
-- 2c: product–party links (manufacturer, brand owner, importer) after Party publishes public events
+- ✅ 2c: product–party links (manufacturer, brand owner, importer) after Party publishes public events
   ([ADR 0005](../../adr/0005-product-references-parties.md)).
 - ✅ 2a: public events carrying the published definition, with JSON schemas and contract tests; 2b added those of
-  relationships, 2c adds those of links.
+  relationships, 2c those of links.
 
 **Exit criteria**: a definition can be drafted, published and queried as valid at a date through Product's
 gateways; a multi-level composition can be exploded and a component's where-used listed; the manufacturers of an

@@ -32,7 +32,7 @@ The open question is whether Product checks that a linked party exists and plays
 
 Option 2. A party that is removed later does not invalidate existing links automatically; Product reacts to
 `public.party.*` events by flagging links for review (a link to a removed party is a data-quality issue, not an
-invariant).
+invariant). Flagging waits until Party publishes the removal of a party; see [Implementation](#implementation).
 
 Party is the base module of every installation that uses product–party links. If an installation runs Product without Party, option 1 is the fallback, with the policy switched off
 by configuration.
@@ -45,3 +45,29 @@ by configuration.
   may be rejected until the event arrives, and is retried.
 - The same link applies to every product type, including components of an assembly: the manufacturer of each
   component (for example the refill, spring and barrel of a pen) is a product–party link of that component.
+
+## Implementation
+
+Phase 2c, 2026-11-27 ([Product card](../knowledge-base/target-model/contexts/product.md#productparty-links)):
+
+- Product holds its own `PartyId` (`Product\PublishedLanguage\PartyId`), never Party's classes; across deployments
+  only Party's event schemas are shared.
+- Product's record of known parties (`product_known_parties`) is fed by `public.party.person_registered` and
+  `public.party.organization_registered` only: the party id, its kind, the version and the moment of registration. The
+  events arrive over the Distributed Bus, are deduplicated by their public id and handled on Product's own
+  `product.party_events` DBAL channel. Product's consumer-side contract test reads Party's schema examples.
+- `ProductPartyLinkPolicies::defaults()` checks that the product is published during the link, that the party is
+  known and that the link is not a duplicate. It does **not** check the party's roles: the role of a link
+  (manufacturer, brand owner, importer, …) is Product's own vocabulary, and a party that manufactures a product need
+  not be described as a manufacturer in Party. A customer restricts the vocabulary (`RoleVocabulary`) or the number of
+  parties in a role (`LimitOfPartiesInRole`).
+- Flagging links for review is not implemented: Party publishes no event for the removal of a party. It is added when
+  Party does; erasure of personal data (`public.party.personal_data_erased`) is not a removal. A removal may arrive
+  before the registration, so it will need a record of its own with its version (a tombstone).
+- **Initial state.** The outbox drops an event no queue is bound to ([outbox](../knowledge-base/engineering/outbox.md)),
+  so Product knows only the parties registered after its queue was bound to Party's events. Deployment order: Product's
+  consumer and its queue binding before Party's first publication. For an installation where Party already holds
+  parties there is no backfill yet (from Party's HTTP API, which does not exist yet, or by re-publishing the
+  registrations); until there is one, such an installation configures the link policies without `PartyKnown` or seeds
+  `product_known_parties` by hand. Without it every link to an earlier party is rejected for good, not only until its
+  event arrives.

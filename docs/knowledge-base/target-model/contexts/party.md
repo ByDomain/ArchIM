@@ -77,8 +77,8 @@ moment.
 None on other ArchIM modules. Product identifiers appear in Party only as values of a `ProductScope` in capabilities
 (service partner, installer, reseller); Party does not validate them against Product.
 
-Consumers: CRM, Catalog (manufacturers, brands, suppliers), Product (party roles for checking product–party links,
-[ADR 0005](../../../adr/0005-product-references-parties.md)), Identity and access.
+Consumers: CRM, Catalog (manufacturers, brands, suppliers), Product (registrations of persons and organizations, to check that
+the party of a product–party link exists; [ADR 0005](../../../adr/0005-product-references-parties.md)), Identity and access.
 
 ## Status
 

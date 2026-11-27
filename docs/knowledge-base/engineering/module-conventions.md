@@ -77,6 +77,13 @@ packages/<module>/
   one is used is configuration: the runtime package loads the DBAL channel and runs its consumer, the model tests use
   the in-memory queue, and the integration tests the DBAL channel, so that the messages are serialised as in a
   deployment.
+- Another module's public events a module follows are received over the Distributed Bus, deduplicated by
+  `public.eventId`, and handled on an internal DBAL channel of the receiving module (Product's `product.party_events`,
+  `KnownParties`), so that a failure is retried without blocking other consumers. The receiver maps the payload in an
+  anti-corruption layer of its own (`RegisteredParty`), never with the owner's classes, and a consumer-side contract
+  test reads the owner's schema examples; the receiving package's CI filter includes the owner's schema directory.
+  The runtime package registers `JsonArrayConverter` (`packages/common`), so that the JSON payload reaches the handler
+  as an array.
 - In-memory model tests resolve the module's classes without the read side (`PartyServices::modelClasses()`), since
   projections and query handlers need PostgreSQL; the read side is tested on PostgreSQL in the `integration` group.
 
