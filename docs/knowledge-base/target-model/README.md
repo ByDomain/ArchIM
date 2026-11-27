@@ -60,7 +60,7 @@ flowchart LR
     IAM[Identity and Access]
     External[(Customers' systems: e-commerce, marketplaces, ERP)]
 
-    Party -. "public events: party roles for link checks (ADR 0005)" .-> Product
+    Party -- "public events: registered parties for link checks (ADR 0005)" --> Product
     Product -- "public events, HTTP (CS)" --> Catalog
     Party -- "public events (ACL)" --> Catalog
     Pricing -. "price components" .-> Catalog

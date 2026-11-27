@@ -182,8 +182,9 @@ withdrawing a definition is reflected in the catalog through events only.
 ## Phase 4 — CRM (minimal CRM)
 
 Scope ([card](./contexts/crm.md)), in this order: interaction timeline, consents, then leads and opportunities.
-CRM delegates writes of party data to Party (Party's commands; its HTTP API once modules are deployed) and reads Party
-through its own projection of Party's public events.
+CRM delegates writes of party data to Party and reads Party through its own projection of Party's public events. The
+library may not use Party's classes, so how the writes reach Party before its HTTP API exists is decided before the
+pipeline ([open point](./contexts/crm.md#open-points)).
 
 **Exit criteria**: the CRM library, together with Party, covers one team's process in tests; CRM holds no customer
 master data of its own.

@@ -34,13 +34,28 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
 
 ## Dependencies
 
-- Party (Customer-Supplier): CRM writes party data through Party's API and keeps a projection of Party's public events
-  for display and segmentation.
+CRM knows Party only through its public events and, once modules are deployed, its HTTP API; the library never uses
+Party's classes. It keeps its own party identifier and receives Party's public events as
+[module conventions](../../engineering/module-conventions.md#inside-a-package) describe (as Product does,
+[ADR 0005](../../../adr/0005-product-references-parties.md#implementation)).
+
+- Party (Customer-Supplier): CRM writes party data through Party and keeps a projection of Party's public events for
+  display and segmentation. How CRM sends those writes is open (see below).
 - Catalog (ACL, later): an opportunity may reference offers by catalog entry identifier with a snapshot of what was
   offered.
 
 ## Status
 
-Not started. Planned after Party reaches its first deployable release ([roadmap](../roadmap.md)). It may be split into
+Not started. Phase 4 of the [roadmap](../roadmap.md#phase-4--crm-minimal-crm): built first as a library over Party's
+public events; running it is planned with the other modules in
+[runtime and deployment](../roadmap.md#runtime-and-deployment). It may be split into
 separate packages (interactions, consents, pipeline) if their pace of change or their buyers differ — apply the
 capability test ([06](../../modeling/06-generics-mapping-models-capability-vs-product.md)).
+
+## Open points
+
+- How CRM sends writes of party data to Party (registering or linking a party when a lead is converted). The library
+  may not use Party's classes, Party has no HTTP API until modules are deployed, and it accepts no commands over the
+  Distributed Bus. Options: Party accepts selected commands over the Distributed Bus with a reply to `ReplyTo`, as
+  Ordering does ([ADR 0006](../../../adr/0006-ordering-across-deployments.md)); or the pipeline waits for Party's HTTP
+  API. To be decided in an ADR before the pipeline.

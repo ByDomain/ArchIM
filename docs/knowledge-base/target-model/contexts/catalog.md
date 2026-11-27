@@ -32,8 +32,16 @@ and inventory are three separate worlds), [Rules and applicability](../../archet
 
 ## Dependencies
 
+Catalog knows Product and Party only through their public events and, once modules are deployed, their HTTP APIs;
+the library never uses their classes. It keeps its own identifiers of the products and parties it references, and
+receives their public events as [module conventions](../../engineering/module-conventions.md#inside-a-package)
+describe: over the Distributed Bus, deduplicated, on an internal channel of its own, mapped in its own
+anti-corruption layer and checked by a consumer-side contract test on the owner's schema examples (as Product receives
+Party's events, [ADR 0005](../../../adr/0005-product-references-parties.md#implementation)).
+
 - Product (Customer-Supplier): consumes `public.product.*_version_published` and keeps a projection of the definitions
-  it references; validates feature-based criteria through that projection.
+  it references; validates feature-based criteria through that projection. Until modules are deployed the public
+  events are its only source; Product's HTTP API is added with the runtime.
 - Product relationships and product–party links (from Product's public events): cross-sell and upgrade hints
   (`COMPLEMENTED_BY`, `UPGRADABLE_TO`), replacements of withdrawn products (`REPLACED_BY`), spare parts and
   accessories, manufacturer and brand shown on an offer.
@@ -43,7 +51,9 @@ and inventory are three separate worlds), [Rules and applicability](../../archet
 
 ## Status
 
-Not started. Planned after Product reaches its first deployable release ([roadmap](../roadmap.md)).
+Not started. Phase 3 of the [roadmap](../roadmap.md#phase-3--catalog-minimal-pim): built first as a library fed
+only by Product's and Party's public events; running it is planned with the other modules in
+[runtime and deployment](../roadmap.md#runtime-and-deployment).
 
 ## Open points
 
