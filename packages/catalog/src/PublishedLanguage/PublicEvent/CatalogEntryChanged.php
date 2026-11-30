@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ByDomain\ArchIM\Catalog\PublishedLanguage\PublicEvent;
+
+use ByDomain\ArchIM\Messaging\FactOfAggregate;
+use ByDomain\ArchIM\Messaging\PublicEvent;
+
+/**
+ * The whole new content of the published entry `id`, in the shape of `catalog_entry_published`.
+ */
+final readonly class CatalogEntryChanged implements PublicEvent
+{
+    use FactOfAggregate;
+
+    public const string PUBLIC_NAME = 'public.catalog.catalog_entry_changed';
+
+    /**
+     * @param list<string> $channels
+     * @param list<array{locale: string, name: string, description: string}> $texts
+     * @param list<array{key: string, value: string}> $metadata
+     */
+    public function __construct(
+        public string $id,
+        public int $version,
+        public string $product,
+        public array $channels,
+        public array $texts,
+        public ?\DateTimeImmutable $validFrom,
+        public ?\DateTimeImmutable $validTo,
+        public array $metadata,
+    ) {}
+
+    public static function publicName(): string
+    {
+        return self::PUBLIC_NAME;
+    }
+}

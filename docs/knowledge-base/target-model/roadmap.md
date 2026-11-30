@@ -179,9 +179,21 @@ Before Catalog (done locally, 2026-11-30): re-publication of public events to a 
 that Catalog, and Product's known parties, can start in an installation that already holds data. The console command
 that starts it comes with the runtime packages.
 
-Scope ([card](./contexts/catalog.md)): catalog entries referencing published definition versions, categories,
-validity, channels and locales, completeness per channel, search read model; projections of Product and Party public
-events.
+**Status: in progress.** In three stages:
+
+- **3a — catalog entries (done locally, 2026-11-30)**: `packages/catalog`; event-sourced `CatalogEntry` referring to a
+  definition (the version shown is the one valid at the moment asked about), texts per locale, channels, validity,
+  metadata, draft → published → withdrawn; Catalog's record of Product's definitions fed by its public events on
+  `catalog.product_events`, with a consumer-side contract test; entries of a withdrawn definition withdrawn through
+  events (`catalog.housekeeping`); the offer of a channel in a locale at a moment; three public events with schemas,
+  contract tests and re-publication.
+- **3b — categories and search**: category trees per channel, entries in categories, a PostgreSQL full-text search with
+  filters on categories, feature values of the definition, validity and metadata; `category_tree_changed`.
+- **3c — completeness and links**: completeness rules per channel; Product's relationships and product–party links;
+  names of manufacturers and brands from Party's events, erased with the person.
+
+Scope ([card](./contexts/catalog.md)): catalog entries referencing product definitions, categories, validity, channels
+and locales, completeness per channel, search read model; projections of Product and Party public events.
 
 **Exit criteria**: the Catalog library, fed only by Product's and Party's public events, covers one channel in tests;
 withdrawing a definition is reflected in the catalog through events only.

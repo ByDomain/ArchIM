@@ -15,20 +15,40 @@ and inventory are three separate worlds), [Rules and applicability](../../archet
 
 ## Model
 
-- `CatalogEntry`: own identifier (not the `ProductIdentifier`), a reference to a published product definition version
-  (one-to-one by default; one-to-many only when several definitions are one experience for the customer), display
-  name and description per locale, categories, validity, channels and audience, and open metadata (campaigns, badges,
-  priorities). A catalog entry is a consistency unit only for its own publication state.
+- `CatalogEntry` (event-sourced, stream `catalog_entry`): own identifier (`CatalogEntryId`, not the product's), the
+  product definition it offers (`ProductId`, the `id` of Product's public events; one definition per entry), a
+  commercial name and description per locale (`EntryText`; the `Locale` carries the language and optionally the market,
+  `pl-PL`), the channels it is offered in (`Channel`, Catalog's vocabulary), a validity (both ends inclusive) and open
+  metadata (campaigns, badges, priorities). It refers to the definition, not to a version: the offer shows the version
+  valid at the moment asked about, so a new version reaches the offer without touching the entry. Draft → published →
+  withdrawn (from a business date, final). A consistency unit only for its own publication state; an entry is created,
+  revised and published only for a definition Catalog knows as published during its validity (`OfferableProducts`),
+  and published with at least one channel and one text. Categories and audience come in phase 3b.
 - Categories form a tree or a graph per channel (edges with names and validity).
 - Completeness per channel is a rule set evaluated against an entry — a transformation, tested output-based.
 - Search is a read model fed by Catalog's own events and by Product's public events; it never decides anything.
+- Catalog's record of Product's definitions (`CatalogProducts`): every published version (number, valid from, name, the
+  definition as published) and the withdrawal of a definition, fed by Product's public events on Catalog's own
+  `catalog.product_events` channel. A definition Product withdraws takes its entries with it: in the transaction that
+  records the withdrawal, each entry existing then is sent to be withdrawn (`product-withdrawn`) from the same moment,
+  one message per entry on `catalog.housekeeping` (`EntriesOfWithdrawnProducts`); the offer stops at that moment
+  anyway, since no version is valid then. An entry created, revised or published afterwards must end before the
+  withdrawal, so none outlives it. Two transactions at READ COMMITTED leave a narrow window: an entry created while the
+  withdrawal is being recorded is neither listed nor refused.
+- `ProductId` is the `id` of Product's definition events, the `value` of Product's `{type, value}` identifier; the
+  anti-corruption layer reading Product's relationships and links in phase 3c maps their `product.value` to it.
+- The offer (`CatalogQueriesGateway::offer`): published entries offered in a channel, with a text in a locale, valid at
+  a moment and not withdrawn from it, whose definition has a version valid then, with that version's number and name.
+  `entriesOf` lists every entry of a definition, the offers a new version reaches.
 
 ## Published language
 
 - HTTP API (target): `/catalog/v1/entries`, `/catalog/v1/entries/{id}/publication`, `/catalog/v1/categories`,
   `/catalog/v1/search`.
-- Public events (target): `public.catalog.catalog_entry_published`, `public.catalog.catalog_entry_changed`,
-  `public.catalog.catalog_entry_withdrawn`, `public.catalog.category_tree_changed`.
+- Public events: `public.catalog.catalog_entry_published`, `public.catalog.catalog_entry_changed` (the whole content
+  of a published entry) and `public.catalog.catalog_entry_withdrawn` (with the reason), with JSON schemas and contract
+  tests; drafts are not published. `public.catalog.category_tree_changed` comes with categories in phase 3b. All of
+  them are re-published to a consumer deployed later (`RepublishablePublicEvents`, ADR 0010).
 
 ## Dependencies
 
@@ -51,13 +71,35 @@ Party's events, [ADR 0005](../../../adr/0005-product-references-parties.md#imple
 
 ## Status
 
-Not started. Phase 3 of the [roadmap](../roadmap.md#phase-3--catalog-minimal-pim): built first as a library fed
-only by Product's and Party's public events; running it is planned with the other modules in
+Phase 3 of the [roadmap](../roadmap.md#phase-3--catalog-minimal-pim), built first as a library fed only by Product's
+and Party's public events; running it is planned with the other modules in
 [runtime and deployment](../roadmap.md#runtime-and-deployment).
+
+| Assumption | Status |
+|---|---|
+| Catalog entries referencing definitions, texts per locale, channels, validity, metadata, publication | ✅ phase 3a: `CatalogEntry`, `CatalogEntryGateway` |
+| Catalog's record of Product's definitions from its public events | ✅ phase 3a: `CatalogProducts`, consumer-side contract test on Product's schemas |
+| Withdrawal of a definition reflected through events only | ✅ phase 3a: `EntriesOfWithdrawnProducts` |
+| Offer in a channel and locale at a moment; entries of a definition | ✅ phase 3a: `CatalogQueriesGateway`, on PostgreSQL |
+| Public events with JSON schemas and contract tests | ✅ phase 3a, consumer side with a stand-in Syndication |
+| Categories per channel, search (PostgreSQL full-text, filters on feature values) | ⬜ phase 3b |
+| Completeness per channel; relationships and product–party links; names of parties from Party | ⬜ phase 3c |
+| Authorised service partners from Party's capabilities | ⬜ outside the minimal scope: `ProductScope` holds product identifiers as plain strings |
+| HTTP API, deployment unit | ⬜ |
+
+## Decisions
+
+- An entry refers to a definition, not to a version (2026-11-30): the version shown is the one valid at the moment
+  asked about. One definition per entry; several definitions as one experience for the customer are not modelled.
+- Texts per locale on the entry (2026-11-30): the locale carries the language and the market; a translation workflow,
+  if needed, is a module of its own.
+- A definition withdrawn by Product withdraws its entries (2026-11-30), from the same moment and with the reason
+  `product-withdrawn`; replacements (`REPLACED_BY`) come as hints in phase 3c.
 
 ## Open points
 
-- One-to-one or one-to-many between catalog entries and product definitions as the default for ArchIM customers.
-- Localisation model: text per locale on the entry, or a separate translation workflow.
-- Search engine: PostgreSQL full-text first; a dedicated engine (for example OpenSearch) only when a named
+- Customer rules for entries (an interface of defining policies, as Product's relationships and links have) come with
+  the first named rule of a customer; today the only rule is that the definition is published during the entry and
+  not withdrawn before its end.
+- Search engine: PostgreSQL full-text first (phase 3b); a dedicated engine (for example OpenSearch) only when a named
   requirement appears.

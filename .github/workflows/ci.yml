@@ -74,6 +74,11 @@ jobs:
               - 'packages/product/**'
               # Product's consumer-side contract tests read Party's event schemas
               - 'packages/party/src/PublishedLanguage/PublicEvent/schema/**'
+            catalog:
+              - *messaging
+              - 'packages/catalog/**'
+              # Catalog's consumer-side contract tests read Product's event schemas
+              - 'packages/product/src/PublishedLanguage/PublicEvent/schema/**'
 
   # One package per job, with its own phpunit.xml.dist: tests and code coverage (pcov) of that package only.
   test:

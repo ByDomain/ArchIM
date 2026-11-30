@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/catalog/public.catalog.catalog_entry_published.json",
+  "title": "public.catalog.catalog_entry_published",
+  "description": "The entry id offers product (the id of Product's public events; the version of its definition valid at the moment asked about) in channels, with a text per locale, from validFrom to validTo (both inclusive; null is open), with open metadata.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "product",
+    "channels",
+    "texts",
+    "validFrom",
+    "validTo",
+    "metadata"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "product": {
+      "$ref": "catalog.definitions.json#/$defs/product"
+    },
+    "channels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "catalog.definitions.json#/$defs/channel"
+      }
+    },
+    "texts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "catalog.definitions.json#/$defs/text"
+      }
+    },
+    "validFrom": {
+      "$ref": "catalog.definitions.json#/$defs/openDateTime"
+    },
+    "validTo": {
+      "$ref": "catalog.definitions.json#/$defs/openDateTime"
+    },
+    "metadata": {
+      "$ref": "catalog.definitions.json#/$defs/metadata"
+    }
+  },
+  "examples": [
+    {
+      "id": "5b0e2c4a-8d1f-4e6a-9b3c-7d5e1f2a4c6b",
+      "version": 2,
+      "product": "pen-p100",
+      "channels": [
+        "shop",
+        "web"
+      ],
+      "texts": [
+        {
+          "locale": "de-DE",
+          "name": "Kugelschreiber P-100",
+          "description": "Ein Kugelschreiber"
+        },
+        {
+          "locale": "pl-PL",
+          "name": "Długopis P-100",
+          "description": "Długopis kulkowy"
+        }
+      ],
+      "validFrom": "2026-12-01T00:00:00.000000+00:00",
+      "validTo": null,
+      "metadata": [
+        {
+          "key": "badge",
+          "value": "new"
+        },
+        {
+          "key": "campaign",
+          "value": "winter-2026"
+        }
+      ]
+    },
+    {
+      "id": "8c2d4e6f-1a3b-4c5d-9e7f-0a1b2c3d4e5f",
+      "version": 3,
+      "product": "0b9e6a52-3c1d-4e8f-a7b6-5d4c3b2a1f0e",
+      "channels": [
+        "marketplace-x"
+      ],
+      "texts": [
+        {
+          "locale": "pl",
+          "name": "Zestaw laptopowy",
+          "description": ""
+        }
+      ],
+      "validFrom": null,
+      "validTo": "2027-12-31T23:59:59.999999+00:00",
+      "metadata": []
+    }
+  ]
+}

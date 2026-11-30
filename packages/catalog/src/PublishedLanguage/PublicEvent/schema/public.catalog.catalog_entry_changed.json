@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/catalog/public.catalog.catalog_entry_changed.json",
+  "title": "public.catalog.catalog_entry_changed",
+  "description": "The whole new content of the published entry id, in the shape of catalog_entry_published.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "product",
+    "channels",
+    "texts",
+    "validFrom",
+    "validTo",
+    "metadata"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "product": {
+      "$ref": "catalog.definitions.json#/$defs/product"
+    },
+    "channels": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "catalog.definitions.json#/$defs/channel"
+      }
+    },
+    "texts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "catalog.definitions.json#/$defs/text"
+      }
+    },
+    "validFrom": {
+      "$ref": "catalog.definitions.json#/$defs/openDateTime"
+    },
+    "validTo": {
+      "$ref": "catalog.definitions.json#/$defs/openDateTime"
+    },
+    "metadata": {
+      "$ref": "catalog.definitions.json#/$defs/metadata"
+    }
+  },
+  "examples": [
+    {
+      "id": "5b0e2c4a-8d1f-4e6a-9b3c-7d5e1f2a4c6b",
+      "version": 4,
+      "product": "pen-p100",
+      "channels": [
+        "shop",
+        "web"
+      ],
+      "texts": [
+        {
+          "locale": "pl-PL",
+          "name": "Długopis P-100 Pro",
+          "description": "Długopis kulkowy"
+        }
+      ],
+      "validFrom": "2026-12-01T00:00:00.000000+00:00",
+      "validTo": null,
+      "metadata": [
+        {
+          "key": "badge",
+          "value": "new"
+        },
+        {
+          "key": "campaign",
+          "value": "winter-2026"
+        }
+      ]
+    }
+  ]
+}

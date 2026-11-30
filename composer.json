@@ -13,6 +13,7 @@
     "autoload": {
         "psr-4": {
             "ByDomain\\ArchIM\\": "packages/common/src/",
+            "ByDomain\\ArchIM\\Catalog\\": "packages/catalog/src/",
             "ByDomain\\ArchIM\\Messaging\\": "packages/messaging/src/",
             "ByDomain\\ArchIM\\Ordering\\": "packages/ordering/src/",
             "ByDomain\\ArchIM\\Party\\": "packages/party/src/",
@@ -22,6 +23,7 @@
     "autoload-dev": {
         "psr-4": {
             "ByDomain\\ArchIM\\": "packages/common/tests/",
+            "ByDomain\\ArchIM\\Catalog\\": "packages/catalog/tests/",
             "ByDomain\\ArchIM\\Messaging\\": "packages/messaging/tests/",
             "ByDomain\\ArchIM\\Ordering\\": "packages/ordering/tests/",
             "ByDomain\\ArchIM\\Party\\": "packages/party/tests/",
@@ -65,7 +67,8 @@
         "bydomain/archim-messaging": "self.version",
         "bydomain/archim-ordering": "self.version",
         "bydomain/archim-party": "self.version",
-        "bydomain/archim-product": "self.version"
+        "bydomain/archim-product": "self.version",
+        "bydomain/archim-catalog": "self.version"
     },
     "scripts": {
         "phparkitect": "bin/phparkitect check",

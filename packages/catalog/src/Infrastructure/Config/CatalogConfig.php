@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ByDomain\ArchIM\Catalog\Infrastructure\Config;
+
+use Ecotone\Dbal\DbalBackedMessageChannelBuilder;
+use Ecotone\Messaging\Channel\SimpleMessageChannelBuilder;
+
+/**
+ * Channels of Catalog, internal to it, so DBAL channels in Catalog's database. The runtime package loads
+ * `extensionObjects()` and runs their consumers (`ecotone:run <channel>`); model tests use `inMemory()` instead.
+ *
+ * - `catalog.product_events` carries Product's public events Catalog follows (`CatalogProducts`), received over the
+ *   Distributed Bus, so that a failure is retried without blocking other consumers.
+ * - `catalog.housekeeping` carries work Catalog does after a change, outside its transaction (withdrawing the entries
+ *   of a withdrawn definition, one message per entry).
+ */
+final class CatalogConfig
+{
+    public const string PRODUCT_EVENTS = 'catalog.product_events';
+    public const string HOUSEKEEPING = 'catalog.housekeeping';
+
+    /** @return list<object> */
+    public static function extensionObjects(): array
+    {
+        return [DbalBackedMessageChannelBuilder::create(self::PRODUCT_EVENTS), DbalBackedMessageChannelBuilder::create(self::HOUSEKEEPING)];
+    }
+
+    /** @return list<object> */
+    public static function inMemory(): array
+    {
+        return [SimpleMessageChannelBuilder::createQueueChannel(self::PRODUCT_EVENTS), SimpleMessageChannelBuilder::createQueueChannel(self::HOUSEKEEPING)];
+    }
+}

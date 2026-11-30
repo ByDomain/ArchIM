@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/catalog/catalog.definitions.json",
+  "title": "Catalog definitions",
+  "description": "Types shared by Catalog's public events.",
+  "$defs": {
+    "dateTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 with microseconds and offset."
+    },
+    "openDateTime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "A bound of a validity, inclusive; null is open (always from, forever to)."
+    },
+    "product": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "description": "The id of Product's public events: the string of the definition's identifier."
+    },
+    "channel": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64,
+      "description": "A sales channel: Catalog's vocabulary, configured per customer."
+    },
+    "text": {
+      "type": "object",
+      "required": [
+        "locale",
+        "name",
+        "description"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "locale": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+          "description": "A language and optionally a market, such as pl or pl-PL."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "metadata": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

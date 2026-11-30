@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/catalog/public.catalog.catalog_entry_withdrawn.json",
+  "title": "public.catalog.catalog_entry_withdrawn",
+  "description": "The published entry id is not offered from withdrawnFrom on, for a reason: manual, or product-withdrawn when Product withdrew the definition it offers. Final.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "product",
+    "withdrawnFrom",
+    "reason"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "product": {
+      "$ref": "catalog.definitions.json#/$defs/product"
+    },
+    "withdrawnFrom": {
+      "$ref": "catalog.definitions.json#/$defs/dateTime"
+    },
+    "reason": {
+      "enum": [
+        "manual",
+        "product-withdrawn"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "id": "5b0e2c4a-8d1f-4e6a-9b3c-7d5e1f2a4c6b",
+      "version": 5,
+      "product": "pen-p100",
+      "withdrawnFrom": "2027-09-01T00:00:00.000000+00:00",
+      "reason": "product-withdrawn"
+    }
+  ]
+}

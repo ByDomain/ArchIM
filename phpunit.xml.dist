@@ -12,6 +12,9 @@
     </php>
 
     <testsuites>
+        <testsuite name="Catalog">
+            <directory>packages/catalog/tests</directory>
+        </testsuite>
         <testsuite name="Common">
             <directory>packages/common/tests</directory>
         </testsuite>

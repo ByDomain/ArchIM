@@ -194,8 +194,8 @@ and stays when the definition is withdrawn: who manufactured a product remains a
   Party registered, from Party's public events, to check them
   ([ADR 0005](../../../adr/0005-product-references-parties.md)). Only Party's event schemas are shared: Product's
   consumer-side contract test reads their examples, and Product's suite runs in CI when they change.
-- Consumers: Catalog (manufacturer and brand on offers, cross-sell and replacement hints, spare parts), Syndication,
-  later Pricing and CRM.
+- Consumers: Catalog (published versions and withdrawals of definitions since phase 3a; manufacturer and brand on
+  offers, cross-sell and replacement hints, spare parts in phase 3c), Syndication, later Pricing and CRM.
 
 ## Status
 
