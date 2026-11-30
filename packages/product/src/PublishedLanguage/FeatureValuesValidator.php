@@ -46,7 +46,7 @@ final readonly class FeatureValuesValidator
                 $canonicalStrings[] = $feature->constraint()->valueType()->castTo($casted);
             }
 
-            if (!$fieldHasIssue && $canonicalStrings !== []) {
+            if (!$fieldHasIssue) {
                 $attributes[(string) $field] = is_array($value)
                     ? json_encode($canonicalStrings, JSON_THROW_ON_ERROR)
                     : $canonicalStrings[0];
