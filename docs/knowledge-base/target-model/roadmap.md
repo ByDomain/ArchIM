@@ -187,8 +187,11 @@ that starts it comes with the runtime packages.
   `catalog.product_events`, with a consumer-side contract test; entries of a withdrawn definition withdrawn through
   events (`catalog.housekeeping`); the offer of a channel in a locale at a moment; three public events with schemas,
   contract tests and re-publication.
-- **3b — categories and search**: category trees per channel, entries in categories, a PostgreSQL full-text search with
-  filters on categories, feature values of the definition, validity and metadata; `category_tree_changed`.
+- **3b — categories and search (done locally, 2026-11-30)**: event-sourced `CategoryTree` per channel, revised as a
+  whole (no cycles, parents in the tree, validity per category); entries placed in categories of their channels; a
+  PostgreSQL full-text search (`simple` configuration) over entry texts and definition names, narrowed by a category
+  and the ones below it, features of the definition version valid at the moment, and metadata; `category_tree_changed`
+  and the places of an entry in its public events.
 - **3c — completeness and links**: completeness rules per channel; Product's relationships and product–party links;
   names of manufacturers and brands from Party's events, erased with the person.
 

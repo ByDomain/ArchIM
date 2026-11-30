@@ -5,17 +5,25 @@ declare(strict_types=1);
 namespace ByDomain\ArchIM\Catalog\PublishedLanguage;
 
 use ByDomain\ArchIM\Catalog\CatalogTestSupport;
+use ByDomain\ArchIM\Catalog\Category\Category;
+use ByDomain\ArchIM\Catalog\Category\CategoryId;
+use ByDomain\ArchIM\Catalog\Category\CategoryRef;
+use ByDomain\ArchIM\Catalog\Entry\Channel;
+use ByDomain\ArchIM\Catalog\Entry\EntryContent;
 use ByDomain\ArchIM\Catalog\Entry\WithdrawalReason;
 use ByDomain\ArchIM\Catalog\Fixtures\Entries;
+use ByDomain\ArchIM\Catalog\Fixtures\InMemoryCategories;
 use ByDomain\ArchIM\Catalog\Fixtures\InMemoryOfferableProducts;
 use ByDomain\ArchIM\Catalog\Fixtures\SyndicationStandIn;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\CreateCatalogEntry;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\PublishCatalogEntry;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\ReviseCatalogEntry;
+use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\ReviseCategoryTree;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\WithdrawCatalogEntry;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
 use ByDomain\ArchIM\Messaging\PublicEventPayload;
+use ByDomain\ArchIM\Validity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -75,16 +83,23 @@ final class ContractTest extends TestCase
         $products = new InMemoryOfferableProducts();
         $products->publish($pen = ProductId::of('pen-p100'), new \DateTimeImmutable('2026-12-01T00:00:00+00:00'));
         $products->publish($bundle = ProductId::of('0b9e6a52-3c1d-4e8f-a7b6-5d4c3b2a1f0e'), new \DateTimeImmutable('2026-12-01T00:00:00+00:00'));
-        $ecotone = CatalogTestSupport::bootstrap($products);
+        $categories = new InMemoryCategories();
+        $categories->know($ballpoint = new CategoryRef(Channel::of('web'), CategoryId::of('ballpoint-pens')));
+        $ecotone = CatalogTestSupport::bootstrap($products, $categories);
         $entries = CatalogTestSupport::entries($ecotone);
         $at = new \DateTimeImmutable('2026-11-20T09:00:00+00:00');
+        CatalogTestSupport::categoryTrees($ecotone)->revise(new ReviseCategoryTree(Channel::of('web'), [
+            new Category(CategoryId::of('pens'), null, ['pl-PL' => 'Pióra i długopisy'], Validity::always()),
+            new Category(CategoryId::of('ballpoint-pens'), CategoryId::of('pens'), ['pl-PL' => 'Długopisy', 'de-DE' => 'Kugelschreiber'], Validity::from(new \DateTimeImmutable('2026-12-01T00:00:00+00:00'))),
+        ], null, $at));
         $penEntry = CatalogEntryId::random();
         $bundleEntry = CatalogEntryId::random();
         $entries->create(new CreateCatalogEntry($penEntry, $pen, Entries::pen(), $at));
         $entries->create(new CreateCatalogEntry($bundleEntry, $bundle, Entries::pen(name: 'Zestaw laptopowy', channels: ['marketplace-x']), $at));
         $entries->publish(new PublishCatalogEntry($penEntry, $at));
         $entries->publish(new PublishCatalogEntry($bundleEntry, $at));
-        $entries->revise(new ReviseCatalogEntry($penEntry, Entries::pen(name: 'Długopis P-100 Pro', channels: ['web']), $at));
+        $pro = Entries::pen(name: 'Długopis P-100 Pro', channels: ['web']);
+        $entries->revise(new ReviseCatalogEntry($penEntry, new EntryContent($pro->texts, $pro->channels, $pro->validity, $pro->metadata, [$ballpoint]), $at));
         $entries->withdraw(new WithdrawCatalogEntry($bundleEntry, new \DateTimeImmutable('2027-01-01T00:00:00+00:00'), WithdrawalReason::PRODUCT_WITHDRAWN, $at));
         $syndication = new SyndicationStandIn();
 
@@ -95,8 +110,9 @@ final class ContractTest extends TestCase
             $syndication->receive($event::publicName(), $payload);
         }
 
-        self::assertCount(4, $published);
+        self::assertCount(5, $published);
         self::assertSame([(string) $penEntry => 'Długopis P-100 Pro'], $syndication->offeredIn('web', 'pl-PL'), 'delivered in reverse, followed by version');
+        self::assertSame([(string) $penEntry => 'Długopis P-100 Pro'], $syndication->offeredIn('web', 'pl-PL', 'pens'), 'under a category above its own');
         self::assertSame([], $syndication->offeredIn('shop', 'pl-PL'), 'no longer in the shop');
         self::assertSame([], $syndication->offeredIn('marketplace-x', 'pl-PL'), 'withdrawn');
     }
@@ -111,7 +127,7 @@ final class ContractTest extends TestCase
             $syndication->receive(basename($schemaFile, '.json'), $example);
         }
 
-        self::assertNotSame([], $syndication->entries);
+        self::assertNotSame([], [...$syndication->entries, ...$syndication->trees]);
     }
 
     #[Test]
@@ -126,5 +142,10 @@ final class ContractTest extends TestCase
         JsonSchemaContract::assertRejects($published, ['texts' => [['locale' => 'pl-PL', 'name' => '', 'description' => '']]] + $example);
         $withdrawn = self::PUBLIC_EVENTS . 'public.catalog.catalog_entry_withdrawn.json';
         JsonSchemaContract::assertRejects($withdrawn, ['reason' => 'expired'] + JsonSchemaContract::examples($withdrawn)[0]);
+        JsonSchemaContract::assertRejects($published, ['categories' => [['channel' => 'web']]] + $example);
+        $tree = self::PUBLIC_EVENTS . 'public.catalog.category_tree_changed.json';
+        $category = JsonSchemaContract::examples($tree)[0];
+        JsonSchemaContract::assertRejects($tree, ['categories' => [['id' => 'Pens', 'parent' => null, 'names' => [['locale' => 'pl', 'name' => 'Pióra']], 'validFrom' => null, 'validTo' => null]]] + $category);
+        JsonSchemaContract::assertRejects($tree, ['categories' => [['id' => 'pens', 'parent' => null, 'names' => [], 'validFrom' => null, 'validTo' => null]]] + $category);
     }
 }

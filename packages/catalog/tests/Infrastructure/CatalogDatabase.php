@@ -5,19 +5,24 @@ declare(strict_types=1);
 namespace ByDomain\ArchIM\Catalog\Infrastructure;
 
 use ByDomain\ArchIM\Catalog\CatalogEntry;
+use ByDomain\ArchIM\Catalog\Category\Categories;
+use ByDomain\ArchIM\Catalog\CategoryTree;
 use ByDomain\ArchIM\Catalog\Entry\EntriesOfProducts;
 use ByDomain\ArchIM\Catalog\Entry\OfferableProducts;
 use ByDomain\ArchIM\Catalog\Fixtures\RecordingDistributedBus;
 use ByDomain\ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
 use ByDomain\ArchIM\Catalog\Infrastructure\Converter\CatalogEntryEventConverters;
 use ByDomain\ArchIM\Catalog\Infrastructure\Converter\CatalogEntryIdConverter;
+use ByDomain\ArchIM\Catalog\Infrastructure\Converter\CategoryTreeEventConverters;
 use ByDomain\ArchIM\Catalog\Infrastructure\Product\CatalogProducts;
 use ByDomain\ArchIM\Catalog\Infrastructure\Product\EntriesOfWithdrawnProducts;
 use ByDomain\ArchIM\Catalog\Infrastructure\PublicEvent\CatalogHistory;
 use ByDomain\ArchIM\Catalog\Infrastructure\PublicEvent\CatalogPublicEventTranslator;
 use ByDomain\ArchIM\Catalog\Infrastructure\ReadModel\CatalogEntriesProjection;
+use ByDomain\ArchIM\Catalog\Infrastructure\ReadModel\CategoriesProjection;
 use ByDomain\ArchIM\Catalog\Infrastructure\ReadModel\DbalCatalogQueries;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryGateway;
+use ByDomain\ArchIM\Catalog\PublishedLanguage\CategoryTreeGateway;
 use ByDomain\ArchIM\Catalog\ReadModel\CatalogQueriesGateway;
 use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
 use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
@@ -73,6 +78,8 @@ final class CatalogDatabase
         $queries = new DbalCatalogQueries($connectionFactory);
         $services = [
             new CatalogEntryEventConverters(),
+            new CategoryTreeEventConverters(),
+            new CategoriesProjection($connectionFactory),
             new CatalogEntryIdConverter(),
             new CatalogPublicEventTranslator(),
             new CatalogEntriesProjection($connectionFactory),
@@ -86,11 +93,12 @@ final class CatalogDatabase
         ];
 
         return EcotoneLite::bootstrapFlowTesting(
-            classesToResolve: [CatalogEntry::class, CatalogEntryGateway::class, CatalogQueriesGateway::class, RepublicationGateway::class, ...array_map(get_class(...), $services)],
+            classesToResolve: [CatalogEntry::class, CatalogEntryGateway::class, CategoryTree::class, CategoryTreeGateway::class, CatalogQueriesGateway::class, RepublicationGateway::class, ...array_map(get_class(...), $services)],
             containerOrAvailableServices: [
                 ...$services,
                 OfferableProducts::class => $products,
                 EntriesOfProducts::class => $queries,
+                Categories::class => $queries,
                 RepublishableHistory::class => CatalogHistory::republishable(),
                 DbalConnectionFactory::class => $connectionFactory,
                 DistributedBus::class => $distributedBus,
@@ -113,7 +121,7 @@ final class CatalogDatabase
     /** What the module's migration will do: the tables commands read before their events or projections arrive. */
     public static function migrate(): void
     {
-        foreach ([...CatalogProducts::schemaSql(), ...CatalogEntriesProjection::schemaSql()] as $statement) {
+        foreach ([...CatalogProducts::schemaSql(), ...CatalogEntriesProjection::schemaSql(), ...CategoriesProjection::schemaSql()] as $statement) {
             self::connection()->executeStatement($statement);
         }
     }

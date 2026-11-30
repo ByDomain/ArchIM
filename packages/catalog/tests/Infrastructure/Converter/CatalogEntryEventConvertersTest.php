@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Catalog\Infrastructure\Converter;
 
+use ByDomain\ArchIM\Catalog\Category\Category;
+use ByDomain\ArchIM\Catalog\Category\CategoryId;
+use ByDomain\ArchIM\Catalog\Category\CategoryRef;
+use ByDomain\ArchIM\Catalog\Entry\Channel;
+use ByDomain\ArchIM\Catalog\Entry\EntryContent;
 use ByDomain\ArchIM\Catalog\Entry\WithdrawalReason;
 use ByDomain\ArchIM\Catalog\Event;
+use ByDomain\ArchIM\Catalog\Event\CategoryTreeRevised;
 use ByDomain\ArchIM\Catalog\Fixtures\Entries;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
@@ -28,6 +34,8 @@ final class CatalogEntryEventConvertersTest extends TestCase
         yield 'created, empty and open' => [new Event\CatalogEntryCreated($entry, $product, Entries::empty(Validity::always()), $at), 'fromCreated', 'toCreated'];
         yield 'revised' => [new Event\CatalogEntryRevised($entry, $product, $bounded, true, $at), 'fromRevised', 'toRevised'];
         yield 'published' => [new Event\CatalogEntryPublished($entry, $product, $bounded, $at), 'fromPublished', 'toPublished'];
+        $placed = new EntryContent($bounded->texts, $bounded->channels, $bounded->validity, $bounded->metadata, [new CategoryRef(Channel::of('web'), CategoryId::of('ballpoint-pens')), new CategoryRef(Channel::of('shop'), CategoryId::of('pens'))]);
+        yield 'published, in categories' => [new Event\CatalogEntryPublished($entry, $product, $placed, $at), 'fromPublished', 'toPublished'];
         yield 'withdrawn' => [new Event\CatalogEntryWithdrawn($entry, $product, new \DateTimeImmutable('2027-03-01T00:00:00+00:00'), WithdrawalReason::PRODUCT_WITHDRAWN, false, $at), 'fromWithdrawn', 'toWithdrawn'];
     }
 
@@ -39,6 +47,27 @@ final class CatalogEntryEventConvertersTest extends TestCase
         $stored = json_decode(json_encode($converters->{$from}($event), \JSON_THROW_ON_ERROR), true, flags: \JSON_THROW_ON_ERROR);
 
         self::assertEquals($event, $converters->{$to}($stored));
+    }
+
+    /** As stored in phase 3a, before entries were placed in categories (module-conventions.md, stored events). */
+    #[Test]
+    public function content_stored_before_categories_reads_as_in_none(): void
+    {
+        $stored = ['texts' => [['locale' => 'pl-PL', 'name' => 'Długopis P-100', 'description' => '']], 'channels' => ['web'], 'validFrom' => null, 'validTo' => null, 'metadata' => []];
+
+        self::assertSame([], ContentShape::toContent($stored)->categories);
+    }
+
+    #[Test]
+    public function a_category_tree_reads_back_whole(): void
+    {
+        $event = new CategoryTreeRevised(Channel::of('web'), [
+            new Category(CategoryId::of('ballpoint-pens'), CategoryId::of('pens'), ['pl-PL' => 'Długopisy', 'de-DE' => 'Kugelschreiber'], Validity::always()),
+            new Category(CategoryId::of('pens'), null, ['pl' => 'Pióra'], Validity::between(new \DateTimeImmutable('2026-12-01T00:00:00+00:00'), new \DateTimeImmutable('2027-02-28T23:59:59.999999+00:00'))),
+        ], new \DateTimeImmutable('2026-11-20T09:00:00.123456+00:00'));
+        $converters = new CategoryTreeEventConverters();
+
+        self::assertEquals($event, $converters->toRevised(json_decode(json_encode($converters->fromRevised($event), \JSON_THROW_ON_ERROR), true, flags: \JSON_THROW_ON_ERROR)));
     }
 
     #[Test]

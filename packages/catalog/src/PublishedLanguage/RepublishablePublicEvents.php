@@ -15,5 +15,6 @@ final class RepublishablePublicEvents
         PublicEvent\CatalogEntryPublished::PUBLIC_NAME,
         PublicEvent\CatalogEntryChanged::PUBLIC_NAME,
         PublicEvent\CatalogEntryWithdrawn::PUBLIC_NAME,
+        PublicEvent\CategoryTreeChanged::PUBLIC_NAME,
     ];
 }

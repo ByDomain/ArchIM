@@ -20,6 +20,7 @@ final readonly class CatalogEntryChanged implements PublicEvent
      * @param list<string> $channels
      * @param list<array{locale: string, name: string, description: string}> $texts
      * @param list<array{key: string, value: string}> $metadata
+     * @param list<array{channel: string, category: string}> $categories
      */
     public function __construct(
         public string $id,
@@ -30,6 +31,7 @@ final readonly class CatalogEntryChanged implements PublicEvent
         public ?\DateTimeImmutable $validFrom,
         public ?\DateTimeImmutable $validTo,
         public array $metadata,
+        public array $categories = [],
     ) {}
 
     public static function publicName(): string

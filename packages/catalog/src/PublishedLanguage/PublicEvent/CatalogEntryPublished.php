@@ -10,7 +10,7 @@ use ByDomain\ArchIM\Messaging\PublicEvent;
 /**
  * The entry `id` offers `product` (the `id` of Product's public events; the version of its definition valid at the
  * moment asked about) in `channels`, with a text per locale, from `validFrom` to `validTo` (both inclusive; null is
- * open), with open metadata.
+ * open), with open metadata, placed in categories of its channels' trees (`category_tree_changed`).
  */
 final readonly class CatalogEntryPublished implements PublicEvent
 {
@@ -22,6 +22,7 @@ final readonly class CatalogEntryPublished implements PublicEvent
      * @param list<string> $channels
      * @param list<array{locale: string, name: string, description: string}> $texts
      * @param list<array{key: string, value: string}> $metadata
+     * @param list<array{channel: string, category: string}> $categories
      */
     public function __construct(
         public string $id,
@@ -32,6 +33,7 @@ final readonly class CatalogEntryPublished implements PublicEvent
         public ?\DateTimeImmutable $validFrom,
         public ?\DateTimeImmutable $validTo,
         public array $metadata,
+        public array $categories = [],
     ) {}
 
     public static function publicName(): string

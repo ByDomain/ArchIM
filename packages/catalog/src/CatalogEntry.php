@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Catalog;
 
+use ByDomain\ArchIM\Catalog\Category\Categories;
 use ByDomain\ArchIM\Catalog\Entry\EntryContent;
 use ByDomain\ArchIM\Catalog\Entry\OfferableProducts;
 use ByDomain\ArchIM\Catalog\Event\CatalogEntryCreated;
@@ -37,7 +38,8 @@ use Ecotone\Modelling\WithAggregateVersioning;
  * Only a definition Catalog knows as published during the entry's validity can be offered (`OfferableProducts`), and
  * once Catalog knows of its withdrawal the entry ends before it (its validity includes its end, the withdrawal does
  * not): a definition's withdrawal withdraws the entries that exist then (`CatalogProducts`), and no later entry may
- * outlive it. A withdrawal takes effect from a business date and is final; withdrawing again changes nothing, so a repeated
+ * outlive it. An entry is placed only in categories of its channels' trees (`Categories`); a category removed later
+ * leaves the entry where it is, simply not found under it. A withdrawal takes effect from a business date and is final; withdrawing again changes nothing, so a repeated
  * withdrawal (Product's withdrawal of the definition delivered twice) is harmless.
  */
 #[EventSourcingAggregate]
@@ -68,8 +70,11 @@ final class CatalogEntry
         CreateCatalogEntry $command,
         #[Reference]
         OfferableProducts $products,
+        #[Reference]
+        Categories $categories,
     ): array {
         self::assertOfferable($products, $command->product, $command->content);
+        self::assertPlaced($categories, $command->content);
 
         return [new CatalogEntryCreated($command->entryId, $command->product, $command->content, $command->createdAt)];
     }
@@ -81,9 +86,12 @@ final class CatalogEntry
         ReviseCatalogEntry $command,
         #[Reference]
         OfferableProducts $products,
+        #[Reference]
+        Categories $categories,
     ): array {
         $this->assertNotWithdrawn();
         self::assertOfferable($products, $this->product, $command->content);
+        self::assertPlaced($categories, $command->content);
         if ($this->published && !$command->content->isOfferable()) {
             throw new CatalogEntryNotAllowed(\sprintf('Published entry %s keeps at least one channel and one text', $this->entryId));
         }
@@ -152,6 +160,15 @@ final class CatalogEntry
     {
         if ($this->withdrawn) {
             throw new CatalogEntryNotAllowed(\sprintf('Entry %s is withdrawn', $this->entryId));
+        }
+    }
+
+    private static function assertPlaced(Categories $categories, EntryContent $content): void
+    {
+        foreach ($content->categories as $category) {
+            if (!$categories->exists($category)) {
+                throw new CatalogEntryNotAllowed(\sprintf('Category %s is not in the category tree of its channel', $category));
+            }
         }
     }
 

@@ -78,6 +78,9 @@ packages/<module>/
   the module's migration; the integration tests run it before bootstrapping (`PartyDatabase::migrate()`). The same holds
   for a projection's table that a command reads before the projection has run (Product's relationship policies read
   the graph): the migration creates it too (`ProductDatabase::migrate()`).
+- A change of a read model's table is an idempotent statement in its `schemaSql()` (`ALTER TABLE … ADD COLUMN IF NOT
+  EXISTS`, as Catalog's entries took their categories in phase 3b), run by the module's migration before the first
+  command; rebuilding a projection instead needs features outside the free licence.
 - Work a module does after a change, outside the change's transaction (Product's clean-up of the relationships of a
   withdrawn definition), runs on an internal asynchronous DBAL channel of the module (`product.housekeeping`). The
   library only describes its channels (`ProductConfig::extensionObjects()`, the DBAL channel, and `inMemory()`); which

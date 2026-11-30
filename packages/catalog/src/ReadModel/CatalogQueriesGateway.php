@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Catalog\ReadModel;
 
+use ByDomain\ArchIM\Catalog\Entry\Channel;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;
@@ -18,6 +19,9 @@ interface CatalogQueriesGateway
 {
     public const string OFFER = 'catalog.read.offer';
     public const string ENTRIES_OF_PRODUCT = 'catalog.read.entries-of-product';
+    public const string SEARCH = 'catalog.read.search';
+    public const string CATEGORIES = 'catalog.read.categories';
+    public const string CATEGORY_TREE = 'catalog.read.category-tree';
 
     /**
      * Published entries offered in the channel, with a text in the locale, valid at the moment, not withdrawn from it,
@@ -27,6 +31,21 @@ interface CatalogQueriesGateway
      */
     #[BusinessMethod(self::OFFER)]
     public function offer(#[Payload] FindOffer $query): array;
+
+    /** @return list<OfferRecord> the offer narrowed by the criteria, by name */
+    #[BusinessMethod(self::SEARCH)]
+    public function search(#[Payload] SearchOffer $query): array;
+
+    /** @return list<CategoryRecord> roots first, then depth first, by id */
+    #[BusinessMethod(self::CATEGORIES)]
+    public function categories(#[Payload] FindCategories $query): array;
+
+    /**
+     * The channel's whole category tree with its version, to be edited and sent back in `ReviseCategoryTree`; null when
+     * the channel has none. Not `categories()`, which shows the tree at a moment and in one locale.
+     */
+    #[BusinessMethod(self::CATEGORY_TREE)]
+    public function categoryTree(#[Payload] Channel $channel): ?CategoryTreeRecord;
 
     /** @return list<CatalogEntryRecord> */
     #[BusinessMethod(self::ENTRIES_OF_PRODUCT)]

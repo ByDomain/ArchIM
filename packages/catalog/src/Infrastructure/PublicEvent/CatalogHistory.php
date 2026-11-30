@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ByDomain\ArchIM\Catalog\Infrastructure\PublicEvent;
 
 use ByDomain\ArchIM\Catalog\CatalogEntry;
+use ByDomain\ArchIM\Catalog\CategoryTree;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\RepublishablePublicEvents;
 use ByDomain\ArchIM\Messaging\Republication\RepublishableHistory;
 
@@ -16,6 +17,6 @@ final class CatalogHistory
 {
     public static function republishable(): RepublishableHistory
     {
-        return new RepublishableHistory([CatalogEntry::STREAM], new CatalogPublicEventTranslator(), RepublishablePublicEvents::PUBLIC_EVENTS);
+        return new RepublishableHistory([CategoryTree::STREAM, CatalogEntry::STREAM], new CatalogPublicEventTranslator(), RepublishablePublicEvents::PUBLIC_EVENTS);
     }
 }

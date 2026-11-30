@@ -49,6 +49,13 @@
     },
     "metadata": {
       "$ref": "catalog.definitions.json#/$defs/metadata"
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "$ref": "catalog.definitions.json#/$defs/categoryPlace"
+      },
+      "description": "Since phase 3b; missing means none."
     }
   },
   "examples": [
@@ -83,6 +90,12 @@
           "key": "campaign",
           "value": "winter-2026"
         }
+      ],
+      "categories": [
+        {
+          "channel": "web",
+          "category": "ballpoint-pens"
+        }
       ]
     },
     {
@@ -101,7 +114,8 @@
       ],
       "validFrom": null,
       "validTo": "2027-12-31T23:59:59.999999+00:00",
-      "metadata": []
+      "metadata": [],
+      "categories": []
     }
   ]
 }

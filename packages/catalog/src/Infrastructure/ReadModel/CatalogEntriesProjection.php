@@ -23,7 +23,7 @@ use Interop\Queue\ConnectionFactory;
 
 /**
  * Catalog entries, from the `catalog_entry` stream: one row per entry with its current content (texts by locale,
- * channels, validity, metadata), whether it was ever published and its withdrawal. Synchronous: kept in the command's
+ * channels, validity, metadata, places in categories), whether it was ever published and its withdrawal. Synchronous: kept in the command's
  * transaction. The offer (`DbalCatalogQueries`) joins it with Catalog's record of Product's definitions.
  */
 #[ProjectionV2(self::NAME)]
@@ -102,8 +102,11 @@ final readonly class CatalogEntriesProjection
                 texts JSONB NOT NULL,
                 valid_from TIMESTAMPTZ,
                 valid_to TIMESTAMPTZ,
-                metadata JSONB NOT NULL
+                metadata JSONB NOT NULL,
+                categories JSONB NOT NULL DEFAULT \'[]\'
             )',
+            // since phase 3b; a table created before has no such column
+            'ALTER TABLE ' . self::TABLE . ' ADD COLUMN IF NOT EXISTS categories JSONB NOT NULL DEFAULT \'[]\'',
             'CREATE INDEX IF NOT EXISTS ' . self::TABLE . '_product ON ' . self::TABLE . ' (product_id)',
         ];
     }
@@ -123,6 +126,7 @@ final readonly class CatalogEntriesProjection
             'valid_from' => $validity['validFrom'],
             'valid_to' => $validity['validTo'],
             'metadata' => json_encode((object) $content->metadata, \JSON_THROW_ON_ERROR),
+            'categories' => json_encode(ContentShape::categories($content), \JSON_THROW_ON_ERROR),
         ];
     }
 

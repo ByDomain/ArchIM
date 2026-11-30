@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Catalog\Infrastructure\Converter;
 
+use ByDomain\ArchIM\Catalog\Category\CategoryId;
+use ByDomain\ArchIM\Catalog\Category\CategoryRef;
 use ByDomain\ArchIM\Catalog\Entry\Channel;
 use ByDomain\ArchIM\Catalog\Entry\EntryContent;
 use ByDomain\ArchIM\Catalog\Entry\EntryText;
 use ByDomain\ArchIM\Catalog\Entry\Locale;
 
 /**
- * The content of an entry as stored and as published (event-carried state): texts and metadata as lists, so that an
- * empty one is still a JSON array. Changing it needs an upcaster for the events already stored (module-conventions.md)
- * and a new version of the public events.
+ * The content of an entry as stored and as published (event-carried state): texts, metadata and categories as lists,
+ * so that an empty one is still a JSON array. Changing it needs an upcaster for the events already stored
+ * (module-conventions.md) and a new version of the public events; `categories` came in phase 3b and reads as none from
+ * an event stored before.
  *
  * @internal
  */
 final class ContentShape
 {
-    /** @return array{texts: list<array{locale: string, name: string, description: string}>, channels: list<string>, validFrom: ?string, validTo: ?string, metadata: list<array{key: string, value: string}>} */
+    /** @return array{texts: list<array{locale: string, name: string, description: string}>, channels: list<string>, validFrom: ?string, validTo: ?string, metadata: list<array{key: string, value: string}>, categories: list<array{channel: string, category: string}>} */
     public static function of(EntryContent $content): array
     {
         return [
@@ -26,10 +29,11 @@ final class ContentShape
             'channels' => self::channels($content),
             ...StoredValues::validity($content->validity),
             'metadata' => self::metadata($content),
+            'categories' => self::categories($content),
         ];
     }
 
-    /** @param array{texts: list<array{locale: string, name: string, description: string}>, channels: list<string>, validFrom: ?string, validTo: ?string, metadata: list<array{key: string, value: string}>} $content */
+    /** @param array{texts: list<array{locale: string, name: string, description: string}>, channels: list<string>, validFrom: ?string, validTo: ?string, metadata: list<array{key: string, value: string}>, categories?: list<array{channel: string, category: string}>} $content */
     public static function toContent(array $content): EntryContent
     {
         return new EntryContent(
@@ -37,7 +41,14 @@ final class ContentShape
             array_map(Channel::of(...), $content['channels']),
             StoredValues::toValidity(['validFrom' => $content['validFrom'], 'validTo' => $content['validTo']]),
             array_column($content['metadata'], 'value', 'key'),
+            array_map(static fn(array $place): CategoryRef => new CategoryRef(Channel::of($place['channel']), CategoryId::of($place['category'])), $content['categories'] ?? []),
         );
+    }
+
+    /** @return list<array{channel: string, category: string}> */
+    public static function categories(EntryContent $content): array
+    {
+        return array_map(static fn(CategoryRef $place): array => ['channel' => (string) $place->channel, 'category' => (string) $place->category], $content->categories);
     }
 
     /** @return list<array{locale: string, name: string, description: string}> */

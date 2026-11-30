@@ -72,6 +72,29 @@
           }
         }
       }
+    },
+    "categoryId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64,
+      "description": "A category within the tree of one channel."
+    },
+    "categoryPlace": {
+      "type": "object",
+      "required": [
+        "channel",
+        "category"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/channel"
+        },
+        "category": {
+          "$ref": "#/$defs/categoryId"
+        }
+      },
+      "description": "An entry's place in the category tree of one of its channels (category_tree_changed)."
     }
   }
 }

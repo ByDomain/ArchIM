@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Catalog;
 
+use ByDomain\ArchIM\Catalog\Category\CategoryId;
+use ByDomain\ArchIM\Catalog\Category\CategoryRef;
+use ByDomain\ArchIM\Catalog\Entry\Channel;
+use ByDomain\ArchIM\Catalog\Entry\EntryContent;
 use ByDomain\ArchIM\Catalog\Entry\WithdrawalReason;
 use ByDomain\ArchIM\Catalog\Fixtures\Entries;
+use ByDomain\ArchIM\Catalog\Fixtures\InMemoryCategories;
 use ByDomain\ArchIM\Catalog\Fixtures\InMemoryOfferableProducts;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\CreateCatalogEntry;
@@ -88,6 +93,26 @@ final class CatalogEntryTest extends TestCase
         $this->assertRefused(fn() => $entries->revise(new ReviseCatalogEntry($published, Entries::pen(), self::date(self::AT))), 'the entry ends before it');
         $entries->create(new CreateCatalogEntry(CatalogEntryId::random(), $this->pen, Entries::pen(Validity::between(self::date('2026-12-01T00:00:00+00:00'), self::date('2027-02-28T23:59:59.999999+00:00'))), self::date(self::AT)));
         $this->addToAssertionCount(1);
+    }
+
+    #[Test]
+    public function an_entry_is_placed_only_in_categories_of_its_channels_trees(): void
+    {
+        $categories = new InMemoryCategories();
+        $categories->know($pens = new CategoryRef(Channel::of('web'), CategoryId::of('pens')));
+        $ecotone = CatalogTestSupport::bootstrap($this->products, $categories);
+        $entries = CatalogTestSupport::entries($ecotone);
+
+        $this->assertRefused(fn() => $entries->create(new CreateCatalogEntry(CatalogEntryId::random(), $this->pen, self::placed(new CategoryRef(Channel::of('web'), CategoryId::of('toys'))), self::date(self::AT))), 'Category web/toys is not in the category tree of its channel');
+        $entry = CatalogEntryId::random();
+        $entries->create(new CreateCatalogEntry($entry, $this->pen, self::placed($pens), self::date(self::AT)));
+        $this->assertRefused(fn() => $entries->revise(new ReviseCatalogEntry($entry, self::placed(new CategoryRef(Channel::of('shop'), CategoryId::of('pens'))), self::date(self::AT))), 'Category shop/pens is not in the category tree of its channel');
+        $entries->publish(new PublishCatalogEntry($entry, self::date(self::AT)));
+
+        self::ofClass($ecotone, Event\CatalogEntryPublished::class, $public);
+        self::assertSame([['channel' => 'web', 'category' => 'pens']], $public[0]->categories);
+        $this->expectExceptionMessage('Category marketplace-x/pens is in a channel the entry is not offered in');
+        self::placed(new CategoryRef(Channel::of('marketplace-x'), CategoryId::of('pens')));
     }
 
     #[Test]
@@ -218,6 +243,13 @@ final class CatalogEntryTest extends TestCase
         $public = array_values(array_filter($events, static fn(object $event): bool => $event instanceof \ByDomain\ArchIM\Messaging\PublicEvent));
 
         return array_values(array_filter($events, static fn(object $event): bool => $event instanceof $class));
+    }
+
+    private static function placed(CategoryRef ...$categories): EntryContent
+    {
+        $pen = Entries::pen();
+
+        return new EntryContent($pen->texts, $pen->channels, $pen->validity, $pen->metadata, $categories);
     }
 
     private static function date(string $date): \DateTimeImmutable
