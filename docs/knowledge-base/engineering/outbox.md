@@ -85,7 +85,8 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
 - **An event nobody subscribes to is dropped.** The Distributed Bus publishes with publisher confirms and the
   mandatory flag (not configurable in ecotone/amqp 1.328), so RabbitMQ returns an event no queue is bound for. The
   forwarder treats that return (reply code 312) as delivered: publish-subscribe without subscribers is not a failure,
-  and a consumer deployed later builds its initial state from the owner's HTTP API. Every other failure stays in the
+  and a consumer deployed later gets the owner's history re-published to it
+  ([ADR 0010](../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)). Every other failure stays in the
   outbox. The check depends on Ecotone's exception message; re-check it on every Ecotone upgrade (the integration test
   covers it).
 - **No ordering across retries.** A message whose forward failed is retried later, so messages sent after it may

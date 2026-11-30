@@ -150,8 +150,10 @@ and stays when the definition is withdrawn: who manufactured a product remains a
   kind, the version and the moment of registration (in UTC). A link to a party registered a moment ago may be rejected
   until the event arrives; the caller retries ([ADR 0005](../../../adr/0005-product-references-parties.md)).
 - Product knows only the parties registered after its queue was bound to Party's events (the outbox drops an event
-  nobody subscribes to): Product's consumer is deployed before Party first publishes. An installation where Party
-  already holds parties needs a backfill, not written yet; until then it leaves `PartyKnown` out of its policies or
+  nobody subscribes to): Product's consumer is deployed before Party first publishes. In an installation where Party
+  already holds parties, Party re-publishes its registrations to Product
+  ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)), not implemented yet; until then
+  it leaves `PartyKnown` out of its policies or
   seeds `product_known_parties` by hand, otherwise links to those parties are rejected for good.
 - Links are not flagged for review: Party publishes no event for the removal of a party. Flagging is added when it does.
 - Unlike relationships, links stay when the definition is withdrawn: relationships between products are information
@@ -225,8 +227,9 @@ and stays when the definition is withdrawn: who manufactured a product remains a
   configured with `RoleVocabulary`; without it any well-formed role is accepted.
 - Flagging links for review when a party is removed waits for Party to publish the removal of a party; the removal
   may arrive before the registration and then needs a tombstone with its version.
-- Backfill of known parties for an installation where Party already holds parties (from Party's HTTP API, once it
-  exists, or by re-publishing the registrations).
+- Backfill of known parties for an installation where Party already holds parties: decided as a re-publication of
+  Party's registrations to Product ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)),
+  not implemented yet.
 - Deployment unit (`product-app`): its migration creates `enqueue` and `ecotone_deduplication` next to the model's
   tables, and `ecotone:deduplication:remove-expired-messages` is scheduled for Product, the first module using
   `#[Deduplicated]` ([outbox](../../engineering/outbox.md#operations)).

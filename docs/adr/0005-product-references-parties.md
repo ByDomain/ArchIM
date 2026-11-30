@@ -67,7 +67,8 @@ Phase 2c, 2026-11-27 ([Product card](../knowledge-base/target-model/contexts/pro
 - **Initial state.** The outbox drops an event no queue is bound to ([outbox](../knowledge-base/engineering/outbox.md)),
   so Product knows only the parties registered after its queue was bound to Party's events. Deployment order: Product's
   consumer and its queue binding before Party's first publication. For an installation where Party already holds
-  parties there is no backfill yet (from Party's HTTP API, which does not exist yet, or by re-publishing the
-  registrations); until there is one, such an installation configures the link policies without `PartyKnown` or seeds
+  parties, Party re-publishes its registrations to Product
+  ([ADR 0010](./0010-initial-state-of-a-new-consumer-of-public-events.md)); until that is implemented, such an
+  installation configures the link policies without `PartyKnown` or seeds
   `product_known_parties` by hand. Without it every link to an earlier party is rejected for good, not only until its
   event arrives.

@@ -151,7 +151,8 @@ every message Ordering sends or accepts are tested, and the architecture tests g
   product, products of a party, parties of an assembly's components; two public events with schemas and contract
   tests. Roles are not checked against Party, and links are not flagged for review until Party publishes the removal
   of a party ([ADR 0005](../../adr/0005-product-references-parties.md#implementation)). Product must be deployed
-  before Party first publishes; a backfill of known parties for an existing installation is not written yet.
+  before Party first publishes; the backfill of known parties for an existing installation is decided
+  ([ADR 0010](../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) but not implemented yet.
 
 Scope ([card](./contexts/product.md)):
 
@@ -172,6 +173,10 @@ assembly's components can be listed (the pen example in the [Product card](./con
 version is consumed by a contract test standing in for Catalog.
 
 ## Phase 3 — Catalog (minimal PIM)
+
+Before Catalog: re-publication of public events to a new consumer
+([ADR 0010](../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) in Messaging, Party and Product, so
+that Catalog, and Product's known parties, can start in an installation that already holds data.
 
 Scope ([card](./contexts/catalog.md)): catalog entries referencing published definition versions, categories,
 validity, channels and locales, completeness per channel, search read model; projections of Product and Party public
