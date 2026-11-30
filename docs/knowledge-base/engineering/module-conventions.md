@@ -91,6 +91,9 @@ packages/<module>/
   test reads the owner's schema examples; the receiving package's CI filter includes the owner's schema directory.
   The runtime package registers `JsonArrayConverter` (`packages/common`), so that the JSON payload reaches the handler
   as an array.
+- The runtime package loads `ByDomain\ArchIM\Messaging\Recoverability` and sets the default error channel
+  (`ecotone.defaultErrorChannel: errorChannel`); without it a failing asynchronous message is resent for ever, with no
+  delay and no dead letter ([outbox](./outbox.md#guarantees)).
 - In-memory model tests resolve the module's classes without the read side (`PartyServices::modelClasses()`), since
   projections and query handlers need PostgreSQL; the read side is tested on PostgreSQL in the `integration` group.
 

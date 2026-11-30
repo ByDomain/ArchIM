@@ -7,6 +7,9 @@ namespace ByDomain\ArchIM\Messaging\Outbox;
 use Ecotone\Dbal\DbalBackedMessageChannelBuilder;
 use Ecotone\Messaging\Attribute\ServiceContext;
 use Ecotone\Messaging\Channel\CombinedMessageChannel;
+use Ecotone\Messaging\Endpoint\PollingMetadata;
+use Ecotone\Messaging\Handler\Recoverability\ErrorHandlerConfiguration;
+use Ecotone\Messaging\Handler\Recoverability\RetryTemplateBuilder;
 
 /**
  * Outbox channels of a module's deployment. Every module has its own database, so the channel names are the same
@@ -17,11 +20,17 @@ use Ecotone\Messaging\Channel\CombinedMessageChannel;
  *   a DBAL channel combined in front of the module's channel under its name, so handlers keep their
  *   `#[Asynchronous('<name>')]` and a message reaches `<name>` only after the transaction committed.
  *
- * The runtime package loads this namespace; tests that need the outbox add `extensionObjects()` themselves.
+ * Both only forward to the broker and fail almost only while it is down, so a failed message is retried for ever on
+ * `FORWARDING_ERROR_CHANNEL`, every 30 seconds (`forwardingRetry()`), and never reaches the dead letter of
+ * `Recoverability\ErrorHandlingConfig`: the outbox forwards it once the broker is back.
+ *
+ * The runtime package loads this namespace; tests that need the outbox add `extensionObjects()` themselves, and
+ * `durable()` only together with them.
  */
 final class OutboxConfig
 {
     public const string CHANNEL = 'archim.public_events';
+    public const string FORWARDING_ERROR_CHANNEL = 'archim.forwarding_errors';
 
     /** @return list<object> */
     #[ServiceContext]
@@ -31,9 +40,23 @@ final class OutboxConfig
     }
 
     /** @return list<object> */
-    public static function extensionObjects(): array
+    public static function extensionObjects(?RetryTemplateBuilder $forwardingRetry = null): array
     {
-        return [DbalBackedMessageChannelBuilder::create(self::CHANNEL)];
+        return [
+            DbalBackedMessageChannelBuilder::create(self::CHANNEL),
+            ErrorHandlerConfiguration::create(self::FORWARDING_ERROR_CHANNEL, $forwardingRetry ?? self::forwardingRetry()),
+            self::forwarding(self::CHANNEL),
+        ];
+    }
+
+    /**
+     * Retries for ever, every 30 seconds. A fixed delay, because Ecotone 1.328 cannot cap a growing one: with
+     * `exponentialBackoffWithMaxDelay()` a delay above the maximum ends the retries, and without a dead letter the
+     * message then falls back to the channel's resend with no delay at all.
+     */
+    public static function forwardingRetry(): RetryTemplateBuilder
+    {
+        return RetryTemplateBuilder::fixedBackOff(30000);
     }
 
     public static function durableChannelName(string $channelName): string
@@ -53,7 +76,13 @@ final class OutboxConfig
 
         return [
             DbalBackedMessageChannelBuilder::create($outbox),
+            self::forwarding($outbox),
             CombinedMessageChannel::create($channelName, [$outbox, $channelName]),
         ];
+    }
+
+    private static function forwarding(string $channelName): PollingMetadata
+    {
+        return PollingMetadata::create($channelName)->setErrorChannelName(self::FORWARDING_ERROR_CHANNEL);
     }
 }

@@ -59,9 +59,25 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
 - **Atomic with the state write.** The outbox row is written in the same transaction as the state. Keep the
   publishing handler inside the command bus transaction; do not publish public events from a handler that runs after
   the commit.
-- **Every message survives a broker failure.** A message whose forward fails stays in `enqueue` and is retried with
-  the channel's retry policy, then moved to the dead letter (`ecotone:deadletter:list`,
-  `ecotone:deadletter:replayAll`).
+- **Every message survives a broker failure.** A channel that only forwards to the broker (`archim.public_events`, a
+  durable `<channel>_dbal`) fails almost only while the broker is down: its message stays in `enqueue` and is retried
+  for ever, every 30 seconds, and never goes to the dead letter (`OutboxConfig::FORWARDING_ERROR_CHANNEL`, set on
+  these channels by `OutboxConfig`). A message that can never be forwarded is therefore retried for ever too; it is
+  found by its retry number in `enqueue` (see [operations](#operations)).
+- **A failing handler ends in the dead letter.** A message of any other asynchronous channel (a module's
+  `product.party_events`, `product.housekeeping`, …) whose handler fails is retried five times, after 1 s, 4 s, 16 s,
+  64 s and 256 s, and then stored in the DBAL dead letter (`ecotone:deadletter:list`, `ecotone:deadletter:show`,
+  `ecotone:deadletter:replay`, `ecotone:deadletter:replayAll`; `Recoverability\ErrorHandlingConfig`). This takes effect
+  only when the application's default error channel is `ErrorHandlingConfig::ERROR_CHANNEL`
+  (`ecotone.defaultErrorChannel: errorChannel` in Symfony): without it Ecotone resends a failing message for ever,
+  with no delay and no dead letter. Only Ecotone's global error handling is used, since a policy per handler needs
+  the Enterprise licence. The same default error channel covers the Distributed Bus consumer of a deployment: a
+  failure there (for example the module's database down while a public event is handed to the module's own channel)
+  is retried with delays on the AMQP channel and then dead-lettered; this is assumed, not yet covered by a test.
+- **Retry templates in Ecotone 1.328.** A maximum delay (`exponentialBackoffWithMaxDelay()`) does not cap the delay:
+  a retry whose delay would exceed it is not made at all. Without a dead letter the message then falls back to the
+  channel's resend, with no delay. ArchIM therefore uses a fixed delay for forwarding and a growing one with a limit
+  of attempts elsewhere (`RetryPoliciesTest`); re-check this on every Ecotone upgrade.
 - **At-least-once delivery.** A message can be forwarded twice (forwarded, then the process fails before the row is
   removed). Consumers must tolerate duplicates: `#[Deduplicated]` on a stable key (for public events the
   `public.eventId` header) and natural idempotency on `(id, version)`, because deduplication entries expire (seven
@@ -78,16 +94,30 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
 ## Operations
 
 - **Forwarding process.** Each module runs `ecotone:run archim.public_events` next to its HTTP API (and
-  `ecotone:run <channel>_dbal` for each durable channel of its own). If it is not running,
+  `ecotone:run <channel>_dbal` for each durable channel of its own). If it is not running, or the broker is down,
   nothing is lost, but messages pile up:
 
   ```sql
   SELECT queue, count(*) FROM enqueue GROUP BY queue;
   ```
 
-- **Tables.** `enqueue` and `ecotone_deduplication` are created by Ecotone. Create them in a migration of the module,
-  so that a first transaction does not create them lazily (PostgreSQL would roll the `CREATE TABLE` back together with
-  a rolled-back transaction).
+  A retried message is stored again as a new row, so its age does not show; its `ecotone_retry_number` header (in the
+  `properties` column) does. The broker being down shows as every row of `archim.public_events` retried; a single
+  message that can never be forwarded shows as one row with a growing retry number while newer ones leave, with
+  repeated "Retrying message" entries in the log:
+
+  ```sql
+  SELECT queue, id, (properties::jsonb ->> 'ecotone_retry_number')::int AS retries
+  FROM enqueue WHERE properties::jsonb ? 'ecotone_retry_number' ORDER BY retries DESC;
+  ```
+
+- **Configuration.** The runtime package loads `ByDomain\ArchIM\Messaging\Outbox` and
+  `ByDomain\ArchIM\Messaging\Recoverability` and sets the default error channel (see the guarantees above).
+- **Dead letter.** Messages in the dead letter are checked after every deployment and on alert
+  (`ecotone:deadletter:list`), and replayed once their cause is fixed.
+- **Tables.** `enqueue`, `ecotone_deduplication` and the dead letter's `ecotone_error_messages` are created by
+  Ecotone. Create them in a migration of the module, so that a first transaction does not create them lazily
+  (PostgreSQL would roll the `CREATE TABLE` back together with a rolled-back transaction).
 - **Deduplication cleanup.** Expired entries of `ecotone_deduplication` are removed periodically
   (`ecotone:deduplication:remove-expired-messages`), scheduled per module.
 
@@ -107,6 +137,15 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
     consumer in another deployment receives the JSON payload by its public name, with the `public.*` headers;
   - an event no deployment subscribes to leaves the outbox;
   - a repeated delivery with the same `public.eventId` is handled once (`#[Deduplicated]` on the consumer handler).
+- `packages/messaging/tests/Recoverability/RetryPoliciesTest.php` (unit) checks the production retry templates: five
+  growing delays then the dead letter, forwarding every 30 seconds for ever, and the forwarding error channel on the
+  outbox and on every durable channel.
+- `packages/messaging/tests/Recoverability/ErrorHandlingIntegrationTest.php` (group `integration`) proves that a
+  failing handler on a DBAL channel is retried, then stored in the dead letter and replayed to its handler, and that a
+  public event the outbox cannot forward (broker unreachable) stays in the outbox, is never dead-lettered and leaves
+  once the broker is back. In Ecotone Lite, `run()` lets the error channel act only with `failAtError: false`, and a
+  run with retries is bounded by `withExecutionAmountLimit()`: the time limit reads Ecotone's clock, which does not
+  move in flow tests.
 
 Notes:
 
