@@ -144,7 +144,7 @@ Consequences:
   - Implicit serialization contracts: anything serialized and read back later, or read by another system.
   - Setter order: in legacy code one setter may depend on state set by another; moving calls can change results.
 - **With Ecotone:**
-  - Stored events are deserialized by converters (`Infrastructure/Converter/` in each package) and replayed by projections. Renaming a property or an event class breaks replay of existing streams. Keep the `#[NamedEvent]` name stable and use `#[Revision(N)]` when the schema evolves.
+  - Stored events are deserialized by converters (`Infrastructure/Converter/` in each package) and replayed by projections. Renaming a property or an event class breaks replay of existing streams. Keep the `#[NamedEvent]` name stable and let the converter read the older shape too; a change it cannot read is a new event with a new name ([module conventions](./module-conventions.md#inside-a-package)).
   - API responses are serialized; a renamed property can change the JSON returned to API clients.
   - Interceptors with `changeHeaders: true` add message headers that handlers downstream read. A header is a contract even though no class references it.
   - Public events and HTTP responses are read by other modules deployed on their own schedule (see [Context relationships and integration](../modeling/05-context-relationships-and-integration.md)); a schema change can break a reader in another module.

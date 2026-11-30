@@ -404,11 +404,11 @@ public function should_report_a_connection_issue_when_the_provider_is_unreachabl
 
 ### Event schema compatibility
 
-**What.** A stored or published event is a contract; old payloads must still deserialize after the event class changes (new fields with defaults, a new `#[Revision]`).
+**What.** A stored or published event is a contract; old payloads must still deserialize after the event class changes (new fields with defaults read by the converter, or a new event name for a change the converter cannot read; see [module conventions](./module-conventions.md#inside-a-package)).
 
 **When.** Whenever an event class changes, especially public events in a package's `PublishedLanguage/`.
 
-**How.** Keep a fixture of the previous payload shape and assert that it converts to the current event with the expected defaults; one test per revision step.
+**How.** Keep a fixture of the previous payload shape and assert that it converts to the current event with the expected defaults; one test per older shape.
 
 **Pitfalls.** A converter fallback (`$payload['field'] ?? …`) that nobody exercises until a projection replay hits old events.
 

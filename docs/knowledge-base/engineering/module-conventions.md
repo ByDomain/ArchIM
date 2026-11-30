@@ -60,6 +60,13 @@ packages/<module>/
   `Event/` or `Infrastructure/`). `phparkitect.php` fails when another module's library code uses the module at all,
   or its tests use anything outside `PublishedLanguage/`; the module's `ArchitectureTest` fails when another package
   subscribes to one of its private event names.
+- Stored private events change through their converters (`Infrastructure/Converter/`), because Ecotone 1.328 has no
+  upcasting of its own and `#[Revision]` reaches only the event's metadata, which a `#[Converter]` does not see. A
+  change that adds a field keeps the `#[NamedEvent]` name: the converter reads the older shape too and fills a
+  default. A change that cannot be read that way (a renamed or removed field, another meaning) is a new event with a
+  new `#[NamedEvent]` name; the old class and its converter stay, and the aggregate and the projections handle both.
+  "Upcaster" in these documents means such a converter reading an older shape. Every older shape keeps a fixture of its
+  stored payload and a test that it still converts ([testing guidelines](./testing-guidelines.md#event-schema-compatibility)).
 - Projections are `#[ProjectionV2]` with `#[FromAggregateStream]` (or `#[FromStream]` when several aggregate classes
   share a stream, as `Person` and `Organization` share `party`): synchronous, so the read model changes in the
   command's transaction, together with the events and the outbox rows. They and the query handlers build their DBAL
@@ -133,8 +140,13 @@ features are used. In the installed Ecotone 1.328 the following raise a `Licensi
 - asynchronous gateways, and `#[ErrorChannel]` / `#[DelayedRetry]` on gateways;
 - `#[Deduplicated]` on gateways (it is free on handlers);
 - `#[InstantRetry]` attribute;
+- endpoint annotations inside `#[Asynchronous(asynchronousExecution: …)]`, that is `#[ErrorChannel]` or
+  `#[DelayedRetry]` for one asynchronous handler (the global `ErrorHandlerConfiguration` is free);
+- `#[FetchAggregate]`;
+- a closure given as an expression in an attribute;
 - projections v2 with partitioning, streaming, polling, rebuild/deployment features or async backfill, and
-  multi-tenant connections with them;
+  multi-tenant connections with them; `#[ProjectionState]` in `#[ProjectionFlush]` methods; custom
+  `#[StreamSource]`, `#[PartitionProvider]` and `#[StateStorage]` implementations;
 - dynamic message channels;
 - multi-tenant connection factory;
 - batch forwarding of messages between channels;
