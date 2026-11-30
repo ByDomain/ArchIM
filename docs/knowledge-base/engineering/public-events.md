@@ -65,6 +65,10 @@ and other internal events stay private to the package that records them (target 
    - `public.occurredAt` — unix seconds of the source event (not the time of publication). A public event published
      without it is rejected.
 
+The translator also serves re-publication (below), which calls its handlers directly with stored events. Every handler
+therefore takes the private event first (it is matched by its class), then the metadata and the `EventBus`, and does
+nothing but publish public events.
+
 ## Consuming
 
 - A consumer in another module does not depend on the owner's package. It subscribes by name and maps the payload
@@ -83,6 +87,34 @@ and other internal events stay private to the package that records them (target 
   also be naturally idempotent on `(id, version)`, for example by applying a change only when `version` is greater
   than the stored one; this also tolerates out-of-order delivery.
 - Use `public.occurredAt` as the time of the fact, not the framework timestamp.
+
+## Re-publication to a new consumer
+
+An event no queue is bound for is dropped, so a consumer deployed later has the owner's history re-published to it
+([ADR 0010](../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)), as a post-deploy step:
+
+- The owner lists the public events it may re-publish in `PublishedLanguage\RepublishablePublicEvents` (facts that
+  build state; not events that start work elsewhere; `ContractTest` keeps it in step with the schemas) and its
+  history in `Infrastructure\PublicEvent\<Module>History`: its streams in order and its translator. Ordering
+  re-publishes nothing.
+- `Messaging\Republication\RepublicationGateway::republish(new RepublishPublicEvents('<consumer service>', [...]))`
+  reads the streams page by page, translates every stored event with the live translator and stores each requested
+  public event in the outbox channel `archim.republication`, with the headers of its live publication. The forwarder
+  (`ecotone:run archim.republication`) sends each one to the consumer's deployment only
+  (`DistributedBus::sendCommand`); other subscribers receive nothing.
+- Every consumer deployment loads `Messaging\Republication\RepublishedPublicEventReceiver`, which publishes a
+  re-published event on its own bus under its public name, so it reaches the handlers above, with their deduplication
+  and their channels. A re-published event has the `public.eventId` of the original publication.
+- Run it once the consumer's deployment is running: the owner first sends it a probe and fails at once
+  (`ConsumerNotDeployed`), storing nothing, when no deployment of that service name has declared its queue. Without
+  the probe every event of the history would be retried for ever.
+- Streams are read one after another, so events arrive in another order than they were published; consumers compare
+  versions anyway. Erased personal data is re-published erased; a person erased while their events wait in
+  `archim.republication` has them sent as stored, followed by `personal_data_erased`, the same window as the live
+  outbox.
+- The translator's handlers are matched by the class of the private event: one handler per class, typed with the
+  concrete class, taking exactly the event, its metadata and the `EventBus` (`HistoryTranslation` refuses anything
+  else).
 
 ## Versioning
 

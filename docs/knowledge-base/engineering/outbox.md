@@ -59,11 +59,12 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
 - **Atomic with the state write.** The outbox row is written in the same transaction as the state. Keep the
   publishing handler inside the command bus transaction; do not publish public events from a handler that runs after
   the commit.
-- **Every message survives a broker failure.** A channel that only forwards to the broker (`archim.public_events`, a
-  durable `<channel>_dbal`) fails almost only while the broker is down: its message stays in `enqueue` and is retried
-  for ever, every 30 seconds, and never goes to the dead letter (`OutboxConfig::FORWARDING_ERROR_CHANNEL`, set on
-  these channels by `OutboxConfig`). A message that can never be forwarded is therefore retried for ever too; it is
-  found by its retry number in `enqueue` (see [operations](#operations)).
+- **Every message survives a broker failure.** A channel that only forwards to the broker (`archim.public_events`,
+  `archim.republication`, a durable `<channel>_dbal`) fails almost only while the broker is down: its message stays
+  in `enqueue` and is retried for ever, every 30 seconds, and never goes to the dead letter
+  (`OutboxConfig::FORWARDING_ERROR_CHANNEL`, set on these channels by `OutboxConfig`). A message that can never be
+  forwarded is therefore retried for ever too; it is found by its retry number in `enqueue` (see
+  [operations](#operations)).
 - **A failing handler ends in the dead letter.** A message of any other asynchronous channel (a module's
   `product.party_events`, `product.housekeeping`, …) whose handler fails is retried five times, after 1 s, 4 s, 16 s,
   64 s and 256 s, and then stored in the DBAL dead letter (`ecotone:deadletter:list`, `ecotone:deadletter:show`,
@@ -94,8 +95,9 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
 
 ## Operations
 
-- **Forwarding process.** Each module runs `ecotone:run archim.public_events` next to its HTTP API (and
-  `ecotone:run <channel>_dbal` for each durable channel of its own). If it is not running, or the broker is down,
+- **Forwarding process.** Each module runs `ecotone:run archim.public_events` next to its HTTP API, and
+  `ecotone:run archim.republication` (re-publication to a new consumer, ADR 0010) and `ecotone:run <channel>_dbal` for
+  each durable channel of its own. If it is not running, or the broker is down,
   nothing is lost, but messages pile up:
 
   ```sql
@@ -112,6 +114,10 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
   FROM enqueue WHERE properties::jsonb ? 'ecotone_retry_number' ORDER BY retries DESC;
   ```
 
+- **Re-publication.** A re-publication to a new consumer (ADR 0010) is started once the consumer's deployment runs;
+  it fails at once for a consumer that is not deployed. One that has to be stopped while its events are still in the
+  outbox is cleared with `DELETE FROM enqueue WHERE queue = 'archim.republication';` and can be started again later:
+  the consumer deduplicates what it already received.
 - **Configuration.** The runtime package loads `ByDomain\ArchIM\Messaging\Outbox` and
   `ByDomain\ArchIM\Messaging\Recoverability` and sets the default error channel (see the guarantees above).
 - **Dead letter.** Messages in the dead letter are checked after every deployment and on alert

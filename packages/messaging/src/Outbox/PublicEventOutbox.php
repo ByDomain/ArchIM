@@ -29,7 +29,8 @@ use Ecotone\Modelling\DistributedBus;
  * 2. `forward` consumes the channel (`ecotone:run archim.public_events`) and publishes the event with the
  *    Distributed Bus under its public name. A failed forward stays in the outbox and is retried. An event no
  *    deployment subscribes to (RabbitMQ returns it as unroutable) is dropped: publish-subscribe without
- *    subscribers is not a failure, and a consumer deployed later builds its state from the owner's API.
+ *    subscribers is not a failure, and a consumer deployed later gets the owner's history re-published to it
+ *    (`Republication\PublicEventRepublication`, ADR 0010).
  *
  * The event is stored as JSON, not as an object, so the owner needs no converter per public event and the stored
  * message is already the contract consumers receive.
@@ -75,15 +76,10 @@ final class PublicEventOutbox
                 $publicName,
                 $payload,
                 MediaType::APPLICATION_JSON,
-                array_intersect_key($headers, array_flip([
-                    MessageHeaders::PUBLIC_EVENT_ID,
-                    MessageHeaders::PUBLIC_EVENT_OWNER,
-                    MessageHeaders::PUBLIC_EVENT_NAME,
-                    MessageHeaders::PUBLIC_EVENT_OCCURRED_AT,
-                ])),
+                MessageHeaders::ofPublicEvent($headers),
             );
         } catch (\RuntimeException $exception) {
-            if (!self::hasNoSubscriber($exception)) {
+            if (!self::isUnroutable($exception)) {
                 throw $exception;
             }
         }
@@ -95,7 +91,7 @@ final class PublicEventOutbox
      * `RuntimeException` with reply code 312. Re-check the message on every Ecotone upgrade
      * (`PublicEventOutboxIntegrationTest`).
      */
-    private static function hasNoSubscriber(\RuntimeException $exception): bool
+    public static function isUnroutable(\RuntimeException $exception): bool
     {
         return str_contains($exception->getMessage(), 'returned as unroutable')
             && str_contains($exception->getMessage(), '(312 NO_ROUTE)');

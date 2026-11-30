@@ -6,12 +6,16 @@ namespace ByDomain\ArchIM\Party\Infrastructure;
 
 use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
 use ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox;
+use ByDomain\ArchIM\Messaging\Republication\PublicEventRepublication;
+use ByDomain\ArchIM\Messaging\Republication\RepublicationGateway;
+use ByDomain\ArchIM\Messaging\Republication\RepublishableHistory;
 use ByDomain\ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy;
 use ByDomain\ArchIM\Party\Address\AddressDefiningPolicy\NoDuplicateAddressesPolicy;
 use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
 use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
 use ByDomain\ArchIM\Party\Fixture\RecordingDistributedBus;
 use ByDomain\ArchIM\Party\Infrastructure\PersonalData\DbalPersonalDataKeys;
+use ByDomain\ArchIM\Party\Infrastructure\PublicEvent\PartyHistory;
 use ByDomain\ArchIM\Party\Infrastructure\ReadModel\AddressesProjection;
 use ByDomain\ArchIM\Party\Infrastructure\ReadModel\DbalPartyQueries;
 use ByDomain\ArchIM\Party\Infrastructure\ReadModel\PartiesProjection;
@@ -67,8 +71,9 @@ final class PartyDatabase
             new RelationshipsProjection($connectionFactory),
             new DbalPartyQueries($connectionFactory),
             new PublicEventOutbox(),
+            new PublicEventRepublication(page: 3), // a small page, so that even a fresh database reads several
         ];
-        $classes = [...PartyServices::modelClasses(), ...self::readSideClasses(), ...array_map(get_class(...), array_values($services))];
+        $classes = [...PartyServices::modelClasses(), ...self::readSideClasses(), ...array_map(get_class(...), array_values($services)), RepublicationGateway::class];
         if ($extraService !== null) {
             $services[] = $extraService;
             $classes[] = $extraService::class;
@@ -83,6 +88,7 @@ final class PartyDatabase
                 PartyRelationshipDefiningPolicy::class => new AlwaysAllowPartyRelationshipDefiningPolicy(),
                 DbalConnectionFactory::class => $connectionFactory,
                 DistributedBus::class => $distributedBus,
+                RepublishableHistory::class => PartyHistory::republishable(),
             ],
             configuration: ServiceConfiguration::createWithDefaults()
                 ->withEnvironment('test')
@@ -120,6 +126,40 @@ final class PartyDatabase
     {
         try {
             self::connection()->executeStatement('DELETE FROM enqueue WHERE queue = ?', [OutboxConfig::CHANNEL]);
+        } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {
+        }
+    }
+
+    /**
+     * Messages waiting in an outbox channel, as `[public name, public.eventId, public.occurredAt, payload, target]`.
+     *
+     * @return list<array{name: string, eventId: string, occurredAt: int, payload: array<string, mixed>, consumer: ?string}>
+     */
+    public static function waitingIn(string $channel): array
+    {
+        try {
+            $rows = self::connection()->fetchAllAssociative('SELECT body, properties FROM enqueue WHERE queue = ? ORDER BY published_at, id', [$channel]);
+        } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {
+            return [];
+        }
+
+        return array_map(static function (array $row): array {
+            $headers = json_decode($row['properties'], true, flags: \JSON_THROW_ON_ERROR);
+
+            return [
+                'name' => $headers['public.name'],
+                'eventId' => $headers['public.eventId'],
+                'occurredAt' => (int) $headers['public.occurredAt'],
+                'payload' => json_decode($row['body'], true, flags: \JSON_THROW_ON_ERROR),
+                'consumer' => $headers[PublicEventRepublication::CONSUMER] ?? null,
+            ];
+        }, $rows);
+    }
+
+    public static function clearChannel(string $channel): void
+    {
+        try {
+            self::connection()->executeStatement('DELETE FROM enqueue WHERE queue = ?', [$channel]);
         } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {
         }
     }

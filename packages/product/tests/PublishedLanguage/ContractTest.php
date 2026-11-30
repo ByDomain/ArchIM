@@ -72,6 +72,15 @@ final class ContractTest extends TestCase
         self::assertSame($schemas, $names);
     }
 
+    /** A new public event is re-publishable to a consumer deployed later (ADR 0010) unless it starts work elsewhere. */
+    #[Test]
+    public function every_public_event_with_a_schema_can_be_re_published(): void
+    {
+        $schemas = array_map(static fn(string $file): string => basename($file, '.json'), glob(self::PUBLIC_EVENTS . 'public.*.json') ?: []);
+
+        self::assertEqualsCanonicalizing($schemas, RepublishablePublicEvents::PUBLIC_EVENTS);
+    }
+
     #[Test]
     #[DataProvider('schema_provider')]
     public function a_published_definition_in_an_example_reads_back_whole(string $schemaFile): void

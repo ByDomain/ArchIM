@@ -47,7 +47,7 @@ final class RetryPoliciesTest extends TestCase
     }
 
     #[Test]
-    public function the_outbox_and_every_durable_channel_use_the_forwarding_error_channel(): void
+    public function the_outbox_the_republication_and_every_durable_channel_use_the_forwarding_error_channel(): void
     {
         $polling = [
             ...$this->ofClass(PollingMetadata::class, OutboxConfig::extensionObjects()),
@@ -55,7 +55,11 @@ final class RetryPoliciesTest extends TestCase
         ];
 
         self::assertSame(
-            [OutboxConfig::CHANNEL => OutboxConfig::FORWARDING_ERROR_CHANNEL, 'fixture.replies_dbal' => OutboxConfig::FORWARDING_ERROR_CHANNEL],
+            [
+                OutboxConfig::CHANNEL => OutboxConfig::FORWARDING_ERROR_CHANNEL,
+                OutboxConfig::REPUBLICATION => OutboxConfig::FORWARDING_ERROR_CHANNEL,
+                'fixture.replies_dbal' => OutboxConfig::FORWARDING_ERROR_CHANNEL,
+            ],
             array_combine(
                 array_map(static fn(PollingMetadata $metadata): string => $metadata->getEndpointId(), $polling),
                 array_map(static fn(PollingMetadata $metadata): string => $metadata->getErrorChannelName(), $polling),

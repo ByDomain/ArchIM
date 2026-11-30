@@ -98,6 +98,7 @@ the party of a product–party link exists; [ADR 0005](../../../adr/0005-product
 | Search by name and identifier | ✅ phase 1 (`searchByName`, `findByRegisteredIdentifier`) |
 | Merge of duplicate parties | ⬜ |
 | Erasure of personal data compatible with event sourcing | ✅ phase 1: crypto-shredding ([ADR 0008](../../../adr/0008-erasure-of-personal-data-by-crypto-shredding.md)) |
+| History re-published to a consumer deployed later | ✅ `PartyHistory`, `RepublishablePublicEvents` (every public event of Party), erased personal data re-published erased ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) |
 | Role types with requirements (`RoleRequirements`) | ⬜ |
 | Capabilities scoped to products (`ProductScope`, `TemporalProductScope`) | 🟡 exist; product identifiers are plain strings, not aligned with `ProductIdentifier` |
 

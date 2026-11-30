@@ -151,10 +151,11 @@ and stays when the definition is withdrawn: who manufactured a product remains a
   until the event arrives; the caller retries ([ADR 0005](../../../adr/0005-product-references-parties.md)).
 - Product knows only the parties registered after its queue was bound to Party's events (the outbox drops an event
   nobody subscribes to): Product's consumer is deployed before Party first publishes. In an installation where Party
-  already holds parties, Party re-publishes its registrations to Product
-  ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)), not implemented yet; until then
-  it leaves `PartyKnown` out of its policies or
-  seeds `product_known_parties` by hand, otherwise links to those parties are rejected for good.
+  already holds parties, Party re-publishes its registrations to Product as a post-deploy step
+  ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)), otherwise links to those
+  parties are rejected for good.
+- Product's own history is re-published to a consumer deployed later, Catalog first of all (`ProductHistory`, every
+  public event of Product, `RepublishablePublicEvents`).
 - Links are not flagged for review: Party publishes no event for the removal of a party. Flagging is added when it does.
 - Unlike relationships, links stay when the definition is withdrawn: relationships between products are information
   and recommendations that end with the product, while who manufactured a product remains a fact of its history. The
@@ -211,6 +212,7 @@ and stays when the definition is withdrawn: who manufactured a product remains a
 | Product relationships: commercial and structural types, defining policies, graph read model | ✅ phase 2b: `ProductRelationship`, default and customer policies, components exploded, where-used, related products, clean-up after a withdrawal |
 | Product–party links | ✅ phase 2c: `ProductPartyLink`, Product's role vocabulary, default and customer policies, known parties from Party's registrations, parties of a product, products of a party, parties of an assembly's components; no flagging for review (no removal event in Party) |
 | Party capabilities scoped to products (service partner, reseller) | 🟡 `ProductScope` exists in Party; product identifiers are plain strings |
+| History re-published to a consumer deployed later | ✅ `ProductHistory`, `RepublishablePublicEvents`; Party's registrations re-published to Product reach `KnownParties` ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) |
 | HTTP API, deployment unit | ⬜ |
 
 ## Open points
@@ -227,9 +229,6 @@ and stays when the definition is withdrawn: who manufactured a product remains a
   configured with `RoleVocabulary`; without it any well-formed role is accepted.
 - Flagging links for review when a party is removed waits for Party to publish the removal of a party; the removal
   may arrive before the registration and then needs a tombstone with its version.
-- Backfill of known parties for an installation where Party already holds parties: decided as a re-publication of
-  Party's registrations to Product ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)),
-  not implemented yet.
 - Deployment unit (`product-app`): its migration creates `enqueue` and `ecotone_deduplication` next to the model's
   tables, and `ecotone:deduplication:remove-expired-messages` is scheduled for Product, the first module using
   `#[Deduplicated]` ([outbox](../../engineering/outbox.md#operations)).

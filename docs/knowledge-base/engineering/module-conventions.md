@@ -90,7 +90,12 @@ packages/<module>/
   anti-corruption layer of its own (`RegisteredParty`), never with the owner's classes, and a consumer-side contract
   test reads the owner's schema examples; the receiving package's CI filter includes the owner's schema directory.
   The runtime package registers `JsonArrayConverter` (`packages/common`), so that the JSON payload reaches the handler
-  as an array.
+  as an array, and `RepublishedPublicEventReceiver` (`packages/messaging`), so that the owner's history re-published to
+  this deployment reaches the same handlers ([public events](./public-events.md#re-publication-to-a-new-consumer)).
+- An owner of public events lists those it re-publishes to a consumer deployed later in
+  `PublishedLanguage/RepublishablePublicEvents` and describes its history in `Infrastructure/PublicEvent/<Module>History`
+  (streams in order, translator); its runtime registers the history as the `RepublishableHistory` service and offers
+  the re-publication as a post-deploy console command (ADR 0010).
 - The runtime package loads `ByDomain\ArchIM\Messaging\Recoverability` and sets the default error channel
   (`ecotone.defaultErrorChannel: errorChannel`); without it a failing asynchronous message is resent for ever, with no
   delay and no dead letter ([outbox](./outbox.md#guarantees)).

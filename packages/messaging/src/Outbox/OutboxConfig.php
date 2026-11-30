@@ -16,12 +16,14 @@ use Ecotone\Messaging\Handler\Recoverability\RetryTemplateBuilder;
  * in every deployment and its rows stay in the module's own `enqueue` table.
  *
  * - `CHANNEL`: public events on their way to the Distributed Bus (`PublicEventOutbox`).
+ * - `REPUBLICATION`: the owner's history on its way to one consumer (`Republication\PublicEventRepublication`,
+ *   ADR 0010), on a channel of its own so that a long re-publication never holds up live public events.
  * - `durable()`: a module's own asynchronous channel that must not lose a message, e.g. a reply to an orderer:
  *   a DBAL channel combined in front of the module's channel under its name, so handlers keep their
  *   `#[Asynchronous('<name>')]` and a message reaches `<name>` only after the transaction committed.
  *
- * Both only forward to the broker and fail almost only while it is down, so a failed message is retried for ever on
- * `FORWARDING_ERROR_CHANNEL`, every 30 seconds (`forwardingRetry()`), and never reaches the dead letter of
+ * All of them only forward to the broker and fail almost only while it is down, so a failed message is retried for
+ * ever on `FORWARDING_ERROR_CHANNEL`, every 30 seconds (`forwardingRetry()`), and never reaches the dead letter of
  * `Recoverability\ErrorHandlingConfig`: the outbox forwards it once the broker is back.
  *
  * The runtime package loads this namespace; tests that need the outbox add `extensionObjects()` themselves, and
@@ -30,6 +32,7 @@ use Ecotone\Messaging\Handler\Recoverability\RetryTemplateBuilder;
 final class OutboxConfig
 {
     public const string CHANNEL = 'archim.public_events';
+    public const string REPUBLICATION = 'archim.republication';
     public const string FORWARDING_ERROR_CHANNEL = 'archim.forwarding_errors';
 
     /** @return list<object> */
@@ -44,8 +47,10 @@ final class OutboxConfig
     {
         return [
             DbalBackedMessageChannelBuilder::create(self::CHANNEL),
+            DbalBackedMessageChannelBuilder::create(self::REPUBLICATION),
             ErrorHandlerConfiguration::create(self::FORWARDING_ERROR_CHANNEL, $forwardingRetry ?? self::forwardingRetry()),
             self::forwarding(self::CHANNEL),
+            self::forwarding(self::REPUBLICATION),
         ];
     }
 

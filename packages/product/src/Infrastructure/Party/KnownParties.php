@@ -27,8 +27,9 @@ use Interop\Queue\ConnectionFactory;
  * A second consumed event (the removal of a party, once Party publishes it) may arrive before the registration and
  * needs a record of its own with its version (a tombstone), not only `ON CONFLICT`.
  *
- * Only parties registered after Product's queue is bound to Party's events are known: an event nobody subscribes to is
- * dropped (outbox.md). Parties registered earlier need a backfill, not written yet (ADR 0005).
+ * Only parties registered after Product's queue is bound to Party's events arrive live: an event nobody subscribes to is
+ * dropped (outbox.md). Parties registered earlier arrive when Party re-publishes its registrations to Product, through
+ * the same handlers (ADR 0010).
  */
 final readonly class KnownParties
 {

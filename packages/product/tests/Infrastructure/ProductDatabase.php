@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Product\Infrastructure;
 
+use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
 use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
 use ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox;
+use ByDomain\ArchIM\Messaging\Republication\PublicEventRepublication;
+use ByDomain\ArchIM\Messaging\Republication\RepublicationGateway;
+use ByDomain\ArchIM\Messaging\Republication\RepublishableHistory;
+use ByDomain\ArchIM\Messaging\Republication\RepublishedPublicEventReceiver;
 use ByDomain\ArchIM\Product\Fixtures\RecordingDistributedBus;
 use ByDomain\ArchIM\Product\Infrastructure\Config\ProductConfig;
 use ByDomain\ArchIM\Product\Infrastructure\Converter\DefinitionEventConverters;
@@ -15,6 +20,7 @@ use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductPartyLinkIdConverter
 use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductRelationshipEventConverters;
 use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductRelationshipIdConverter;
 use ByDomain\ArchIM\Product\Infrastructure\Party\KnownParties;
+use ByDomain\ArchIM\Product\Infrastructure\PublicEvent\ProductHistory;
 use ByDomain\ArchIM\Product\Infrastructure\PublicEvent\ProductPublicEventTranslator;
 use ByDomain\ArchIM\Product\Infrastructure\ReadModel\DbalProductGraph;
 use ByDomain\ArchIM\Product\Infrastructure\ReadModel\DbalProductPartyLinkGraph;
@@ -95,6 +101,9 @@ final class ProductDatabase
             new KnownParties($connectionFactory),
             new RelationshipsOfWithdrawnDefinitions(),
             new PublicEventOutbox(),
+            new PublicEventRepublication(page: 3), // a small page, so that even a fresh database reads several
+            new RepublishedPublicEventReceiver(),
+            new JsonArrayConverter(),
         ];
         if ($extraService !== null) {
             $services[] = $extraService;
@@ -105,7 +114,7 @@ final class ProductDatabase
                 ProductDefinition::class, ProductDefinitionGateway::class,
                 ProductRelationship::class, ProductRelationshipGateway::class,
                 ProductPartyLink::class, ProductPartyLinkGateway::class,
-                ProductQueriesGateway::class,
+                ProductQueriesGateway::class, RepublicationGateway::class,
                 ...array_map(get_class(...), $services),
             ],
             containerOrAvailableServices: [
@@ -116,6 +125,7 @@ final class ProductDatabase
                 ProductPartyLinkDefiningPolicy::class => ProductPartyLinkPolicies::defaults(),
                 DbalConnectionFactory::class => $connectionFactory,
                 DistributedBus::class => $distributedBus,
+                RepublishableHistory::class => ProductHistory::republishable(),
             ],
             configuration: ServiceConfiguration::createWithDefaults()
                 ->withEnvironment('test')
@@ -195,6 +205,40 @@ final class ProductDatabase
             'INSERT INTO ' . KnownParties::TABLE . " (party_id, kind, version, registered_at) VALUES (?, 'organization', 1, now()) ON CONFLICT DO NOTHING",
             [(string) $party],
         );
+    }
+
+    /**
+     * Messages waiting in an outbox channel.
+     *
+     * @return list<array{name: string, eventId: string, occurredAt: int, payload: array<string, mixed>, consumer: ?string}>
+     */
+    public static function waitingIn(string $channel): array
+    {
+        try {
+            $rows = self::connection()->fetchAllAssociative('SELECT body, properties FROM enqueue WHERE queue = ? ORDER BY published_at, id', [$channel]);
+        } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {
+            return [];
+        }
+
+        return array_map(static function (array $row): array {
+            $headers = json_decode($row['properties'], true, flags: \JSON_THROW_ON_ERROR);
+
+            return [
+                'name' => $headers['public.name'],
+                'eventId' => $headers['public.eventId'],
+                'occurredAt' => (int) $headers['public.occurredAt'],
+                'payload' => json_decode($row['body'], true, flags: \JSON_THROW_ON_ERROR),
+                'consumer' => $headers[PublicEventRepublication::CONSUMER] ?? null,
+            ];
+        }, $rows);
+    }
+
+    public static function clearChannel(string $channel): void
+    {
+        try {
+            self::connection()->executeStatement('DELETE FROM enqueue WHERE queue = ?', [$channel]);
+        } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {
+        }
     }
 
     public static function connection(): Connection

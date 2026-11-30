@@ -94,3 +94,34 @@ Option 4, with option 1 kept as the deployment rule for consumers that exist whe
 - If histories grow too long, a snapshot: the owner publishes the current state of each fact as one event of a new,
   versioned schema, instead of its history.
 - Once HTTP APIs exist, option 2 stays possible for a consumer that needs a small part of the current state.
+
+## Implementation
+
+2026-11-30, in Messaging, Party and Product
+([public events](../knowledge-base/engineering/public-events.md#re-publication-to-a-new-consumer)):
+
+- `Messaging\Republication`: `RepublicationGateway::republish(RepublishPublicEvents)` (consumer service name, public
+  names) on the owner; `PublicEventRepublication` reads the streams of the owner's `RepublishableHistory` page by page
+  (by `_position`), translates each stored event with the owner's live translator (`HistoryTranslation`, which calls
+  the translator's handlers with a collecting `EventBus`) and stores each requested public event in the outbox channel
+  `archim.republication` (`OutboxConfig::REPUBLICATION`, retried for ever like the public event outbox); its forwarder
+  sends it with `DistributedBus::sendCommand` to the consumer's service. `RepublishedPublicEventReceiver`, loaded in
+  every consumer deployment, publishes it on the local bus under its public name with its public headers.
+- The list of re-publishable events is `PublishedLanguage\RepublishablePublicEvents` of the owner, kept equal to its
+  schemas by `ContractTest`: every public event of Party and of Product builds state. The history is
+  `Infrastructure\PublicEvent\PartyHistory` (party, addresses, capabilities, relationships) and `ProductHistory`
+  (definitions, relationships, links). Ordering provides none.
+- The owner first sends the consumer a probe over the Distributed Bus; when RabbitMQ returns it as unroutable (the
+  consumer is not running yet, or the name is wrong) the re-publication fails with `ConsumerNotDeployed` and stores
+  nothing, since the outbox would retry every event of the history for ever.
+- A person erased while their events wait in the republication outbox has them sent as stored, followed by
+  `personal_data_erased`: the same window as for the live outbox.
+- The whole re-publication is one transaction on the owner's side, one message per public event. A history too large
+  for that is the snapshot of the next evolution step.
+- The console command is part of the runtime packages, not written yet; until then the gateway is the entry point.
+- Tests: `HistoryTranslationTest` (also the shape of translator handlers), `RepublicationIntegrationTest` (a consumer
+  deployed later receives the history over RabbitMQ with the original ids, another subscriber nothing, a repeated
+  re-publication is deduplicated, a consumer that is not deployed fails at once and leaves the outbox empty),
+  `PartyRepublicationIntegrationTest` (Party's history equals its live publication, erased data erased),
+  `ProductRepublicationIntegrationTest` (Product's history; Party's registrations re-published to Product become known
+  parties once).

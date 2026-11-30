@@ -13,14 +13,18 @@ final class RecordingDistributedBus implements DistributedBus
     /** @var list<array{routingKey: string, payload: string, metadata: array<string, mixed>}> */
     public array $published = [];
 
+    /** @var list<array{service: string, routingKey: string, payload: string, mediaType: string, metadata: array<string, mixed>}> */
+    public array $sentCommands = [];
+
     public function publishEvent(string $routingKey, string $event, string $sourceMediaType = MediaType::TEXT_PLAIN, array $metadata = []): void
     {
         $this->published[] = ['routingKey' => $routingKey, 'payload' => $event, 'metadata' => $metadata];
     }
 
+    /** Only a re-publication sends commands: its probe of the consumer and the history (ADR 0010). */
     public function sendCommand(string $targetServiceName, string $routingKey, string $command, string $sourceMediaType = MediaType::TEXT_PLAIN, array $metadata = []): void
     {
-        throw new \LogicException('Product sends no commands');
+        $this->sentCommands[] = ['service' => $targetServiceName, 'routingKey' => $routingKey, 'payload' => $command, 'mediaType' => $sourceMediaType, 'metadata' => $metadata];
     }
 
     public function convertAndSendCommand(string $targetServiceName, string $routingKey, object|array $command, array $metadata = []): void
