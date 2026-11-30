@@ -128,22 +128,23 @@ every message Ordering sends or accepts are tested, and the architecture tests g
 
 ## Phase 2 — Product
 
-**Status: in progress.** Delivered in three stages:
+**Status: done (2026-11-30)**: the pipeline is green on `master`; the exit criteria below are met
+([card](./contexts/product.md)). Delivered in three stages:
 
-- **2a — definitions (done locally, 2026-11-26)**: event-sourced `ProductDefinition` with hand-written converters
+- **2a — definitions (done, 2026-11-26)**: event-sourced `ProductDefinition` with hand-written converters
   ([ADR 0009](../../adr/0009-event-sourced-product-definitions-with-immutable-versions.md)); draft → publish →
   withdraw, versions valid by date; a synchronous read model with `ProductQueriesGateway` (version valid at a date,
   history, definitions by kind and name); four public events with JSON schemas and contract tests on both sides (a
   stand-in Catalog), checked on the outbox; `PublishedLanguageBoundaryTest` and `ArchitectureTest`.
   `JsonFileProductTypeRepository` is removed.
-- **2b — product relationships (done locally, 2026-11-26)**: event-sourced `ProductRelationship` with the closed
+- **2b — product relationships (done, 2026-11-26)**: event-sourced `ProductRelationship` with the closed
   vocabulary, quantities on compositions, default and customer defining policies against the graph read model (no
   self-links, defined products, no duplicates, no cycles); components exploded with multiplied quantities, where-used,
   related products; relationships of a withdrawn definition ended asynchronously; two public events with schemas and
   contract tests.
 - **Before 2c — phparkitect (2026-11-26)**: package boundaries as rules in `phparkitect.php`, checked in CI
   (`composer phparkitect`); the reflection tests keep only what a namespace rule cannot see.
-- **2c — product–party links (done locally, 2026-11-27)**: event-sourced `ProductPartyLink` with Product's own role
+- **2c — product–party links (done, 2026-11-27)**: event-sourced `ProductPartyLink` with Product's own role
   vocabulary and party identifier; default policies (published product, party known, no duplicates) and customer rules
   (role vocabulary, parties per role); Product's record of known parties fed by Party's registration events on its own
   `product.party_events` channel, deduplicated, with a consumer-side contract test on Party's schemas; parties of a
