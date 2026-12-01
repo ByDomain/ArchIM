@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/party/party.distributed.definitions.json",
+  "title": "Party distributed command definitions",
+  "$defs": {
+    "partyId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Chosen by the sender; a repeated command with the same id registers nobody twice."
+    },
+    "replyTo": {
+      "type": "object",
+      "required": [
+        "routingKey"
+      ],
+      "additionalProperties": false,
+      "description": "Where the outcome (party.command_outcome) is sent; without it no outcome is sent.",
+      "properties": {
+        "routingKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "context": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "service": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/role"
+      },
+      "uniqueItems": true
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A role name, for example client, head-office, subsidiary."
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 with microseconds and offset."
+    }
+  }
+}

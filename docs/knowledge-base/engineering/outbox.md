@@ -49,7 +49,7 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
   service) must use the very `DbalConnectionFactory` service Ecotone uses: the shared connection is cached per factory
   instance, and another instance writes outside the transaction.
 - A module's own asynchronous work that must not lose a message (for example a reply to an orderer, Ordering's
-  `ordering.replies` channel) uses
+  `ordering.replies` channel, or to the sender of a command, Party's `party.replies`) uses
   `OutboxConfig::durable('<channel>')`: a DBAL channel `<channel>_dbal` combined in front of the module's channel
   under its name (`CombinedMessageChannel`, Apache-2.0 in Ecotone 1.328), so handlers keep
   `#[Asynchronous('<channel>')]` and the message reaches `<channel>` only after the transaction committed.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Party\Infrastructure;
 
+use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
 use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
 use ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox;
 use ByDomain\ArchIM\Messaging\Republication\PublicEventRepublication;
@@ -14,6 +15,8 @@ use ByDomain\ArchIM\Party\Address\AddressDefiningPolicy\NoDuplicateAddressesPoli
 use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
 use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
 use ByDomain\ArchIM\Party\Fixture\RecordingDistributedBus;
+use ByDomain\ArchIM\Party\Infrastructure\Config\PartyConfig;
+use ByDomain\ArchIM\Party\Infrastructure\Distributed\PartyCommandsReceiver;
 use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PartyPersonalDataKeys;
 use ByDomain\ArchIM\Party\Infrastructure\PublicEvent\PartyHistory;
 use ByDomain\ArchIM\Party\Infrastructure\ReadModel\AddressesProjection;
@@ -72,6 +75,8 @@ final class PartyDatabase
             new DbalPartyQueries($connectionFactory),
             new PublicEventOutbox(),
             new PublicEventRepublication(page: 3), // a small page, so that even a fresh database reads several
+            new PartyCommandsReceiver(),
+            new JsonArrayConverter(),
         ];
         $classes = [...PartyServices::modelClasses(), ...self::readSideClasses(), ...array_map(get_class(...), array_values($services)), RepublicationGateway::class];
         if ($extraService !== null) {
@@ -98,6 +103,7 @@ final class PartyDatabase
                     DbalConfiguration::createWithDefaults()->withTransactionOnCommandBus(true),
                     EventSourcingConfiguration::createWithDefaults(),
                     ...OutboxConfig::extensionObjects(),
+                    ...PartyConfig::durableInMemory(),
                 ]),
             addInMemoryStateStoredRepository: false,
             addInMemoryEventSourcedRepository: false,

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/party/party.register_person.json",
+  "title": "party.register_person",
+  "description": "Register the person partyId, with the given roles. Repeated with the same data it gets the first outcome; with other data it is refused and the person is not changed.",
+  "type": "object",
+  "required": [
+    "partyId",
+    "firstName",
+    "lastName",
+    "registeredAt"
+  ],
+  "properties": {
+    "partyId": {
+      "$ref": "party.distributed.definitions.json#/$defs/partyId"
+    },
+    "firstName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lastName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registeredAt": {
+      "$ref": "party.distributed.definitions.json#/$defs/dateTime"
+    },
+    "roles": {
+      "$ref": "party.distributed.definitions.json#/$defs/roles"
+    },
+    "replyTo": {
+      "$ref": "party.distributed.definitions.json#/$defs/replyTo"
+    }
+  },
+  "examples": [
+    {
+      "partyId": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "firstName": "Ewa",
+      "lastName": "Nowak",
+      "registeredAt": "2026-12-01T10:00:00.000000+00:00",
+      "roles": [
+        "client"
+      ],
+      "replyTo": {
+        "routingKey": "crm.lead.party_registered",
+        "target": {
+          "leadId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        },
+        "context": {
+          "step": "conversion"
+        },
+        "service": "crm"
+      }
+    },
+    {
+      "partyId": "9b2c1d0e-3f4a-4b5c-8d6e-7f8091a2b3c4",
+      "firstName": "Jan",
+      "lastName": "Kowalski",
+      "registeredAt": "2026-12-01T11:00:00.000000+01:00"
+    }
+  ]
+}

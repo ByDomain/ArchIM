@@ -223,8 +223,9 @@ withdrawing a definition is reflected in the catalog through events only.
   sealed and erased with the person; whether communication is allowed at a moment; two public events without the
   detail, with schemas, contract tests and re-publication.
 - **4c — leads and opportunities**: Party's commands over the Distributed Bus first
-  ([ADR 0012](../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)), then the pipeline converting a lead
-  into a party.
+  ([ADR 0012](../../adr/0012-party-accepts-commands-over-the-distributed-bus.md); done locally, 2026-12-01:
+  `party.register_person`, `party.register_organization`, `party.add_role`, outcomes to `replyTo`), then the pipeline
+  converting a lead into a party.
 
 Scope ([card](./contexts/crm.md)), in this order: interaction timeline, consents, then leads and opportunities.
 CRM delegates writes of party data to Party and reads Party through its own projection of Party's public events.

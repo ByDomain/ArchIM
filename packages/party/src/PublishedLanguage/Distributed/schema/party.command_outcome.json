@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/party/party.command_outcome.json",
+  "title": "party.command_outcome",
+  "description": "Sent to the replyTo of a command once Party's change committed: the outcome of command for partyId, the reason of a refusal and the sender's context unchanged.",
+  "type": "object",
+  "required": [
+    "command",
+    "partyId",
+    "outcome",
+    "reason"
+  ],
+  "properties": {
+    "command": {
+      "enum": [
+        "party.register_person",
+        "party.register_organization",
+        "party.add_role"
+      ]
+    },
+    "partyId": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "registered",
+        "role_added",
+        "refused"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "context": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "The sender's context from replyTo, unchanged; left out when empty."
+    }
+  },
+  "if": {
+    "properties": {
+      "outcome": {
+        "const": "refused"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "reason": {
+        "type": "string"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "reason": {
+        "type": "null"
+      }
+    }
+  },
+  "examples": [
+    {
+      "command": "party.register_person",
+      "partyId": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "outcome": "registered",
+      "reason": null,
+      "context": {
+        "step": "conversion"
+      }
+    },
+    {
+      "command": "party.register_person",
+      "partyId": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "outcome": "refused",
+      "reason": "Party 3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b is already registered with other data"
+    }
+  ]
+}

@@ -51,6 +51,14 @@ moment.
   `RemoveAddress`, `AddCapability`, `InvalidateCapability`, `ErasePersonalData`.
 - Gateways: `PersonGateway`, `OrganizationGateway`, `PartyRelationshipGateway`, `AddressesGateway`,
   `CapabilitiesGateway`; the read side in `ReadModel/` ([above](#read-side)).
+- Commands from other deployments over the Distributed Bus (`PublishedLanguage/Distributed/`, JSON schemas in its
+  `schema/`, [ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)):
+  `party.register_person`, `party.register_organization` and `party.add_role`, received by
+  `Infrastructure/Distributed/PartyCommandsReceiver`. Idempotent on the party id the sender chose: repeated with the
+  same data (kind, name, every role asked for held, compared with the party as it is now, so refused after an
+  erasure) they get the first outcome, with other data they are refused and the party is not changed; what Party
+  cannot carry out is refused with the reason rather than retried. The outcome (`party.command_outcome`) goes to the
+  command's `replyTo` from the durable `party.replies` (DBAL outbox in front of AMQP), after Party's change committed.
 - Private events (event store, `Event/`): never used outside Party. Registration is one fact:
   `PersonRegistered` / `OrganizationRegistered` carry the roles and registered identifiers given at registration
   (the separate `PartyRegistered` was merged into them on 2026-11-24).
@@ -100,6 +108,7 @@ organizations, to check that the party of a product–party link exists;
 | Own database, migrations, deployment unit | ⬜ |
 | Search by name and identifier | ✅ phase 1 (`searchByName`, `findByRegisteredIdentifier`) |
 | Merge of duplicate parties | ⬜ |
+| Registrations and roles asked for by other deployments | ✅ phase 4c: `PartyCommandsReceiver`, `party.replies` ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)) |
 | Erasure of personal data compatible with event sourcing | ✅ phase 1: crypto-shredding ([ADR 0008](../../../adr/0008-erasure-of-personal-data-by-crypto-shredding.md)) |
 | History re-published to a consumer deployed later | ✅ `PartyHistory`, `RepublishablePublicEvents` (every public event of Party), erased personal data re-published erased ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) |
 | Role types with requirements (`RoleRequirements`) | ⬜ |

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/party/party.register_organization.json",
+  "title": "party.register_organization",
+  "description": "Register the organization partyId under its general name, with the given roles. Repeated with the same data it gets the first outcome; with other data it is refused and the organization is not changed.",
+  "type": "object",
+  "required": [
+    "partyId",
+    "name",
+    "registeredAt"
+  ],
+  "properties": {
+    "partyId": {
+      "$ref": "party.distributed.definitions.json#/$defs/partyId"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registeredAt": {
+      "$ref": "party.distributed.definitions.json#/$defs/dateTime"
+    },
+    "roles": {
+      "$ref": "party.distributed.definitions.json#/$defs/roles"
+    },
+    "replyTo": {
+      "$ref": "party.distributed.definitions.json#/$defs/replyTo"
+    }
+  },
+  "examples": [
+    {
+      "partyId": "6c1e8f2a-7b3d-4c9e-a1f5-2d8b4e6a0c3f",
+      "name": "ACME sp. z o.o.",
+      "registeredAt": "2026-12-01T10:00:00.000000+00:00",
+      "roles": [
+        "client"
+      ],
+      "replyTo": {
+        "routingKey": "crm.lead.party_registered",
+        "target": {
+          "leadId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        },
+        "context": {
+          "step": "conversion"
+        },
+        "service": "crm"
+      }
+    }
+  ]
+}

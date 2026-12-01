@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/party/party.add_role.json",
+  "title": "party.add_role",
+  "description": "Give the registered party partyId the role. Adding a role it already has gives the same outcome.",
+  "type": "object",
+  "required": [
+    "partyId",
+    "role",
+    "addedAt"
+  ],
+  "properties": {
+    "partyId": {
+      "$ref": "party.distributed.definitions.json#/$defs/partyId"
+    },
+    "role": {
+      "$ref": "party.distributed.definitions.json#/$defs/role"
+    },
+    "addedAt": {
+      "$ref": "party.distributed.definitions.json#/$defs/dateTime"
+    },
+    "replyTo": {
+      "$ref": "party.distributed.definitions.json#/$defs/replyTo"
+    }
+  },
+  "examples": [
+    {
+      "partyId": "6c1e8f2a-7b3d-4c9e-a1f5-2d8b4e6a0c3f",
+      "role": "client",
+      "addedAt": "2026-12-01T10:00:00.000000+00:00",
+      "replyTo": {
+        "routingKey": "crm.lead.party_registered",
+        "target": {
+          "leadId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        },
+        "context": {
+          "step": "conversion"
+        },
+        "service": "crm"
+      }
+    }
+  ]
+}

@@ -40,6 +40,29 @@ Option 1, for the commands CRM needs and no more: registering a person, register
 - Party's published language grows by commands accepted from other deployments; their schemas are versioned as public
   events are.
 - Once Party has an HTTP API, the same commands are also offered there; the Distributed Bus stays for processes.
+- "The same data" is compared with the party as it is now: after its personal data was erased (ADR 0008) or a role
+  given at registration removed, a repeated registration is refused, and the party is still not changed. A sender
+  treats such a refusal after an earlier `registered` as a registration done, not as an error.
+- A command that ends in Party's dead letter keeps the personal data it carries (a person's name) in plain text,
+  outside crypto-shredding: the dead letter is cleared of a person's commands when the person is erased, or kept only
+  for a short time. Outcomes carry no personal data.
+
+## Implementation
+
+- `PublishedLanguage/Distributed/PartyCommands` (names, service `party`), `PartyCommandOutcome` and the schemas
+  `party.register_person`, `party.register_organization`, `party.add_role` and `party.command_outcome`.
+- `Infrastructure/Distributed/PartyCommandsReceiver` checks Party's read model, kept in the command's transaction, for
+  a party already registered, so that a repeated command never reaches the event store; two copies delivered at once
+  make one fail there and be retried. An organization is registered under its general name. Moments are converted to
+  UTC where they enter Party. Refusals (`PartyCommandRefused`) are decided before Party's gateways are called; any
+  other exception is retried, since a failed statement leaves the transaction aborted.
+- The outcome is written to `party.replies`, an AMQP channel behind a DBAL outbox (`OutboxConfig::durable()`, as
+  Ordering's replies), in the command's transaction, and sent with `ReplySender`; it waits in the outbox while the
+  broker is down. An empty `context` is left out of it.
+- `role` and `dateTime` are copied into the commands' definitions, since a schema's `$ref` resolves within its
+  directory; a contract test keeps them equal to those of the public events.
+- Contract tests of the schemas (`DistributedCommandsContractTest`) and `PartyCommandsIntegrationTest` on PostgreSQL;
+  the sender's side is tested with CRM's leads (phase 4c).
 
 ## Next evolution step
 
