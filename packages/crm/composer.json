@@ -1,0 +1,28 @@
+{
+  "name": "bydomain/archim-crm",
+  "require": {
+    "php": "^8.5",
+    "beberlei/assert": "^3.3",
+    "bydomain/archim-common": "^0.1",
+    "bydomain/archim-messaging": "^0.1",
+    "bydomain/archim-personal-data": "^0.1",
+    "ecotone/dbal": "^1.328",
+    "ecotone/pdo-event-sourcing": "^1.328",
+    "ecotone/symfony-bundle": "^1.328",
+    "ramsey/uuid": "^4.9"
+  },
+  "autoload": {
+    "psr-4": {
+      "ByDomain\\ArchIM\\Crm\\": "src/"
+    }
+  },
+  "type": "library",
+  "autoload-dev": {
+    "psr-4": {
+      "ByDomain\\ArchIM\\Crm\\": "tests/"
+    }
+  },
+  "require-dev": {
+    "opis/json-schema": "^2.6"
+  }
+}

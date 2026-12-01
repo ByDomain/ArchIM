@@ -4,6 +4,7 @@ parameters:
     paths:
         - packages/catalog/src
         - packages/common/src
+        - packages/crm/src
         - packages/messaging/src
         - packages/ordering/src
         - packages/party/src

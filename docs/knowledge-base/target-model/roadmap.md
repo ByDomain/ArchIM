@@ -213,8 +213,11 @@ withdrawing a definition is reflected in the catalog through events only.
 - **Before CRM (done locally, 2026-12-01)**: `packages/personal-data`, the sealing of personal data moved out of Party
   for every module that keeps it ([ADR 0011](../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)); Party
   unchanged in behaviour.
-- **4a — interactions**: an append-only timeline per party, the parties of an interaction in roles, notes sealed and
-  erased with the person.
+- **4a — interactions (done locally, 2026-12-01)**: `packages/crm`; event-sourced `Interaction` about one party with
+  others in roles, recorded, amended, retracted; only with parties CRM knows from Party's registrations; the subject
+  and notes sealed with the key of the party it is about and erased on `personal_data_erased` (also from the
+  timelines); the timeline of a party; three public events without personal data, with schemas, contract tests and
+  re-publication.
 - **4b — consents**: per person, purpose and channel, with validity, legal basis and source; withdrawal as a new
   entry; the source sealed.
 - **4c — leads and opportunities**: Party's commands over the Distributed Bus first

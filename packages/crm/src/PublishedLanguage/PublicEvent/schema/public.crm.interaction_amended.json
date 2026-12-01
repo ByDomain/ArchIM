@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/crm/public.crm.interaction_amended.json",
+  "title": "public.crm.interaction_amended",
+  "description": "The interaction id corrected: its whole new kind, moment and participants, in the shape of interaction_recorded.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "about",
+    "kind",
+    "occurredAt",
+    "participants"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "about": {
+      "$ref": "crm.definitions.json#/$defs/party"
+    },
+    "kind": {
+      "$ref": "crm.definitions.json#/$defs/kind"
+    },
+    "occurredAt": {
+      "$ref": "crm.definitions.json#/$defs/dateTime"
+    },
+    "participants": {
+      "$ref": "crm.definitions.json#/$defs/participants"
+    }
+  },
+  "examples": [
+    {
+      "id": "4e2a9c1b-7d3f-4a6e-8b5c-1f0d2e3a4b5c",
+      "version": 2,
+      "about": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "kind": "meeting",
+      "occurredAt": "2026-11-30T14:05:00.000000+00:00",
+      "participants": [
+        {
+          "party": "6c1e8f2a-7b3d-4c9e-a1f5-2d8b4e6a0c3f",
+          "role": "organizer"
+        }
+      ]
+    }
+  ]
+}

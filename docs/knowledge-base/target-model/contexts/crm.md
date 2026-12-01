@@ -15,8 +15,14 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
 
 ## Model
 
-- **Interactions**: an append-only timeline per party; each interaction names the parties in roles (organizer,
-  participant, about). CRUD with history, no contention.
+- **Interactions** (`Interaction`, event-sourced, stream `crm_interaction`): about exactly one party, whose timeline
+  it is on, with other parties as `organizer` or `participant`; a kind (CRM's vocabulary: `call`, `meeting`, …), the
+  moment it happened (UTC), a subject and notes. CRUD with history, no contention: recorded, amended (whom it is about
+  never changes), retracted when recorded by mistake. Only with parties CRM knows from Party's registrations
+  (`KnownParties`). The subject and the notes are personal data of the party it is about: sealed with its key and
+  erased with it (ADR 0011). Data of other persons written into them is not erased with those persons: notes about a
+  person belong on an interaction about that person. The timeline of a party (`CrmQueriesGateway::timeline`) lists,
+  latest first, what it is about or took part in.
 - **Consents**: per person, purpose and channel, with validity and the source of the consent; withdrawal is a new
   entry. History is a legal requirement; erasure requests are honoured together with Party.
 - **Leads and opportunities**: a pipeline as a state machine (a process aggregate per opportunity). Converting a
@@ -29,8 +35,11 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
 
 - HTTP API (target): `/crm/v1/interactions`, `/crm/v1/parties/{partyId}/timeline`, `/crm/v1/consents`,
   `/crm/v1/leads`, `/crm/v1/opportunities`, `/crm/v1/segments`.
-- Public events (target): `public.crm.interaction_recorded`, `public.crm.consent_given`, `public.crm.consent_withdrawn`,
-  `public.crm.lead_converted`, `public.crm.opportunity_won`, `public.crm.opportunity_lost`.
+- Public events: `public.crm.interaction_recorded`, `public.crm.interaction_amended` and
+  `public.crm.interaction_retracted` (kind, moment, parties and roles; never the subject or the notes), with JSON
+  schemas, contract tests and re-publication (ADR 0010). Target: `public.crm.consent_given`,
+  `public.crm.consent_withdrawn`, `public.crm.lead_converted`, `public.crm.opportunity_won`,
+  `public.crm.opportunity_lost`.
 
 ## Dependencies
 
@@ -41,17 +50,32 @@ Party's classes. It keeps its own party identifier and receives Party's public e
 
 - Party (Customer-Supplier): CRM writes party data through Party, with commands Party accepts over the Distributed Bus
   ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)), and keeps a projection of Party's
-  public events for display and segmentation.
+  public events (`CrmParties` on `crm.party_events`): the parties registered, and the erasure of a person's personal
+  data, which forgets the person's key and clears the timelines (ADR 0011), once per version of the event
+  (`erased_version`), so that a repeated erasure keeps data given again after it. Parties registered before CRM was
+  deployed arrive when Party re-publishes its history
+  ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)). Names for display and
+  segmentation come with the segments.
 - Catalog (ACL, later): an opportunity may reference offers by catalog entry identifier with a snapshot of what was
   offered.
 
 ## Status
 
-Not started. Phase 4 of the [roadmap](../roadmap.md#phase-4--crm-minimal-crm): built first as a library over Party's
-public events; running it is planned with the other modules in
-[runtime and deployment](../roadmap.md#runtime-and-deployment). It may be split into
-separate packages (interactions, consents, pipeline) if their pace of change or their buyers differ — apply the
-capability test ([06](../../modeling/06-generics-mapping-models-capability-vs-product.md)).
+Phase 4 of the [roadmap](../roadmap.md#phase-4--crm-minimal-crm), built first as a library (`packages/crm`) over
+Party's public events; running it is planned with the other modules in
+[runtime and deployment](../roadmap.md#runtime-and-deployment). It may be split into separate packages (interactions,
+consents, pipeline) if their pace of change or their buyers differ — apply the capability test
+([06](../../modeling/06-generics-mapping-models-capability-vs-product.md)).
+
+| Assumption | Status |
+|---|---|
+| Interaction timeline per party, parties in roles, history | ✅ phase 4a: `Interaction`, `InteractionGateway`, `CrmQueriesGateway::timeline` |
+| Personal data of interactions sealed and erased with the person | ✅ phase 4a: `packages/personal-data`, `CrmParties` ([ADR 0011](../../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)) |
+| Parties CRM knows from Party's public events | ✅ phase 4a: `CrmParties`, consumer-side contract test on Party's schemas |
+| Consents | ⬜ phase 4b |
+| Leads and opportunities, writes to Party | ⬜ phase 4c ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)) |
+| Segments | ⬜ |
+| HTTP API, deployment unit | ⬜ |
 
 ## Decisions
 

@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ByDomain\ArchIM\Crm\PublishedLanguage;
+
+use ByDomain\ArchIM\Crm\CrmTestSupport;
+use ByDomain\ArchIM\Crm\Fixtures\InMemoryKnownParties;
+use ByDomain\ArchIM\Crm\Fixtures\Interactions;
+use ByDomain\ArchIM\Crm\Fixtures\TeamStandIn;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RetractInteraction;
+use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
+use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
+use ByDomain\ArchIM\Messaging\PublicEventPayload;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The JSON contracts of CRM's public events, from both sides: what CRM publishes matches its schemas and carries no
+ * subject or notes, every example is accepted, and a consumer in another deployment follows the interactions.
+ */
+final class ContractTest extends TestCase
+{
+    public const string PUBLIC_EVENTS = __DIR__ . '/../../src/PublishedLanguage/PublicEvent/schema/';
+
+    /** @return iterable<string, array{string}> */
+    public static function schema_provider(): iterable
+    {
+        foreach (glob(self::PUBLIC_EVENTS . 'public.*.json') ?: [] as $file) {
+            yield basename($file) => [$file];
+        }
+    }
+
+    #[Test]
+    #[DataProvider('schema_provider')]
+    public function every_example_of_a_schema_matches_it(string $schemaFile): void
+    {
+        foreach (JsonSchemaContract::examples($schemaFile) as $example) {
+            JsonSchemaContract::assertMatches($schemaFile, $example);
+        }
+    }
+
+    #[Test]
+    public function every_public_event_has_a_schema_named_after_it_and_no_schema_is_left_over(): void
+    {
+        $names = [];
+        foreach (glob(__DIR__ . '/../../src/PublishedLanguage/PublicEvent/*.php') ?: [] as $file) {
+            /** @var class-string<PublicEventContract> $class */
+            $class = __NAMESPACE__ . '\\PublicEvent\\' . basename($file, '.php');
+            $names[] = $class::publicName() . '.json';
+        }
+
+        self::assertEqualsCanonicalizing(array_map(basename(...), glob(self::PUBLIC_EVENTS . 'public.*.json') ?: []), $names);
+    }
+
+    /** A new public event is re-publishable to a consumer deployed later (ADR 0010) unless it starts work elsewhere. */
+    #[Test]
+    public function every_public_event_with_a_schema_can_be_re_published(): void
+    {
+        $schemas = array_map(static fn(string $file): string => basename($file, '.json'), glob(self::PUBLIC_EVENTS . 'public.*.json') ?: []);
+
+        self::assertEqualsCanonicalizing($schemas, RepublishablePublicEvents::PUBLIC_EVENTS);
+    }
+
+    #[Test]
+    public function the_public_events_crm_publishes_match_their_schemas_carry_no_personal_data_and_a_consumer_follows_them(): void
+    {
+        $parties = new InMemoryKnownParties();
+        $parties->know($client = PartyId::random(), $salesperson = PartyId::random());
+        $ecotone = CrmTestSupport::bootstrap($parties);
+        $interactions = CrmTestSupport::interactions($ecotone);
+        $at = new \DateTimeImmutable('2026-11-30T15:00:00+00:00');
+        $call = InteractionId::random();
+        $mistake = InteractionId::random();
+        $interactions->record(new RecordInteraction($call, $client, Interactions::call($salesperson), $at));
+        $interactions->record(new RecordInteraction($mistake, $client, Interactions::call(), $at));
+        $interactions->amend(new AmendInteraction($call, Interactions::call($salesperson, kind: 'meeting'), $at));
+        $interactions->retract(new RetractInteraction($mistake, $at));
+        $team = new TeamStandIn();
+
+        $published = array_filter($ecotone->getRecordedEvents(), static fn(object $event): bool => $event instanceof PublicEventContract);
+        foreach (array_reverse($published) as $event) {
+            $json = PublicEventPayload::toJson($event);
+            self::assertStringNotContainsString('wycenę', $json, 'notes stay in CRM');
+            self::assertStringNotContainsString('Oferta', $json, 'the subject stays in CRM');
+            $payload = json_decode($json, true, flags: \JSON_THROW_ON_ERROR);
+            JsonSchemaContract::assertMatches(self::PUBLIC_EVENTS . $event::publicName() . '.json', $payload);
+            $team->receive($event::publicName(), $payload);
+        }
+
+        self::assertCount(4, $published);
+        self::assertSame([(string) $call => 'meeting'], $team->with((string) $client), 'delivered in reverse, followed by version');
+    }
+
+    #[Test]
+    #[DataProvider('schema_provider')]
+    public function a_consumer_in_another_deployment_reads_every_example(string $schemaFile): void
+    {
+        $team = new TeamStandIn();
+
+        foreach (JsonSchemaContract::examples($schemaFile) as $example) {
+            $team->receive(basename($schemaFile, '.json'), $example);
+        }
+
+        self::assertNotSame([], $team->interactions);
+    }
+
+    #[Test]
+    public function schemas_reject_what_a_consumer_could_not_read(): void
+    {
+        $recorded = self::PUBLIC_EVENTS . 'public.crm.interaction_recorded.json';
+        $example = JsonSchemaContract::examples($recorded)[0];
+
+        JsonSchemaContract::assertRejects($recorded, ['kind' => 'Phone Call'] + $example);
+        JsonSchemaContract::assertRejects($recorded, ['participants' => [['party' => $example['about'], 'role' => 'about']]] + $example);
+        JsonSchemaContract::assertRejects($recorded, ['about' => 'client-7'] + $example);
+    }
+}

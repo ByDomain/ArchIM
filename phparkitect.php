@@ -23,7 +23,7 @@ use Ecotone\Modelling\Attribute\NamedEvent;
  * Boundaries of the ArchIM packages (docs/knowledge-base/engineering/module-conventions.md). Run with
  * `composer phparkitect`; CI runs it on every change.
  *
- * - A module (Party, Ordering, Product, Catalog) never uses another module in its library code: across deployments modules
+ * - A module (Party, Ordering, Product, Catalog, CRM) never uses another module in its library code: across deployments modules
  *   know each other only through HTTP and public events. Its tests may use another module's published language.
  * - A module's runtime package (`<Module>App`, packages/<module>-app) wires its own module and Messaging; it never
  *   uses another module.
@@ -46,6 +46,7 @@ return static function (Config $config): void {
         'Ordering' => ['Event', 'Infrastructure', 'Fulfillment', 'RoleValidation'],
         'Product' => ['Event', 'Infrastructure'],
         'Catalog' => ['Event', 'Infrastructure'],
+        'Crm' => ['Event', 'Infrastructure'],
     ];
     $namespace = static fn(string $name): string => 'ByDomain\ArchIM\\' . $name;
     $moduleNamespaces = array_map($namespace, array_keys($modules));

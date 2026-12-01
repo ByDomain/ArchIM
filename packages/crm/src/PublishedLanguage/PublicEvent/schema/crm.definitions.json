@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/crm/crm.definitions.json",
+  "title": "CRM definitions",
+  "description": "Types shared by CRM's public events.",
+  "$defs": {
+    "dateTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 with microseconds and offset."
+    },
+    "party": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The id of Party's public events."
+    },
+    "kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64,
+      "description": "What happened: CRM's vocabulary, configured per customer."
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "party",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "party": {
+            "$ref": "#/$defs/party"
+          },
+          "role": {
+            "enum": [
+              "organizer",
+              "participant"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

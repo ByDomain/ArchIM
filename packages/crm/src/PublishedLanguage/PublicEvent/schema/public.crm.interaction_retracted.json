@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/crm/public.crm.interaction_retracted.json",
+  "title": "public.crm.interaction_retracted",
+  "description": "The interaction id about about was recorded by mistake and leaves the timelines. Final.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "about"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "about": {
+      "$ref": "crm.definitions.json#/$defs/party"
+    }
+  },
+  "examples": [
+    {
+      "id": "4e2a9c1b-7d3f-4a6e-8b5c-1f0d2e3a4b5c",
+      "version": 3,
+      "about": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b"
+    }
+  ]
+}

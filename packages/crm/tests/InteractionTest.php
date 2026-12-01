@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ByDomain\ArchIM\Crm;
+
+use ByDomain\ArchIM\Crm\Fixtures\InMemoryKnownParties;
+use ByDomain\ArchIM\Crm\Fixtures\Interactions;
+use ByDomain\ArchIM\Crm\Interaction\InteractionContent;
+use ByDomain\ArchIM\Crm\Interaction\InteractionKind;
+use ByDomain\ArchIM\Crm\Interaction\Participant;
+use ByDomain\ArchIM\Crm\Interaction\ParticipantRole;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RetractInteraction;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Exception\InteractionNotAllowed;
+use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
+use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ByDomain\ArchIM\Crm\PublishedLanguage\PublicEvent;
+use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
+use Ecotone\Lite\Test\FlowTestSupport;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+final class InteractionTest extends TestCase
+{
+    private const string AT = '2026-11-30T15:00:00+00:00';
+
+    private InMemoryKnownParties $parties;
+
+    private PartyId $client;
+
+    private PartyId $salesperson;
+
+    protected function setUp(): void
+    {
+        $this->parties = new InMemoryKnownParties();
+        $this->parties->know($this->client = PartyId::random(), $this->salesperson = PartyId::random());
+    }
+
+    #[Test]
+    public function an_interaction_is_published_without_its_subject_and_notes(): void
+    {
+        $ecotone = CrmTestSupport::bootstrap($this->parties);
+        $interaction = InteractionId::random();
+
+        CrmTestSupport::interactions($ecotone)->record(new RecordInteraction($interaction, $this->client, Interactions::call($this->salesperson), new \DateTimeImmutable(self::AT)));
+
+        [$recorded, $public] = self::recorded($ecotone);
+        self::assertEquals([new Event\InteractionRecorded($interaction, $this->client, Interactions::call($this->salesperson), new \DateTimeImmutable(self::AT))], $recorded);
+        self::assertEquals([new PublicEvent\InteractionRecorded((string) $interaction, 1, (string) $this->client, 'call', new \DateTimeImmutable('2026-11-30T14:05:00+00:00'), [['party' => (string) $this->salesperson, 'role' => 'organizer']])], $public);
+    }
+
+    #[Test]
+    public function an_interaction_is_only_about_and_with_parties_crm_knows(): void
+    {
+        $interactions = CrmTestSupport::interactions(CrmTestSupport::bootstrap($this->parties));
+
+        $this->assertRefused(fn() => $interactions->record(new RecordInteraction(InteractionId::random(), PartyId::random(), Interactions::call(), new \DateTimeImmutable(self::AT))), 'is not known to CRM');
+        $this->assertRefused(fn() => $interactions->record(new RecordInteraction(InteractionId::random(), $this->client, Interactions::call(PartyId::random()), new \DateTimeImmutable(self::AT))), 'is not known to CRM');
+        $this->assertRefused(fn() => $interactions->record(new RecordInteraction(InteractionId::random(), $this->client, Interactions::call($this->client), new \DateTimeImmutable(self::AT))), 'is what the interaction is about, not a participant');
+    }
+
+    #[Test]
+    public function an_amendment_keeps_whom_the_interaction_is_about_and_a_retraction_is_final(): void
+    {
+        $ecotone = CrmTestSupport::bootstrap($this->parties);
+        $interactions = CrmTestSupport::interactions($ecotone);
+        $interaction = InteractionId::random();
+        $interactions->record(new RecordInteraction($interaction, $this->client, Interactions::call($this->salesperson), new \DateTimeImmutable(self::AT)));
+        $ecotone->getRecordedEvents();
+
+        $interactions->amend(new AmendInteraction($interaction, Interactions::call($this->salesperson, kind: 'meeting'), new \DateTimeImmutable(self::AT)));
+        $interactions->retract(new RetractInteraction($interaction, new \DateTimeImmutable(self::AT)));
+        $interactions->retract(new RetractInteraction($interaction, new \DateTimeImmutable(self::AT)));
+
+        [, $public] = self::recorded($ecotone);
+        self::assertEquals([
+            new PublicEvent\InteractionAmended((string) $interaction, 2, (string) $this->client, 'meeting', new \DateTimeImmutable('2026-11-30T14:05:00+00:00'), [['party' => (string) $this->salesperson, 'role' => 'organizer']]),
+            new PublicEvent\InteractionRetracted((string) $interaction, 3, (string) $this->client),
+        ], $public, 'retracted once');
+        $this->assertRefused(fn() => $interactions->amend(new AmendInteraction($interaction, Interactions::call(), new \DateTimeImmutable(self::AT))), 'is retracted');
+    }
+
+    #[Test]
+    public function an_interaction_happened_at_a_moment_in_utc_with_each_party_once(): void
+    {
+        foreach ([
+            'not UTC' => static fn() => Interactions::call(at: '2026-11-30T15:05:00+01:00'),
+            'no subject' => static fn() => Interactions::call(subject: ' '),
+            'a party twice' => static fn() => new InteractionContent(InteractionKind::of('call'), new \DateTimeImmutable('2026-11-30T14:05:00+00:00'), [new Participant($party = PartyId::random(), ParticipantRole::ORGANIZER), new Participant($party, ParticipantRole::PARTICIPANT)], 'Temat'),
+            'not a kind' => static fn() => InteractionKind::of('Phone Call'),
+        ] as $case => $content) {
+            try {
+                $content();
+                self::fail('Accepted: ' . $case);
+            } catch (\InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    private function assertRefused(callable $change, string $because): void
+    {
+        try {
+            $change();
+            self::fail('Allowed, expected: ' . $because);
+        } catch (InteractionNotAllowed $exception) {
+            self::assertStringContainsString($because, $exception->getMessage());
+        }
+    }
+
+    /** @return array{list<object>, list<PublicEventContract>} private and public events, read once */
+    private static function recorded(FlowTestSupport $ecotone): array
+    {
+        $events = $ecotone->getRecordedEvents();
+
+        return [
+            array_values(array_filter($events, static fn(object $event): bool => !$event instanceof PublicEventContract)),
+            array_values(array_filter($events, static fn(object $event): bool => $event instanceof PublicEventContract)),
+        ];
+    }
+}
