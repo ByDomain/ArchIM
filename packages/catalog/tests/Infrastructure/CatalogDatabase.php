@@ -7,6 +7,8 @@ namespace ByDomain\ArchIM\Catalog\Infrastructure;
 use ByDomain\ArchIM\Catalog\CatalogEntry;
 use ByDomain\ArchIM\Catalog\Category\Categories;
 use ByDomain\ArchIM\Catalog\CategoryTree;
+use ByDomain\ArchIM\Catalog\Completeness\CompletenessRules;
+use ByDomain\ArchIM\Catalog\Completeness\ConfiguredCompletenessRules;
 use ByDomain\ArchIM\Catalog\Entry\EntriesOfProducts;
 use ByDomain\ArchIM\Catalog\Entry\OfferableProducts;
 use ByDomain\ArchIM\Catalog\Fixtures\RecordingDistributedBus;
@@ -14,8 +16,10 @@ use ByDomain\ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
 use ByDomain\ArchIM\Catalog\Infrastructure\Converter\CatalogEntryEventConverters;
 use ByDomain\ArchIM\Catalog\Infrastructure\Converter\CatalogEntryIdConverter;
 use ByDomain\ArchIM\Catalog\Infrastructure\Converter\CategoryTreeEventConverters;
+use ByDomain\ArchIM\Catalog\Infrastructure\Party\CatalogParties;
 use ByDomain\ArchIM\Catalog\Infrastructure\Product\CatalogProducts;
 use ByDomain\ArchIM\Catalog\Infrastructure\Product\EntriesOfWithdrawnProducts;
+use ByDomain\ArchIM\Catalog\Infrastructure\Product\ProductConnections;
 use ByDomain\ArchIM\Catalog\Infrastructure\PublicEvent\CatalogHistory;
 use ByDomain\ArchIM\Catalog\Infrastructure\PublicEvent\CatalogPublicEventTranslator;
 use ByDomain\ArchIM\Catalog\Infrastructure\ReadModel\CatalogEntriesProjection;
@@ -46,9 +50,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Catalog as it runs in its deployment, for the integration tests: the entry stream in the PDO event store, the
- * synchronous read model of entries, Catalog's record of Product's definitions and its receivers of Product's events,
- * the public event outbox and the `catalog.product_events` and `catalog.housekeeping` DBAL channels, all on one
- * connection. The Distributed Bus the outbox forwards to is recorded.
+ * synchronous read models of entries and categories, Catalog's records of Product's definitions, relationships and
+ * links and of Party's names with their receivers, the public event outbox and the `catalog.product_events`,
+ * `catalog.party_events` and `catalog.housekeeping` DBAL channels, all on one connection. The Distributed Bus the outbox forwards to is recorded.
  */
 final class CatalogDatabase
 {
@@ -70,12 +74,12 @@ final class CatalogDatabase
         }
     }
 
-    public static function bootstrap(RecordingDistributedBus $distributedBus = new RecordingDistributedBus()): FlowTestSupport
+    public static function bootstrap(RecordingDistributedBus $distributedBus = new RecordingDistributedBus(), CompletenessRules $rules = new ConfiguredCompletenessRules()): FlowTestSupport
     {
         $connectionFactory = DbalConnection::fromDsn(self::databaseDsn());
         self::migrate();
         $products = new CatalogProducts($connectionFactory);
-        $queries = new DbalCatalogQueries($connectionFactory);
+        $queries = new DbalCatalogQueries($connectionFactory, $rules);
         $services = [
             new CatalogEntryEventConverters(),
             new CategoryTreeEventConverters(),
@@ -85,6 +89,8 @@ final class CatalogDatabase
             new CatalogEntriesProjection($connectionFactory),
             $queries,
             $products,
+            new ProductConnections($connectionFactory),
+            new CatalogParties($connectionFactory),
             new EntriesOfWithdrawnProducts(),
             new PublicEventOutbox(),
             new PublicEventRepublication(page: 3), // a small page, so that even a fresh database reads several
@@ -121,7 +127,7 @@ final class CatalogDatabase
     /** What the module's migration will do: the tables commands read before their events or projections arrive. */
     public static function migrate(): void
     {
-        foreach ([...CatalogProducts::schemaSql(), ...CatalogEntriesProjection::schemaSql(), ...CategoriesProjection::schemaSql()] as $statement) {
+        foreach ([...CatalogProducts::schemaSql(), ...ProductConnections::schemaSql(), ...CatalogParties::schemaSql(), ...CatalogEntriesProjection::schemaSql(), ...CategoriesProjection::schemaSql()] as $statement) {
             self::connection()->executeStatement($statement);
         }
     }

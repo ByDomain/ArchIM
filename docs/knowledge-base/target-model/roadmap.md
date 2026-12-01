@@ -192,8 +192,13 @@ that starts it comes with the runtime packages.
   PostgreSQL full-text search (`simple` configuration) over entry texts and definition names, narrowed by a category
   and the ones below it, features of the definition version valid at the moment, and metadata; `category_tree_changed`
   and the places of an entry in its public events.
-- **3c — completeness and links**: completeness rules per channel; Product's relationships and product–party links;
-  names of manufacturers and brands from Party's events, erased with the person.
+- **3c — completeness and links (done locally, 2026-12-01)**: completeness of an entry for a channel against the
+  customer's requirements (texts per locale, metadata, a category, parties in roles), as a transformation; Catalog's
+  records of Product's relationships and product–party links and of the names of parties from Party's events (a
+  person's name erased with the person), all versioned against out-of-order delivery; related offers (replacements,
+  accessories, spare parts, hints) and the parties of a product; consumer-side contract tests on Party's and Product's
+  schemas. The exit criteria of phase 3 are met: Catalog, fed only by Product's and Party's public events, covers a
+  channel in tests, and a definition's withdrawal reaches it through events only.
 
 Scope ([card](./contexts/catalog.md)): catalog entries referencing product definitions, categories, validity, channels
 and locales, completeness per channel, search read model; projections of Product and Party public events.

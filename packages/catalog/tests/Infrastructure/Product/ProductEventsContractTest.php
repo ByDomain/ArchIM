@@ -71,6 +71,39 @@ final class ProductEventsContractTest extends TestCase
         }
     }
 
+    /** @return iterable<string, array{string, list<string>, list<string>}> event, fields read, product identifiers read */
+    public static function connection_provider(): iterable
+    {
+        yield 'relationship added' => [ProductConnections::RELATIONSHIP_ADDED, ['id', 'version', 'type', 'symmetric', 'validFrom', 'validTo'], ['from', 'to']];
+        yield 'relationship invalidated' => [ProductConnections::RELATIONSHIP_INVALIDATED, ['id', 'version', 'type', 'validTo'], ['from', 'to']];
+        yield 'party link added' => [ProductConnections::LINK_ADDED, ['id', 'version', 'role', 'party', 'validFrom', 'validTo'], ['product']];
+        yield 'party link invalidated' => [ProductConnections::LINK_INVALIDATED, ['id', 'version', 'role', 'party', 'validTo'], ['product']];
+    }
+
+    /**
+     * @param list<string> $fields
+     * @param list<string> $products
+     */
+    #[Test]
+    #[DataProvider('connection_provider')]
+    public function catalog_reads_every_example_of_a_relationship_and_a_link(string $publicName, array $fields, array $products): void
+    {
+        $schemaFile = self::PRODUCT_SCHEMAS . $publicName . '.json';
+        self::assertFileExists($schemaFile, 'Catalog subscribes to a name Product publishes');
+        $schema = json_decode((string) file_get_contents($schemaFile), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame([], array_values(array_diff([...$fields, ...$products], $schema['required'])), 'Product requires what Catalog reads');
+
+        foreach (JsonSchemaContract::examples($schemaFile) as $example) {
+            JsonSchemaContract::assertMatches($schemaFile, $example);
+            foreach ($fields as $field) {
+                self::assertArrayHasKey($field, $example);
+            }
+            foreach ($products as $field) {
+                self::assertSame($example[$field]['value'], (string) ProductConnections::product($example[$field]), 'ProductId is the value of Product\'s identifier');
+            }
+        }
+    }
+
     #[Test]
     public function moments_are_kept_in_utc(): void
     {

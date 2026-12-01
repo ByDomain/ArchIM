@@ -31,7 +31,13 @@ and inventory are three separate worlds), [Rules and applicability](../../archet
   consistency unit of "each category once, under a parent in the tree, no cycle". A category is shown at a moment
   while it and every category above it are valid. Removing a category an entry is placed in is allowed: the entry is
   simply no longer found under it (completeness reports it in phase 3c).
-- Completeness per channel is a rule set evaluated against an entry — a transformation, tested output-based.
+- Completeness per channel is a rule set evaluated against an entry — a transformation, tested output-based
+  (`Completeness\Completeness::gaps`). The customer's requirements per channel (`ChannelRequirements`, configured in
+  `CompletenessRules`): texts in locales, metadata keys, a place in a category of the channel's tree, parties of the
+  product in roles. Each gap is named (`channel`, `text:<locale>`, `metadata:<key>`, `category`,
+  `category-gone:<id>` for a place in a category no longer in the tree or not shown, whatever the requirements,
+  `party:<role>`); `completeness` answers for an entry and a channel at a moment, `incompleteEntries` lists the
+  published entries of a channel with gaps.
 - Search is a read model fed by Catalog's own events and by Product's public events; it never decides anything.
   `CatalogQueriesGateway::search` narrows the offer of a channel in a locale at a moment by words (PostgreSQL full
   text in the `simple` configuration, the same for every language, over the entry's name and description in the locale
@@ -77,11 +83,16 @@ Party's events, [ADR 0005](../../../adr/0005-product-references-parties.md#imple
 - Product (Customer-Supplier): consumes `public.product.*_version_published` and keeps a projection of the definitions
   it references; validates feature-based criteria through that projection. Until modules are deployed the public
   events are its only source; Product's HTTP API is added with the runtime.
-- Product relationships and product–party links (from Product's public events): cross-sell and upgrade hints
-  (`COMPLEMENTED_BY`, `UPGRADABLE_TO`), replacements of withdrawn products (`REPLACED_BY`), spare parts and
-  accessories, manufacturer and brand shown on an offer.
-- Party (ACL): names of manufacturers, brands and suppliers referenced by `PartyId`, kept in a projection of Party's
-  public events; authorised service partners for an offer from Party's capabilities.
+- Product relationships and product–party links (from Product's public events on `catalog.product_events`,
+  `ProductConnections`, each row versioned, so the order of delivery does not matter; a row known only by its
+  invalidation is not shown until its addition arrives): `relatedOffers` gives the offers
+  of a channel whose definitions Product relates to a product at a moment, by type and direction (cross-sell and
+  upgrade hints, replacements of a withdrawn definition, spare parts, accessories, compatible products, read from
+  either side when symmetric); `productParties` gives the parties of a product in their roles, with their names then.
+- Party (ACL, `CatalogParties` on `catalog.party_events`): names of the parties behind a product, the general name of
+  an organization if valid at the moment (one name per use, as in Party: a change replaces it) and the first and last
+  name of a person; erased with the person (`personal_data_erased`, ADR 0008), each row versioned. Authorised service
+  partners from Party's capabilities are outside the minimal scope (open points).
 - Later: Assets (asset references per entry), Pricing (price components instead of amounts).
 
 ## Status
@@ -99,7 +110,8 @@ and Party's public events; running it is planned with the other modules in
 | Public events with JSON schemas and contract tests | ✅ phase 3a, consumer side with a stand-in Syndication |
 | Categories per channel, entries in categories | ✅ phase 3b: `CategoryTree`, `CategoryTreeGateway`, `category_tree_changed` |
 | Search (PostgreSQL full-text, filters on categories, feature values, metadata) | ✅ phase 3b: `CatalogQueriesGateway::search`, on PostgreSQL |
-| Completeness per channel; relationships and product–party links; names of parties from Party | ⬜ phase 3c |
+| Completeness per channel | ✅ phase 3c: `Completeness`, `CompletenessRules`, `completeness`, `incompleteEntries` |
+| Relationships and product–party links; names of parties from Party, erased with the person | ✅ phase 3c: `ProductConnections`, `CatalogParties`, `relatedOffers`, `productParties`, consumer-side contract tests on Party's and Product's schemas |
 | Authorised service partners from Party's capabilities | ⬜ outside the minimal scope: `ProductScope` holds product identifiers as plain strings |
 | HTTP API, deployment unit | ⬜ |
 
@@ -110,7 +122,7 @@ and Party's public events; running it is planned with the other modules in
 - Texts per locale on the entry (2026-11-30): the locale carries the language and the market; a translation workflow,
   if needed, is a module of its own.
 - A definition withdrawn by Product withdraws its entries (2026-11-30), from the same moment and with the reason
-  `product-withdrawn`; replacements (`REPLACED_BY`) come as hints in phase 3c.
+  `product-withdrawn`; its replacements are found by `relatedOffers` (`REPLACED_BY`).
 - One category tree per channel, revised as a whole (2026-11-30): a tree is edited as one document and checked whole;
   an entry refers to a category by channel and id. A revision is made from the whole tree read with its version in one
   query (`categoryTree`: every category whatever its validity, with all its names; not `categories()`, which shows the
@@ -132,3 +144,12 @@ and Party's public events; running it is planned with the other modules in
 - Feature filters check a value only against allowed values and numeric ranges; matching patterns (`REGEX`), date
   ranges and unconstrained features (any value) waits for a named requirement.
 - Audience of an entry (who it is offered to) is not modelled yet.
+- Authorised service partners and resellers of an offer from Party's capabilities: `ProductScope` holds product
+  identifiers as plain strings, not aligned with Product's identifiers; aligning it comes first.
+- Completeness of assets (images, documents) waits for the Assets module.
+- Completeness requirements are configured in the runtime (`ConfiguredCompletenessRules`); requirements edited by the
+  catalog's users come with a named requirement, as another `CompletenessRules` read from a read model, with no change
+  to `Completeness`.
+- The names of parties are read by a correlated subquery per row (`CatalogParties::NAME_AT`, on the primary keys);
+  a read model of the names shown on offers comes when listing the parties of many products at once takes more than
+  200 ms at the 95th percentile.

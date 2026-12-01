@@ -8,20 +8,33 @@ use ByDomain\ArchIM\Catalog\Category\Categories;
 use ByDomain\ArchIM\Catalog\Category\Category;
 use ByDomain\ArchIM\Catalog\Category\CategoryId;
 use ByDomain\ArchIM\Catalog\Category\CategoryRef;
+use ByDomain\ArchIM\Catalog\Completeness\Completeness;
+use ByDomain\ArchIM\Catalog\Completeness\CompletenessRules;
+use ByDomain\ArchIM\Catalog\Completeness\ConfiguredCompletenessRules;
+use ByDomain\ArchIM\Catalog\Completeness\EntryInChannel;
 use ByDomain\ArchIM\Catalog\Entry\Channel;
 use ByDomain\ArchIM\Catalog\Entry\EntriesOfProducts;
 use ByDomain\ArchIM\Catalog\Infrastructure\Converter\StoredValues;
+use ByDomain\ArchIM\Catalog\Infrastructure\Party\CatalogParties;
 use ByDomain\ArchIM\Catalog\Infrastructure\Product\CatalogProducts;
+use ByDomain\ArchIM\Catalog\Infrastructure\Product\ProductConnections;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
 use ByDomain\ArchIM\Catalog\ReadModel\CatalogEntryRecord;
 use ByDomain\ArchIM\Catalog\ReadModel\CatalogQueriesGateway;
 use ByDomain\ArchIM\Catalog\ReadModel\CategoryRecord;
 use ByDomain\ArchIM\Catalog\ReadModel\CategoryTreeRecord;
+use ByDomain\ArchIM\Catalog\ReadModel\CompletenessRecord;
 use ByDomain\ArchIM\Catalog\ReadModel\FindCategories;
+use ByDomain\ArchIM\Catalog\ReadModel\FindCompleteness;
 use ByDomain\ArchIM\Catalog\ReadModel\FindEntriesOfProduct;
+use ByDomain\ArchIM\Catalog\ReadModel\FindIncompleteEntries;
 use ByDomain\ArchIM\Catalog\ReadModel\FindOffer;
+use ByDomain\ArchIM\Catalog\ReadModel\FindProductParties;
+use ByDomain\ArchIM\Catalog\ReadModel\FindRelatedOffers;
 use ByDomain\ArchIM\Catalog\ReadModel\OfferRecord;
+use ByDomain\ArchIM\Catalog\ReadModel\ProductParty;
+use ByDomain\ArchIM\Catalog\ReadModel\RelatedOffer;
 use ByDomain\ArchIM\Catalog\ReadModel\SearchOffer;
 use ByDomain\ArchIM\Validity;
 use Doctrine\DBAL\Connection;
@@ -35,6 +48,9 @@ use Interop\Queue\ConnectionFactory;
  * withdrawal (exclusive), as in Product. The search narrows the offer: full text over the entry's name and description
  * in the locale and the definition's name (PostgreSQL `simple` configuration, the same for every language), a category
  * and the categories below it shown at the moment, features of the definition version valid then, entry metadata.
+ * Related offers, the parties of a product and completeness read Catalog's record of Product's relationships and links
+ * (`ProductConnections`) and of the names of parties (`CatalogParties`); completeness applies the customer's
+ * requirements per channel (`CompletenessRules`) to what an entry has at the moment.
  */
 final readonly class DbalCatalogQueries implements EntriesOfProducts, Categories
 {
@@ -53,7 +69,10 @@ final readonly class DbalCatalogQueries implements EntriesOfProducts, Categories
           AND (c.valid_from IS NULL OR c.valid_from <= CAST(:at AS timestamptz)) AND (c.valid_to IS NULL OR CAST(:at AS timestamptz) <= c.valid_to)
     )';
 
-    public function __construct(private ConnectionFactory $connectionFactory) {}
+    public function __construct(
+        private ConnectionFactory $connectionFactory,
+        private CompletenessRules $rules = new ConfiguredCompletenessRules(),
+    ) {}
 
     /** @return list<OfferRecord> */
     #[QueryHandler(CatalogQueriesGateway::OFFER)]
@@ -100,6 +119,20 @@ final readonly class DbalCatalogQueries implements EntriesOfProducts, Categories
             $parameters['metadata'] = json_encode((object) $query->metadata, \JSON_THROW_ON_ERROR);
         }
 
+        return $this->offered($with, $criteria, $parameters);
+    }
+
+    /**
+     * The offer of `:channel` in `:locale` at `:at`, narrowed by the criteria (SQL over `e`, the entry, and `v`, the
+     * definition version valid then).
+     *
+     * @param list<string> $criteria
+     * @param array<string, mixed> $parameters
+     *
+     * @return list<OfferRecord>
+     */
+    private function offered(string $with, array $criteria, array $parameters): array
+    {
         $rows = $this->connection()->fetchAllAssociative(
             $with . 'SELECT e.entry_id, e.product_id, e.texts -> CAST(:locale AS text) AS text, e.metadata, v.version_number, v.name AS product_name
              FROM ' . CatalogEntriesProjection::TABLE . ' e
@@ -184,6 +217,119 @@ final readonly class DbalCatalogQueries implements EntriesOfProducts, Categories
                 array_filter($rows, static fn(array $row): bool => $row['category_id'] !== null),
             )),
         );
+    }
+
+    /** @return list<RelatedOffer> */
+    #[QueryHandler(CatalogQueriesGateway::RELATED_OFFERS)]
+    public function relatedOffers(FindRelatedOffers $query): array
+    {
+        $at = StoredValues::date($query->at);
+        $relations = $this->connection()->fetchAllAssociative(
+            "SELECT type, CASE WHEN from_product = :product OR is_symmetric THEN 'to' ELSE 'from' END AS direction,
+                    CASE WHEN from_product = :product THEN to_product ELSE from_product END AS product
+             FROM " . ProductConnections::RELATIONSHIPS . '
+             WHERE (from_product = :product OR to_product = :product) AND added
+               AND (valid_from IS NULL OR valid_from <= CAST(:at AS timestamptz)) AND (valid_to IS NULL OR CAST(:at AS timestamptz) <= valid_to)',
+            ['product' => (string) $query->product, 'at' => $at],
+        );
+        if ($relations === []) {
+            return [];
+        }
+        $parameters = ['channel' => (string) $query->channel, 'locale' => (string) $query->locale, 'at' => $at];
+        $names = [];
+        foreach (array_values(array_unique(array_column($relations, 'product'))) as $index => $product) {
+            $parameters['related' . $index] = $product;
+            $names[] = ':related' . $index;
+        }
+        $offersByProduct = [];
+        foreach ($this->offered('', ['e.product_id IN (' . implode(', ', $names) . ')'], $parameters) as $offer) {
+            $offersByProduct[(string) $offer->product][] = $offer;
+        }
+
+        $related = [];
+        foreach ($relations as $relation) {
+            foreach ($offersByProduct[$relation['product']] ?? [] as $offer) {
+                $related[] = new RelatedOffer($relation['type'], $relation['direction'], $offer);
+            }
+        }
+        usort($related, static fn(RelatedOffer $a, RelatedOffer $b): int => [$a->type, $a->direction, $a->offer->name, (string) $a->offer->entryId] <=> [$b->type, $b->direction, $b->offer->name, (string) $b->offer->entryId]);
+
+        return $related;
+    }
+
+    /** @return list<ProductParty> */
+    #[QueryHandler(CatalogQueriesGateway::PRODUCT_PARTIES)]
+    public function productParties(FindProductParties $query): array
+    {
+        $rows = $this->connection()->fetchAllAssociative(
+            'SELECT l.role, l.party_id, ' . \sprintf(CatalogParties::NAME_AT, 'l.party_id', 'CAST(:at AS timestamptz)') . ' AS name
+             FROM ' . ProductConnections::LINKS . ' l
+             WHERE l.product = :product AND l.added
+               AND (l.valid_from IS NULL OR l.valid_from <= CAST(:at AS timestamptz)) AND (l.valid_to IS NULL OR CAST(:at AS timestamptz) <= l.valid_to)
+             ORDER BY l.role, name NULLS LAST, l.party_id',
+            ['product' => (string) $query->product, 'at' => StoredValues::date($query->at)],
+        );
+
+        return array_map(static fn(array $row): ProductParty => new ProductParty($row['role'], $row['party_id'], $row['name']), $rows);
+    }
+
+    #[QueryHandler(CatalogQueriesGateway::COMPLETENESS)]
+    public function completeness(FindCompleteness $query): ?CompletenessRecord
+    {
+        $entry = $this->connection()->fetchAssociative(
+            'SELECT product_id, channels, texts, metadata, categories FROM ' . CatalogEntriesProjection::TABLE . ' WHERE entry_id = :entry',
+            ['entry' => (string) $query->entryId],
+        );
+        if ($entry === false) {
+            return null;
+        }
+        $at = StoredValues::date($query->at);
+        $shown = $this->connection()->fetchFirstColumn('WITH RECURSIVE ' . self::SHOWN_CATEGORIES . ' SELECT category_id FROM shown', ['channel' => (string) $query->channel, 'at' => $at]);
+        $placed = array_column(array_filter(
+            json_decode($entry['categories'], true, flags: \JSON_THROW_ON_ERROR),
+            static fn(array $place): bool => $place['channel'] === (string) $query->channel,
+        ), 'category');
+        $roles = $this->connection()->fetchFirstColumn(
+            'SELECT DISTINCT role FROM ' . ProductConnections::LINKS . '
+             WHERE product = :product AND added AND (valid_from IS NULL OR valid_from <= CAST(:at AS timestamptz)) AND (valid_to IS NULL OR CAST(:at AS timestamptz) <= valid_to)',
+            ['product' => $entry['product_id'], 'at' => $at],
+        );
+
+        return new CompletenessRecord($query->entryId, Completeness::gaps(
+            $this->rules->requirementsOf($query->channel),
+            new EntryInChannel(
+                \in_array((string) $query->channel, json_decode($entry['channels'], true, flags: \JSON_THROW_ON_ERROR), true),
+                array_map(strval(...), array_keys(json_decode($entry['texts'], true, flags: \JSON_THROW_ON_ERROR))),
+                array_map(strval(...), array_keys(json_decode($entry['metadata'], true, flags: \JSON_THROW_ON_ERROR))),
+                array_values(array_intersect($placed, $shown)),
+                array_values(array_diff($placed, $shown)),
+                $roles,
+            ),
+        ));
+    }
+
+    /** @return list<CompletenessRecord> */
+    #[QueryHandler(CatalogQueriesGateway::INCOMPLETE_ENTRIES)]
+    public function incompleteEntries(FindIncompleteEntries $query): array
+    {
+        $entries = $this->connection()->fetchFirstColumn(
+            'SELECT entry_id FROM ' . CatalogEntriesProjection::TABLE . ' e
+             WHERE e.published AND e.channels @> jsonb_build_array(CAST(:channel AS text))
+               AND (e.valid_from IS NULL OR e.valid_from <= CAST(:at AS timestamptz))
+               AND (e.valid_to IS NULL OR CAST(:at AS timestamptz) <= e.valid_to)
+               AND (e.withdrawn_from IS NULL OR CAST(:at AS timestamptz) < e.withdrawn_from)
+             ORDER BY entry_id',
+            ['channel' => (string) $query->channel, 'at' => StoredValues::date($query->at)],
+        );
+        $incomplete = [];
+        foreach ($entries as $entry) {
+            $record = $this->completeness(new FindCompleteness(CatalogEntryId::ofString($entry), $query->channel, $query->at));
+            if ($record !== null && !$record->isComplete()) {
+                $incomplete[] = $record;
+            }
+        }
+
+        return $incomplete;
     }
 
     public function exists(CategoryRef $category): bool

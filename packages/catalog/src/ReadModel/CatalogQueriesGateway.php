@@ -22,6 +22,10 @@ interface CatalogQueriesGateway
     public const string SEARCH = 'catalog.read.search';
     public const string CATEGORIES = 'catalog.read.categories';
     public const string CATEGORY_TREE = 'catalog.read.category-tree';
+    public const string RELATED_OFFERS = 'catalog.read.related-offers';
+    public const string PRODUCT_PARTIES = 'catalog.read.product-parties';
+    public const string COMPLETENESS = 'catalog.read.completeness';
+    public const string INCOMPLETE_ENTRIES = 'catalog.read.incomplete-entries';
 
     /**
      * Published entries offered in the channel, with a text in the locale, valid at the moment, not withdrawn from it,
@@ -46,6 +50,22 @@ interface CatalogQueriesGateway
      */
     #[BusinessMethod(self::CATEGORY_TREE)]
     public function categoryTree(#[Payload] Channel $channel): ?CategoryTreeRecord;
+
+    /** @return list<RelatedOffer> by type, direction and name */
+    #[BusinessMethod(self::RELATED_OFFERS)]
+    public function relatedOffers(#[Payload] FindRelatedOffers $query): array;
+
+    /** @return list<ProductParty> by role, then name */
+    #[BusinessMethod(self::PRODUCT_PARTIES)]
+    public function productParties(#[Payload] FindProductParties $query): array;
+
+    /** Null when the entry is unknown. */
+    #[BusinessMethod(self::COMPLETENESS)]
+    public function completeness(#[Payload] FindCompleteness $query): ?CompletenessRecord;
+
+    /** @return list<CompletenessRecord> */
+    #[BusinessMethod(self::INCOMPLETE_ENTRIES)]
+    public function incompleteEntries(#[Payload] FindIncompleteEntries $query): array;
 
     /** @return list<CatalogEntryRecord> */
     #[BusinessMethod(self::ENTRIES_OF_PRODUCT)]
