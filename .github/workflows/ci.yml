@@ -63,8 +63,12 @@ jobs:
             messaging: &messaging
               - *shared
               - 'packages/messaging/**'
+            personal-data: &personal-data
+              - *shared
+              - 'packages/personal-data/**'
             party:
               - *messaging
+              - *personal-data
               - 'packages/party/**'
             ordering:
               - *messaging

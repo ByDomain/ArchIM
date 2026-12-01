@@ -6,6 +6,7 @@ namespace ByDomain\ArchIM\Party\Infrastructure\PersonalData;
 
 use ByDomain\ArchIM\Party\Address\EraseAddresses;
 use ByDomain\ArchIM\Party\Event\PersonalDataErased;
+use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 use Ecotone\Modelling\CommandBus;

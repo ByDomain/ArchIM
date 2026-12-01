@@ -17,6 +17,7 @@
             "ByDomain\\ArchIM\\Messaging\\": "packages/messaging/src/",
             "ByDomain\\ArchIM\\Ordering\\": "packages/ordering/src/",
             "ByDomain\\ArchIM\\Party\\": "packages/party/src/",
+            "ByDomain\\ArchIM\\PersonalData\\": "packages/personal-data/src/",
             "ByDomain\\ArchIM\\Product\\": "packages/product/src/"
         }
     },
@@ -27,6 +28,7 @@
             "ByDomain\\ArchIM\\Messaging\\": "packages/messaging/tests/",
             "ByDomain\\ArchIM\\Ordering\\": "packages/ordering/tests/",
             "ByDomain\\ArchIM\\Party\\": "packages/party/tests/",
+            "ByDomain\\ArchIM\\PersonalData\\": "packages/personal-data/tests/",
             "ByDomain\\ArchIM\\Product\\": "packages/product/tests/"
         }
     },
@@ -63,12 +65,13 @@
         "symplify/monorepo-builder": "12.7.*"
     },
     "replace": {
+        "bydomain/archim-catalog": "self.version",
         "bydomain/archim-common": "self.version",
         "bydomain/archim-messaging": "self.version",
         "bydomain/archim-ordering": "self.version",
         "bydomain/archim-party": "self.version",
         "bydomain/archim-product": "self.version",
-        "bydomain/archim-catalog": "self.version"
+        "bydomain/archim-personal-data": "self.version"
     },
     "scripts": {
         "phparkitect": "bin/phparkitect check",

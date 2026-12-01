@@ -8,7 +8,7 @@ use ByDomain\ArchIM\Party\Address\AddressUseType;
 use ByDomain\ArchIM\Party\Address\EmailAddress;
 use ByDomain\ArchIM\Party\Address\EmailAddressDetails;
 use ByDomain\ArchIM\Party\Addresses;
-use ByDomain\ArchIM\Party\Infrastructure\PersonalData\DbalPersonalDataKeys;
+use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PartyPersonalDataKeys;
 use ByDomain\ArchIM\Party\Organization;
 use ByDomain\ArchIM\Party\Organization\OrganizationName;
 use ByDomain\ArchIM\Party\Organization\OrganizationNameUse;
@@ -69,7 +69,7 @@ final class PersonalDataErasureIntegrationTest extends TestCase
 
         $persons->erasePersonalData(new ErasePersonalData($person, new \DateTimeImmutable(self::ERASED_AT)));
 
-        self::assertFalse(PartyDatabase::connection()->fetchOne('SELECT 1 FROM ' . DbalPersonalDataKeys::TABLE . ' WHERE party_id = ?', [(string) $person]), 'the key is forgotten');
+        self::assertFalse(PartyDatabase::connection()->fetchOne('SELECT 1 FROM ' . PartyPersonalDataKeys::TABLE . ' WHERE party_id = ?', [(string) $person]), 'the key is forgotten');
         self::assertSame([], $this->queries($ecotone)->searchByName(new SearchPartiesByName('Zapomniana' . $unique)));
         self::assertSame([], $this->queries($ecotone)->findByRegisteredIdentifier(new FindPartiesByRegisteredIdentifier($pesel)));
         $party = $this->queries($ecotone)->party($person);
@@ -116,7 +116,7 @@ final class PersonalDataErasureIntegrationTest extends TestCase
         $ecotone->getGateway(AddressesGateway::class)->defineAddress(new DefineAddress($person, new EmailAddress(AddressId::random(), $person, EmailAddressDetails::of($email), [AddressUseType::CONTACT]), new \DateTimeImmutable(self::GIVEN_AGAIN_AT)));
 
         self::assertSame([], $this->storedEventsContaining([$unique, $pesel]), 'sealed with a new key');
-        self::assertNotFalse(PartyDatabase::connection()->fetchOne('SELECT 1 FROM ' . DbalPersonalDataKeys::TABLE . ' WHERE party_id = ?', [(string) $person]));
+        self::assertNotFalse(PartyDatabase::connection()->fetchOne('SELECT 1 FROM ' . PartyPersonalDataKeys::TABLE . ' WHERE party_id = ?', [(string) $person]));
         self::assertEquals([new Pesel($pesel)], PartyDatabase::bootstrap()->getAggregate(Person::class, $person)->registeredIdentifiers(), 'readable with the new key');
     }
 
@@ -135,7 +135,7 @@ final class PersonalDataErasureIntegrationTest extends TestCase
             self::assertSame(\sprintf('Party %s is not a person.', $organization), $exception->getMessage());
         }
 
-        self::assertNotFalse(PartyDatabase::connection()->fetchOne('SELECT 1 FROM ' . DbalPersonalDataKeys::TABLE . ' WHERE party_id = ?', [(string) $organization]), 'its key is kept');
+        self::assertNotFalse(PartyDatabase::connection()->fetchOne('SELECT 1 FROM ' . PartyPersonalDataKeys::TABLE . ' WHERE party_id = ?', [(string) $organization]), 'its key is kept');
         self::assertEquals([$taxNumber], PartyDatabase::bootstrap()->getAggregate(Organization::class, $organization)->registeredIdentifiers());
     }
 

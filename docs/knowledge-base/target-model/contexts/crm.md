@@ -39,8 +39,9 @@ Party's classes. It keeps its own party identifier and receives Party's public e
 [module conventions](../../engineering/module-conventions.md#inside-a-package) describe (as Product does,
 [ADR 0005](../../../adr/0005-product-references-parties.md#implementation)).
 
-- Party (Customer-Supplier): CRM writes party data through Party and keeps a projection of Party's public events for
-  display and segmentation. How CRM sends those writes is open (see below).
+- Party (Customer-Supplier): CRM writes party data through Party, with commands Party accepts over the Distributed Bus
+  ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)), and keeps a projection of Party's
+  public events for display and segmentation.
 - Catalog (ACL, later): an opportunity may reference offers by catalog entry identifier with a snapshot of what was
   offered.
 
@@ -52,10 +53,14 @@ public events; running it is planned with the other modules in
 separate packages (interactions, consents, pipeline) if their pace of change or their buyers differ — apply the
 capability test ([06](../../modeling/06-generics-mapping-models-capability-vs-product.md)).
 
+## Decisions
+
+- Personal data kept by CRM (notes of interactions, sources of consents) is sealed by crypto-shredding with a key per
+  person in CRM's own database, and erased on `public.party.personal_data_erased`; the facts stay readable
+  (2026-12-01, [ADR 0011](../../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)).
+- CRM writes party data with commands Party accepts over the Distributed Bus, answered to CRM's `ReplyTo`; CRM chooses
+  the party id (2026-12-01, [ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)).
+
 ## Open points
 
-- How CRM sends writes of party data to Party (registering or linking a party when a lead is converted). The library
-  may not use Party's classes, Party has no HTTP API until modules are deployed, and it accepts no commands over the
-  Distributed Bus. Options: Party accepts selected commands over the Distributed Bus with a reply to `ReplyTo`, as
-  Ordering does ([ADR 0006](../../../adr/0006-ordering-across-deployments.md)); or the pipeline waits for Party's HTTP
-  API. To be decided in an ADR before the pipeline.
+- None.

@@ -1,0 +1,19 @@
+{
+  "name": "bydomain/archim-personal-data",
+  "require": {
+    "php": "^8.5",
+    "ext-sodium": "*",
+    "ecotone/dbal": "^1.328"
+  },
+  "autoload": {
+    "psr-4": {
+      "ByDomain\\ArchIM\\PersonalData\\": "src/"
+    }
+  },
+  "type": "library",
+  "autoload-dev": {
+    "psr-4": {
+      "ByDomain\\ArchIM\\PersonalData\\": "tests/"
+    }
+  }
+}

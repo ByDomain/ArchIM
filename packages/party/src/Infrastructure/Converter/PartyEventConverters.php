@@ -15,13 +15,13 @@ use ByDomain\ArchIM\Party\Event\RegisteredIdentifierAdded;
 use ByDomain\ArchIM\Party\Event\RegisteredIdentifierRemoved;
 use ByDomain\ArchIM\Party\Event\RoleAdded;
 use ByDomain\ArchIM\Party\Event\RoleRemoved;
-use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PersonalDataKeys;
-use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PersonalDataSeal;
 use ByDomain\ArchIM\Party\Organization\OrganizationName;
 use ByDomain\ArchIM\Party\Person\PersonalData;
 use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
 use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
 use ByDomain\ArchIM\Party\Roles\Role;
+use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
+use ByDomain\ArchIM\PersonalData\PersonalDataSeal;
 use Ecotone\Messaging\Attribute\Converter;
 
 /**

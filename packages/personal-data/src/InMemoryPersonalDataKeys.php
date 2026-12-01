@@ -2,27 +2,25 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Fixture;
+namespace ByDomain\ArchIM\PersonalData;
 
-use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PersonalDataKeys;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-
+/** Keys in memory, for the model tests of a module. */
 final class InMemoryPersonalDataKeys implements PersonalDataKeys
 {
     /** @var array<string, string> */
     public array $keys = [];
 
-    public function keyOf(PartyId $partyId): ?string
+    public function keyOf(string|\Stringable $partyId): ?string
     {
         return $this->keys[(string) $partyId] ?? null;
     }
 
-    public function keyFor(PartyId $partyId): string
+    public function keyFor(string|\Stringable $partyId): string
     {
         return $this->keys[(string) $partyId] ??= sodium_crypto_secretbox_keygen();
     }
 
-    public function forget(PartyId $partyId): void
+    public function forget(string|\Stringable $partyId): void
     {
         unset($this->keys[(string) $partyId]);
     }

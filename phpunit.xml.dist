@@ -27,6 +27,9 @@
         <testsuite name="Party">
             <directory>packages/party/tests</directory>
         </testsuite>
+        <testsuite name="PersonalData">
+            <directory>packages/personal-data/tests</directory>
+        </testsuite>
         <testsuite name="Product">
             <directory>packages/product/tests</directory>
         </testsuite>

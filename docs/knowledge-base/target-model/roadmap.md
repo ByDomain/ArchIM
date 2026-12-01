@@ -208,10 +208,21 @@ withdrawing a definition is reflected in the catalog through events only.
 
 ## Phase 4 — CRM (minimal CRM)
 
+**Status: in progress.** In three stages, each with its decision first:
+
+- **Before CRM (done locally, 2026-12-01)**: `packages/personal-data`, the sealing of personal data moved out of Party
+  for every module that keeps it ([ADR 0011](../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)); Party
+  unchanged in behaviour.
+- **4a — interactions**: an append-only timeline per party, the parties of an interaction in roles, notes sealed and
+  erased with the person.
+- **4b — consents**: per person, purpose and channel, with validity, legal basis and source; withdrawal as a new
+  entry; the source sealed.
+- **4c — leads and opportunities**: Party's commands over the Distributed Bus first
+  ([ADR 0012](../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)), then the pipeline converting a lead
+  into a party.
+
 Scope ([card](./contexts/crm.md)), in this order: interaction timeline, consents, then leads and opportunities.
-CRM delegates writes of party data to Party and reads Party through its own projection of Party's public events. The
-library may not use Party's classes, so how the writes reach Party before its HTTP API exists is decided before the
-pipeline ([open point](./contexts/crm.md#open-points)).
+CRM delegates writes of party data to Party and reads Party through its own projection of Party's public events.
 
 **Exit criteria**: the CRM library, together with Party, covers one team's process in tests; CRM holds no customer
 master data of its own.

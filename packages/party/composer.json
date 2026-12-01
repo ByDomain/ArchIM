@@ -2,12 +2,13 @@
   "name": "bydomain/archim-party",
   "require": {
     "php": "^8.5",
-    "ext-sodium": "*",
     "bydomain/archim-common": "^0.1",
     "bydomain/archim-messaging": "^0.1",
+    "bydomain/archim-personal-data": "^0.1",
     "ecotone/dbal": "^1.328",
     "ecotone/pdo-event-sourcing": "^1.328",
     "ecotone/symfony-bundle": "^1.328",
+    "ext-sodium": "*",
     "munusphp/munus": "^0.17.0",
     "ramsey/uuid": "^4.9"
   },

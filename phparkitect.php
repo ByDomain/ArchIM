@@ -54,6 +54,7 @@ return static function (Config $config): void {
     $tests = ClassSet::fromDir(...glob(__DIR__ . '/packages/*/tests', \GLOB_ONLYDIR) ?: []);
     $sharedKernel = ClassSet::fromDir(__DIR__ . '/packages/common/src', __DIR__ . '/packages/common/tests');
     $messaging = ClassSet::fromDir(__DIR__ . '/packages/messaging/src', __DIR__ . '/packages/messaging/tests');
+    $personalData = ClassSet::fromDir(__DIR__ . '/packages/personal-data/src', __DIR__ . '/packages/personal-data/tests');
 
     /** @var list<ArchRule> $libraryRules */
     $libraryRules = [];
@@ -88,6 +89,11 @@ return static function (Config $config): void {
         ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM'))
         ->should(new NotDependsOnTheseNamespaces($moduleNamespaces))
         ->because('Messaging is the infrastructure every module uses; it knows none of them');
+
+    $personalDataRule = Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM'))
+        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging')]))
+        ->because('the sealing of personal data (ADR 0011) is used by modules and knows none of them');
 
     $sharedKernelRule = Rule::allClasses()
         ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM'))
@@ -131,4 +137,5 @@ return static function (Config $config): void {
     $config->add($tests, ...$testRules);
     $config->add($sharedKernel, $sharedKernelRule);
     $config->add($messaging, $messagingRule);
+    $config->add($personalData, $personalDataRule);
 };

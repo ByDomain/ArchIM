@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Party;
 
-use ByDomain\ArchIM\Party\Fixture\InMemoryPersonalDataKeys;
-use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PersonalDataKeys;
+use ByDomain\ArchIM\PersonalData\InMemoryPersonalDataKeys;
+use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
 
 /**
  * Instances of every converter of the Party package, for Ecotone Lite tests: namespace scanning finds the converter

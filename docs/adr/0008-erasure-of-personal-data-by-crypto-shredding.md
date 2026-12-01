@@ -77,7 +77,7 @@ Option 1, implemented in Party's hand-written event converters, with no change t
 ## Next evolution step
 
 - CRM applies the same mechanism to its interactions and consents. Move `PersonalDataSeal` to a shared package when
-  that happens.
+  that happens. Done: `packages/personal-data` ([ADR 0011](./0011-personal-data-in-crm-by-crypto-shredding.md)).
 - Key rotation, and a separate key store (for example a KMS) when a deployment requires it: `PersonalDataKeys` is the
   seam.
 - In the runtime package: an HTTP endpoint for erasure requests, authorised by its own voter, and the migration of the

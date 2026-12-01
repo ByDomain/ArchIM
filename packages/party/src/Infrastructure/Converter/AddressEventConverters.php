@@ -16,10 +16,10 @@ use ByDomain\ArchIM\Party\Event\GeoAddressUpdated;
 use ByDomain\ArchIM\Party\Event\GLNAddressDefined;
 use ByDomain\ArchIM\Party\Event\GLNAddressRemoved;
 use ByDomain\ArchIM\Party\Event\GLNAddressUpdated;
-use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PersonalDataKeys;
-use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PersonalDataSeal;
 use ByDomain\ArchIM\Party\PublishedLanguage\AddressId;
 use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
+use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
+use ByDomain\ArchIM\PersonalData\PersonalDataSeal;
 use ByDomain\ArchIM\Validity;
 use Ecotone\Messaging\Attribute\Converter;
 

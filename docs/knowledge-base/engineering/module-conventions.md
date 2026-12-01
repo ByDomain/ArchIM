@@ -20,6 +20,11 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
 - `packages/messaging` (`ByDomain\ArchIM\Messaging`) is the infrastructure every module uses to talk to others: the
   `PublicEvent` contract, the transactional [outbox](./outbox.md) and its forwarder, the `public.*` headers. It
   depends on `ecotone/dbal` and `ecotone/amqp`, which is why it is not part of `common`.
+- `packages/personal-data` (`ByDomain\ArchIM\PersonalData`) seals personal data inside a module's stored events and
+  erases it by forgetting a key ([ADR 0008](../../adr/0008-erasure-of-personal-data-by-crypto-shredding.md),
+  [ADR 0011](../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)): `PersonalDataSeal`, `PersonalDataKeys`,
+  `DbalPersonalDataKeys` (a keys table each module names in its own database) and `InMemoryPersonalDataKeys` for
+  model tests. It knows no module.
 
 ## Inside a package
 

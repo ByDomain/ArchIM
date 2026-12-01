@@ -14,7 +14,7 @@ use ByDomain\ArchIM\Party\Address\AddressDefiningPolicy\NoDuplicateAddressesPoli
 use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
 use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
 use ByDomain\ArchIM\Party\Fixture\RecordingDistributedBus;
-use ByDomain\ArchIM\Party\Infrastructure\PersonalData\DbalPersonalDataKeys;
+use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PartyPersonalDataKeys;
 use ByDomain\ArchIM\Party\Infrastructure\PublicEvent\PartyHistory;
 use ByDomain\ArchIM\Party\Infrastructure\ReadModel\AddressesProjection;
 use ByDomain\ArchIM\Party\Infrastructure\ReadModel\DbalPartyQueries;
@@ -65,7 +65,7 @@ final class PartyDatabase
         $connectionFactory = DbalConnection::fromDsn(self::databaseDsn());
         self::migrate();
         $services = [
-            ...PartyServices::all(new DbalPersonalDataKeys($connectionFactory)),
+            ...PartyServices::all(PartyPersonalDataKeys::in($connectionFactory)),
             new PartiesProjection($connectionFactory),
             new AddressesProjection($connectionFactory),
             new RelationshipsProjection($connectionFactory),
@@ -107,7 +107,7 @@ final class PartyDatabase
     /** What the module's migration will do: the tables that are not created by Ecotone or by a projection. */
     public static function migrate(): void
     {
-        foreach (DbalPersonalDataKeys::schemaSql() as $statement) {
+        foreach (PartyPersonalDataKeys::schemaSql() as $statement) {
             self::connection()->executeStatement($statement);
         }
     }
