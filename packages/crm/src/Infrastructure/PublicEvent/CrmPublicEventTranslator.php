@@ -15,7 +15,8 @@ use Ecotone\Modelling\EventBus;
 
 /**
  * Translates CRM's private events into its public events (public-events.md), synchronously in the command transaction.
- * The subject and the notes of an interaction are personal data and never leave CRM (ADR 0011).
+ * The subject and the notes of an interaction and the detail of a consent's source are personal data and never leave CRM
+ * (ADR 0011).
  */
 final class CrmPublicEventTranslator
 {
@@ -38,6 +39,21 @@ final class CrmPublicEventTranslator
     {
         $source = SourceEvent::fromMetadata($metadata);
         $eventBus->publish(new PublicEvent\InteractionRetracted($source->aggregateId, $source->version, (string) $event->about), metadata: $source->publicMetadata());
+    }
+
+    #[EventHandler(listenTo: Event\ConsentGiven::NAME, endpointId: 'crm.public_event.consent_given')]
+    public function consentGiven(Event\ConsentGiven $event, array $metadata, #[Reference] EventBus $eventBus): void
+    {
+        $source = SourceEvent::fromMetadata($metadata);
+        $terms = $event->terms;
+        $eventBus->publish(new PublicEvent\ConsentGiven($source->aggregateId, $source->version, (string) $event->person, (string) $event->purpose, (string) $event->channel, $terms->legalBasis->value, $terms->validFrom, $terms->validUntil, (string) $terms->source->kind), metadata: $source->publicMetadata());
+    }
+
+    #[EventHandler(listenTo: Event\ConsentWithdrawn::NAME, endpointId: 'crm.public_event.consent_withdrawn')]
+    public function consentWithdrawn(Event\ConsentWithdrawn $event, array $metadata, #[Reference] EventBus $eventBus): void
+    {
+        $source = SourceEvent::fromMetadata($metadata);
+        $eventBus->publish(new PublicEvent\ConsentWithdrawn($source->aggregateId, $source->version, (string) $event->person, (string) $event->purpose, (string) $event->channel, $event->withdrawnAt), metadata: $source->publicMetadata());
     }
 
     /** @return array{kind: string, occurredAt: \DateTimeImmutable, participants: list<array{party: string, role: string}>} */

@@ -23,8 +23,19 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
   erased with it (ADR 0011). Data of other persons written into them is not erased with those persons: notes about a
   person belong on an interaction about that person. The timeline of a party (`CrmQueriesGateway::timeline`) lists,
   latest first, what it is about or took part in.
-- **Consents**: per person, purpose and channel, with validity and the source of the consent; withdrawal is a new
-  entry. History is a legal requirement; erasure requests are honoured together with Party.
+- **Consents** (`Consent`, event-sourced, stream `crm_consent`): one per person, purpose and channel (its id derived
+  from the three), with its whole history: given, given again with other terms (they apply from their `validFrom`),
+  withdrawn, given again; giving the same terms or withdrawing again changes nothing. Purposes, channels and kinds of
+  sources are CRM's vocabularies; a channel, not an address, which stays in Party. Terms: a legal basis (GDPR, article
+  6(1)), validity from a moment, included, and optionally until one, excluded (UTC), and a source: its kind plain, its
+  detail personal data, sealed with the person's key and erased with it (ADR 0011); the consent stays provable after
+  the erasure, which is not a withdrawal. Only persons CRM knows give consents. The history is never rewritten: terms
+  given again start no earlier than the terms they replace and the last withdrawal (which does not work backwards,
+  GDPR article 7(3)); only the first terms may start before they are recorded, for consents brought over from paper. A
+  withdrawal is of a consent given; an objection to processing on legitimate interests (GDPR article 21) with nothing
+  recorded before is not modelled yet. Whether communication is allowed at a moment
+  (`CrmQueriesGateway::consentInForce`) and the history of a person's consents (`consentsOf`) come from the grants
+  read model, each grant saying whether it ended `replaced` or `withdrawn`.
 - **Leads and opportunities**: a pipeline as a state machine (a process aggregate per opportunity). Converting a
   lead registers or links a party in Party through its API (a pivotal event). Plan (expected close, forecast value,
   planned activities) and execution (actual interactions, outcome) are kept apart.
@@ -37,9 +48,9 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
   `/crm/v1/leads`, `/crm/v1/opportunities`, `/crm/v1/segments`.
 - Public events: `public.crm.interaction_recorded`, `public.crm.interaction_amended` and
   `public.crm.interaction_retracted` (kind, moment, parties and roles; never the subject or the notes), with JSON
-  schemas, contract tests and re-publication (ADR 0010). Target: `public.crm.consent_given`,
-  `public.crm.consent_withdrawn`, `public.crm.lead_converted`, `public.crm.opportunity_won`,
-  `public.crm.opportunity_lost`.
+  schemas, contract tests and re-publication (ADR 0010). `public.crm.consent_given` (purpose, channel, legal basis,
+  validity, kind of source; never its detail) and `public.crm.consent_withdrawn`, likewise. Target:
+  `public.crm.lead_converted`, `public.crm.opportunity_won`, `public.crm.opportunity_lost`.
 
 ## Dependencies
 
@@ -49,13 +60,13 @@ Party's classes. It keeps its own party identifier and receives Party's public e
 [ADR 0005](../../../adr/0005-product-references-parties.md#implementation)).
 
 - Party (Customer-Supplier): CRM writes party data through Party, with commands Party accepts over the Distributed Bus
-  ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)), and keeps a projection of Party's
-  public events (`CrmParties` on `crm.party_events`): the parties registered, and the erasure of a person's personal
-  data, which forgets the person's key and clears the timelines (ADR 0011), once per version of the event
-  (`erased_version`), so that a repeated erasure keeps data given again after it. Parties registered before CRM was
-  deployed arrive when Party re-publishes its history
-  ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)). Names for display and
-  segmentation come with the segments.
+  ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)), and keeps a projection of
+  Party's public events (`CrmParties` on `crm.party_events`): the parties registered, and the erasure of a person's
+  personal data, which forgets the person's key and clears the timelines and the sources of consents (ADR 0011), once
+  per version of the event (`erased_version`), so that a repeated erasure keeps data given again after it. Parties
+  registered before CRM was deployed arrive when Party re-publishes its history ([ADR
+  0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)). Names for display and segmentation
+  come with the segments.
 - Catalog (ACL, later): an opportunity may reference offers by catalog entry identifier with a snapshot of what was
   offered.
 
@@ -72,7 +83,7 @@ consents, pipeline) if their pace of change or their buyers differ — apply the
 | Interaction timeline per party, parties in roles, history | ✅ phase 4a: `Interaction`, `InteractionGateway`, `CrmQueriesGateway::timeline` |
 | Personal data of interactions sealed and erased with the person | ✅ phase 4a: `packages/personal-data`, `CrmParties` ([ADR 0011](../../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)) |
 | Parties CRM knows from Party's public events | ✅ phase 4a: `CrmParties`, consumer-side contract test on Party's schemas |
-| Consents | ⬜ phase 4b |
+| Consents with history, legal basis, validity and a sealed source | ✅ phase 4b: `Consent`, `ConsentGateway`, `CrmQueriesGateway::consentInForce` |
 | Leads and opportunities, writes to Party | ⬜ phase 4c ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)) |
 | Segments | ⬜ |
 | HTTP API, deployment unit | ⬜ |

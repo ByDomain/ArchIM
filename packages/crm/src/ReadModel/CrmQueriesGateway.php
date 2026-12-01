@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\ReadModel;
 
+use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;
@@ -16,8 +17,22 @@ use Ecotone\Messaging\Attribute\Parameter\Payload;
 interface CrmQueriesGateway
 {
     public const string TIMELINE = 'crm.read.timeline';
+    public const string CONSENT_IN_FORCE = 'crm.read.consent_in_force';
+    public const string CONSENTS = 'crm.read.consents';
 
     /** @return list<TimelineEntry> latest first; retracted interactions are not on it */
     #[BusinessMethod(self::TIMELINE)]
     public function timeline(#[Payload] FindTimeline $query): array;
+
+    /** The grant in force at the moment, or null when communication is not allowed. */
+    #[BusinessMethod(self::CONSENT_IN_FORCE)]
+    public function consentInForce(#[Payload] MayCommunicate $query): ?ConsentGrant;
+
+    /**
+     * Every grant of the person's consents, the whole history, by purpose, channel and when given.
+     *
+     * @return list<ConsentGrant>
+     */
+    #[BusinessMethod(self::CONSENTS)]
+    public function consentsOf(#[Payload] PartyId $person): array;
 }

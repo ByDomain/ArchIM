@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Infrastructure;
 
+use ByDomain\ArchIM\Crm\Consent;
 use ByDomain\ArchIM\Crm\Fixtures\RecordingDistributedBus;
 use ByDomain\ArchIM\Crm\Infrastructure\Config\CrmConfig;
+use ByDomain\ArchIM\Crm\Infrastructure\Converter\ConsentEventConverters;
+use ByDomain\ArchIM\Crm\Infrastructure\Converter\ConsentIdConverter;
 use ByDomain\ArchIM\Crm\Infrastructure\Converter\InteractionEventConverters;
 use ByDomain\ArchIM\Crm\Infrastructure\Converter\InteractionIdConverter;
 use ByDomain\ArchIM\Crm\Infrastructure\Party\CrmParties;
 use ByDomain\ArchIM\Crm\Infrastructure\PersonalData\CrmPersonalDataKeys;
 use ByDomain\ArchIM\Crm\Infrastructure\PublicEvent\CrmHistory;
 use ByDomain\ArchIM\Crm\Infrastructure\PublicEvent\CrmPublicEventTranslator;
+use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\ConsentsProjection;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\DbalCrmQueries;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\TimelineProjection;
 use ByDomain\ArchIM\Crm\Interaction;
-use ByDomain\ArchIM\Crm\Interaction\KnownParties;
+use ByDomain\ArchIM\Crm\Party\KnownParties;
+use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentGateway;
 use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionGateway;
 use ByDomain\ArchIM\Crm\ReadModel\CrmQueriesGateway;
 use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
@@ -74,6 +79,9 @@ final class CrmDatabase
         $services = [
             new InteractionEventConverters($keys),
             new InteractionIdConverter(),
+            new ConsentEventConverters($keys),
+            new ConsentIdConverter(),
+            new ConsentsProjection($connectionFactory),
             new CrmPublicEventTranslator(),
             new TimelineProjection($connectionFactory),
             new DbalCrmQueries($connectionFactory),
@@ -85,7 +93,7 @@ final class CrmDatabase
         ];
 
         return EcotoneLite::bootstrapFlowTesting(
-            classesToResolve: [Interaction::class, InteractionGateway::class, CrmQueriesGateway::class, RepublicationGateway::class, ...array_map(get_class(...), $services)],
+            classesToResolve: [Interaction::class, InteractionGateway::class, Consent::class, ConsentGateway::class, CrmQueriesGateway::class, RepublicationGateway::class, ...array_map(get_class(...), $services)],
             containerOrAvailableServices: [
                 ...$services,
                 KnownParties::class => $parties,
@@ -112,7 +120,7 @@ final class CrmDatabase
     /** What the module's migration will do: the tables commands and erasures read before their events arrive. */
     public static function migrate(): void
     {
-        foreach ([...CrmPersonalDataKeys::schemaSql(), ...CrmParties::schemaSql(), ...TimelineProjection::schemaSql()] as $statement) {
+        foreach ([...CrmPersonalDataKeys::schemaSql(), ...CrmParties::schemaSql(), ...TimelineProjection::schemaSql(), ...ConsentsProjection::schemaSql()] as $statement) {
             self::connection()->executeStatement($statement);
         }
     }

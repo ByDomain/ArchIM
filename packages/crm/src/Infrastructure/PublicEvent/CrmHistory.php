@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Infrastructure\PublicEvent;
 
+use ByDomain\ArchIM\Crm\Consent;
 use ByDomain\ArchIM\Crm\Interaction;
 use ByDomain\ArchIM\Crm\PublishedLanguage\RepublishablePublicEvents;
 use ByDomain\ArchIM\Messaging\Republication\RepublishableHistory;
@@ -13,6 +14,6 @@ final class CrmHistory
 {
     public static function republishable(): RepublishableHistory
     {
-        return new RepublishableHistory([Interaction::STREAM], new CrmPublicEventTranslator(), RepublishablePublicEvents::PUBLIC_EVENTS);
+        return new RepublishableHistory([Interaction::STREAM, Consent::STREAM], new CrmPublicEventTranslator(), RepublishablePublicEvents::PUBLIC_EVENTS);
     }
 }

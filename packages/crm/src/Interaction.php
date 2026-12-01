@@ -8,7 +8,7 @@ use ByDomain\ArchIM\Crm\Event\InteractionAmended;
 use ByDomain\ArchIM\Crm\Event\InteractionRecorded;
 use ByDomain\ArchIM\Crm\Event\InteractionRetracted;
 use ByDomain\ArchIM\Crm\Interaction\InteractionContent;
-use ByDomain\ArchIM\Crm\Interaction\KnownParties;
+use ByDomain\ArchIM\Crm\Party\KnownParties;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RetractInteraction;

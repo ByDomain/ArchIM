@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/crm/public.crm.consent_withdrawn.json",
+  "title": "public.crm.consent_withdrawn",
+  "description": "The consent id of the person party for purpose through channel is withdrawn from withdrawnAt on, included. It may be given again later, from no earlier than withdrawnAt.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "party",
+    "purpose",
+    "channel",
+    "withdrawnAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "party": {
+      "$ref": "crm.definitions.json#/$defs/party"
+    },
+    "purpose": {
+      "$ref": "crm.definitions.json#/$defs/word"
+    },
+    "channel": {
+      "$ref": "crm.definitions.json#/$defs/word"
+    },
+    "withdrawnAt": {
+      "$ref": "crm.definitions.json#/$defs/dateTime"
+    }
+  },
+  "examples": [
+    {
+      "id": "0b7d5c2e-1f3a-5b4c-9d8e-7f6a5b4c3d2e",
+      "version": 2,
+      "party": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "purpose": "newsletter",
+      "channel": "email",
+      "withdrawnAt": "2026-12-15T08:30:00.000000+00:00"
+    }
+  ]
+}

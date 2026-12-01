@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Interaction;
 
-use Assert\Assertion;
+use ByDomain\ArchIM\Crm\Vocabulary;
 
 /** What happened (`call`, `meeting`, `email`, `note`, `visit`, …): CRM's own vocabulary, configured per customer. */
 final readonly class InteractionKind implements \Stringable
@@ -13,8 +13,7 @@ final readonly class InteractionKind implements \Stringable
 
     public static function of(string $name): self
     {
-        Assertion::maxLength($name, 64, 'A kind of interaction has at most 64 characters');
-        Assertion::regex($name, '/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/', \sprintf('"%s" is not a kind of interaction: lowercase words joined by hyphens', $name));
+        Vocabulary::assertWord($name, 'kind of interaction');
 
         return new self($name);
     }

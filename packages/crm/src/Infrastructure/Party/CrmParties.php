@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace ByDomain\ArchIM\Crm\Infrastructure\Party;
 
 use ByDomain\ArchIM\Crm\Infrastructure\Config\CrmConfig;
+use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\ConsentsProjection;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\ReadModelConnection;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\TimelineProjection;
-use ByDomain\ArchIM\Crm\Interaction\KnownParties;
+use ByDomain\ArchIM\Crm\Party\KnownParties;
 use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
 use ByDomain\ArchIM\Messaging\MessageHeaders;
 use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
@@ -26,11 +27,12 @@ use Interop\Queue\ConnectionFactory;
  * (principle 7). The table is created by the module's migration.
  *
  * On `public.party.personal_data_erased` CRM erases what it holds of the person (ADR 0011), in one transaction: it
- * forgets the person's key, so the subject and notes of every stored interaction about the person read as erased, and
- * clears them from the timelines. Only an erasure of a later version than the last one applied does so
- * (`erased_version`): a repeated or re-published erasure must not forget the key of data given again after it (Party
- * accepts such data, ADR 0008). An erasure arriving before the registration is recorded with it. Parties registered
- * before CRM was deployed arrive when Party re-publishes its history (ADR 0010).
+ * forgets the person's key, so the subject and notes of every stored interaction about the person and the detail of the
+ * sources of its consents read as erased, and clears them from the timelines and the grants of consents. Only an
+ * erasure of a later version than the last one applied does so (`erased_version`): a repeated or re-published erasure
+ * must not forget the key of data given again after it (Party accepts such data, ADR 0008). An erasure arriving before
+ * the registration is recorded with it. Parties registered before CRM was deployed arrive when Party re-publishes its
+ * history (ADR 0010).
  */
 final readonly class CrmParties implements KnownParties
 {
@@ -84,11 +86,20 @@ final readonly class CrmParties implements KnownParties
             'UPDATE ' . TimelineProjection::TABLE . ' SET subject = NULL, notes = NULL WHERE about = :party',
             ['party' => (string) $party],
         );
+        $this->connection()->executeStatement(
+            'UPDATE ' . ConsentsProjection::TABLE . ' SET source_detail = NULL WHERE party_id = :party',
+            ['party' => (string) $party],
+        );
     }
 
     public function isKnown(PartyId $party): bool
     {
         return (bool) $this->connection()->fetchOne('SELECT 1 FROM ' . self::TABLE . ' WHERE party_id = :party', ['party' => (string) $party]);
+    }
+
+    public function isPerson(PartyId $party): bool
+    {
+        return (bool) $this->connection()->fetchOne('SELECT 1 FROM ' . self::TABLE . " WHERE party_id = :party AND kind = 'person'", ['party' => (string) $party]);
     }
 
     /**

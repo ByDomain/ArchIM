@@ -41,6 +41,23 @@
           }
         }
       }
+    },
+    "word": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64,
+      "description": "A word of CRM's vocabularies (purposes, channels, kinds of sources), configured per customer."
+    },
+    "legalBasis": {
+      "enum": [
+        "consent",
+        "contract",
+        "legal_obligation",
+        "vital_interests",
+        "public_task",
+        "legitimate_interests"
+      ],
+      "description": "GDPR, article 6(1)."
     }
   }
 }

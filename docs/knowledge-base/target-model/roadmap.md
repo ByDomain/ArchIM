@@ -218,8 +218,10 @@ withdrawing a definition is reflected in the catalog through events only.
   and notes sealed with the key of the party it is about and erased on `personal_data_erased` (also from the
   timelines); the timeline of a party; three public events without personal data, with schemas, contract tests and
   re-publication.
-- **4b — consents**: per person, purpose and channel, with validity, legal basis and source; withdrawal as a new
-  entry; the source sealed.
+- **4b — consents (done locally, 2026-12-01)**: event-sourced `Consent` per person, purpose and channel with its
+  whole history (given, other terms, withdrawn, given again); legal basis, validity and a source whose detail is
+  sealed and erased with the person; whether communication is allowed at a moment; two public events without the
+  detail, with schemas, contract tests and re-publication.
 - **4c — leads and opportunities**: Party's commands over the Distributed Bus first
   ([ADR 0012](../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)), then the pipeline converting a lead
   into a party.

@@ -15,5 +15,7 @@ final class RepublishablePublicEvents
         PublicEvent\InteractionRecorded::PUBLIC_NAME,
         PublicEvent\InteractionAmended::PUBLIC_NAME,
         PublicEvent\InteractionRetracted::PUBLIC_NAME,
+        PublicEvent\ConsentGiven::PUBLIC_NAME,
+        PublicEvent\ConsentWithdrawn::PUBLIC_NAME,
     ];
 }

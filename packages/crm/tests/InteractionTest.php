@@ -90,6 +90,9 @@ final class InteractionTest extends TestCase
             'no subject' => static fn() => Interactions::call(subject: ' '),
             'a party twice' => static fn() => new InteractionContent(InteractionKind::of('call'), new \DateTimeImmutable('2026-11-30T14:05:00+00:00'), [new Participant($party = PartyId::random(), ParticipantRole::ORGANIZER), new Participant($party, ParticipantRole::PARTICIPANT)], 'Temat'),
             'not a kind' => static fn() => InteractionKind::of('Phone Call'),
+            'recorded not in UTC' => static fn() => new RecordInteraction(InteractionId::random(), PartyId::random(), Interactions::call(), new \DateTimeImmutable('2026-11-30T16:00:00+01:00')),
+            'amended not in UTC' => static fn() => new AmendInteraction(InteractionId::random(), Interactions::call(), new \DateTimeImmutable('2026-11-30T16:00:00+01:00')),
+            'retracted not in UTC' => static fn() => new RetractInteraction(InteractionId::random(), new \DateTimeImmutable('2026-11-30T16:00:00+01:00')),
         ] as $case => $content) {
             try {
                 $content();

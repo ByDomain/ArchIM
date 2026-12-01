@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ByDomain\ArchIM\Crm\PublishedLanguage;
 
 use ByDomain\ArchIM\Crm\CrmTestSupport;
+use ByDomain\ArchIM\Crm\Fixtures\Consents;
 use ByDomain\ArchIM\Crm\Fixtures\InMemoryKnownParties;
 use ByDomain\ArchIM\Crm\Fixtures\Interactions;
 use ByDomain\ArchIM\Crm\Fixtures\TeamStandIn;
@@ -96,6 +97,31 @@ final class ContractTest extends TestCase
     }
 
     #[Test]
+    public function the_consents_crm_publishes_match_their_schemas_carry_no_detail_of_the_source_and_a_consumer_follows_them(): void
+    {
+        $parties = new InMemoryKnownParties();
+        $parties->know($subscriber = PartyId::random(), $unsubscribed = PartyId::random());
+        $ecotone = CrmTestSupport::bootstrap($parties);
+        $consents = CrmTestSupport::consents($ecotone);
+        $consents->give(Consents::newsletter($subscriber, until: '2027-12-01T10:00:00+00:00'));
+        $consents->give(Consents::newsletter($unsubscribed));
+        $consents->withdraw(Consents::withdrawNewsletter($unsubscribed));
+        $team = new TeamStandIn();
+
+        $published = array_filter($ecotone->getRecordedEvents(), static fn(object $event): bool => $event instanceof PublicEventContract);
+        foreach (array_reverse($published) as $event) {
+            $json = PublicEventPayload::toJson($event);
+            self::assertStringNotContainsString('203.0.113.7', $json, 'the detail of the source stays in CRM');
+            $payload = json_decode($json, true, flags: \JSON_THROW_ON_ERROR);
+            JsonSchemaContract::assertMatches(self::PUBLIC_EVENTS . $event::publicName() . '.json', $payload);
+            $team->receive($event::publicName(), $payload);
+        }
+
+        self::assertCount(3, $published);
+        self::assertSame([(string) $subscriber], $team->given('newsletter', 'email'), 'delivered in reverse, followed by version');
+    }
+
+    #[Test]
     #[DataProvider('schema_provider')]
     public function a_consumer_in_another_deployment_reads_every_example(string $schemaFile): void
     {
@@ -105,7 +131,7 @@ final class ContractTest extends TestCase
             $team->receive(basename($schemaFile, '.json'), $example);
         }
 
-        self::assertNotSame([], $team->interactions);
+        self::assertNotSame([], [...$team->interactions, ...$team->consents]);
     }
 
     #[Test]
@@ -117,5 +143,13 @@ final class ContractTest extends TestCase
         JsonSchemaContract::assertRejects($recorded, ['kind' => 'Phone Call'] + $example);
         JsonSchemaContract::assertRejects($recorded, ['participants' => [['party' => $example['about'], 'role' => 'about']]] + $example);
         JsonSchemaContract::assertRejects($recorded, ['about' => 'client-7'] + $example);
+
+        $given = self::PUBLIC_EVENTS . 'public.crm.consent_given.json';
+        $example = JsonSchemaContract::examples($given)[0];
+        JsonSchemaContract::assertRejects($given, ['legalBasis' => 'because'] + $example);
+        JsonSchemaContract::assertRejects($given, ['channel' => 'E-mail'] + $example);
+        $withoutValidity = $example;
+        unset($withoutValidity['validUntil']);
+        JsonSchemaContract::assertRejects($given, $withoutValidity);
     }
 }

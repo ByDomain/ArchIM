@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/crm/public.crm.consent_given.json",
+  "title": "public.crm.consent_given",
+  "description": "The consent id of the person party for purpose through channel, on legalBasis, in force from validFrom, included, until validUntil, excluded (open-ended when null), from a source of sourceKind. These terms replace earlier ones of the consent from validFrom; they never start before the terms they replace or the last withdrawal. The detail of the source is personal data and stays in CRM.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "party",
+    "purpose",
+    "channel",
+    "legalBasis",
+    "validFrom",
+    "validUntil",
+    "sourceKind"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "party": {
+      "$ref": "crm.definitions.json#/$defs/party"
+    },
+    "purpose": {
+      "$ref": "crm.definitions.json#/$defs/word"
+    },
+    "channel": {
+      "$ref": "crm.definitions.json#/$defs/word"
+    },
+    "legalBasis": {
+      "$ref": "crm.definitions.json#/$defs/legalBasis"
+    },
+    "validFrom": {
+      "$ref": "crm.definitions.json#/$defs/dateTime"
+    },
+    "validUntil": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "crm.definitions.json#/$defs/dateTime"
+        }
+      ]
+    },
+    "sourceKind": {
+      "$ref": "crm.definitions.json#/$defs/word"
+    }
+  },
+  "examples": [
+    {
+      "id": "0b7d5c2e-1f3a-5b4c-9d8e-7f6a5b4c3d2e",
+      "version": 1,
+      "party": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "purpose": "newsletter",
+      "channel": "email",
+      "legalBasis": "consent",
+      "validFrom": "2026-12-01T10:00:00.000000+00:00",
+      "validUntil": null,
+      "sourceKind": "web-form"
+    },
+    {
+      "id": "5a4b3c2d-1e0f-5a9b-8c7d-6e5f4a3b2c1d",
+      "version": 3,
+      "party": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "purpose": "offers",
+      "channel": "phone",
+      "legalBasis": "legitimate_interests",
+      "validFrom": "2026-12-01T10:00:00.000000+00:00",
+      "validUntil": "2027-12-01T10:00:00.000000+00:00",
+      "sourceKind": "call-recording"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\PublishedLanguage\Command;
 
+use Assert\Assertion;
 use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
@@ -14,5 +15,7 @@ final readonly class RetractInteraction
         #[TargetIdentifier]
         public InteractionId $interactionId,
         public \DateTimeImmutable $retractedAt,
-    ) {}
+    ) {
+        Assertion::same($retractedAt->getOffset(), 0, 'An interaction is retracted at a moment in UTC');
+    }
 }

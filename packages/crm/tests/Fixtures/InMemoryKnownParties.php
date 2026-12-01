@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Fixtures;
 
-use ByDomain\ArchIM\Crm\Interaction\KnownParties;
+use ByDomain\ArchIM\Crm\Party\KnownParties;
 use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
 
 /** The parties CRM knows, for model tests. */
 final class InMemoryKnownParties implements KnownParties
 {
-    /** @var array<string, true> */
+    /** @var array<string, bool> party => is a person */
     private array $known = [];
 
+    /** Persons. */
     public function know(PartyId ...$parties): void
     {
         foreach ($parties as $party) {
@@ -20,8 +21,20 @@ final class InMemoryKnownParties implements KnownParties
         }
     }
 
+    public function knowOrganization(PartyId ...$parties): void
+    {
+        foreach ($parties as $party) {
+            $this->known[(string) $party] = false;
+        }
+    }
+
     public function isKnown(PartyId $party): bool
     {
         return isset($this->known[(string) $party]);
+    }
+
+    public function isPerson(PartyId $party): bool
+    {
+        return $this->known[(string) $party] ?? false;
     }
 }
