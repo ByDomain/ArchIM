@@ -6,6 +6,7 @@ namespace ByDomain\ArchIM\Crm\Infrastructure\Party;
 
 use ByDomain\ArchIM\Crm\Infrastructure\Config\CrmConfig;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\ConsentsProjection;
+use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\OpportunitiesProjection;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\ReadModelConnection;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\TimelineProjection;
 use ByDomain\ArchIM\Crm\Party\KnownParties;
@@ -88,6 +89,10 @@ final readonly class CrmParties implements KnownParties
         );
         $this->connection()->executeStatement(
             'UPDATE ' . ConsentsProjection::TABLE . ' SET source_detail = NULL WHERE party_id = :party',
+            ['party' => (string) $party],
+        );
+        $this->connection()->executeStatement(
+            'UPDATE ' . OpportunitiesProjection::TABLE . ' SET title = NULL, next_step = NULL WHERE party_id = :party',
             ['party' => (string) $party],
         );
     }

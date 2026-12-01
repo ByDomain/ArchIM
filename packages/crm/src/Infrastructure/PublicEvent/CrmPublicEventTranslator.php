@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Infrastructure\PublicEvent;
 
+use ByDomain\ArchIM\Crm\CalendarDate;
 use ByDomain\ArchIM\Crm\Event;
 use ByDomain\ArchIM\Crm\Interaction\InteractionContent;
 use ByDomain\ArchIM\Crm\Interaction\Participant;
 use ByDomain\ArchIM\Crm\PublishedLanguage\PublicEvent;
 use ByDomain\ArchIM\Messaging\SourceEvent;
+use ByDomain\ArchIM\Quantity\Money\Money;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 use Ecotone\Modelling\EventBus;
 
 /**
  * Translates CRM's private events into its public events (public-events.md), synchronously in the command transaction.
- * The subject and the notes of an interaction and the detail of a consent's source are personal data and never leave CRM
- * (ADR 0011).
+ * The subject and the notes of an interaction, the detail of a consent's source and the title and next step of an
+ * opportunity are free text about a party and never leave CRM (ADR 0011).
  */
 final class CrmPublicEventTranslator
 {
@@ -54,6 +56,47 @@ final class CrmPublicEventTranslator
     {
         $source = SourceEvent::fromMetadata($metadata);
         $eventBus->publish(new PublicEvent\ConsentWithdrawn($source->aggregateId, $source->version, (string) $event->person, (string) $event->purpose, (string) $event->channel, $event->withdrawnAt), metadata: $source->publicMetadata());
+    }
+
+    #[EventHandler(listenTo: Event\OpportunityOpened::NAME, endpointId: 'crm.public_event.opportunity_opened')]
+    public function opportunityOpened(Event\OpportunityOpened $event, array $metadata, #[Reference] EventBus $eventBus): void
+    {
+        $source = SourceEvent::fromMetadata($metadata);
+        $eventBus->publish(new PublicEvent\OpportunityOpened($source->aggregateId, $source->version, (string) $event->party, (string) $event->stage->name, $event->stage->probability, self::money($event->plan->expectedValue), $event->plan->expectedCloseOn->format(CalendarDate::FORMAT)), metadata: $source->publicMetadata());
+    }
+
+    #[EventHandler(listenTo: Event\OpportunityMoved::NAME, endpointId: 'crm.public_event.opportunity_moved')]
+    public function opportunityMoved(Event\OpportunityMoved $event, array $metadata, #[Reference] EventBus $eventBus): void
+    {
+        $source = SourceEvent::fromMetadata($metadata);
+        $eventBus->publish(new PublicEvent\OpportunityMoved($source->aggregateId, $source->version, (string) $event->party, (string) $event->stage->name, $event->stage->probability), metadata: $source->publicMetadata());
+    }
+
+    #[EventHandler(listenTo: Event\OpportunityPlanRevised::NAME, endpointId: 'crm.public_event.opportunity_plan_revised')]
+    public function opportunityPlanRevised(Event\OpportunityPlanRevised $event, array $metadata, #[Reference] EventBus $eventBus): void
+    {
+        $source = SourceEvent::fromMetadata($metadata);
+        $eventBus->publish(new PublicEvent\OpportunityPlanRevised($source->aggregateId, $source->version, (string) $event->party, self::money($event->plan->expectedValue), $event->plan->expectedCloseOn->format(CalendarDate::FORMAT)), metadata: $source->publicMetadata());
+    }
+
+    #[EventHandler(listenTo: Event\OpportunityWon::NAME, endpointId: 'crm.public_event.opportunity_won')]
+    public function opportunityWon(Event\OpportunityWon $event, array $metadata, #[Reference] EventBus $eventBus): void
+    {
+        $source = SourceEvent::fromMetadata($metadata);
+        $eventBus->publish(new PublicEvent\OpportunityWon($source->aggregateId, $source->version, (string) $event->party, self::money($event->actualValue), $event->wonAt), metadata: $source->publicMetadata());
+    }
+
+    #[EventHandler(listenTo: Event\OpportunityLost::NAME, endpointId: 'crm.public_event.opportunity_lost')]
+    public function opportunityLost(Event\OpportunityLost $event, array $metadata, #[Reference] EventBus $eventBus): void
+    {
+        $source = SourceEvent::fromMetadata($metadata);
+        $eventBus->publish(new PublicEvent\OpportunityLost($source->aggregateId, $source->version, (string) $event->party, (string) $event->reason, $event->lostAt), metadata: $source->publicMetadata());
+    }
+
+    /** @return array{amount: string, currencyCode: string} */
+    private static function money(Money $money): array
+    {
+        return ['amount' => $money->value(), 'currencyCode' => $money->currency()];
     }
 
     /** @return array{kind: string, occurredAt: \DateTimeImmutable, participants: list<array{party: string, role: string}>} */

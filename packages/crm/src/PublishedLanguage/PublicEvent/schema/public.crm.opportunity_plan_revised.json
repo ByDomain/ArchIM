@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/crm/public.crm.opportunity_plan_revised.json",
+  "title": "public.crm.opportunity_plan_revised",
+  "description": "The plan of the opportunity id with party revised: now expected to close on expectedCloseOn for expectedValue.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "party",
+    "expectedValue",
+    "expectedCloseOn"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "party": {
+      "$ref": "crm.definitions.json#/$defs/party"
+    },
+    "expectedValue": {
+      "$ref": "crm.definitions.json#/$defs/money"
+    },
+    "expectedCloseOn": {
+      "$ref": "crm.definitions.json#/$defs/date"
+    }
+  },
+  "examples": [
+    {
+      "id": "1d2e3f40-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+      "party": "6c1e8f2a-7b3d-4c9e-a1f5-2d8b4e6a0c3f",
+      "version": 3,
+      "expectedValue": {
+        "amount": "15000.00",
+        "currencyCode": "PLN"
+      },
+      "expectedCloseOn": "2027-04-30"
+    }
+  ]
+}

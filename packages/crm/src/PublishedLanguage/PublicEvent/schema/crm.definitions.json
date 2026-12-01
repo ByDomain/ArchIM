@@ -58,6 +58,35 @@
         "legitimate_interests"
       ],
       "description": "GDPR, article 6(1)."
+    },
+    "money": {
+      "type": "object",
+      "required": [
+        "amount",
+        "currencyCode"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "currencyCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "description": "An amount as a decimal string, in an ISO 4217 currency."
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "A calendar date, Y-m-d."
+    },
+    "probability": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
     }
   }
 }

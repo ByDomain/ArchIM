@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Infrastructure\ReadModel;
 
+use ByDomain\ArchIM\Crm\CalendarDate;
 use ByDomain\ArchIM\Crm\Infrastructure\Converter\StoredValues;
 use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentId;
 use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
+use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
 use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
 use ByDomain\ArchIM\Crm\ReadModel\ConsentGrant;
 use ByDomain\ArchIM\Crm\ReadModel\CrmQueriesGateway;
+use ByDomain\ArchIM\Crm\ReadModel\FindPipeline;
 use ByDomain\ArchIM\Crm\ReadModel\FindTimeline;
+use ByDomain\ArchIM\Crm\ReadModel\Forecast;
+use ByDomain\ArchIM\Crm\ReadModel\ForecastAccuracy;
+use ByDomain\ArchIM\Crm\ReadModel\ForecastLine;
 use ByDomain\ArchIM\Crm\ReadModel\MayCommunicate;
+use ByDomain\ArchIM\Crm\ReadModel\OpportunityRecord;
 use ByDomain\ArchIM\Crm\ReadModel\TimelineEntry;
 use Doctrine\DBAL\Connection;
 use Ecotone\Modelling\Attribute\QueryHandler;
@@ -20,6 +27,7 @@ use Interop\Queue\ConnectionFactory;
 /** CRM's queries over its read models. */
 final readonly class DbalCrmQueries
 {
+    private const string OPPORTUNITIES = 'SELECT opportunity_id, party_id, title, stage, probability, expected_amount, expected_currency, expected_close_on, next_step, next_step_due_on, status, actual_amount, loss_reason FROM ' . OpportunitiesProjection::TABLE;
     private const string GRANTS = 'SELECT consent_id, purpose, channel, legal_basis, valid_from, valid_until, ends_at, ended_by, source_kind, source_detail, given_at FROM ' . ConsentsProjection::TABLE;
 
     public function __construct(private ConnectionFactory $connectionFactory) {}
@@ -69,6 +77,103 @@ final readonly class DbalCrmQueries
     public function consentsOf(PartyId $person): array
     {
         return array_map(self::grant(...), $this->connection()->fetchAllAssociative(self::GRANTS . ' WHERE party_id = :party ORDER BY purpose, channel, grant_id', ['party' => (string) $person]));
+    }
+
+    #[QueryHandler(CrmQueriesGateway::OPPORTUNITY)]
+    public function opportunity(OpportunityId $opportunity): ?OpportunityRecord
+    {
+        $row = $this->connection()->fetchAssociative(self::OPPORTUNITIES . ' WHERE opportunity_id = :opportunity', ['opportunity' => (string) $opportunity]);
+
+        return $row === false ? null : $this->opportunityOf($row);
+    }
+
+    /** @return list<OpportunityRecord> */
+    #[QueryHandler(CrmQueriesGateway::PIPELINE)]
+    public function pipeline(FindPipeline $query): array
+    {
+        $rows = $this->connection()->fetchAllAssociative(
+            self::OPPORTUNITIES . " WHERE status = 'open' AND (CAST(:party AS uuid) IS NULL OR party_id = CAST(:party AS uuid)) ORDER BY expected_close_on, opportunity_id",
+            ['party' => $query->party === null ? null : (string) $query->party],
+        );
+
+        return array_map($this->opportunityOf(...), $rows);
+    }
+
+    /** @return list<ForecastLine> */
+    #[QueryHandler(CrmQueriesGateway::FORECAST)]
+    public function forecast(Forecast $query): array
+    {
+        $rows = $this->connection()->fetchAllAssociative(
+            'SELECT expected_currency, count(*) AS opportunities, sum(expected_amount) AS expected, sum(expected_amount * probability / 100.0) AS weighted
+             FROM ' . OpportunitiesProjection::TABLE . "
+             WHERE status = 'open' AND expected_close_on BETWEEN CAST(:from AS date) AND CAST(:until AS date)
+             GROUP BY expected_currency ORDER BY expected_currency",
+            ['from' => $query->from->format(CalendarDate::FORMAT), 'until' => $query->until->format(CalendarDate::FORMAT)],
+        );
+
+        return array_map(static fn(array $row): ForecastLine => new ForecastLine($row['expected_currency'], (int) $row['opportunities'], self::decimal($row['expected']), self::decimal($row['weighted'])), $rows);
+    }
+
+    /** @return list<ForecastAccuracy> */
+    #[QueryHandler(CrmQueriesGateway::FORECAST_ACCURACY)]
+    public function forecastAccuracy(Forecast $query): array
+    {
+        $rows = $this->connection()->fetchAllAssociative(
+            'SELECT o.opportunity_id, o.status, o.actual_amount, o.closed_at, first.expected_currency, first.expected_amount AS first_amount, first.expected_close_on AS first_close_on,
+                    last.expected_amount AS last_amount, last.expected_close_on AS last_close_on, (SELECT count(*) FROM ' . OpportunitiesProjection::PLANS . ' p WHERE p.opportunity_id = o.opportunity_id) AS revisions
+             FROM ' . OpportunitiesProjection::TABLE . ' o
+             JOIN LATERAL (SELECT * FROM ' . OpportunitiesProjection::PLANS . ' p WHERE p.opportunity_id = o.opportunity_id ORDER BY revision LIMIT 1) first ON true
+             JOIN LATERAL (SELECT * FROM ' . OpportunitiesProjection::PLANS . " p WHERE p.opportunity_id = o.opportunity_id ORDER BY revision DESC LIMIT 1) last ON true
+             WHERE o.status <> 'open' AND CAST(o.closed_at AS date) BETWEEN CAST(:from AS date) AND CAST(:until AS date)
+             ORDER BY o.closed_at, o.opportunity_id",
+            ['from' => $query->from->format(CalendarDate::FORMAT), 'until' => $query->until->format(CalendarDate::FORMAT)],
+        );
+
+        return array_map(static fn(array $row): ForecastAccuracy => new ForecastAccuracy(
+            OpportunityId::ofString($row['opportunity_id']),
+            $row['expected_currency'],
+            self::decimal($row['first_amount']),
+            $row['first_close_on'],
+            self::decimal($row['last_amount']),
+            $row['last_close_on'],
+            (int) $row['revisions'],
+            $row['status'],
+            $row['actual_amount'] === null ? null : self::decimal($row['actual_amount']),
+            self::utc($row['closed_at']),
+        ), $rows);
+    }
+
+    /** @param array<string, mixed> $row */
+    private function opportunityOf(array $row): OpportunityRecord
+    {
+        return new OpportunityRecord(
+            OpportunityId::ofString($row['opportunity_id']),
+            PartyId::ofString($row['party_id']),
+            $row['title'],
+            $row['stage'],
+            (int) $row['probability'],
+            self::decimal($row['expected_amount']),
+            $row['expected_currency'],
+            $row['expected_close_on'],
+            $row['next_step'],
+            $row['next_step_due_on'],
+            $row['status'],
+            $row['actual_amount'] === null ? null : self::decimal($row['actual_amount']),
+            $row['loss_reason'],
+            $this->connection()->fetchFirstColumn('SELECT l.interaction_id FROM ' . OpportunitiesProjection::INTERACTIONS . ' l JOIN ' . TimelineProjection::TABLE . ' t ON t.interaction_id = l.interaction_id
+             WHERE l.opportunity_id = :opportunity AND NOT t.retracted ORDER BY l.linked_at, l.interaction_id', ['opportunity' => $row['opportunity_id']]),
+        );
+    }
+
+    /** A decimal from PostgreSQL without trailing zeros, as `Money::value()` gives it. */
+    private static function decimal(string $value): string
+    {
+        if (!str_contains($value, '.')) {
+            return $value;
+        }
+        $stripped = rtrim(rtrim($value, '0'), '.');
+
+        return $stripped === '' || $stripped === '-' ? '0' : $stripped;
     }
 
     /** @param array<string, mixed> $row */

@@ -17,5 +17,10 @@ final class RepublishablePublicEvents
         PublicEvent\InteractionRetracted::PUBLIC_NAME,
         PublicEvent\ConsentGiven::PUBLIC_NAME,
         PublicEvent\ConsentWithdrawn::PUBLIC_NAME,
+        PublicEvent\OpportunityOpened::PUBLIC_NAME,
+        PublicEvent\OpportunityMoved::PUBLIC_NAME,
+        PublicEvent\OpportunityPlanRevised::PUBLIC_NAME,
+        PublicEvent\OpportunityWon::PUBLIC_NAME,
+        PublicEvent\OpportunityLost::PUBLIC_NAME,
     ];
 }

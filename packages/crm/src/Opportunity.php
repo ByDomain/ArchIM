@@ -1,0 +1,201 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ByDomain\ArchIM\Crm;
+
+use ByDomain\ArchIM\Crm\Event\InteractionLinked;
+use ByDomain\ArchIM\Crm\Event\OpportunityLost;
+use ByDomain\ArchIM\Crm\Event\OpportunityMoved;
+use ByDomain\ArchIM\Crm\Event\OpportunityOpened;
+use ByDomain\ArchIM\Crm\Event\OpportunityPlanRevised;
+use ByDomain\ArchIM\Crm\Event\OpportunityWon;
+use ByDomain\ArchIM\Crm\Interaction\KnownInteractions;
+use ByDomain\ArchIM\Crm\Opportunity\LossReason;
+use ByDomain\ArchIM\Crm\Opportunity\OpportunityPlan;
+use ByDomain\ArchIM\Crm\Opportunity\Pipeline;
+use ByDomain\ArchIM\Crm\Opportunity\PipelineStage;
+use ByDomain\ArchIM\Crm\Opportunity\StageName;
+use ByDomain\ArchIM\Crm\Party\KnownParties;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\LinkInteraction;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\LoseOpportunity;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\MoveOpportunity;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\OpenOpportunity;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\ReviseOpportunityPlan;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\WinOpportunity;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Exception\OpportunityNotAllowed;
+use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityGateway;
+use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ByDomain\ArchIM\Quantity\Money\Money;
+use Ecotone\EventSourcing\Attribute\AggregateType;
+use Ecotone\EventSourcing\Attribute\Stream;
+use Ecotone\Messaging\Attribute\Parameter\Payload;
+use Ecotone\Messaging\Attribute\Parameter\Reference;
+use Ecotone\Modelling\Attribute\CommandHandler;
+use Ecotone\Modelling\Attribute\EventSourcingAggregate;
+use Ecotone\Modelling\Attribute\EventSourcingHandler;
+use Ecotone\Modelling\Attribute\Identifier;
+use Ecotone\Modelling\WithAggregateVersioning;
+
+/**
+ * What we are working towards with a party: a process through the open stages of the pipeline, closed for good when
+ * won or lost. Plan and execution are kept apart (the archetype): the plan (expected value, expected close, next step)
+ * is revised with its history kept, so the forecast can be compared with the outcome; the execution is the interactions
+ * with the party linked to it and the outcome. A stage carries the probability configured for it when entered, so a
+ * forecast of the past is not changed by a later configuration.
+ */
+#[EventSourcingAggregate]
+#[Stream(self::STREAM)]
+#[AggregateType(self::AGGREGATE_TYPE)]
+final class Opportunity
+{
+    use WithAggregateVersioning;
+
+    public const string STREAM = 'crm_opportunity';
+    public const string AGGREGATE_TYPE = 'crm_opportunity';
+
+    #[Identifier]
+    private OpportunityId $opportunityId;
+
+    private PartyId $party;
+
+    private StageName $stage;
+
+    private OpportunityPlan $plan;
+
+    /** @var array<string, true> */
+    private array $interactions = [];
+
+    private ?Money $wonFor = null;
+
+    private ?LossReason $lostFor = null;
+
+    /** @return list<object> */
+    #[CommandHandler(OpportunityGateway::OPEN)]
+    public static function open(#[Payload] OpenOpportunity $command, #[Reference] KnownParties $parties, #[Reference] Pipeline $pipeline): array
+    {
+        if (!$parties->isKnown($command->party)) {
+            throw new OpportunityNotAllowed(\sprintf('Party %s is not known to CRM', $command->party));
+        }
+
+        return [new OpportunityOpened($command->opportunityId, $command->party, $command->title, self::stageOf($pipeline, $command->stage), $command->plan, $command->openedAt)];
+    }
+
+    /** @return list<object> */
+    #[CommandHandler(OpportunityGateway::MOVE)]
+    public function move(#[Payload] MoveOpportunity $command, #[Reference] Pipeline $pipeline): array
+    {
+        $this->assertOpen();
+        if ($this->stage->equals($command->stage)) {
+            return [];
+        }
+
+        return [new OpportunityMoved($this->opportunityId, $this->party, self::stageOf($pipeline, $command->stage), $command->movedAt)];
+    }
+
+    /** @return list<object> */
+    #[CommandHandler(OpportunityGateway::REVISE_PLAN)]
+    public function revisePlan(#[Payload] ReviseOpportunityPlan $command): array
+    {
+        $this->assertOpen();
+        if ($this->plan->equals($command->plan)) {
+            return [];
+        }
+
+        return [new OpportunityPlanRevised($this->opportunityId, $this->party, $command->plan, $command->revisedAt)];
+    }
+
+    /** @return list<object> */
+    #[CommandHandler(OpportunityGateway::LINK_INTERACTION)]
+    public function linkInteraction(#[Payload] LinkInteraction $command, #[Reference] KnownInteractions $interactions): array
+    {
+        if (isset($this->interactions[(string) $command->interactionId])) {
+            return [];
+        }
+        $this->assertOpen();
+        if (!$interactions->isAbout($command->interactionId, $this->party)) {
+            throw new OpportunityNotAllowed(\sprintf('Interaction %s is not an interaction with party %s', $command->interactionId, $this->party));
+        }
+
+        return [new InteractionLinked($this->opportunityId, $this->party, $command->interactionId, $command->linkedAt)];
+    }
+
+    /** @return list<object> */
+    #[CommandHandler(OpportunityGateway::WIN)]
+    public function win(#[Payload] WinOpportunity $command): array
+    {
+        if ($this->wonFor !== null && $this->wonFor->currency() === $command->actualValue->currency() && $this->wonFor->value() === $command->actualValue->value()) {
+            return [];
+        }
+        $this->assertOpen();
+        if ($command->actualValue->isNegative()) {
+            throw new OpportunityNotAllowed('An opportunity is not won for a negative value');
+        }
+
+        return [new OpportunityWon($this->opportunityId, $this->party, $command->actualValue, $command->wonAt)];
+    }
+
+    /** @return list<object> */
+    #[CommandHandler(OpportunityGateway::LOSE)]
+    public function lose(#[Payload] LoseOpportunity $command): array
+    {
+        if ($this->lostFor !== null && $this->lostFor->equals($command->reason)) {
+            return [];
+        }
+        $this->assertOpen();
+
+        return [new OpportunityLost($this->opportunityId, $this->party, $command->reason, $command->lostAt)];
+    }
+
+    #[EventSourcingHandler]
+    public function applyOpened(OpportunityOpened $event): void
+    {
+        $this->opportunityId = $event->opportunityId;
+        $this->party = $event->party;
+        $this->stage = $event->stage->name;
+        $this->plan = $event->plan;
+    }
+
+    #[EventSourcingHandler]
+    public function applyMoved(OpportunityMoved $event): void
+    {
+        $this->stage = $event->stage->name;
+    }
+
+    #[EventSourcingHandler]
+    public function applyPlanRevised(OpportunityPlanRevised $event): void
+    {
+        $this->plan = $event->plan;
+    }
+
+    #[EventSourcingHandler]
+    public function applyInteractionLinked(InteractionLinked $event): void
+    {
+        $this->interactions[(string) $event->interactionId] = true;
+    }
+
+    #[EventSourcingHandler]
+    public function applyWon(OpportunityWon $event): void
+    {
+        $this->wonFor = $event->actualValue;
+    }
+
+    #[EventSourcingHandler]
+    public function applyLost(OpportunityLost $event): void
+    {
+        $this->lostFor = $event->reason;
+    }
+
+    private function assertOpen(): void
+    {
+        if ($this->wonFor !== null || $this->lostFor !== null) {
+            throw new OpportunityNotAllowed(\sprintf('Opportunity %s is closed', $this->opportunityId));
+        }
+    }
+
+    private static function stageOf(Pipeline $pipeline, StageName $name): PipelineStage
+    {
+        return $pipeline->stage($name) ?? throw new OpportunityNotAllowed(\sprintf('Stage %s is not in the pipeline', $name));
+    }
+}

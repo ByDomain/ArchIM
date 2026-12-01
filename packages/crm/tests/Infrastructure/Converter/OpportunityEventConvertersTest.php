@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
+
+use ByDomain\ArchIM\Crm\Event;
+use ByDomain\ArchIM\Crm\Fixtures\Opportunities;
+use ByDomain\ArchIM\Crm\Opportunity\LossReason;
+use ByDomain\ArchIM\Crm\Opportunity\PipelineStage;
+use ByDomain\ArchIM\Crm\Opportunity\StageName;
+use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
+use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ByDomain\ArchIM\PersonalData\InMemoryPersonalDataKeys;
+use ByDomain\ArchIM\Quantity\Money\Money;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+final class OpportunityEventConvertersTest extends TestCase
+{
+    private const string AT = '2026-12-02T10:00:00+00:00';
+
+    #[Test]
+    public function every_event_reads_back_whole_with_its_title_and_next_step_sealed(): void
+    {
+        $converters = new OpportunityEventConverters(new InMemoryPersonalDataKeys());
+        $id = OpportunityId::random();
+        $party = PartyId::random();
+        $open = Opportunities::open($party, $id);
+        $at = new \DateTimeImmutable(self::AT);
+
+        foreach ([
+            [new Event\OpportunityOpened($id, $party, $open->title, new PipelineStage(StageName::of('qualification'), 10), $open->plan, $at), 'Opened'],
+            [new Event\OpportunityMoved($id, $party, new PipelineStage(StageName::of('proposal'), 40), $at), 'Moved'],
+            [new Event\OpportunityPlanRevised($id, $party, Opportunities::plan(amount: '15000.50', step: null), $at), 'PlanRevised'],
+            [new Event\InteractionLinked($id, $party, InteractionId::random(), $at), 'InteractionLinked'],
+            [new Event\OpportunityWon($id, $party, Money::of('14500', 'PLN'), $at), 'Won'],
+            [new Event\OpportunityLost($id, $party, LossReason::of('price'), $at), 'Lost'],
+        ] as [$event, $name]) {
+            $stored = json_encode($converters->{'from' . $name}($event), \JSON_THROW_ON_ERROR);
+            self::assertStringNotContainsString('ACME', $stored);
+            self::assertStringNotContainsString('ofertę', $stored);
+            self::assertEquals($event, $converters->{'to' . $name}(json_decode($stored, true, flags: \JSON_THROW_ON_ERROR)), $name);
+        }
+    }
+
+    #[Test]
+    public function once_the_party_s_key_is_forgotten_the_title_and_next_step_read_as_erased_and_the_forecast_stays(): void
+    {
+        $keys = new InMemoryPersonalDataKeys();
+        $converters = new OpportunityEventConverters($keys);
+        $party = PartyId::random();
+        $open = Opportunities::open($party);
+        $event = new Event\OpportunityOpened($open->opportunityId, $party, $open->title, new PipelineStage(StageName::of('qualification'), 10), $open->plan, new \DateTimeImmutable(self::AT));
+        $stored = json_decode(json_encode($converters->fromOpened($event), \JSON_THROW_ON_ERROR), true, flags: \JSON_THROW_ON_ERROR);
+
+        $keys->forget($party);
+        $read = $converters->toOpened($stored);
+
+        self::assertTrue($read->title->erased);
+        self::assertTrue($read->plan->nextStep?->erased);
+        self::assertEquals($event->plan->nextStep?->dueOn, $read->plan->nextStep?->dueOn);
+        self::assertSame(['12000', 'PLN', '2027-03-31'], [$read->plan->expectedValue->value(), $read->plan->expectedValue->currency(), $read->plan->expectedCloseOn->format('Y-m-d')]);
+    }
+}

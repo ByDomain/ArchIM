@@ -8,6 +8,7 @@ use ByDomain\ArchIM\Crm\Fixtures\Interactions;
 use ByDomain\ArchIM\Crm\Infrastructure\Config\CrmConfig;
 use ByDomain\ArchIM\Crm\Infrastructure\Party\CrmParties;
 use ByDomain\ArchIM\Crm\Infrastructure\PersonalData\CrmPersonalDataKeys;
+use ByDomain\ArchIM\Crm\Interaction;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RetractInteraction;
@@ -94,7 +95,7 @@ final class CrmIntegrationTest extends TestCase
         $unique = bin2hex(random_bytes(6));
         $about = $this->record($ecotone, $person, $salesperson, self::AT, 'Rozmowa ' . $unique);
         $untouched = $this->record($ecotone, $other, $salesperson, self::AT, 'Rozmowa ' . $unique);
-        self::assertStringNotContainsString($unique, CrmDatabase::storedEventsOf((string) $about), 'sealed in the event store');
+        self::assertStringNotContainsString($unique, CrmDatabase::storedEventsOf(Interaction::STREAM, (string) $about), 'sealed in the event store');
 
         $this->deliver($ecotone, CrmParties::PERSONAL_DATA_ERASED, $person, 7, ['erasedAt' => '2026-12-01T09:00:00+00:00']);
 
@@ -108,7 +109,7 @@ final class CrmIntegrationTest extends TestCase
         $ecotone->getGateway(InteractionGateway::class)->amend(new AmendInteraction($about, Interactions::call($salesperson, subject: 'Nowy temat'), new \DateTimeImmutable(self::AT)));
         self::assertSame('Nowy temat', $this->timeline($ecotone, $person)[0]->subject, 'given again after the erasure, under a new key');
         self::assertNotFalse(CrmDatabase::connection()->fetchOne('SELECT 1 FROM ' . CrmPersonalDataKeys::TABLE . ' WHERE party_id = ?', [(string) $person]));
-        self::assertStringNotContainsString('Nowy temat', CrmDatabase::storedEventsOf((string) $about));
+        self::assertStringNotContainsString('Nowy temat', CrmDatabase::storedEventsOf(Interaction::STREAM, (string) $about));
         self::assertNotNull($untouched);
     }
 

@@ -222,10 +222,13 @@ withdrawing a definition is reflected in the catalog through events only.
   whole history (given, other terms, withdrawn, given again); legal basis, validity and a source whose detail is
   sealed and erased with the person; whether communication is allowed at a moment; two public events without the
   detail, with schemas, contract tests and re-publication.
-- **4c — leads and opportunities**: Party's commands over the Distributed Bus first
-  ([ADR 0012](../../adr/0012-party-accepts-commands-over-the-distributed-bus.md); done locally, 2026-12-01:
-  `party.register_person`, `party.register_organization`, `party.add_role`, outcomes to `replyTo`), then the pipeline
-  converting a lead into a party.
+- **4c — leads and opportunities**: Party's commands over the Distributed Bus first ([ADR
+  0012](../../adr/0012-party-accepts-commands-over-the-distributed-bus.md); done locally, 2026-12-01:
+  `party.register_person`, `party.register_organization`, `party.add_role`, outcomes to `replyTo`); opportunities
+  (done locally, 2026-12-01: a configured pipeline with the probability of each stage, the plan revised with its
+  history, linked interactions, won or lost; the pipeline, the forecast weighted by probability and its accuracy; the
+  title and the next step sealed and erased with the person; five public events without them); then leads converted
+  into parties.
 
 Scope ([card](./contexts/crm.md)), in this order: interaction timeline, consents, then leads and opportunities.
 CRM delegates writes of party data to Party and reads Party through its own projection of Party's public events.

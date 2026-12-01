@@ -8,13 +8,21 @@ use ByDomain\ArchIM\Crm\CrmTestSupport;
 use ByDomain\ArchIM\Crm\Fixtures\Consents;
 use ByDomain\ArchIM\Crm\Fixtures\InMemoryKnownParties;
 use ByDomain\ArchIM\Crm\Fixtures\Interactions;
+use ByDomain\ArchIM\Crm\Fixtures\Opportunities;
 use ByDomain\ArchIM\Crm\Fixtures\TeamStandIn;
+use ByDomain\ArchIM\Crm\Opportunity\LossReason;
+use ByDomain\ArchIM\Crm\Opportunity\StageName;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\LoseOpportunity;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\MoveOpportunity;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RetractInteraction;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\ReviseOpportunityPlan;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\WinOpportunity;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
 use ByDomain\ArchIM\Messaging\PublicEventPayload;
+use ByDomain\ArchIM\Quantity\Money\Money;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -122,6 +130,37 @@ final class ContractTest extends TestCase
     }
 
     #[Test]
+    public function the_opportunities_crm_publishes_match_their_schemas_carry_no_title_or_next_step_and_a_consumer_follows_them(): void
+    {
+        $parties = new InMemoryKnownParties();
+        $parties->knowOrganization($client = PartyId::random());
+        $ecotone = CrmTestSupport::bootstrap($parties);
+        $opportunities = CrmTestSupport::opportunities($ecotone);
+        $at = new \DateTimeImmutable('2026-12-02T10:00:00+00:00');
+        $opportunities->open(Opportunities::open($client, $won = OpportunityId::random()));
+        $opportunities->move(new MoveOpportunity($won, StageName::of('negotiation'), $at));
+        $opportunities->revisePlan(new ReviseOpportunityPlan($won, Opportunities::plan(amount: '15000.50'), $at));
+        $opportunities->win(new WinOpportunity($won, Money::of('14500.25', 'PLN'), $at));
+        $opportunities->open(Opportunities::open($client, $lost = OpportunityId::random()));
+        $opportunities->lose(new LoseOpportunity($lost, LossReason::of('no-budget'), $at));
+        $team = new TeamStandIn();
+
+        $published = array_filter($ecotone->getRecordedEvents(), static fn(object $event): bool => $event instanceof PublicEventContract);
+        foreach (array_reverse($published) as $event) {
+            $json = PublicEventPayload::toJson($event);
+            self::assertStringNotContainsString('ACME', $json, 'the title stays in CRM');
+            self::assertStringNotContainsString('ofertę', $json, 'the next step stays in CRM');
+            $payload = json_decode($json, true, flags: \JSON_THROW_ON_ERROR);
+            JsonSchemaContract::assertMatches(self::PUBLIC_EVENTS . $event::publicName() . '.json', $payload);
+            $team->receive($event::publicName(), $payload);
+        }
+
+        self::assertCount(6, $published);
+        self::assertSame(['PLN' => '14500.25'], $team->won(), 'delivered in reverse, the outcome kept');
+        self::assertSame('lost', $team->opportunities[(string) $lost]['status']);
+    }
+
+    #[Test]
     #[DataProvider('schema_provider')]
     public function a_consumer_in_another_deployment_reads_every_example(string $schemaFile): void
     {
@@ -131,7 +170,7 @@ final class ContractTest extends TestCase
             $team->receive(basename($schemaFile, '.json'), $example);
         }
 
-        self::assertNotSame([], [...$team->interactions, ...$team->consents]);
+        self::assertNotSame([], [...$team->interactions, ...$team->consents, ...$team->opportunities]);
     }
 
     #[Test]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Infrastructure;
 
+use ByDomain\ArchIM\Crm\Consent;
 use ByDomain\ArchIM\Crm\Consent\ConsentChannel;
 use ByDomain\ArchIM\Crm\Consent\ConsentPurpose;
 use ByDomain\ArchIM\Crm\Consent\LegalBasis;
@@ -127,7 +128,7 @@ final class ConsentsIntegrationTest extends TestCase
         $person = $this->registeredPerson($ecotone);
         $unique = bin2hex(random_bytes(6));
         $ecotone->getGateway(ConsentGateway::class)->give(Consents::newsletter($person, detail: 'Formularz ' . $unique));
-        self::assertStringNotContainsString($unique, CrmDatabase::storedEventsOf((string) Consents::newsletter($person)->consentId), 'sealed in the event store');
+        self::assertStringNotContainsString($unique, CrmDatabase::storedEventsOf(Consent::STREAM, (string) Consents::newsletter($person)->consentId), 'sealed in the event store');
 
         $this->deliver($ecotone, CrmParties::PERSONAL_DATA_ERASED, $person, 3, ['erasedAt' => '2026-12-20T09:00:00+00:00']);
 

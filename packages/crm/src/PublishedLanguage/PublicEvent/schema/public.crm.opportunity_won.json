@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/crm/public.crm.opportunity_won.json",
+  "title": "public.crm.opportunity_won",
+  "description": "The opportunity id with party was won at wonAt for actualValue. Final.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "party",
+    "actualValue",
+    "wonAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "party": {
+      "$ref": "crm.definitions.json#/$defs/party"
+    },
+    "actualValue": {
+      "$ref": "crm.definitions.json#/$defs/money"
+    },
+    "wonAt": {
+      "$ref": "crm.definitions.json#/$defs/dateTime"
+    }
+  },
+  "examples": [
+    {
+      "id": "1d2e3f40-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+      "party": "6c1e8f2a-7b3d-4c9e-a1f5-2d8b4e6a0c3f",
+      "version": 4,
+      "actualValue": {
+        "amount": "14500.00",
+        "currencyCode": "PLN"
+      },
+      "wonAt": "2027-04-20T09:00:00.000000+00:00"
+    }
+  ]
+}

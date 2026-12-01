@@ -36,9 +36,23 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
   recorded before is not modelled yet. Whether communication is allowed at a moment
   (`CrmQueriesGateway::consentInForce`) and the history of a person's consents (`consentsOf`) come from the grants
   read model, each grant saying whether it ended `replaced` or `withdrawn`.
-- **Leads and opportunities**: a pipeline as a state machine (a process aggregate per opportunity). Converting a
-  lead registers or links a party in Party through its API (a pivotal event). Plan (expected close, forecast value,
-  planned activities) and execution (actual interactions, outcome) are kept apart.
+- **Opportunities** (`Opportunity`, event-sourced, stream `crm_opportunity`): what we are working towards with a party
+  CRM knows, through the stages of a pipeline until won (for an actual value, not negative) or lost (for a reason;
+  both CRM's vocabularies), then closed for good: closing again the same way changes nothing, anything else is
+  refused, linking an interaction too, since the execution ends with the outcome. The pipeline is configured
+  (`Pipeline`, `ConfiguredPipeline`): each stage has a probability of winning, copied into the opportunity when the
+  stage is entered, so a later configuration does not change a forecast already made. Plan and execution are kept
+  apart (the archetype): the plan (expected value, expected day of closing, an optional next step with its day) is
+  revised with its whole history, the execution is the interactions with the same party linked to it and the outcome;
+  an interaction is linked only while not retracted, and one retracted later drops out of the opportunity's
+  interactions as it does from the timeline. Moving to the same stage or revising to the same plan changes nothing.
+  The title and the description of the next step are personal data of the party: sealed with its key and erased with
+  it (ADR 0011); the values and days stay, so the forecast does not change with an erasure. Queries: the pipeline of
+  open opportunities (`CrmQueriesGateway::pipeline`), the forecast of those expected to close in a period, per
+  currency, summed and weighted by the probability of their stages (`forecast`), and how accurate the plans were for
+  those closed in a period, the first and the last plan against the outcome (`forecastAccuracy`).
+- **Leads**: a prospect not yet a party, with its own data sealed with its own key; converting it registers the party
+  in Party with a command over the Distributed Bus (ADR 0012) and opens an opportunity.
 - **Segments**: read models over Party and CRM data; a segment used to send a campaign is snapshotted at the moment
   of sending.
 
@@ -49,8 +63,11 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
 - Public events: `public.crm.interaction_recorded`, `public.crm.interaction_amended` and
   `public.crm.interaction_retracted` (kind, moment, parties and roles; never the subject or the notes), with JSON
   schemas, contract tests and re-publication (ADR 0010). `public.crm.consent_given` (purpose, channel, legal basis,
-  validity, kind of source; never its detail) and `public.crm.consent_withdrawn`, likewise. Target:
-  `public.crm.lead_converted`, `public.crm.opportunity_won`, `public.crm.opportunity_lost`.
+  validity, kind of source; never its detail) and `public.crm.consent_withdrawn`, likewise.
+  `public.crm.opportunity_opened`, `public.crm.opportunity_moved`, `public.crm.opportunity_plan_revised`,
+  `public.crm.opportunity_won` and `public.crm.opportunity_lost` (stage, probability, values as
+  `{amount, currencyCode}` as in Ordering, days, outcome; never the title or the next step), likewise.
+  Target: `public.crm.lead_converted`.
 
 ## Dependencies
 
@@ -62,11 +79,11 @@ Party's classes. It keeps its own party identifier and receives Party's public e
 - Party (Customer-Supplier): CRM writes party data through Party, with commands Party accepts over the Distributed Bus
   ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)), and keeps a projection of
   Party's public events (`CrmParties` on `crm.party_events`): the parties registered, and the erasure of a person's
-  personal data, which forgets the person's key and clears the timelines and the sources of consents (ADR 0011), once
-  per version of the event (`erased_version`), so that a repeated erasure keeps data given again after it. Parties
-  registered before CRM was deployed arrive when Party re-publishes its history ([ADR
-  0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)). Names for display and segmentation
-  come with the segments.
+  personal data, which forgets the person's key and clears the timelines, the sources of consents and the titles and
+  next steps of opportunities (ADR 0011), once per version of the event (`erased_version`), so that a repeated erasure
+  keeps data given again after it. Parties registered before CRM was deployed arrive when Party re-publishes its
+  history ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)). Names for display and
+  segmentation come with the segments.
 - Catalog (ACL, later): an opportunity may reference offers by catalog entry identifier with a snapshot of what was
   offered.
 
@@ -84,15 +101,17 @@ consents, pipeline) if their pace of change or their buyers differ — apply the
 | Personal data of interactions sealed and erased with the person | ✅ phase 4a: `packages/personal-data`, `CrmParties` ([ADR 0011](../../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)) |
 | Parties CRM knows from Party's public events | ✅ phase 4a: `CrmParties`, consumer-side contract test on Party's schemas |
 | Consents with history, legal basis, validity and a sealed source | ✅ phase 4b: `Consent`, `ConsentGateway`, `CrmQueriesGateway::consentInForce` |
-| Leads and opportunities, writes to Party | ⬜ phase 4c ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)) |
+| Opportunities: configured pipeline, plan with history, forecast and its accuracy | ✅ phase 4c: `Opportunity`, `OpportunityGateway`, `CrmQueriesGateway::forecast` |
+| Leads converted into parties through Party's commands | ⬜ phase 4c ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)) |
 | Segments | ⬜ |
 | HTTP API, deployment unit | ⬜ |
 
 ## Decisions
 
-- Personal data kept by CRM (notes of interactions, sources of consents) is sealed by crypto-shredding with a key per
-  person in CRM's own database, and erased on `public.party.personal_data_erased`; the facts stay readable
-  (2026-12-01, [ADR 0011](../../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)).
+- Personal data kept by CRM (notes of interactions, sources of consents, titles and next steps of opportunities) is
+  sealed by crypto-shredding with a key per person in CRM's own database, and erased on
+  `public.party.personal_data_erased`; the facts stay readable (2026-12-01, [ADR
+  0011](../../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)).
 - CRM writes party data with commands Party accepts over the Distributed Bus, answered to CRM's `ReplyTo`; CRM chooses
   the party id (2026-12-01, [ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)).
 
