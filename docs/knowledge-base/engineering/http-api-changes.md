@@ -7,7 +7,8 @@ deployed together with it.
 
 ## Where the definition lives
 
-- Each module keeps an OpenAPI definition in its package (`packages/<module>/api/openapi.yaml`). It is the contract;
+- Each module keeps an OpenAPI definition in its contract package (`packages/<module>-contract/api/openapi.yaml`,
+  [ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md)). It is the contract;
   the module's functional HTTP tests validate requests and responses against it.
 - Paths are versioned per module: `/<module>/v1/...`. A version is a contract for the whole lifetime of a major
   release of the module.

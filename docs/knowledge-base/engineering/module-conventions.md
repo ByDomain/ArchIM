@@ -10,6 +10,10 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
   is a library package in `packages/<module>` with its own `composer.json` (`bydomain/archim-<module>`) and namespace
   `ByDomain\ArchIM\<Module>`, plus a runtime package `packages/<module>-app` (`bydomain/archim-<module>-app`) once it
   is deployed.
+- The contract of a module's messages (the JSON Schemas of its public events and Distributed Bus messages, later its
+  OpenAPI definition) moves to a package of its own, `packages/<module>-contract`, required only by the tests of the
+  owner and of its consumers ([ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md); roadmap phase
+  5). Until then the schemas live in the module, as described below.
 - The root `composer.json` is generated from the packages (`bin/monorepo-builder merge`) and lists every package in
   `replace`. `bin/monorepo-builder validate` runs in CI and fails on diverging dependency versions.
 - Packages are developed together and tagged together (`bin/monorepo-builder release <version>`): one version number
@@ -31,7 +35,6 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
 ```
 packages/<module>/
   composer.json
-  api/openapi.yaml                 HTTP contract of the module
   src/
     <domain classes>               aggregates, value objects, policies (root namespace of the module)
     Event/                         private (event-sourcing) events, never referenced from outside the module
@@ -205,7 +208,7 @@ review, it does not prove a module is well tested.
 | Unit | `PHPUnit\Framework\TestCase` | value objects, policies, validators, calculators |
 | Model, in memory | Ecotone Lite through `packages/common/tests/FlowTestSupportMother.php` | aggregates, command and query handlers, sagas; assert on recorded events |
 | Model, database | Ecotone Lite with DBAL on PostgreSQL in a container | projections, repositories, outbox, deduplication |
-| Functional HTTP | the module's kernel with `KernelBrowser`, responses validated against `api/openapi.yaml`; requests carry `Authorization: Bearer` tokens signed by a test key set (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
+| Functional HTTP | the module's kernel with `KernelBrowser`, responses validated against the module's `api/openapi.yaml` in its contract package; requests carry `Authorization: Bearer` tokens signed by a test key set (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
 | Contract | JSON schemas of public events and the OpenAPI definition | provider side in the owner, consumer stubs validated in consumers |
 | Architecture | `phparkitect.php` (phparkitect, whole repository) and reflection tests per package | dependencies between packages (runtime packages included) and inside a module, private and public events; reflection tests keep what a namespace rule cannot see (public names, aggregates applying public events, every `#[BusinessMethod]` interface in a transaction, subscriptions by name) |
 

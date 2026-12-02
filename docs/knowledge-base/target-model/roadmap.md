@@ -8,7 +8,7 @@ The order follows the dependency direction: generic upstreams first (Party, Prod
 (Catalog, CRM), integration last (Syndication). Phases 3 and 4 do not depend on each other and can run in parallel
 or in the order the first customer needs.
 
-Phases 1–5 deliver the modules as libraries (`packages/<module>`): the model, its read models, its published
+Phases 1–6 deliver the modules as libraries (`packages/<module>`): the model, its read models, its published
 language and the contracts of its messages, tested in CI. Running them (the `*-app` runtime packages, HTTP APIs,
 authentication, databases and deployment) is planned later, in [runtime and deployment](#runtime-and-deployment).
 
@@ -22,8 +22,9 @@ authentication, databases and deployment) is planned later, in [runtime and depl
 | 2 | Product | persistent, versioned product definitions with composition, relationships and product–party links; the base of PIM | 0 (1 for product–party links) |
 | 3 | Catalog | minimal PIM: the Catalog library over Product's and Party's public events | 2 (Party for references) |
 | 4 | CRM | minimal CRM: the CRM library over Party (interactions, consents, then pipeline) | 1 |
-| 5 | Syndication | first channel connector and first import | 2, 3 |
-| 6 | Later | first release, runtime and deployment (`*-app`), Assets, Pricing, Ecotone Enterprise | as needed |
+| 5 | Contracts | the schemas of every module's messages in `<module>-contract` packages, required by the tests of their consumers | 1–4 |
+| 6 | Syndication | first channel connector and first import | 2, 3, 5 |
+| 7 | Later | first release, runtime and deployment (`*-app`), Assets, Pricing, Ecotone Enterprise | as needed |
 
 ## Phase 0 — Foundations
 
@@ -100,7 +101,7 @@ consumes it exactly once in effect (deduplicated, idempotent).
 **Exit criteria**: the Party library is stable: model, read models and public events covered in CI by model,
 database, contract and architecture tests; its public events are consumed by a contract test on the consumer side;
 architecture tests prevent other packages from importing Party internals. Party is the first candidate for the
-[first release](#phase-6--later).
+[first release](#phase-7--later).
 
 ## Phase 1b — Ordering
 
@@ -179,7 +180,7 @@ Before Catalog (done locally, 2026-11-30): re-publication of public events to a 
 that Catalog, and Product's known parties, can start in an installation that already holds data. The console command
 that starts it comes with the runtime packages.
 
-**Status: in progress.** In three stages:
+**Status: done locally (2026-12-01).** In three stages:
 
 - **3a — catalog entries (done locally, 2026-11-30)**: `packages/catalog`; event-sourced `CatalogEntry` referring to a
   definition (the version shown is the one valid at the moment asked about), texts per locale, channels, validity,
@@ -238,12 +239,35 @@ CRM delegates writes of party data to Party and reads Party through its own proj
 **Exit criteria**: the CRM library, together with Party, covers one team's process in tests; CRM holds no customer
 master data of its own.
 
-## Phase 5 — Syndication
+## Phase 5 — Contract packages
+
+**Status: planned.** Decided in [ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md), so that
+Syndication (phase 6) and the `*-app` packages start from it.
+
+- `packages/<module>-contract` (`bydomain/archim-<module>-contract`) for Party, Ordering, Product, Catalog and CRM:
+  - the module's JSON Schemas, moved with their history: `schema/public-event/` and `schema/distributed/`;
+  - one class with the directories as constants (`ByDomain\ArchIM\Contract\<Module>\<Module>Contract`);
+  - no other code and no dependencies.
+- The owner and every consumer require the contract in `require-dev`. Relative paths into another module's source
+  are replaced by the contract's constants.
+- `phparkitect.php`: no library code uses a contract package, a contract package uses nothing, and a module's tests
+  may use another module's contract package only.
+- Root `composer.json` (autoload, `replace`), `phpunit.xml.dist` and CI path filters: a consumer's tests run on
+  every change of a contract it requires. This also covers Party's distributed schemas read by CRM, which the current
+  filters miss.
+- Docs: public events, module conventions, the implementation notes of ADR 0012.
+
+PHP classes of the published language stay in their modules. Consumers keep mapping payloads into their own classes.
+
+**Exit criteria**: no test reads another module's `src`; every package's tests pass with only the packages its
+`composer.json` declares; all gates green.
+
+## Phase 6 — Syndication
 
 Scope ([card](./contexts/syndication.md)): the first channel connector (export) and the first import, both chosen
 with the first customer.
 
-## Phase 6 — Later
+## Phase 7 — Later
 
 - **First release**: tagged with `bin/monorepo-builder release` (one version for every package) as soon as the first
   module is stable (Party is the first candidate, phase 1); until then nothing is tagged.

@@ -22,6 +22,7 @@ File names: `NNNN-short-title.md`. A superseded ADR stays, with a link to the on
 | [0010](./0010-initial-state-of-a-new-consumer-of-public-events.md) | Initial state of a new consumer of public events | Accepted |
 | [0011](./0011-personal-data-in-crm-by-crypto-shredding.md) | Personal data in CRM by crypto-shredding | Accepted |
 | [0012](./0012-party-accepts-commands-over-the-distributed-bus.md) | Party accepts commands over the Distributed Bus | Accepted |
+| [0013](./0013-message-contracts-in-packages-of-their-own.md) | Message contracts in packages of their own | Accepted |
 
 ## Open decisions
 
