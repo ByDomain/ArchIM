@@ -12,29 +12,39 @@ use ByDomain\ArchIM\Crm\Infrastructure\Converter\ConsentEventConverters;
 use ByDomain\ArchIM\Crm\Infrastructure\Converter\ConsentIdConverter;
 use ByDomain\ArchIM\Crm\Infrastructure\Converter\InteractionEventConverters;
 use ByDomain\ArchIM\Crm\Infrastructure\Converter\InteractionIdConverter;
+use ByDomain\ArchIM\Crm\Infrastructure\Converter\LeadEventConverters;
+use ByDomain\ArchIM\Crm\Infrastructure\Converter\LeadIdConverter;
 use ByDomain\ArchIM\Crm\Infrastructure\Converter\OpportunityEventConverters;
 use ByDomain\ArchIM\Crm\Infrastructure\Converter\OpportunityIdConverter;
+use ByDomain\ArchIM\Crm\Infrastructure\Converter\PartyCommandsChannelConverter;
+use ByDomain\ArchIM\Crm\Infrastructure\Distributed\PartyCommandsSender;
 use ByDomain\ArchIM\Crm\Infrastructure\Party\CrmParties;
 use ByDomain\ArchIM\Crm\Infrastructure\PersonalData\CrmPersonalDataKeys;
+use ByDomain\ArchIM\Crm\Infrastructure\PersonalData\LeadPersonalData;
 use ByDomain\ArchIM\Crm\Infrastructure\PublicEvent\CrmHistory;
 use ByDomain\ArchIM\Crm\Infrastructure\PublicEvent\CrmPublicEventTranslator;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\ConsentsProjection;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\DbalCrmQueries;
+use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\LeadsProjection;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\OpportunitiesProjection;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\TimelineInteractions;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\TimelineProjection;
 use ByDomain\ArchIM\Crm\Interaction;
 use ByDomain\ArchIM\Crm\Interaction\KnownInteractions;
+use ByDomain\ArchIM\Crm\Lead;
+use ByDomain\ArchIM\Crm\Lead\LeadConversion;
 use ByDomain\ArchIM\Crm\Opportunity;
 use ByDomain\ArchIM\Crm\Opportunity\Pipeline;
 use ByDomain\ArchIM\Crm\Party\KnownParties;
 use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentGateway;
 use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionGateway;
+use ByDomain\ArchIM\Crm\PublishedLanguage\LeadGateway;
 use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityGateway;
 use ByDomain\ArchIM\Crm\ReadModel\CrmQueriesGateway;
 use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
 use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
 use ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox;
+use ByDomain\ArchIM\Messaging\Recoverability\ErrorHandlingConfig;
 use ByDomain\ArchIM\Messaging\Republication\PublicEventRepublication;
 use ByDomain\ArchIM\Messaging\Republication\RepublicationGateway;
 use ByDomain\ArchIM\Messaging\Republication\RepublishableHistory;
@@ -49,6 +59,7 @@ use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Config\ModulePackageList;
 use Ecotone\Messaging\Config\ServiceConfiguration;
 use Ecotone\Messaging\Endpoint\ExecutionPollingMetadata;
+use Ecotone\Messaging\Handler\Recoverability\RetryTemplateBuilder;
 use Ecotone\Modelling\DistributedBus;
 use Enqueue\Dbal\DbalConnectionFactory;
 use PHPUnit\Framework\Assert;
@@ -62,6 +73,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class CrmDatabase
 {
+    private static ?DbalConnectionFactory $previous = null;
+
     public static function databaseDsn(): string
     {
         return getenv('DATABASE_DSN') ?: 'pgsql://archim:archim@localhost:55432/archim_test';
@@ -80,21 +93,37 @@ final class CrmDatabase
         }
     }
 
-    public static function bootstrap(RecordingDistributedBus $distributedBus = new RecordingDistributedBus()): FlowTestSupport
+    /**
+     * @param bool $errorHandling the deployment's error handling (`ErrorHandlingConfig`), with retries of a second
+     *                            and two attempts before the dead letter, so that a test sees where a failure ends
+     */
+    public static function bootstrap(RecordingDistributedBus $distributedBus = new RecordingDistributedBus(), bool $errorHandling = false): FlowTestSupport
     {
-        $connectionFactory = DbalConnection::fromDsn(self::databaseDsn());
+        // PHPUnit keeps every test, and the Ecotone it holds, until the run ends: the previous test's connection is
+        // closed here, or the integration suite runs out of PostgreSQL's connections
+        self::$previous?->createContext()->getDbalConnection()->close();
+        $connectionFactory = self::$previous = new DbalConnectionFactory(self::databaseDsn());
         self::migrate();
         $keys = CrmPersonalDataKeys::in($connectionFactory);
         $parties = new CrmParties($connectionFactory);
+        $leadConverters = new LeadEventConverters($keys);
+        $opportunityConverters = new OpportunityEventConverters($keys);
         $services = [
             new InteractionEventConverters($keys),
             new InteractionIdConverter(),
             new ConsentEventConverters($keys),
             new ConsentIdConverter(),
             new ConsentsProjection($connectionFactory),
-            new OpportunityEventConverters($keys),
+            $opportunityConverters,
             new OpportunityIdConverter(),
             new OpportunitiesProjection($connectionFactory),
+            $leadConverters,
+            new PartyCommandsChannelConverter($leadConverters, $opportunityConverters),
+            new LeadIdConverter(),
+            new LeadsProjection($connectionFactory),
+            new LeadConversion(),
+            new LeadPersonalData(),
+            new PartyCommandsSender(),
             new CrmPublicEventTranslator(),
             new TimelineProjection($connectionFactory),
             new DbalCrmQueries($connectionFactory),
@@ -105,8 +134,24 @@ final class CrmDatabase
             new JsonArrayConverter(),
         ];
 
+        $configuration = ServiceConfiguration::createWithDefaults()
+            ->withEnvironment('test')
+            ->withServiceName('crm')
+            ->withSkippedModulePackageNames(ModulePackageList::allPackagesExcept([ModulePackageList::DBAL_PACKAGE, ModulePackageList::EVENT_SOURCING_PACKAGE, ModulePackageList::ASYNCHRONOUS_PACKAGE]))
+            ->withExtensionObjects([
+                DbalConfiguration::createWithDefaults()->withTransactionOnCommandBus(true),
+                EventSourcingConfiguration::createWithDefaults(),
+                ...($errorHandling
+                    ? [...OutboxConfig::extensionObjects(RetryTemplateBuilder::fixedBackOff(1)), ...ErrorHandlingConfig::extensionObjects(RetryTemplateBuilder::fixedBackOff(1)->maxRetryAttempts(2))]
+                    : OutboxConfig::extensionObjects()),
+                ...CrmConfig::extensionObjects(),
+            ]);
+        if ($errorHandling) {
+            $configuration = ErrorHandlingConfig::withDefaultErrorChannel($configuration);
+        }
+
         return EcotoneLite::bootstrapFlowTesting(
-            classesToResolve: [Interaction::class, InteractionGateway::class, Consent::class, ConsentGateway::class, Opportunity::class, OpportunityGateway::class, CrmQueriesGateway::class, RepublicationGateway::class, ...array_map(get_class(...), $services)],
+            classesToResolve: [Interaction::class, InteractionGateway::class, Consent::class, ConsentGateway::class, Opportunity::class, OpportunityGateway::class, Lead::class, LeadGateway::class, CrmQueriesGateway::class, RepublicationGateway::class, ...array_map(get_class(...), $services)],
             containerOrAvailableServices: [
                 ...$services,
                 KnownParties::class => $parties,
@@ -117,16 +162,7 @@ final class CrmDatabase
                 DbalConnectionFactory::class => $connectionFactory,
                 DistributedBus::class => $distributedBus,
             ],
-            configuration: ServiceConfiguration::createWithDefaults()
-                ->withEnvironment('test')
-                ->withServiceName('crm')
-                ->withSkippedModulePackageNames(ModulePackageList::allPackagesExcept([ModulePackageList::DBAL_PACKAGE, ModulePackageList::EVENT_SOURCING_PACKAGE, ModulePackageList::ASYNCHRONOUS_PACKAGE]))
-                ->withExtensionObjects([
-                    DbalConfiguration::createWithDefaults()->withTransactionOnCommandBus(true),
-                    EventSourcingConfiguration::createWithDefaults(),
-                    ...OutboxConfig::extensionObjects(),
-                    ...CrmConfig::extensionObjects(),
-                ]),
+            configuration: $configuration,
             addInMemoryStateStoredRepository: false,
             addInMemoryEventSourcedRepository: false,
         );
@@ -135,7 +171,7 @@ final class CrmDatabase
     /** What the module's migration will do: the tables commands and erasures read before their events arrive. */
     public static function migrate(): void
     {
-        foreach ([...CrmPersonalDataKeys::schemaSql(), ...CrmParties::schemaSql(), ...TimelineProjection::schemaSql(), ...ConsentsProjection::schemaSql(), ...OpportunitiesProjection::schemaSql()] as $statement) {
+        foreach ([...CrmPersonalDataKeys::schemaSql(), ...CrmParties::schemaSql(), ...TimelineProjection::schemaSql(), ...ConsentsProjection::schemaSql(), ...OpportunitiesProjection::schemaSql(), ...LeadsProjection::schemaSql()] as $statement) {
             self::connection()->executeStatement($statement);
         }
     }

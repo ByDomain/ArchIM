@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace ByDomain\ArchIM\Crm;
 
 use ByDomain\ArchIM\Crm\Event\InteractionLinked;
+use ByDomain\ArchIM\Crm\Event\OpportunityClientRoleAdded;
+use ByDomain\ArchIM\Crm\Event\OpportunityClientRoleRefused;
 use ByDomain\ArchIM\Crm\Event\OpportunityLost;
 use ByDomain\ArchIM\Crm\Event\OpportunityMoved;
 use ByDomain\ArchIM\Crm\Event\OpportunityOpened;
@@ -23,16 +25,19 @@ use ByDomain\ArchIM\Crm\PublishedLanguage\Command\MoveOpportunity;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\OpenOpportunity;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\ReviseOpportunityPlan;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\WinOpportunity;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Distributed\CrmReplies;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Exception\OpportunityNotAllowed;
 use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityGateway;
 use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
 use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
 use ByDomain\ArchIM\Quantity\Money\Money;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Payload;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\CommandHandler;
+use Ecotone\Modelling\Attribute\Distributed;
 use Ecotone\Modelling\Attribute\EventSourcingAggregate;
 use Ecotone\Modelling\Attribute\EventSourcingHandler;
 use Ecotone\Modelling\Attribute\Identifier;
@@ -43,7 +48,8 @@ use Ecotone\Modelling\WithAggregateVersioning;
  * won or lost. Plan and execution are kept apart (the archetype): the plan (expected value, expected close, next step)
  * is revised with its history kept, so the forecast can be compared with the outcome; the execution is the interactions
  * with the party linked to it and the outcome. A stage carries the probability configured for it when entered, so a
- * forecast of the past is not changed by a later configuration.
+ * forecast of the past is not changed by a later configuration. A won opportunity makes its party a client: Party is
+ * asked to give it the role (ADR 0012) and its answer is kept.
  */
 #[EventSourcingAggregate]
 #[Stream(self::STREAM)]
@@ -70,6 +76,10 @@ final class Opportunity
     private ?Money $wonFor = null;
 
     private ?LossReason $lostFor = null;
+
+    private bool $clientRoleAdded = false;
+
+    private ?string $clientRoleRefusedFor = null;
 
     /** @return list<object> */
     #[CommandHandler(OpportunityGateway::OPEN)]
@@ -148,6 +158,29 @@ final class Opportunity
         return [new OpportunityLost($this->opportunityId, $this->party, $command->reason, $command->lostAt)];
     }
 
+    /**
+     * Party's answer to giving the party of the won opportunity the role of a client (`party.command_outcome`): kept
+     * once; an answer after the role was added changes nothing.
+     *
+     * @param array{outcome: string, reason?: ?string} $outcome
+     *
+     * @return list<object>
+     */
+    #[Distributed]
+    #[CommandHandler(CrmReplies::OPPORTUNITY_CLIENT_ROLE, endpointId: 'crm.opportunity.receive_client_role', identifierMetadataMapping: ['opportunityId' => ReplyTo::TARGET_HEADER_PREFIX . 'opportunityId'])]
+    public function clientRole(array $outcome): array
+    {
+        if ($this->clientRoleAdded) {
+            return [];
+        }
+
+        return match ($outcome['outcome']) {
+            'role_added' => [new OpportunityClientRoleAdded($this->opportunityId, $this->party)],
+            'refused' => $this->clientRoleRefusedFor === ($outcome['reason'] ?? '') ? [] : [new OpportunityClientRoleRefused($this->opportunityId, $this->party, (string) ($outcome['reason'] ?? ''))],
+            default => throw new \UnexpectedValueException(\sprintf('Not an answer to adding a role: %s', $outcome['outcome'])),
+        };
+    }
+
     #[EventSourcingHandler]
     public function applyOpened(OpportunityOpened $event): void
     {
@@ -185,6 +218,18 @@ final class Opportunity
     public function applyLost(OpportunityLost $event): void
     {
         $this->lostFor = $event->reason;
+    }
+
+    #[EventSourcingHandler]
+    public function applyClientRoleAdded(OpportunityClientRoleAdded $event): void
+    {
+        $this->clientRoleAdded = true;
+    }
+
+    #[EventSourcingHandler]
+    public function applyClientRoleRefused(OpportunityClientRoleRefused $event): void
+    {
+        $this->clientRoleRefusedFor = $event->reason;
     }
 
     private function assertOpen(): void

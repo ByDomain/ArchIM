@@ -7,6 +7,9 @@ namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
 use ByDomain\ArchIM\Crm\Event;
 use ByDomain\ArchIM\Crm\Fixtures\Opportunities;
 use ByDomain\ArchIM\Crm\Opportunity\LossReason;
+use ByDomain\ArchIM\Crm\Opportunity\NextStep;
+use ByDomain\ArchIM\Crm\Opportunity\OpportunityPlan;
+use ByDomain\ArchIM\Crm\Opportunity\OpportunityTitle;
 use ByDomain\ArchIM\Crm\Opportunity\PipelineStage;
 use ByDomain\ArchIM\Crm\Opportunity\StageName;
 use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
@@ -37,6 +40,8 @@ final class OpportunityEventConvertersTest extends TestCase
             [new Event\InteractionLinked($id, $party, InteractionId::random(), $at), 'InteractionLinked'],
             [new Event\OpportunityWon($id, $party, Money::of('14500', 'PLN'), $at), 'Won'],
             [new Event\OpportunityLost($id, $party, LossReason::of('price'), $at), 'Lost'],
+            [new Event\OpportunityClientRoleAdded($id, $party), 'ClientRoleAdded'],
+            [new Event\OpportunityClientRoleRefused($id, $party, 'Party is not registered'), 'ClientRoleRefused'],
         ] as [$event, $name]) {
             $stored = json_encode($converters->{'from' . $name}($event), \JSON_THROW_ON_ERROR);
             self::assertStringNotContainsString('ACME', $stored);
@@ -62,5 +67,21 @@ final class OpportunityEventConvertersTest extends TestCase
         self::assertTrue($read->plan->nextStep?->erased);
         self::assertEquals($event->plan->nextStep?->dueOn, $read->plan->nextStep?->dueOn);
         self::assertSame(['12000', 'PLN', '2027-03-31'], [$read->plan->expectedValue->value(), $read->plan->expectedValue->currency(), $read->plan->expectedCloseOn->format('Y-m-d')]);
+    }
+
+    /** An opportunity opened by a lead whose party was erased in the meantime carries its text as erased (ADR 0011). */
+    #[Test]
+    public function text_already_erased_is_stored_as_erased_and_never_sealed_again(): void
+    {
+        $keys = new InMemoryPersonalDataKeys();
+        $converters = new OpportunityEventConverters($keys);
+        $party = PartyId::random();
+        $plan = new OpportunityPlan(Money::of('12000', 'PLN'), new \DateTimeImmutable('2027-03-31T00:00:00+00:00'), new NextStep('', new \DateTimeImmutable('2027-01-15T00:00:00+00:00'), erased: true));
+        $event = new Event\OpportunityOpened(OpportunityId::random(), $party, new OpportunityTitle('', erased: true), new PipelineStage(StageName::of('qualification'), 10), $plan, new \DateTimeImmutable(self::AT));
+
+        $read = $converters->toOpened(json_decode(json_encode($converters->fromOpened($event), \JSON_THROW_ON_ERROR), true, flags: \JSON_THROW_ON_ERROR));
+
+        self::assertEquals($event, $read, 'read back as erased');
+        self::assertNull($keys->keyOf($party), 'no key made for it');
     }
 }

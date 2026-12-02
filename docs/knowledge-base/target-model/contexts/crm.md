@@ -50,9 +50,25 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
   it (ADR 0011); the values and days stay, so the forecast does not change with an erasure. Queries: the pipeline of
   open opportunities (`CrmQueriesGateway::pipeline`), the forecast of those expected to close in a period, per
   currency, summed and weighted by the probability of their stages (`forecast`), and how accurate the plans were for
-  those closed in a period, the first and the last plan against the outcome (`forecastAccuracy`).
-- **Leads**: a prospect not yet a party, with its own data sealed with its own key; converting it registers the party
-  in Party with a command over the Distributed Bus (ADR 0012) and opens an opportunity.
+  those closed in a period, the first and the last plan against the outcome (`forecastAccuracy`). A won opportunity
+  asks Party to give its party the role of a client (`party.add_role`, ADR 0012) and keeps Party's answer, `added` or
+  `refused` with the reason, once.
+- **Leads** (`Lead`, event-sourced, stream `crm_lead`): a prospect not yet a party, a person (first and last name) or
+  an organization (name), with data of its own: captured, then qualified or disqualified (for a reason, CRM's
+  vocabulary; qualifying again or disqualifying again for the same reason changes nothing), and a qualified lead is
+  converted, always with the opportunity it opens (title, stage, plan). Converting asks Party to register the prospect
+  (ADR 0012) under the party id derived from the lead's (`LeadId::partyItBecomes()`), without roles, and waits for the
+  answer: once Party answers `registered`, the lead is converted, the party is known to CRM from the answer (before
+  Party's public event) and the opportunity is opened under the id derived from the lead's
+  (`LeadId::opportunityItOpens()`), in one transaction. Answers come at least once: a lead converted takes any later
+  answer, a refusal too, as done, so the opportunity is opened once. A refusal before that leaves the lead qualified,
+  with Party's reason, to be converted again. Answers carry no number of the attempt: a refusal delivered again after
+  the lead was converted anew refuses that attempt too, and the lead is converted once more (Party answers a
+  registration it already made `registered`). A lead may instead turn out to be a party CRM knows: it is converted at
+  once, nothing goes to Party. The prospect's names are personal data sealed with the key of the party the lead
+  becomes (ADR 0011): erased with that party once converted through Party, by `EraseLeadPersonalData` before (a lead
+  converting or converted refuses it), and at once when converted to a known party, whose data Party holds.
+  `CrmQueriesGateway::lead` and `leads` read where leads are.
 - **Segments**: read models over Party and CRM data; a segment used to send a campaign is snapshotted at the moment
   of sending.
 
@@ -67,7 +83,11 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
   `public.crm.opportunity_opened`, `public.crm.opportunity_moved`, `public.crm.opportunity_plan_revised`,
   `public.crm.opportunity_won` and `public.crm.opportunity_lost` (stage, probability, values as
   `{amount, currencyCode}` as in Ordering, days, outcome; never the title or the next step), likewise.
-  Target: `public.crm.lead_converted`.
+  `public.crm.lead_converted` (the party, whether Party registered it for the lead, the opportunity; never the
+  prospect's data), likewise.
+- Answers from Party (ADR 0012), commands to CRM's deployment over the Distributed Bus with Party's
+  `party.command_outcome`: `crm.lead.party_registered` (target `leadId`) and `crm.opportunity.client_role` (target
+  `opportunityId`), `PublishedLanguage\Distributed\CrmReplies`.
 
 ## Dependencies
 
@@ -77,10 +97,16 @@ Party's classes. It keeps its own party identifier and receives Party's public e
 [ADR 0005](../../../adr/0005-product-references-parties.md#implementation)).
 
 - Party (Customer-Supplier): CRM writes party data through Party, with commands Party accepts over the Distributed Bus
-  ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)), and keeps a projection of
-  Party's public events (`CrmParties` on `crm.party_events`): the parties registered, and the erasure of a person's
-  personal data, which forgets the person's key and clears the timelines, the sources of consents and the titles and
-  next steps of opportunities (ADR 0011), once per version of the event (`erased_version`), so that a repeated erasure
+  ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)): `party.register_person` or
+  `party.register_organization` when a lead is converted, `party.add_role` (`client`) when an opportunity is won.
+  `Infrastructure\Distributed\PartyCommandsSender` sends them from the DBAL channel `crm.party_commands`, written in
+  the transaction of the change and stored sealed as JSON, so a command leaves only after it committed; a forwarding
+  channel (`OutboxConfig::forwarding()`, [outbox](../../engineering/outbox.md#guarantees)), so it waits while the
+  broker is down, retried every 30 seconds, never dead-lettered; a contract test checks them against Party's schemas
+  and reads every example of Party's answer. CRM keeps a projection of Party's public events (`CrmParties` on
+  `crm.party_events`): the parties registered, and the erasure of a person's personal data, which forgets the person's
+  key and clears the timelines, the sources of consents, the titles and next steps of opportunities and the names of
+  the lead the person was (ADR 0011), once per version of the event (`erased_version`), so that a repeated erasure
   keeps data given again after it. Parties registered before CRM was deployed arrive when Party re-publishes its
   history ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)). Names for display and
   segmentation come with the segments.
@@ -102,14 +128,14 @@ consents, pipeline) if their pace of change or their buyers differ — apply the
 | Parties CRM knows from Party's public events | ✅ phase 4a: `CrmParties`, consumer-side contract test on Party's schemas |
 | Consents with history, legal basis, validity and a sealed source | ✅ phase 4b: `Consent`, `ConsentGateway`, `CrmQueriesGateway::consentInForce` |
 | Opportunities: configured pipeline, plan with history, forecast and its accuracy | ✅ phase 4c: `Opportunity`, `OpportunityGateway`, `CrmQueriesGateway::forecast` |
-| Leads converted into parties through Party's commands | ⬜ phase 4c ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)) |
+| Leads converted into parties through Party's commands; won opportunities make clients | ✅ phase 4c: `Lead`, `LeadGateway`, `PartyCommandsSender` ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)) |
 | Segments | ⬜ |
 | HTTP API, deployment unit | ⬜ |
 
 ## Decisions
 
-- Personal data kept by CRM (notes of interactions, sources of consents, titles and next steps of opportunities) is
-  sealed by crypto-shredding with a key per person in CRM's own database, and erased on
+- Personal data kept by CRM (notes of interactions, sources of consents, titles and next steps of opportunities, names
+  of leads) is sealed by crypto-shredding with a key per person in CRM's own database, and erased on
   `public.party.personal_data_erased`; the facts stay readable (2026-12-01, [ADR
   0011](../../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)).
 - CRM writes party data with commands Party accepts over the Distributed Bus, answered to CRM's `ReplyTo`; CRM chooses
@@ -117,4 +143,8 @@ consents, pipeline) if their pace of change or their buyers differ — apply the
 
 ## Open points
 
-- None.
+- A lead whose registration Party dead-letters (a failure other than a refusal) stays `converting`, and its
+  personal data cannot be erased in CRM until an operator replays Party's dead letter; whether erasure while
+  converting is allowed instead is decided with the first team using leads (ADR 0012).
+- A lead keeps its prospect's name only: its contact details (e-mail, phone), and where Party keeps them for the party
+  it becomes, are decided with the first team using leads.

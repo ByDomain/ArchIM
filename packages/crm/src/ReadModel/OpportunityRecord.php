@@ -13,7 +13,11 @@ use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
  */
 final readonly class OpportunityRecord
 {
-    /** @param list<string> $interactions the interactions linked to it */
+    /**
+     * @param list<string> $interactions the interactions linked to it
+     * @param ?string $clientRole once won, Party's answer to making its party a client: `added` or `refused` (with
+     *                            `clientRoleRefusal`); null until it answers
+     */
     public function __construct(
         public OpportunityId $opportunityId,
         public PartyId $party,
@@ -29,5 +33,7 @@ final readonly class OpportunityRecord
         public ?string $actualAmount,
         public ?string $lossReason,
         public array $interactions,
+        public ?string $clientRole = null,
+        public ?string $clientRoleRefusal = null,
     ) {}
 }

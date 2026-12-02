@@ -92,6 +92,12 @@ packages/<module>/
   one is used is configuration: the runtime package loads the DBAL channel and runs its consumer, the model tests use
   the in-memory queue, and the integration tests the DBAL channel, so that the messages are serialised as in a
   deployment.
+- A message waiting on an internal channel that carries personal data keeps it sealed (ADR 0011): the channel stores
+  it as JSON (`withDefaultConversionMediaType(MediaType::APPLICATION_JSON)`) through a media-type converter of the
+  module that uses the events' own sealing converters (CRM's `PartyCommandsChannelConverter` on `crm.party_commands`).
+  Ecotone's default PHP serialization of the object would store it in plain text, and Ecotone does not chain an
+  event's `#[Converter]` to JSON by itself. The integration test reads the waiting row and checks the data is not in
+  it.
 - Another module's public events a module follows are received over the Distributed Bus, deduplicated by
   `public.eventId`, and handled on an internal DBAL channel of the receiving module (Product's `product.party_events`,
   `KnownParties`), so that a failure is retried without blocking other consumers. The receiver maps the payload in an

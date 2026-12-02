@@ -20,9 +20,17 @@ final class TeamStandIn
     /** @var array<string, array{version: int, party: string, status: string, expected: string, currency: string}> */
     public array $opportunities = [];
 
+    /** @var array<string, array{party: string, opportunity: string}> the leads converted, by lead */
+    public array $converted = [];
+
     /** @param array<string, mixed> $payload */
     public function receive(string $publicName, array $payload): void
     {
+        if ($publicName === 'public.crm.lead_converted') {
+            $this->converted[$payload['id']] = ['party' => $payload['party'], 'opportunity' => $payload['opportunity']];
+
+            return;
+        }
         if (str_starts_with($publicName, 'public.crm.opportunity_')) {
             $this->receiveOpportunity($publicName, $payload);
 

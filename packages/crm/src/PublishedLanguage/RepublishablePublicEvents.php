@@ -22,5 +22,6 @@ final class RepublishablePublicEvents
         PublicEvent\OpportunityPlanRevised::PUBLIC_NAME,
         PublicEvent\OpportunityWon::PUBLIC_NAME,
         PublicEvent\OpportunityLost::PUBLIC_NAME,
+        PublicEvent\LeadConverted::PUBLIC_NAME,
     ];
 }

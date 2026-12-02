@@ -79,6 +79,13 @@ final class CrmPublicEventTranslator
         $eventBus->publish(new PublicEvent\OpportunityPlanRevised($source->aggregateId, $source->version, (string) $event->party, self::money($event->plan->expectedValue), $event->plan->expectedCloseOn->format(CalendarDate::FORMAT)), metadata: $source->publicMetadata());
     }
 
+    #[EventHandler(listenTo: Event\LeadConverted::NAME, endpointId: 'crm.public_event.lead_converted')]
+    public function leadConverted(Event\LeadConverted $event, array $metadata, #[Reference] EventBus $eventBus): void
+    {
+        $source = SourceEvent::fromMetadata($metadata);
+        $eventBus->publish(new PublicEvent\LeadConverted($source->aggregateId, $source->version, (string) $event->party, $event->registered, (string) $event->opportunityId, $event->convertedAt), metadata: $source->publicMetadata());
+    }
+
     #[EventHandler(listenTo: Event\OpportunityWon::NAME, endpointId: 'crm.public_event.opportunity_won')]
     public function opportunityWon(Event\OpportunityWon $event, array $metadata, #[Reference] EventBus $eventBus): void
     {

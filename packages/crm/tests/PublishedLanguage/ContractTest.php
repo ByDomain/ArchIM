@@ -8,11 +8,13 @@ use ByDomain\ArchIM\Crm\CrmTestSupport;
 use ByDomain\ArchIM\Crm\Fixtures\Consents;
 use ByDomain\ArchIM\Crm\Fixtures\InMemoryKnownParties;
 use ByDomain\ArchIM\Crm\Fixtures\Interactions;
+use ByDomain\ArchIM\Crm\Fixtures\Leads;
 use ByDomain\ArchIM\Crm\Fixtures\Opportunities;
 use ByDomain\ArchIM\Crm\Fixtures\TeamStandIn;
 use ByDomain\ArchIM\Crm\Opportunity\LossReason;
 use ByDomain\ArchIM\Crm\Opportunity\StageName;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
+use ByDomain\ArchIM\Crm\PublishedLanguage\Command\ConvertLeadToKnownParty;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\LoseOpportunity;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\MoveOpportunity;
 use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
@@ -161,6 +163,35 @@ final class ContractTest extends TestCase
     }
 
     #[Test]
+    public function a_converted_lead_is_published_matching_its_schema_without_the_prospect_s_data(): void
+    {
+        $parties = new InMemoryKnownParties();
+        $parties->knowOrganization($known = PartyId::random());
+        $ecotone = CrmTestSupport::bootstrap($parties);
+        $leads = CrmTestSupport::leads($ecotone);
+        Leads::qualified($leads, $registered = LeadId::random());
+        $leads->convert(Leads::convert($registered));
+        Leads::answerRegistration($ecotone, $registered);
+        Leads::qualified($leads, $toKnown = LeadId::random());
+        $leads->convertToKnownParty(new ConvertLeadToKnownParty($toKnown, $known, Leads::proposed(), new \DateTimeImmutable(Leads::AT)));
+        $team = new TeamStandIn();
+
+        $published = array_filter($ecotone->getRecordedEvents(), static fn(object $event): bool => $event instanceof PublicEvent\LeadConverted);
+        foreach ($published as $event) {
+            $json = PublicEventPayload::toJson($event);
+            self::assertStringNotContainsString('Nowak', $json, 'the prospect stays in CRM');
+            $payload = json_decode($json, true, flags: \JSON_THROW_ON_ERROR);
+            JsonSchemaContract::assertMatches(self::PUBLIC_EVENTS . $event::publicName() . '.json', $payload);
+            $team->receive($event::publicName(), $payload);
+        }
+
+        self::assertSame([
+            (string) $registered => ['party' => (string) $registered->partyItBecomes(), 'opportunity' => (string) $registered->opportunityItOpens()],
+            (string) $toKnown => ['party' => (string) $known, 'opportunity' => (string) $toKnown->opportunityItOpens()],
+        ], $team->converted);
+    }
+
+    #[Test]
     #[DataProvider('schema_provider')]
     public function a_consumer_in_another_deployment_reads_every_example(string $schemaFile): void
     {
@@ -170,7 +201,7 @@ final class ContractTest extends TestCase
             $team->receive(basename($schemaFile, '.json'), $example);
         }
 
-        self::assertNotSame([], [...$team->interactions, ...$team->consents, ...$team->opportunities]);
+        self::assertNotSame([], [...$team->interactions, ...$team->consents, ...$team->opportunities, ...$team->converted]);
     }
 
     #[Test]

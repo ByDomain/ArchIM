@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Crm\CalendarDate;
 use ByDomain\ArchIM\Crm\Event\InteractionLinked;
+use ByDomain\ArchIM\Crm\Event\OpportunityClientRoleAdded;
+use ByDomain\ArchIM\Crm\Event\OpportunityClientRoleRefused;
 use ByDomain\ArchIM\Crm\Event\OpportunityLost;
 use ByDomain\ArchIM\Crm\Event\OpportunityMoved;
 use ByDomain\ArchIM\Crm\Event\OpportunityOpened;
 use ByDomain\ArchIM\Crm\Event\OpportunityPlanRevised;
 use ByDomain\ArchIM\Crm\Event\OpportunityWon;
 use ByDomain\ArchIM\Crm\Opportunity\LossReason;
-use ByDomain\ArchIM\Crm\Opportunity\NextStep;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityPlan;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityTitle;
 use ByDomain\ArchIM\Crm\Opportunity\PipelineStage;
 use ByDomain\ArchIM\Crm\Opportunity\StageName;
 use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
@@ -32,26 +30,25 @@ use Ecotone\Messaging\Attribute\Converter;
  */
 final readonly class OpportunityEventConverters
 {
-    private PersonalDataSeal $seal;
+    private SealedOpportunityText $text;
 
     public function __construct(PersonalDataKeys $keys)
     {
-        $this->seal = new PersonalDataSeal($keys);
+        $this->text = new SealedOpportunityText(new PersonalDataSeal($keys));
     }
 
     #[Converter]
     public function fromOpened(OpportunityOpened $event): array
     {
-        return [...self::of($event->opportunityId, $event->party), 'title' => $this->seal->seal($event->party, ['title' => $event->title->title]), 'stage' => self::fromStage($event->stage), 'plan' => $this->fromPlan($event->party, $event->plan), 'openedAt' => StoredValues::date($event->openedAt)];
+        return [...self::of($event->opportunityId, $event->party), 'title' => $this->text->fromTitle($event->party, $event->title), 'stage' => self::fromStage($event->stage), 'plan' => $this->text->fromPlan($event->party, $event->plan), 'openedAt' => StoredValues::date($event->openedAt)];
     }
 
     #[Converter]
     public function toOpened(array $event): OpportunityOpened
     {
         $party = PartyId::ofString($event['party']);
-        $title = $this->seal->open($party, $event['title']);
 
-        return new OpportunityOpened(OpportunityId::ofString($event['opportunityId']), $party, $title === null ? new OpportunityTitle('', erased: true) : new OpportunityTitle($title['title']), self::toStage($event['stage']), $this->toPlan($party, $event['plan']), StoredValues::toDate($event['openedAt']));
+        return new OpportunityOpened(OpportunityId::ofString($event['opportunityId']), $party, $this->text->toTitle($party, $event['title']), self::toStage($event['stage']), $this->text->toPlan($party, $event['plan']), StoredValues::toDate($event['openedAt']));
     }
 
     #[Converter]
@@ -69,7 +66,7 @@ final readonly class OpportunityEventConverters
     #[Converter]
     public function fromPlanRevised(OpportunityPlanRevised $event): array
     {
-        return [...self::of($event->opportunityId, $event->party), 'plan' => $this->fromPlan($event->party, $event->plan), 'revisedAt' => StoredValues::date($event->revisedAt)];
+        return [...self::of($event->opportunityId, $event->party), 'plan' => $this->text->fromPlan($event->party, $event->plan), 'revisedAt' => StoredValues::date($event->revisedAt)];
     }
 
     #[Converter]
@@ -77,7 +74,7 @@ final readonly class OpportunityEventConverters
     {
         $party = PartyId::ofString($event['party']);
 
-        return new OpportunityPlanRevised(OpportunityId::ofString($event['opportunityId']), $party, $this->toPlan($party, $event['plan']), StoredValues::toDate($event['revisedAt']));
+        return new OpportunityPlanRevised(OpportunityId::ofString($event['opportunityId']), $party, $this->text->toPlan($party, $event['plan']), StoredValues::toDate($event['revisedAt']));
     }
 
     #[Converter]
@@ -116,6 +113,30 @@ final readonly class OpportunityEventConverters
         return new OpportunityLost(OpportunityId::ofString($event['opportunityId']), PartyId::ofString($event['party']), LossReason::of($event['reason']), StoredValues::toDate($event['lostAt']));
     }
 
+    #[Converter]
+    public function fromClientRoleAdded(OpportunityClientRoleAdded $event): array
+    {
+        return self::of($event->opportunityId, $event->party);
+    }
+
+    #[Converter]
+    public function toClientRoleAdded(array $event): OpportunityClientRoleAdded
+    {
+        return new OpportunityClientRoleAdded(OpportunityId::ofString($event['opportunityId']), PartyId::ofString($event['party']));
+    }
+
+    #[Converter]
+    public function fromClientRoleRefused(OpportunityClientRoleRefused $event): array
+    {
+        return [...self::of($event->opportunityId, $event->party), 'reason' => $event->reason];
+    }
+
+    #[Converter]
+    public function toClientRoleRefused(array $event): OpportunityClientRoleRefused
+    {
+        return new OpportunityClientRoleRefused(OpportunityId::ofString($event['opportunityId']), PartyId::ofString($event['party']), $event['reason']);
+    }
+
     /** @return array<string, string> */
     private static function of(OpportunityId $opportunity, PartyId $party): array
     {
@@ -132,27 +153,5 @@ final readonly class OpportunityEventConverters
     private static function toStage(array $stage): PipelineStage
     {
         return new PipelineStage(StageName::of($stage['name']), $stage['probability']);
-    }
-
-    /** @return array<string, mixed> */
-    private function fromPlan(PartyId $party, OpportunityPlan $plan): array
-    {
-        return [
-            'expectedValue' => $plan->expectedValue->toArray(),
-            'expectedCloseOn' => $plan->expectedCloseOn->format(CalendarDate::FORMAT),
-            'nextStep' => $plan->nextStep === null ? null : ['description' => $this->seal->seal($party, ['description' => $plan->nextStep->description]), 'dueOn' => $plan->nextStep->dueOn->format(CalendarDate::FORMAT)],
-        ];
-    }
-
-    /** @param array<string, mixed> $plan */
-    private function toPlan(PartyId $party, array $plan): OpportunityPlan
-    {
-        $nextStep = null;
-        if ($plan['nextStep'] !== null) {
-            $description = $this->seal->open($party, $plan['nextStep']['description']);
-            $nextStep = new NextStep($description['description'] ?? '', CalendarDate::of($plan['nextStep']['dueOn']), erased: $description === null);
-        }
-
-        return new OpportunityPlan(Money::fromArray($plan['expectedValue']), CalendarDate::of($plan['expectedCloseOn']), $nextStep);
     }
 }

@@ -60,11 +60,11 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
   publishing handler inside the command bus transaction; do not publish public events from a handler that runs after
   the commit.
 - **Every message survives a broker failure.** A channel that only forwards to the broker (`archim.public_events`,
-  `archim.republication`, a durable `<channel>_dbal`) fails almost only while the broker is down: its message stays
-  in `enqueue` and is retried for ever, every 30 seconds, and never goes to the dead letter
-  (`OutboxConfig::FORWARDING_ERROR_CHANNEL`, set on these channels by `OutboxConfig`). A message that can never be
-  forwarded is therefore retried for ever too; it is found by its retry number in `enqueue` (see
-  [operations](#operations)).
+  `archim.republication`, a durable `<channel>_dbal`, CRM's `crm.party_commands`) fails almost only while the broker
+  is down: its message stays in `enqueue` and is retried for ever, every 30 seconds, and never goes to the dead letter
+  (`OutboxConfig::FORWARDING_ERROR_CHANNEL`, set on these channels by `OutboxConfig`, on a module's own with
+  `OutboxConfig::forwarding()`). A message that can never be forwarded is therefore retried for ever too; it is found
+  by its retry number in `enqueue` (see [operations](#operations)).
 - **A failing handler ends in the dead letter.** A message of any other asynchronous channel (a module's
   `product.party_events`, `product.housekeeping`, …) whose handler fails is retried five times, after 1 s, 4 s, 16 s,
   64 s and 256 s, and then stored in the DBAL dead letter (`ecotone:deadletter:list`, `ecotone:deadletter:show`,

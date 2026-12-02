@@ -86,7 +86,12 @@ final class OutboxConfig
         ];
     }
 
-    private static function forwarding(string $channelName): PollingMetadata
+    /**
+     * Makes `$channelName` a forwarding channel: a channel whose handler only hands the message to the broker, so it
+     * fails almost only while the broker is down. Its message is retried for ever, every 30 seconds, and never goes to
+     * the dead letter (`FORWARDING_ERROR_CHANNEL`, declared by `extensionObjects()`).
+     */
+    public static function forwarding(string $channelName): PollingMetadata
     {
         return PollingMetadata::create($channelName)->setErrorChannelName(self::FORWARDING_ERROR_CHANNEL);
     }

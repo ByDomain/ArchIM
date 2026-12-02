@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\ReadModel;
 
+use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
 use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
 use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
@@ -24,6 +25,8 @@ interface CrmQueriesGateway
     public const string PIPELINE = 'crm.read.pipeline';
     public const string FORECAST = 'crm.read.forecast';
     public const string FORECAST_ACCURACY = 'crm.read.forecast_accuracy';
+    public const string LEAD = 'crm.read.lead';
+    public const string LEADS = 'crm.read.leads';
 
     /** @return list<TimelineEntry> latest first; retracted interactions are not on it */
     #[BusinessMethod(self::TIMELINE)]
@@ -59,4 +62,11 @@ interface CrmQueriesGateway
      */
     #[BusinessMethod(self::FORECAST_ACCURACY)]
     public function forecastAccuracy(#[Payload] Forecast $query): array;
+
+    #[BusinessMethod(self::LEAD)]
+    public function lead(#[Payload] LeadId $lead): ?LeadRecord;
+
+    /** @return list<LeadRecord> by the moment they were captured */
+    #[BusinessMethod(self::LEADS)]
+    public function leads(#[Payload] FindLeads $query): array;
 }

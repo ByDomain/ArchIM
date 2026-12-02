@@ -6,6 +6,8 @@ namespace ByDomain\ArchIM\Crm\Infrastructure\ReadModel;
 
 use ByDomain\ArchIM\Crm\CalendarDate;
 use ByDomain\ArchIM\Crm\Event\InteractionLinked;
+use ByDomain\ArchIM\Crm\Event\OpportunityClientRoleAdded;
+use ByDomain\ArchIM\Crm\Event\OpportunityClientRoleRefused;
 use ByDomain\ArchIM\Crm\Event\OpportunityLost;
 use ByDomain\ArchIM\Crm\Event\OpportunityMoved;
 use ByDomain\ArchIM\Crm\Event\OpportunityOpened;
@@ -111,6 +113,18 @@ final readonly class OpportunitiesProjection
         $this->connection()->update(self::TABLE, ['status' => 'lost', 'loss_reason' => (string) $event->reason, 'closed_at' => StoredValues::date($event->lostAt)], ['opportunity_id' => (string) $event->opportunityId]);
     }
 
+    #[EventHandler]
+    public function whenClientRoleAdded(OpportunityClientRoleAdded $event): void
+    {
+        $this->connection()->update(self::TABLE, ['client_role' => 'added', 'client_role_refusal' => null], ['opportunity_id' => (string) $event->opportunityId]);
+    }
+
+    #[EventHandler]
+    public function whenClientRoleRefused(OpportunityClientRoleRefused $event): void
+    {
+        $this->connection()->update(self::TABLE, ['client_role' => 'refused', 'client_role_refusal' => $event->reason], ['opportunity_id' => (string) $event->opportunityId]);
+    }
+
     /**
      * The tables and indexes; idempotent. Also run by the module's migration: an erasure clears them before an
      * opportunity may have been projected.
@@ -138,6 +152,8 @@ final readonly class OpportunitiesProjection
                 opened_at TIMESTAMPTZ NOT NULL,
                 closed_at TIMESTAMPTZ
             )',
+            'ALTER TABLE ' . self::TABLE . ' ADD COLUMN IF NOT EXISTS client_role TEXT',
+            'ALTER TABLE ' . self::TABLE . ' ADD COLUMN IF NOT EXISTS client_role_refusal TEXT',
             'CREATE INDEX IF NOT EXISTS ' . self::TABLE . '_party ON ' . self::TABLE . ' (party_id)',
             'CREATE INDEX IF NOT EXISTS ' . self::TABLE . '_open ON ' . self::TABLE . ' (status, expected_close_on)',
             'CREATE TABLE IF NOT EXISTS ' . self::PLANS . ' (

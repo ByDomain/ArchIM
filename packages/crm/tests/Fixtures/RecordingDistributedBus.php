@@ -21,9 +21,15 @@ final class RecordingDistributedBus implements DistributedBus
         $this->published[] = ['routingKey' => $routingKey, 'payload' => $event, 'metadata' => $metadata];
     }
 
-    /** Only a re-publication sends commands: its probe of the consumer and the history (ADR 0010). */
+    /** While true, sending fails as it does with the broker down. */
+    public bool $brokerDown = false;
+
+    /** Commands to Party (ADR 0012), and a re-publication's probe of the consumer and the history (ADR 0010). */
     public function sendCommand(string $targetServiceName, string $routingKey, string $command, string $sourceMediaType = MediaType::TEXT_PLAIN, array $metadata = []): void
     {
+        if ($this->brokerDown) {
+            throw new \RuntimeException('The broker is down');
+        }
         $this->sentCommands[] = ['service' => $targetServiceName, 'routingKey' => $routingKey, 'payload' => $command, 'mediaType' => $sourceMediaType, 'metadata' => $metadata];
     }
 

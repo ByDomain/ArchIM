@@ -6,6 +6,7 @@ namespace ByDomain\ArchIM\Crm\Infrastructure\Party;
 
 use ByDomain\ArchIM\Crm\Infrastructure\Config\CrmConfig;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\ConsentsProjection;
+use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\LeadsProjection;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\OpportunitiesProjection;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\ReadModelConnection;
 use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\TimelineProjection;
@@ -95,6 +96,16 @@ final readonly class CrmParties implements KnownParties
             'UPDATE ' . OpportunitiesProjection::TABLE . ' SET title = NULL, next_step = NULL WHERE party_id = :party',
             ['party' => (string) $party],
         );
+        $this->connection()->executeStatement(
+            'UPDATE ' . LeadsProjection::TABLE . ' SET first_name = NULL, last_name = NULL, name = NULL WHERE prospect_id = :party',
+            ['party' => (string) $party],
+        );
+    }
+
+    /** Before Party's event of it: the version is 0, so the event finds the party known and changes nothing. */
+    public function registeredForLead(PartyId $party, bool $person): void
+    {
+        $this->record((string) $party, $person ? 'person' : 'organization', 0);
     }
 
     public function isKnown(PartyId $party): bool

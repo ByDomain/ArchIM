@@ -6,17 +6,21 @@ namespace ByDomain\ArchIM\Crm\Infrastructure\ReadModel;
 
 use ByDomain\ArchIM\Crm\CalendarDate;
 use ByDomain\ArchIM\Crm\Infrastructure\Converter\StoredValues;
+use ByDomain\ArchIM\Crm\Lead\LeadStatus;
 use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentId;
 use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
+use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
 use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
 use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
 use ByDomain\ArchIM\Crm\ReadModel\ConsentGrant;
 use ByDomain\ArchIM\Crm\ReadModel\CrmQueriesGateway;
+use ByDomain\ArchIM\Crm\ReadModel\FindLeads;
 use ByDomain\ArchIM\Crm\ReadModel\FindPipeline;
 use ByDomain\ArchIM\Crm\ReadModel\FindTimeline;
 use ByDomain\ArchIM\Crm\ReadModel\Forecast;
 use ByDomain\ArchIM\Crm\ReadModel\ForecastAccuracy;
 use ByDomain\ArchIM\Crm\ReadModel\ForecastLine;
+use ByDomain\ArchIM\Crm\ReadModel\LeadRecord;
 use ByDomain\ArchIM\Crm\ReadModel\MayCommunicate;
 use ByDomain\ArchIM\Crm\ReadModel\OpportunityRecord;
 use ByDomain\ArchIM\Crm\ReadModel\TimelineEntry;
@@ -27,7 +31,8 @@ use Interop\Queue\ConnectionFactory;
 /** CRM's queries over its read models. */
 final readonly class DbalCrmQueries
 {
-    private const string OPPORTUNITIES = 'SELECT opportunity_id, party_id, title, stage, probability, expected_amount, expected_currency, expected_close_on, next_step, next_step_due_on, status, actual_amount, loss_reason FROM ' . OpportunitiesProjection::TABLE;
+    private const string LEADS = 'SELECT lead_id, kind, first_name, last_name, name, status, disqualification_reason, conversion_refusal, party_id, opportunity_id, captured_at, converted_at FROM ' . LeadsProjection::TABLE;
+    private const string OPPORTUNITIES = 'SELECT opportunity_id, party_id, title, stage, probability, expected_amount, expected_currency, expected_close_on, next_step, next_step_due_on, status, actual_amount, loss_reason, client_role, client_role_refusal FROM ' . OpportunitiesProjection::TABLE;
     private const string GRANTS = 'SELECT consent_id, purpose, channel, legal_basis, valid_from, valid_until, ends_at, ended_by, source_kind, source_detail, given_at FROM ' . ConsentsProjection::TABLE;
 
     public function __construct(private ConnectionFactory $connectionFactory) {}
@@ -87,6 +92,26 @@ final readonly class DbalCrmQueries
         return $row === false ? null : $this->opportunityOf($row);
     }
 
+    #[QueryHandler(CrmQueriesGateway::LEAD)]
+    public function lead(LeadId $lead): ?LeadRecord
+    {
+        $row = $this->connection()->fetchAssociative(self::LEADS . ' WHERE lead_id = :lead', ['lead' => (string) $lead]);
+
+        return $row === false ? null : self::leadOf($row);
+    }
+
+    /** @return list<LeadRecord> */
+    #[QueryHandler(CrmQueriesGateway::LEADS)]
+    public function leads(FindLeads $query): array
+    {
+        $rows = $this->connection()->fetchAllAssociative(
+            self::LEADS . ' WHERE (CAST(:status AS text) IS NULL OR status = CAST(:status AS text)) ORDER BY captured_at, lead_id',
+            ['status' => $query->status?->value],
+        );
+
+        return array_map(self::leadOf(...), $rows);
+    }
+
     /** @return list<OpportunityRecord> */
     #[QueryHandler(CrmQueriesGateway::PIPELINE)]
     public function pipeline(FindPipeline $query): array
@@ -144,6 +169,25 @@ final readonly class DbalCrmQueries
     }
 
     /** @param array<string, mixed> $row */
+    /** @param array<string, mixed> $row */
+    private static function leadOf(array $row): LeadRecord
+    {
+        return new LeadRecord(
+            LeadId::ofString($row['lead_id']),
+            $row['kind'],
+            $row['first_name'],
+            $row['last_name'],
+            $row['name'],
+            LeadStatus::from($row['status']),
+            $row['disqualification_reason'],
+            $row['conversion_refusal'],
+            $row['party_id'] === null ? null : PartyId::ofString($row['party_id']),
+            $row['opportunity_id'] === null ? null : OpportunityId::ofString($row['opportunity_id']),
+            self::utc($row['captured_at']),
+            $row['converted_at'] === null ? null : self::utc($row['converted_at']),
+        );
+    }
+
     private function opportunityOf(array $row): OpportunityRecord
     {
         return new OpportunityRecord(
@@ -162,6 +206,8 @@ final readonly class DbalCrmQueries
             $row['loss_reason'],
             $this->connection()->fetchFirstColumn('SELECT l.interaction_id FROM ' . OpportunitiesProjection::INTERACTIONS . ' l JOIN ' . TimelineProjection::TABLE . ' t ON t.interaction_id = l.interaction_id
              WHERE l.opportunity_id = :opportunity AND NOT t.retracted ORDER BY l.linked_at, l.interaction_id', ['opportunity' => $row['opportunity_id']]),
+            $row['client_role'],
+            $row['client_role_refusal'],
         );
     }
 

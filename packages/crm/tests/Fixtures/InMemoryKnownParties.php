@@ -28,6 +28,11 @@ final class InMemoryKnownParties implements KnownParties
         }
     }
 
+    public function registeredForLead(PartyId $party, bool $person): void
+    {
+        $this->known[(string) $party] ??= $person;
+    }
+
     public function isKnown(PartyId $party): bool
     {
         return isset($this->known[(string) $party]);

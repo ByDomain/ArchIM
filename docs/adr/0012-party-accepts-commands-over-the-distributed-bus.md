@@ -43,6 +43,9 @@ Option 1, for the commands CRM needs and no more: registering a person, register
 - "The same data" is compared with the party as it is now: after its personal data was erased (ADR 0008) or a role
   given at registration removed, a repeated registration is refused, and the party is still not changed. A sender
   treats such a refusal after an earlier `registered` as a registration done, not as an error.
+- A command that ends in Party's dead letter (a failure other than a refusal) is not answered until an operator
+  replays it: the sender's process waits, and a CRM lead stays `converting`, its personal data not erasable in CRM
+  meanwhile.
 - A command that ends in Party's dead letter keeps the personal data it carries (a person's name) in plain text,
   outside crypto-shredding: the dead letter is cleared of a person's commands when the person is erased, or kept only
   for a short time. Outcomes carry no personal data.
@@ -61,8 +64,16 @@ Option 1, for the commands CRM needs and no more: registering a person, register
   broker is down. An empty `context` is left out of it.
 - `role` and `dateTime` are copied into the commands' definitions, since a schema's `$ref` resolves within its
   directory; a contract test keeps them equal to those of the public events.
-- Contract tests of the schemas (`DistributedCommandsContractTest`) and `PartyCommandsIntegrationTest` on PostgreSQL;
-  the sender's side is tested with CRM's leads (phase 4c).
+- Contract tests of the schemas (`DistributedCommandsContractTest`) and `PartyCommandsIntegrationTest` on PostgreSQL.
+- The sender's side, CRM (phase 4c): `Infrastructure\Distributed\PartyCommandsSender` sends the registration of a
+  converted lead's prospect and `party.add_role` (`client`) for a won opportunity from the DBAL channel
+  `crm.party_commands`, a forwarding channel (`OutboxConfig::forwarding()`: retried every 30 seconds while the broker
+  is down, never dead-lettered), written in the transaction of the change and stored sealed as JSON
+  (`PartyCommandsChannelConverter`); the answers arrive at `crm.lead.party_registered` and
+  `crm.opportunity.client_role` (`CrmReplies`), taken once by the lead and the opportunity, so an answer delivered
+  again changes nothing. The party id is derived from the lead's, so a conversion meets the same party.
+  `PartyCommandsContractTest` checks CRM's commands against Party's schemas and reads every example of the answer;
+  `LeadsIntegrationTest` runs the whole conversion on PostgreSQL.
 
 ## Next evolution step
 

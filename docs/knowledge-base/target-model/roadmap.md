@@ -208,7 +208,7 @@ withdrawing a definition is reflected in the catalog through events only.
 
 ## Phase 4 — CRM (minimal CRM)
 
-**Status: in progress.** In three stages, each with its decision first:
+**Status: done locally (2026-12-01).** In three stages, each with its decision first:
 
 - **Before CRM (done locally, 2026-12-01)**: `packages/personal-data`, the sealing of personal data moved out of Party
   for every module that keeps it ([ADR 0011](../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)); Party
@@ -222,13 +222,15 @@ withdrawing a definition is reflected in the catalog through events only.
   whole history (given, other terms, withdrawn, given again); legal basis, validity and a source whose detail is
   sealed and erased with the person; whether communication is allowed at a moment; two public events without the
   detail, with schemas, contract tests and re-publication.
-- **4c — leads and opportunities**: Party's commands over the Distributed Bus first ([ADR
-  0012](../../adr/0012-party-accepts-commands-over-the-distributed-bus.md); done locally, 2026-12-01:
-  `party.register_person`, `party.register_organization`, `party.add_role`, outcomes to `replyTo`); opportunities
-  (done locally, 2026-12-01: a configured pipeline with the probability of each stage, the plan revised with its
-  history, linked interactions, won or lost; the pipeline, the forecast weighted by probability and its accuracy; the
-  title and the next step sealed and erased with the person; five public events without them); then leads converted
-  into parties.
+- **4c — leads and opportunities (done locally, 2026-12-01)**: Party's commands over the Distributed Bus first ([ADR
+  0012](../../adr/0012-party-accepts-commands-over-the-distributed-bus.md): `party.register_person`,
+  `party.register_organization`, `party.add_role`, outcomes to `replyTo`); opportunities (a configured pipeline with
+  the probability of each stage, the plan revised with its history, linked interactions, won or lost; the pipeline,
+  the forecast weighted by probability and its accuracy; the title and the next step sealed and erased with the
+  person; five public events without them); leads (captured, qualified or disqualified, converted into a party Party
+  registers or one CRM knows, opening their opportunity once however often Party answers; the prospect's names sealed
+  and erased with the lead or the party it became; `public.crm.lead_converted`); a won opportunity makes its party a
+  client in Party.
 
 Scope ([card](./contexts/crm.md)), in this order: interaction timeline, consents, then leads and opportunities.
 CRM delegates writes of party data to Party and reads Party through its own projection of Party's public events.
