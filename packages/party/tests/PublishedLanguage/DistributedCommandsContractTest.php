@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Party\PublishedLanguage;
 
+use ByDomain\ArchIM\Contract\Party\PartyContract;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Party\PublishedLanguage\Distributed\PartyCommandOutcome;
 use ByDomain\ArchIM\Party\PublishedLanguage\Distributed\PartyCommands;
@@ -14,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /** The JSON contracts of the commands Party accepts from other deployments and of its outcome (ADR 0012). */
 final class DistributedCommandsContractTest extends TestCase
 {
-    public const string SCHEMAS = __DIR__ . '/../../src/PublishedLanguage/Distributed/schema/';
+    public const string SCHEMAS = PartyContract::DISTRIBUTED;
 
     /** @return iterable<string, array{string}> */
     public static function schema_provider(): iterable

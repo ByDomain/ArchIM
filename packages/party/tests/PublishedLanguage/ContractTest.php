@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Party\PublishedLanguage;
 
+use ByDomain\ArchIM\Contract\Party\PartyContract;
 use ByDomain\ArchIM\FlowTestSupportMother;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
@@ -28,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class ContractTest extends TestCase
 {
-    public const string SCHEMAS = __DIR__ . '/../../src/PublishedLanguage/PublicEvent/schema/';
+    public const string SCHEMAS = PartyContract::PUBLIC_EVENTS;
     private const string DEFINITIONS = 'party.definitions.json';
 
     /** @return iterable<string, array{string}> */

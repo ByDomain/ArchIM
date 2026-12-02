@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Product\Infrastructure;
 
+use ByDomain\ArchIM\Contract\Party\PartyContract;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Messaging\MessageHeaders;
 use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
@@ -47,7 +48,7 @@ use Ramsey\Uuid\Uuid;
 #[Group('integration')]
 final class ProductRepublicationIntegrationTest extends TestCase
 {
-    private const string PARTY_SCHEMAS = __DIR__ . '/../../../party/src/PublishedLanguage/PublicEvent/schema/';
+    private const string PARTY_SCHEMAS = PartyContract::PUBLIC_EVENTS;
     private const string AT = '2026-11-10T09:00:00+00:00';
     private const string PUBLISHED_FROM = '2026-12-01T00:00:00+00:00';
 

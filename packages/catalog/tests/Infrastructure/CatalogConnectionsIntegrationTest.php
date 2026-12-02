@@ -33,6 +33,8 @@ use ByDomain\ArchIM\Catalog\ReadModel\FindProductParties;
 use ByDomain\ArchIM\Catalog\ReadModel\FindRelatedOffers;
 use ByDomain\ArchIM\Catalog\ReadModel\ProductParty;
 use ByDomain\ArchIM\Catalog\ReadModel\RelatedOffer;
+use ByDomain\ArchIM\Contract\Party\PartyContract;
+use ByDomain\ArchIM\Contract\Product\ProductContract;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Messaging\MessageHeaders;
 use ByDomain\ArchIM\Validity;
@@ -53,7 +55,7 @@ use Ramsey\Uuid\Uuid;
 #[Group('integration')]
 final class CatalogConnectionsIntegrationTest extends TestCase
 {
-    private const string PRODUCT_SCHEMAS = __DIR__ . '/../../../product/src/PublishedLanguage/PublicEvent/schema/';
+    private const string PRODUCT_SCHEMAS = ProductContract::PUBLIC_EVENTS;
     private const string AT = '2026-11-20T09:00:00+00:00';
     private const string ASKED_AT = '2027-01-15T00:00:00+00:00';
 
@@ -190,8 +192,11 @@ final class CatalogConnectionsIntegrationTest extends TestCase
     /** @param array<string, mixed> $payload as Product's or Party's deployment sends it, checked against its schema */
     private function deliver(FlowTestSupport $ecotone, string $publicName, array $payload): void
     {
-        $owner = explode('.', $publicName)[1];
-        JsonSchemaContract::assertMatches(__DIR__ . '/../../../' . $owner . '/src/PublishedLanguage/PublicEvent/schema/' . $publicName . '.json', $payload);
+        $schemas = match (explode('.', $publicName)[1]) {
+            'product' => ProductContract::PUBLIC_EVENTS,
+            'party' => PartyContract::PUBLIC_EVENTS,
+        };
+        JsonSchemaContract::assertMatches($schemas . $publicName . '.json', $payload);
         $ecotone->getGateway(EventBus::class)->publishWithRouting($publicName, json_encode($payload, \JSON_THROW_ON_ERROR), MediaType::APPLICATION_JSON, [
             MessageHeaders::PUBLIC_EVENT_ID => Uuid::uuid4()->toString(),
             MessageHeaders::PUBLIC_EVENT_OCCURRED_AT => time(),

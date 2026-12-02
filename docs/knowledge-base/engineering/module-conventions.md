@@ -10,10 +10,13 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
   is a library package in `packages/<module>` with its own `composer.json` (`bydomain/archim-<module>`) and namespace
   `ByDomain\ArchIM\<Module>`, plus a runtime package `packages/<module>-app` (`bydomain/archim-<module>-app`) once it
   is deployed.
-- The contract of a module's messages (the JSON Schemas of its public events and Distributed Bus messages, later its
-  OpenAPI definition) moves to a package of its own, `packages/<module>-contract`, required only by the tests of the
-  owner and of its consumers ([ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md); roadmap phase
-  5). Until then the schemas live in the module, as described below.
+- The contract of a module's messages lives in a package of its own, `packages/<module>-contract`
+  (`bydomain/archim-<module>-contract`, [ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md)):
+  the JSON Schemas of its public events (`schema/public-event/`) and of its Distributed Bus messages
+  (`schema/distributed/`), later its OpenAPI definition (`api/openapi.yaml`), and one class with their directories as
+  constants (`ByDomain\ArchIM\Contract\<Module>\<Module>Contract`). It has no other code and no dependencies, and
+  no tests of its own: the owner's contract tests check it. The owner and every consumer require it in `require-dev`,
+  since only tests read it: a package requires every contract its tests read, so that it still runs on its own.
 - The root `composer.json` is generated from the packages (`bin/monorepo-builder merge`) and lists every package in
   `replace`. `bin/monorepo-builder validate` runs in CI and fails on diverging dependency versions.
 - Packages are developed together and tagged together (`bin/monorepo-builder release <version>`): one version number
@@ -39,7 +42,7 @@ packages/<module>/
     <domain classes>               aggregates, value objects, policies (root namespace of the module)
     Event/                         private (event-sourcing) events, never referenced from outside the module
     PublishedLanguage/             what other code may use: identifiers, commands, queries, gateways,
-      PublicEvent/                 public events and their JSON schemas
+      PublicEvent/                 public events (their JSON schemas are in packages/<module>-contract)
     ReadModel/                     the read side of the module's own API: query gateway, queries, read records
     Infrastructure/
       Converter/                   hand-written Ecotone converters of the module's types and of its event-sourcing events
@@ -49,8 +52,9 @@ packages/<module>/
   tests/                           mirrors src/
 ```
 
-- `PublishedLanguage/` is the only namespace another package may reference, and only within the same deployment
-  (tests, tooling). Across deployments, modules know each other only through HTTP and public events.
+- `PublishedLanguage/` is the module's API in its own deployment: its runtime package and its tests use it. Another
+  module never references it, not even in tests: across deployments, modules know each other only through HTTP and
+  messages, and a module's tests read another module's contract package and nothing else of it (`phparkitect.php`).
 - `PublishedLanguage/` holds only what may be used from outside: identifiers, commands another module may send,
   queries, gateways and public events. It never references `Event/` or `Infrastructure/`; the module's
   `PublishedLanguageBoundaryTest` enforces it ([public events](./public-events.md#architecture-safeguard)).
@@ -105,7 +109,8 @@ packages/<module>/
   `public.eventId`, and handled on an internal DBAL channel of the receiving module (Product's `product.party_events`,
   `KnownParties`), so that a failure is retried without blocking other consumers. The receiver maps the payload in an
   anti-corruption layer of its own (`RegisteredParty`), never with the owner's classes, and a consumer-side contract
-  test reads the owner's schema examples; the receiving package's CI filter includes the owner's schema directory.
+  test reads the owner's schema examples from its contract package, which the receiving package requires in
+  `require-dev`; the receiving package's CI filter includes that contract package.
   The runtime package registers `JsonArrayConverter` (`packages/common`), so that the JSON payload reaches the handler
   as an array, and `RepublishedPublicEventReceiver` (`packages/messaging`), so that the owner's history re-published to
   this deployment reaches the same handlers ([public events](./public-events.md#re-publication-to-a-new-consumer)).

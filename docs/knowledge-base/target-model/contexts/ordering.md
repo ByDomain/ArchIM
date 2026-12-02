@@ -60,8 +60,8 @@ price the orderer computed. Archetype: [Ordering](../../archetypes/ordering.md).
   (a line removed from a confirmed order, with the reason), `public.ordering.order_cancelled` (process, whether
   fulfillment had started). `id` is the order id, `version` the stream version of the source event.
 - Distributed Bus command accepted: `ordering.update_fulfillment_state` `{orderId, status, issues}`.
-- JSON schemas, with examples: `PublishedLanguage/PublicEvent/schema/public.ordering.*.json` and
-  `PublishedLanguage/schema/` (`ordering.update_fulfillment_state.json`, `ordering.order_finished.json`, `issue.json`).
+- JSON schemas, with examples, in `packages/ordering-contract`: `schema/public-event/public.ordering.*.json` and
+  `schema/distributed/` (`ordering.update_fulfillment_state.json`, `ordering.order_finished.json`, `issue.json`).
 
 ## Dependencies
 
@@ -82,7 +82,7 @@ Distributed Bus commands across deployments.
 | Moment of pricing (`pricedAt`) in the price snapshot | ✅ |
 | Queries across orders (has an order for a party / role / process, active order for a line attribute, line specifications for a party) | ✅ `OrderQueriesGateway`, answered by `Infrastructure/ReadModel/DbalOrderQueries` from `OrdersProjection` (GIN indexes); verified on PostgreSQL |
 | HTTP API with OpenAPI definition, migrations (the event store and the projection table, today created by Ecotone and `OrdersProjection`), runtime package, deployment unit | ⬜ [runtime and deployment](../roadmap.md#runtime-and-deployment) |
-| JSON schemas of public events (`PublishedLanguage/PublicEvent/schema/`) and of `OrderFinished` / `ordering.update_fulfillment_state` (`PublishedLanguage/schema/`) | ✅ contract tests from both sides (`ContractTest`) |
+| JSON schemas of public events (`packages/ordering-contract/schema/public-event/`) and of `OrderFinished` / `ordering.update_fulfillment_state` (`schema/distributed/`) | ✅ contract tests from both sides (`ContractTest`) |
 | Remote flow (confirm, fulfil, fail, reply) tested end to end on RabbitMQ | ✅ `RemoteFulfillmentFlowIntegrationTest` |
 
 ## Decisions

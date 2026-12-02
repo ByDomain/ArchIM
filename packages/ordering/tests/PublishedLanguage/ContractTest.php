@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Ordering\PublishedLanguage;
 
+use ByDomain\ArchIM\Contract\Ordering\OrderingContract;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
 use ByDomain\ArchIM\Messaging\PublicEventPayload;
@@ -18,8 +19,8 @@ use PHPUnit\Framework\TestCase;
 /** The JSON contracts of Ordering's messages, from both sides: what Ordering sends matches, what the schema allows is accepted. */
 final class ContractTest extends TestCase
 {
-    private const string PUBLIC_EVENTS = __DIR__ . '/../../src/PublishedLanguage/PublicEvent/schema/';
-    private const string MESSAGES = __DIR__ . '/../../src/PublishedLanguage/schema/';
+    private const string PUBLIC_EVENTS = OrderingContract::PUBLIC_EVENTS;
+    private const string MESSAGES = OrderingContract::DISTRIBUTED;
 
     /** @return iterable<string, array{string}> */
     public static function schema_provider(): iterable

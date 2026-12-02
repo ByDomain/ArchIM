@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Infrastructure;
 
+use ByDomain\ArchIM\Contract\Party\PartyContract;
 use ByDomain\ArchIM\Crm\Fixtures\Interactions;
 use ByDomain\ArchIM\Crm\Fixtures\Leads;
 use ByDomain\ArchIM\Crm\Fixtures\Opportunities;
@@ -57,8 +58,8 @@ use Ramsey\Uuid\Uuid;
 #[Group('integration')]
 final class LeadsIntegrationTest extends TestCase
 {
-    private const string PARTY_COMMANDS = __DIR__ . '/../../../party/src/PublishedLanguage/Distributed/schema/';
-    private const string PARTY_EVENTS = __DIR__ . '/../../../party/src/PublishedLanguage/PublicEvent/schema/';
+    private const string PARTY_COMMANDS = PartyContract::DISTRIBUTED;
+    private const string PARTY_EVENTS = PartyContract::PUBLIC_EVENTS;
 
     private FlowTestSupport $ecotone;
 

@@ -14,6 +14,11 @@
         "psr-4": {
             "ByDomain\\ArchIM\\": "packages/common/src/",
             "ByDomain\\ArchIM\\Catalog\\": "packages/catalog/src/",
+            "ByDomain\\ArchIM\\Contract\\Catalog\\": "packages/catalog-contract/src/",
+            "ByDomain\\ArchIM\\Contract\\Crm\\": "packages/crm-contract/src/",
+            "ByDomain\\ArchIM\\Contract\\Ordering\\": "packages/ordering-contract/src/",
+            "ByDomain\\ArchIM\\Contract\\Party\\": "packages/party-contract/src/",
+            "ByDomain\\ArchIM\\Contract\\Product\\": "packages/product-contract/src/",
             "ByDomain\\ArchIM\\Crm\\": "packages/crm/src/",
             "ByDomain\\ArchIM\\Messaging\\": "packages/messaging/src/",
             "ByDomain\\ArchIM\\Ordering\\": "packages/ordering/src/",
@@ -69,12 +74,17 @@
     "replace": {
         "bydomain/archim-catalog": "self.version",
         "bydomain/archim-common": "self.version",
+        "bydomain/archim-crm": "self.version",
         "bydomain/archim-messaging": "self.version",
         "bydomain/archim-ordering": "self.version",
         "bydomain/archim-party": "self.version",
         "bydomain/archim-personal-data": "self.version",
         "bydomain/archim-product": "self.version",
-        "bydomain/archim-crm": "self.version"
+        "bydomain/archim-catalog-contract": "self.version",
+        "bydomain/archim-crm-contract": "self.version",
+        "bydomain/archim-ordering-contract": "self.version",
+        "bydomain/archim-party-contract": "self.version",
+        "bydomain/archim-product-contract": "self.version"
     },
     "scripts": {
         "phparkitect": "bin/phparkitect check",

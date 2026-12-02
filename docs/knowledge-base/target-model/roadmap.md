@@ -241,8 +241,9 @@ master data of its own.
 
 ## Phase 5 — Contract packages
 
-**Status: planned.** Decided in [ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md), so that
-Syndication (phase 6) and the `*-app` packages start from it.
+**Status: done locally (2026-12-02).** Decided in
+[ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md), so that Syndication (phase 6) and the
+`*-app` packages start from it.
 
 - `packages/<module>-contract` (`bydomain/archim-<module>-contract`) for Party, Ordering, Product, Catalog and CRM:
   - the module's JSON Schemas, moved with their history: `schema/public-event/` and `schema/distributed/`;
@@ -252,9 +253,9 @@ Syndication (phase 6) and the `*-app` packages start from it.
   are replaced by the contract's constants.
 - `phparkitect.php`: no library code uses a contract package, a contract package uses nothing, and a module's tests
   may use another module's contract package only.
-- Root `composer.json` (autoload, `replace`), `phpunit.xml.dist` and CI path filters: a consumer's tests run on
-  every change of a contract it requires. This also covers Party's distributed schemas read by CRM, which the current
-  filters miss.
+- Root `composer.json` (autoload, `replace`), PHPStan paths and CI path filters: a consumer's tests run on every
+  change of a contract it requires. This also covers Party's distributed schemas read by CRM, which the earlier
+  filters missed. Contract packages have no tests of their own, so no suite.
 - Docs: public events, module conventions, the implementation notes of ADR 0012.
 
 PHP classes of the published language stay in their modules. Consumers keep mapping payloads into their own classes.

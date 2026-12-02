@@ -177,8 +177,9 @@ and stays when the definition is withdrawn: who manufactured a product remains a
   `partiesOfComponents`); `FeatureValuesValidator`.
 - Public events: `public.product.product_type_version_published`, `public.product.package_type_version_published`,
   `public.product.product_type_withdrawn`, `public.product.package_type_withdrawn`, with JSON schemas and examples in
-  `PublishedLanguage/PublicEvent/schema/` (shared definitions in `product.definitions.json`). Published versions carry
-  the full definition (event-carried state), so consumers do not need to call back; drafts are not published.
+  `packages/product-contract/schema/public-event/` (shared definitions in `product.definitions.json`). Published
+  versions carry the full definition (event-carried state), so consumers do not need to call back; drafts are not
+  published.
   `public.product.product_relationship_added` and `public.product.product_relationship_invalidated`;
   `public.product.product_party_link_added` and `public.product.product_party_link_invalidated` (the party as its id,
   the role from Product's vocabulary).

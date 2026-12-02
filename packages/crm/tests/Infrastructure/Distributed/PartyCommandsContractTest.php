@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Infrastructure\Distributed;
 
+use ByDomain\ArchIM\Contract\Party\PartyContract;
 use ByDomain\ArchIM\Crm\CrmTestSupport;
 use ByDomain\ArchIM\Crm\Event\LeadConversionRefused;
 use ByDomain\ArchIM\Crm\Event\LeadConverted;
@@ -29,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class PartyCommandsContractTest extends TestCase
 {
-    private const string PARTY_SCHEMAS = __DIR__ . '/../../../../party/src/PublishedLanguage/Distributed/schema/';
+    private const string PARTY_SCHEMAS = PartyContract::DISTRIBUTED;
 
     #[Test]
     public function the_commands_crm_sends_match_party_s_schemas(): void

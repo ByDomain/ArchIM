@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Party\Infrastructure\Distributed;
 
+use ByDomain\ArchIM\Contract\Party\PartyContract;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
 use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
@@ -33,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[Group('integration')]
 final class PartyCommandsIntegrationTest extends TestCase
 {
-    private const string SCHEMAS = __DIR__ . '/../../../src/PublishedLanguage/Distributed/schema/';
+    private const string SCHEMAS = PartyContract::DISTRIBUTED;
 
     private RecordingDistributedBus $bus;
 

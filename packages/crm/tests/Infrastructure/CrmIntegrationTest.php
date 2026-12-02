@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Infrastructure;
 
+use ByDomain\ArchIM\Contract\Party\PartyContract;
 use ByDomain\ArchIM\Crm\Fixtures\Interactions;
 use ByDomain\ArchIM\Crm\Infrastructure\Config\CrmConfig;
 use ByDomain\ArchIM\Crm\Infrastructure\Party\CrmParties;
@@ -41,7 +42,7 @@ use Ramsey\Uuid\Uuid;
 #[Group('integration')]
 final class CrmIntegrationTest extends TestCase
 {
-    private const string PARTY_SCHEMAS = __DIR__ . '/../../../party/src/PublishedLanguage/PublicEvent/schema/';
+    private const string PARTY_SCHEMAS = PartyContract::PUBLIC_EVENTS;
     private const string AT = '2026-11-30T15:00:00+00:00';
 
     protected function setUp(): void

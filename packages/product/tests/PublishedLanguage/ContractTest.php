@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Product\PublishedLanguage;
 
+use ByDomain\ArchIM\Contract\Product\ProductContract;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
 use ByDomain\ArchIM\Messaging\PublicEventPayload;
@@ -35,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class ContractTest extends TestCase
 {
-    public const string PUBLIC_EVENTS = __DIR__ . '/../../src/PublishedLanguage/PublicEvent/schema/';
+    public const string PUBLIC_EVENTS = ProductContract::PUBLIC_EVENTS;
 
     private const string DEFINITIONS = 'product.definitions.json';
 

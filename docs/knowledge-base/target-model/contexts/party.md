@@ -51,8 +51,9 @@ moment.
   `RemoveAddress`, `AddCapability`, `InvalidateCapability`, `ErasePersonalData`.
 - Gateways: `PersonGateway`, `OrganizationGateway`, `PartyRelationshipGateway`, `AddressesGateway`,
   `CapabilitiesGateway`; the read side in `ReadModel/` ([above](#read-side)).
-- Commands from other deployments over the Distributed Bus (`PublishedLanguage/Distributed/`, JSON schemas in its
-  `schema/`, [ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)):
+- Commands from other deployments over the Distributed Bus (`PublishedLanguage/Distributed/`, JSON schemas in
+  `packages/party-contract/schema/distributed/`,
+  [ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)):
   `party.register_person`, `party.register_organization` and `party.add_role`, received by
   `Infrastructure/Distributed/PartyCommandsReceiver`. Idempotent on the party id the sender chose: repeated with the
   same data (kind, name, every role asked for held, compared with the party as it is now, so refused after an
@@ -70,7 +71,7 @@ moment.
   `public.party.relationship_invalidated`, `public.party.address_defined`, `public.party.address_updated`,
   `public.party.address_removed`, `public.party.capability_added`, `public.party.capability_invalidated`,
   `public.party.personal_data_erased` (every consumer erases its copy of the person).
-  JSON schemas with examples in `PublishedLanguage/PublicEvent/schema/` (shared definitions in
+  JSON schemas with examples in `packages/party-contract/schema/public-event/` (shared definitions in
   `party.definitions.json`); `ContractTest` checks what Party publishes and runs a stand-in consumer on every example,
   and `PartyEventStoreIntegrationTest` checks the JSON the outbox forwards.
   `id` is the recording aggregate: the party for the party, addresses and capabilities streams (address and

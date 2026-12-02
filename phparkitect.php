@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Arkitect\ClassSet;
 use Arkitect\CLI\Config;
+use Arkitect\Expression\ForClasses\DependsOnlyOnTheseNamespaces;
 use Arkitect\Expression\ForClasses\HaveAttribute;
 use Arkitect\Expression\ForClasses\HaveNameMatching;
 use Arkitect\Expression\ForClasses\Implement;
@@ -24,7 +25,9 @@ use Ecotone\Modelling\Attribute\NamedEvent;
  * `composer phparkitect`; CI runs it on every change.
  *
  * - A module (Party, Ordering, Product, Catalog, CRM) never uses another module in its library code: across deployments modules
- *   know each other only through HTTP and public events. Its tests may use another module's published language.
+ *   know each other only through HTTP and public events. Its tests may use another module's contract package
+ *   (`packages/<module>-contract`, ADR 0013), and nothing else of that module.
+ * - No library code uses a contract package: only tests read the schemas. A contract package uses nothing.
  * - A module's runtime package (`<Module>App`, packages/<module>-app) wires its own module and Messaging; it never
  *   uses another module.
  * - Messaging uses no module, and the shared kernel (packages/common, selected by directory) uses neither a module nor
@@ -56,6 +59,8 @@ return static function (Config $config): void {
     $sharedKernel = ClassSet::fromDir(__DIR__ . '/packages/common/src', __DIR__ . '/packages/common/tests');
     $messaging = ClassSet::fromDir(__DIR__ . '/packages/messaging/src', __DIR__ . '/packages/messaging/tests');
     $personalData = ClassSet::fromDir(__DIR__ . '/packages/personal-data/src', __DIR__ . '/packages/personal-data/tests');
+    $contracts = ClassSet::fromDir(...glob(__DIR__ . '/packages/*-contract/src', \GLOB_ONLYDIR) ?: []);
+    $contract = $namespace('Contract');
 
     /** @var list<ArchRule> $libraryRules */
     $libraryRules = [];
@@ -67,17 +72,17 @@ return static function (Config $config): void {
 
         $libraryRules[] = Rule::allClasses()
             ->that(new ResideInOneOfTheseNamespaces($namespace($module)))
-            ->should(new NotDependsOnTheseNamespaces($others))
-            ->because('across deployments modules know each other only through HTTP and public events (ADR 0001, ADR 0003)');
+            ->should(new NotDependsOnTheseNamespaces([...$others, $contract]))
+            ->because('across deployments modules know each other only through HTTP and public events (ADR 0001, ADR 0003), and only tests read the schemas of their contracts (ADR 0013)');
 
         $testRules[] = Rule::allClasses()
             ->that(new ResideInOneOfTheseNamespaces($namespace($module)))
-            ->should(new NotDependsOnTheseNamespaces($others, array_map(static fn(string $other): string => $other . '\PublishedLanguage', $others)))
-            ->because('tests may use another module only through its published language');
+            ->should(new NotDependsOnTheseNamespaces($others))
+            ->because('tests know another module only through its contract package, never its classes (ADR 0013)');
 
         $libraryRules[] = Rule::allClasses()
             ->that(new ResideInOneOfTheseNamespaces($namespace($module . 'App')))
-            ->should(new NotDependsOnTheseNamespaces($others))
+            ->should(new NotDependsOnTheseNamespaces([...$others, $contract]))
             ->because('a runtime package wires its own module and Messaging only (ADR 0004)');
 
         $libraryRules[] = Rule::allClasses()
@@ -88,17 +93,17 @@ return static function (Config $config): void {
 
     $messagingRule = Rule::allClasses()
         ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM'))
-        ->should(new NotDependsOnTheseNamespaces($moduleNamespaces))
+        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $contract]))
         ->because('Messaging is the infrastructure every module uses; it knows none of them');
 
     $personalDataRule = Rule::allClasses()
         ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM'))
-        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging')]))
+        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging'), $contract]))
         ->because('the sealing of personal data (ADR 0011) is used by modules and knows none of them');
 
     $sharedKernelRule = Rule::allClasses()
         ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM'))
-        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging')]))
+        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging'), $contract]))
         ->because('the shared kernel holds only generic types and knows no module');
 
     $libraryRules[] = Rule::allClasses()
@@ -139,4 +144,8 @@ return static function (Config $config): void {
     $config->add($sharedKernel, $sharedKernelRule);
     $config->add($messaging, $messagingRule);
     $config->add($personalData, $personalDataRule);
+    $config->add($contracts, Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces($contract))
+        ->should(new DependsOnlyOnTheseNamespaces([]))
+        ->because('a contract package holds only the schemas of a module\'s messages and where they are (ADR 0013)'));
 };

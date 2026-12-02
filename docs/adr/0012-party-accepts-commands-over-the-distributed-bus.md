@@ -53,7 +53,8 @@ Option 1, for the commands CRM needs and no more: registering a person, register
 ## Implementation
 
 - `PublishedLanguage/Distributed/PartyCommands` (names, service `party`), `PartyCommandOutcome` and the schemas
-  `party.register_person`, `party.register_organization`, `party.add_role` and `party.command_outcome`.
+  `party.register_person`, `party.register_organization`, `party.add_role` and `party.command_outcome`, in
+  `packages/party-contract/schema/distributed/` since [ADR 0013](./0013-message-contracts-in-packages-of-their-own.md).
 - `Infrastructure/Distributed/PartyCommandsReceiver` checks Party's read model, kept in the command's transaction, for
   a party already registered, so that a repeated command never reaches the event store; two copies delivered at once
   make one fail there and be retried. An organization is registered under its general name. Moments are converted to

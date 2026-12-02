@@ -1,0 +1,13 @@
+{
+  "name": "bydomain/archim-party-contract",
+  "description": "The JSON Schemas of the messages of ArchIM's Party module (ADR 0013)",
+  "require": {
+    "php": "^8.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "ByDomain\\ArchIM\\Contract\\Party\\": "src/"
+    }
+  },
+  "type": "library"
+}

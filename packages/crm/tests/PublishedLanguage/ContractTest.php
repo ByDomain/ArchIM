@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\PublishedLanguage;
 
+use ByDomain\ArchIM\Contract\Crm\CrmContract;
 use ByDomain\ArchIM\Crm\CrmTestSupport;
 use ByDomain\ArchIM\Crm\Fixtures\Consents;
 use ByDomain\ArchIM\Crm\Fixtures\InMemoryKnownParties;
@@ -35,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class ContractTest extends TestCase
 {
-    public const string PUBLIC_EVENTS = __DIR__ . '/../../src/PublishedLanguage/PublicEvent/schema/';
+    public const string PUBLIC_EVENTS = CrmContract::PUBLIC_EVENTS;
 
     /** @return iterable<string, array{string}> */
     public static function schema_provider(): iterable

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Product\Infrastructure\Party;
 
+use ByDomain\ArchIM\Contract\Party\PartyContract;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -16,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class PartyEventsContractTest extends TestCase
 {
-    private const string PARTY_SCHEMAS = __DIR__ . '/../../../../party/src/PublishedLanguage/PublicEvent/schema/';
+    private const string PARTY_SCHEMAS = PartyContract::PUBLIC_EVENTS;
 
     /** @return iterable<string, array{string, string}> */
     public static function registration_provider(): iterable

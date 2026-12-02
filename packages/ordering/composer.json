@@ -23,6 +23,7 @@
     }
   },
   "require-dev": {
+    "bydomain/archim-ordering-contract": "^0.1",
     "opis/json-schema": "^2.6",
     "phpunit/phpunit": "^13.0"
   }

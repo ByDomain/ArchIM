@@ -26,9 +26,11 @@ and other internal events stay private to the package that records them (target 
 - Public properties hold only scalars, arrays of them, `\DateTimeImmutable` (published as ISO 8601 with
   microseconds) and backed enums; `PublicEventPayload` rejects anything else. Open validity bounds are published as
   `null`, never as the 1970 or year-292277026596 sentinels of `Validity`.
-- The owner keeps a JSON Schema (2020-12) with `examples` for every public event in its package
-  (`PublishedLanguage/PublicEvent/schema/<public name>.json`) and for every command or reply it accepts or sends over
-  the Distributed Bus (`PublishedLanguage/schema/`). Its contract test checks both sides with
+- The owner keeps a JSON Schema (2020-12) with `examples` for every public event in its contract package
+  (`packages/<module>-contract/schema/public-event/<public name>.json`,
+  [ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md)) and for every command or reply it accepts
+  or sends over the Distributed Bus (`schema/distributed/`); tests find them through `<Module>Contract`. Its
+  contract test checks both sides with
   `ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract` (`packages/messaging/tests`): the messages it sends match,
   the examples are accepted, every public event has a schema. Definitions shared by several schemas of a module live
   next to them (`party.definitions.json`, `product.definitions.json`, `issue.json`) and are referenced by a relative
@@ -71,8 +73,9 @@ nothing but publish public events.
 
 ## Consuming
 
-- A consumer in another module does not depend on the owner's package. It subscribes by name and maps the payload
-  into its own class in an ACL:
+- A consumer in another module does not depend on the owner's package, only on its contract package, in
+  `require-dev`, for its consumer-side contract tests. It subscribes by name and maps the payload into its own class
+  in an ACL:
 
   ```php
   #[Distributed]

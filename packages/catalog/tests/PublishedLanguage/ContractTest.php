@@ -20,6 +20,7 @@ use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\PublishCatalogEntry;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\ReviseCatalogEntry;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\ReviseCategoryTree;
 use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\WithdrawCatalogEntry;
+use ByDomain\ArchIM\Contract\Catalog\CatalogContract;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
 use ByDomain\ArchIM\Messaging\PublicEventPayload;
@@ -35,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class ContractTest extends TestCase
 {
-    public const string PUBLIC_EVENTS = __DIR__ . '/../../src/PublishedLanguage/PublicEvent/schema/';
+    public const string PUBLIC_EVENTS = CatalogContract::PUBLIC_EVENTS;
 
     /** @return iterable<string, array{string}> */
     public static function schema_provider(): iterable

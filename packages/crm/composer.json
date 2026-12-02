@@ -23,6 +23,8 @@
     }
   },
   "require-dev": {
+    "bydomain/archim-crm-contract": "^0.1",
+    "bydomain/archim-party-contract": "^0.1",
     "opis/json-schema": "^2.6"
   }
 }

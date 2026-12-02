@@ -66,30 +66,34 @@ jobs:
             personal-data: &personal-data
               - *shared
               - 'packages/personal-data/**'
+            # a module's tests run on every change of a contract package its composer.json requires (ADR 0013);
+            # contract packages have no tests of their own
             party:
               - *messaging
               - *personal-data
               - 'packages/party/**'
+              - &party-contract 'packages/party-contract/**'
             ordering:
               - *messaging
               - 'packages/ordering/**'
+              - 'packages/ordering-contract/**'
             product:
               - *messaging
               - 'packages/product/**'
-              # Product's consumer-side contract tests read Party's event schemas
-              - 'packages/party/src/PublishedLanguage/PublicEvent/schema/**'
+              - &product-contract 'packages/product-contract/**'
+              - *party-contract
             catalog:
               - *messaging
               - 'packages/catalog/**'
-              # Catalog's consumer-side contract tests read Product's and Party's event schemas
-              - 'packages/product/src/PublishedLanguage/PublicEvent/schema/**'
-              - 'packages/party/src/PublishedLanguage/PublicEvent/schema/**'
+              - 'packages/catalog-contract/**'
+              - *product-contract
+              - *party-contract
             crm:
               - *messaging
               - *personal-data
               - 'packages/crm/**'
-              # CRM's consumer-side contract tests read Party's event schemas
-              - 'packages/party/src/PublishedLanguage/PublicEvent/schema/**'
+              - 'packages/crm-contract/**'
+              - *party-contract
 
   # One package per job, with its own phpunit.xml.dist: tests and code coverage (pcov) of that package only.
   test:

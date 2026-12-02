@@ -23,6 +23,7 @@ use ByDomain\ArchIM\Catalog\ReadModel\CatalogQueriesGateway;
 use ByDomain\ArchIM\Catalog\ReadModel\FindEntriesOfProduct;
 use ByDomain\ArchIM\Catalog\ReadModel\FindOffer;
 use ByDomain\ArchIM\Catalog\ReadModel\OfferRecord;
+use ByDomain\ArchIM\Contract\Product\ProductContract;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Messaging\MessageHeaders;
 use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
@@ -50,7 +51,7 @@ use Ramsey\Uuid\Uuid;
 #[Group('integration')]
 final class CatalogIntegrationTest extends TestCase
 {
-    private const string PRODUCT_SCHEMAS = __DIR__ . '/../../../product/src/PublishedLanguage/PublicEvent/schema/';
+    private const string PRODUCT_SCHEMAS = ProductContract::PUBLIC_EVENTS;
     private const string AT = '2026-11-20T09:00:00+00:00';
 
     protected function setUp(): void

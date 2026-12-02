@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ByDomain\ArchIM\Crm\Infrastructure;
 
+use ByDomain\ArchIM\Contract\Party\PartyContract;
 use ByDomain\ArchIM\Crm\Consent;
 use ByDomain\ArchIM\Crm\Consent\ConsentChannel;
 use ByDomain\ArchIM\Crm\Consent\ConsentPurpose;
@@ -35,7 +36,7 @@ use Ramsey\Uuid\Uuid;
 #[Group('integration')]
 final class ConsentsIntegrationTest extends TestCase
 {
-    private const string PARTY_SCHEMAS = __DIR__ . '/../../../party/src/PublishedLanguage/PublicEvent/schema/';
+    private const string PARTY_SCHEMAS = PartyContract::PUBLIC_EVENTS;
 
     protected function setUp(): void
     {

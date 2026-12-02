@@ -28,6 +28,7 @@ use ByDomain\ArchIM\Catalog\ReadModel\FeatureFilter;
 use ByDomain\ArchIM\Catalog\ReadModel\FindCategories;
 use ByDomain\ArchIM\Catalog\ReadModel\OfferRecord;
 use ByDomain\ArchIM\Catalog\ReadModel\SearchOffer;
+use ByDomain\ArchIM\Contract\Product\ProductContract;
 use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
 use ByDomain\ArchIM\Messaging\MessageHeaders;
 use ByDomain\ArchIM\Validity;
@@ -47,7 +48,7 @@ use Ramsey\Uuid\Uuid;
 #[Group('integration')]
 final class CatalogSearchIntegrationTest extends TestCase
 {
-    private const string PRODUCT_SCHEMAS = __DIR__ . '/../../../product/src/PublishedLanguage/PublicEvent/schema/';
+    private const string PRODUCT_SCHEMAS = ProductContract::PUBLIC_EVENTS;
     private const string AT = '2026-11-20T09:00:00+00:00';
     private const string ASKED_AT = '2027-01-15T00:00:00+00:00';
 

@@ -84,24 +84,27 @@ dependency on contracts it does not read.
   [public events](../knowledge-base/engineering/public-events.md): additions are compatible, and a breaking change is a
   new name. A consumer's tests run on every change of a contract it requires.
 - Nothing changes at runtime: no deployment reads schemas, and no module gains a dependency in `require`.
-- Five more packages (each with its `composer.json`, its suite in `phpunit.xml.dist` and its CI filter). They hold only
-  files and need no `phpunit.xml.dist` of their own: their schemas are checked by the owner's contract tests.
-- The `$ref` between the schemas of one module may now cross the two directories of its contract package. The copies
-  of `role` and `dateTime` in Party's distributed schemas (ADR 0012) can then be replaced by a reference.
+- Five more packages, each with its `composer.json` and its paths in the CI filters of the modules that require it.
+  They hold only files and have no tests or suite of their own: their schemas are checked by the owner's contract
+  tests.
 
 ## Implementation
 
-Phase 5 of the [roadmap](../knowledge-base/target-model/roadmap.md#phase-5--contract-packages):
+Phase 5 of the [roadmap](../knowledge-base/target-model/roadmap.md#phase-5--contract-packages), done:
 
 - The schemas are moved with `git mv`, so their history follows them.
 - Every relative path to a schema is replaced by a contract constant.
 - Ordering's `PublishedLanguage/schema/` becomes `schema/distributed/`.
-- `phparkitect.php` and its comment are updated, and so are the CI path filters.
+- `phparkitect.php` and its comment are updated, and so are the CI path filters. A module's tests no longer
+  use another module's published language: the exception for it is removed.
 - These documents are updated: [public events](../knowledge-base/engineering/public-events.md),
   [module conventions](../knowledge-base/engineering/module-conventions.md) and the implementation notes of ADR 0012.
 
 ## Next evolution step
 
+- `$id`s that follow the directories of a contract package (`…/schema/party/distributed/…`), so that a schema can
+  refer to a definition in the other directory. Party's distributed schemas could then refer to `role` and `dateTime`
+  instead of copying them (ADR 0012).
 - The OpenAPI description of each `*-app` HTTP API goes into the contract package, together with contract tests on the
   consumer's side.
 - Schemas published under their `$id` (`https://archim.bydomain/schema/…`), when a consumer outside the monorepo
