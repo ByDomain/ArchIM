@@ -163,7 +163,8 @@ final readonly class PartiesProjection
     }
 
     /**
-     * The tables and the indexes of the queries; idempotent.
+     * The tables and the indexes of the queries; idempotent. Also run by the module's migration: a command from another
+     * deployment (`PartyCommandsReceiver`, ADR 0012) reads them before any party may have been projected.
      *
      * @return list<string>
      */

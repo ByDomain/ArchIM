@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class OrderingDatabase
 {
+    private static ?DbalConnectionFactory $previous = null;
+
     public static function databaseDsn(): string
     {
         return getenv('DATABASE_DSN') ?: 'pgsql://archim:archim@localhost:55432/archim_test';
@@ -67,7 +69,10 @@ final class OrderingDatabase
 
     public static function bootstrap(?object $extraService = null, bool $distributed = false, RecordingDistributedBus $recordedBus = new RecordingDistributedBus()): FlowTestSupport
     {
-        $connectionFactory = DbalConnection::fromDsn(self::databaseDsn());
+        // PHPUnit keeps every test, and the Ecotone it holds, until the run ends: the previous test's connection is
+        // closed here, or the integration suite runs out of PostgreSQL's connections
+        self::$previous?->createContext()->getDbalConnection()->close();
+        $connectionFactory = self::$previous = new DbalConnectionFactory(self::databaseDsn());
         $services = [
             new OrderEventConverters(),
             new OrderReachedFinalStateConverter(),

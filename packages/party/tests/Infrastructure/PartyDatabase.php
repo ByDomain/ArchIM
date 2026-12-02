@@ -45,6 +45,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class PartyDatabase
 {
+    private static ?DbalConnectionFactory $previous = null;
+
     public static function databaseDsn(): string
     {
         return getenv('DATABASE_DSN') ?: 'pgsql://archim:archim@localhost:55432/archim_test';
@@ -65,7 +67,10 @@ final class PartyDatabase
 
     public static function bootstrap(RecordingDistributedBus $distributedBus = new RecordingDistributedBus(), ?object $extraService = null): FlowTestSupport
     {
-        $connectionFactory = DbalConnection::fromDsn(self::databaseDsn());
+        // PHPUnit keeps every test, and the Ecotone it holds, until the run ends: the previous test's connection is
+        // closed here, or the integration suite runs out of PostgreSQL's connections
+        self::$previous?->createContext()->getDbalConnection()->close();
+        $connectionFactory = self::$previous = new DbalConnectionFactory(self::databaseDsn());
         self::migrate();
         $services = [
             ...PartyServices::all(PartyPersonalDataKeys::in($connectionFactory)),
@@ -110,10 +115,13 @@ final class PartyDatabase
         );
     }
 
-    /** What the module's migration will do: the tables that are not created by Ecotone or by a projection. */
+    /**
+     * What the module's migration will do: the tables Ecotone does not create, and those read before their projection
+     * ran (the parties, read by `PartyCommandsReceiver`).
+     */
     public static function migrate(): void
     {
-        foreach (PartyPersonalDataKeys::schemaSql() as $statement) {
+        foreach ([...PartyPersonalDataKeys::schemaSql(), ...PartiesProjection::schemaSql()] as $statement) {
             self::connection()->executeStatement($statement);
         }
     }
