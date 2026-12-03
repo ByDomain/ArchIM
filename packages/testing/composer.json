@@ -2,6 +2,7 @@
   "name": "archim/testing",
   "description": "Test support for ArchIM modules: Ecotone Lite set up for a module, and contract tests against JSON Schemas",
   "type": "library",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/ByDomain/ArchIM",
   "support": {
     "issues": "https://github.com/ByDomain/ArchIM/issues",

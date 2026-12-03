@@ -2,6 +2,7 @@
   "name": "archim/product",
   "description": "Product archetype: versioned definitions of products and packages, with features, composition, relationships and the parties behind them",
   "type": "library",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/ByDomain/ArchIM",
   "support": {
     "issues": "https://github.com/ByDomain/ArchIM/issues",

@@ -24,6 +24,10 @@ A schema changes only compatibly (a new optional field); a breaking change is a 
 - [Product in the target model][card]: what each message means.
 - [Public events][public-events] and the decision on [contract packages][adr-0013].
 
+## License
+
+Apache License 2.0: see the `LICENSE` file.
+
 [product]: https://github.com/ByDomain/ArchIM/tree/master/packages/product
 [card]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/target-model/contexts/product.md
 [public-events]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/public-events.md

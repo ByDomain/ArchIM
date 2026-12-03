@@ -15,5 +15,9 @@ Test helpers shared by the modules of [ArchIM](https://github.com/ByDomain/ArchI
 - [Module conventions][module-conventions]: test tiers and where test helpers live.
 - [Public events][public-events]: the contract tests of public events and Distributed Bus messages.
 
+## License
+
+Apache License 2.0: see the `LICENSE` file.
+
 [module-conventions]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/module-conventions.md
 [public-events]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/public-events.md

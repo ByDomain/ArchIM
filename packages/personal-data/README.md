@@ -14,5 +14,9 @@ store. It knows no module.
 
 - Decisions: [erasure of personal data by crypto-shredding][adr-0008], [personal data in CRM][adr-0011].
 
+## License
+
+Apache License 2.0: see the `LICENSE` file.
+
 [adr-0008]: https://github.com/ByDomain/ArchIM/blob/master/docs/adr/0008-erasure-of-personal-data-by-crypto-shredding.md
 [adr-0011]: https://github.com/ByDomain/ArchIM/blob/master/docs/adr/0011-personal-data-in-crm-by-crypto-shredding.md

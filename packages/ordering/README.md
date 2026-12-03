@@ -26,6 +26,10 @@ orderer chose and the price the orderer computed.
 - [`archim/ordering-contract`][ordering-contract]: the JSON Schemas of Ordering's messages.
 - Decision: [ordering across deployments][adr-0006].
 
+## License
+
+Apache License 2.0: see the `LICENSE` file.
+
 [using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/using-a-module.md
 [ordering]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/target-model/contexts/ordering.md
 [ordering-contract]: https://github.com/ByDomain/ArchIM/tree/master/packages/ordering-contract

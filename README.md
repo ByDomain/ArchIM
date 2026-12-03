@@ -35,3 +35,7 @@ Each library is published on its own ([ADR 0014](./docs/adr/0014-publishing-the-
 | [knowledge-base/](./docs/knowledge-base/README.md) | target model and roadmap, engineering practices, modeling guidelines, archetypes |
 | [adr/](./docs/adr/README.md) | architecture decision records and the list of open decisions |
 | [architecture/](./docs/architecture/README.md) | C4 diagrams (PlantUML skins; diagrams are added per module) |
+
+## License
+
+Apache License 2.0, for the repository and every package: see [LICENSE](./LICENSE).

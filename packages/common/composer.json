@@ -2,6 +2,7 @@
   "name": "archim/common",
   "description": "Shared kernel of ArchIM: generic, stateless value types and Ecotone modelling helpers",
   "type": "library",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/ByDomain/ArchIM",
   "support": {
     "issues": "https://github.com/ByDomain/ArchIM/issues",

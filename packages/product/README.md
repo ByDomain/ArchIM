@@ -33,6 +33,10 @@ nothing about campaigns, channels or customers; those belong to the modules that
 - [`archim/product-contract`][product-contract]: the JSON Schemas of Product's messages.
 - Decisions: [product references parties][adr-0005], [immutable versions of definitions][adr-0009].
 
+## License
+
+Apache License 2.0: see the `LICENSE` file.
+
 [using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/using-a-module.md
 [product]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/target-model/contexts/product.md
 [product-contract]: https://github.com/ByDomain/ArchIM/tree/master/packages/product-contract

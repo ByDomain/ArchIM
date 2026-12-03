@@ -2,6 +2,7 @@
   "name": "archim/crm-contract",
   "description": "JSON Schemas of the messages of ArchIM's CRM module, for contract tests of the module and its consumers",
   "type": "library",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/ByDomain/ArchIM",
   "support": {
     "issues": "https://github.com/ByDomain/ArchIM/issues",

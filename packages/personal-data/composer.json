@@ -2,6 +2,7 @@
   "name": "archim/personal-data",
   "description": "Personal data sealed with a key per party and erased by forgetting the key (crypto-shredding)",
   "type": "library",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/ByDomain/ArchIM",
   "support": {
     "issues": "https://github.com/ByDomain/ArchIM/issues",

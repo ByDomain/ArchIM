@@ -2,7 +2,7 @@
     "name": "bydomain/archim",
     "description": "Archetype-based Information Management System",
     "type": "project",
-    "license": "proprietary",
+    "license": "Apache-2.0",
     "prefer-stable": true,
     "authors": [
         {

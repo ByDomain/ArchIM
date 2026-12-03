@@ -14,4 +14,8 @@ modelling helpers that every module uses. It holds no model of its own and knows
 
 - [Module conventions][module-conventions]: what belongs in the shared kernel and what does not.
 
+## License
+
+Apache License 2.0: see the `LICENSE` file.
+
 [module-conventions]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/module-conventions.md

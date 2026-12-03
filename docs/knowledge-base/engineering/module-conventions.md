@@ -27,8 +27,9 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
   from the monorepo by `.github/workflows/split.yml` ([ADR 0014](../../adr/0014-publishing-the-packages.md)); runtime
   packages are not. So every package has a `README.md` with its scope (a module's business scope, linking to its card
   and to [using a module](./using-a-module.md); what a contract or a library gives), without the technical requirements
-  its `composer.json` states; a `composer.json` with `description`, `homepage` and `support`; a `.gitattributes` that
-  leaves tests out of its archives. Links in a README are absolute, since it is read outside the monorepo.
+  its `composer.json` states; a `composer.json` with `description`, `license` (`Apache-2.0`, the text in `LICENSE`),
+  `homepage` and `support`; a `.gitattributes` that leaves tests out of its archives. Links in a README are absolute,
+  since it is read outside the monorepo.
 - The root `composer.json` is generated from the packages (`bin/monorepo-builder merge`) and lists every package in
   `replace`. `bin/monorepo-builder validate` runs in CI and fails on diverging dependency versions.
 - A package declares every library its code and its tests use directly, and nothing else: in `require` what its code

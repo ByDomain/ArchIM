@@ -2,6 +2,7 @@
   "name": "archim/party",
   "description": "Party archetype: persons and organizations, their roles, relationships, addresses, registered identifiers and capabilities, with erasure of personal data",
   "type": "library",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/ByDomain/ArchIM",
   "support": {
     "issues": "https://github.com/ByDomain/ArchIM/issues",

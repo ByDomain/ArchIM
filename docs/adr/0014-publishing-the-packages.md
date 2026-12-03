@@ -41,8 +41,9 @@ Option 1.
   the contract package. For a contract or a library, the README describes what it gives and how it is used. Technical
   requirements are not repeated there: the package's `composer.json` states them. Links are absolute
   (`github.com/ByDomain/ArchIM`), because they are read on Packagist and in the split repositories.
-- Every `composer.json` has a `description`, the `homepage` and `support` of the monorepo. Tests and PHPUnit
-  configuration are left out of the archives (`.gitattributes`, `export-ignore`).
+- Every `composer.json` has a `description`, the licence `Apache-2.0`, the `homepage` and `support` of the monorepo, and
+  every package has the licence's text in `LICENSE`. Tests and PHPUnit configuration are left out of the archives
+  (`.gitattributes`, `export-ignore`).
 - The test helpers modules share (`FlowTestSupportMother`, `JsonSchemaContract`) are a library of their own,
   `archim/testing`, required by the modules in `require-dev` and used by no library code.
 - All packages share one version and are tagged together (`bin/monorepo-builder release`), as before.
