@@ -29,12 +29,13 @@ Option 1.
   `composer.json` stays `bydomain/archim` (`"type": "project"`) and is not published. PHP namespaces start with
   `ArchIM\` (`ArchIM\Party`, `ArchIM\Contract\Party`, `ArchIM\Messaging`, and `ArchIM\` for `archim/common`).
 - Each library is split into `github.com/ByDomain/archim-<package>` by `.github/workflows/split.yml`, on every push to
-  `master` and on every tag. The workflow reads the packages from `packages/`, so a new package is split without
+  `master` and on every tag `v*`. The workflow reads the packages from `packages/`, so a new package is split without
   changing it. Runtime packages (`packages/*-app`) are never split.
 - The split runs once the repository variable `SPLIT_ENABLED` is `true`: the target repositories, the secret
   `SPLIT_TOKEN` with write access to them, and the packages on Packagist are set up outside the repository.
-  `SPLIT_TOKEN` is a fine-grained token limited to the `archim-*` repositories. The split action is pinned to a commit,
-  and the workflow's own token can only read the monorepo.
+  `SPLIT_TOKEN` is a fine-grained token limited to the `archim-*` repositories, kept as a secret of the environment
+  `split`, which admits only `master` and tags `v*`. The split action is pinned to a commit, and the workflow's own
+  token can only read the monorepo.
 - Every package has a `README.md`. For a module, the README describes the business scope and links to the
   documentation: the context card, the guide to [using a module](../knowledge-base/engineering/using-a-module.md) and
   the contract package. For a contract or a library, the README describes what it gives and how it is used. Technical

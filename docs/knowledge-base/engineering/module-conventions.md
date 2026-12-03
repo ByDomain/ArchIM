@@ -254,5 +254,8 @@ highest dependencies: `monorepo-builder validate`, `phpstan`, `php-cs-fixer` (dr
 own `phpunit.xml.dist`, including its architecture tests, with code coverage (pcov) of that package; the coverage
 summary goes to the job summary, the HTML and Clover reports and the JUnit log to the
 `test-<module>-<dependencies>-php<version>` artifact. The integration group runs against PostgreSQL and RabbitMQ service
-containers, on both sets of dependencies, with coverage as well (`test-integration-<dependencies>-php<version>`). A
-container image is built and deployed only for modules whose package, or a package they depend on, changed.
+containers, on both sets of dependencies, with coverage as well (`test-integration-<dependencies>-php<version>`). The
+job `ci` passes when every other job passed or was not needed: it is the one check the branch rules of `master` require,
+since the names of the other jobs depend on what changed. The workflow's token only reads (`contents`, and
+`pull-requests` for the changed files). A container image is built and deployed only for modules whose package, or a
+package they depend on, changed.

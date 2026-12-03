@@ -282,10 +282,11 @@ PHP classes of the published language stay in their modules. Consumers keep mapp
 - `description`, `homepage` and `support` in every `composer.json`; tests and PHPUnit configuration left out of the
   archives (`.gitattributes`).
 - `.github/workflows/split.yml`: every library split into `github.com/ByDomain/archim-<package>` on every push to
-  `master` and tag, the packages read from `packages/`, runtime packages excluded; it runs once `SPLIT_ENABLED` is
+  `master` and tag `v*`, the packages read from `packages/`, runtime packages excluded; it runs once `SPLIT_ENABLED` is
   set.
-- Outside the repository, before the split runs: the target repositories, the secret `SPLIT_TOKEN`, the packages
-  registered on Packagist under the vendor `archim`.
+- Outside the repository, before the split runs: the target repositories, the secret `SPLIT_TOKEN` in the environment
+  `split` (only `master` and tags `v*`), the variable `SPLIT_ENABLED`, the packages registered on Packagist under the
+  vendor `archim`.
 
 **Exit criteria**: every library has a README and complete metadata, `composer validate` passes for each, the split
 workflow is ready, and all gates are green.

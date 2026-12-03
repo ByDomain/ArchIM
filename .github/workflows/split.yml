@@ -3,7 +3,9 @@
 # (packages/*-app) are never split (ADR 0004).
 #
 # Runs only when the repository variable SPLIT_ENABLED is 'true', set once the target repositories exist and the
-# secret SPLIT_TOKEN holds a fine-grained token with write access to them only. The action is pinned to a commit.
+# secret SPLIT_TOKEN holds a fine-grained token with write access to them only. SPLIT_TOKEN is a secret of the
+# environment `split`, which admits only master and tags v*: a workflow run from another branch cannot read it.
+# The action is pinned to a commit.
 
 name: Split
 
@@ -14,7 +16,8 @@ permissions:
 on:
   push:
     branches: [master]
-    tags: ['*']
+    # only release tags, as the environment `split` admits; another tag is not split
+    tags: ['v*']
 
 concurrency:
   group: split-${{ github.ref }}
@@ -37,6 +40,7 @@ jobs:
   split:
     needs: packages
     runs-on: ubuntu-latest
+    environment: split
     strategy:
       fail-fast: false
       matrix:

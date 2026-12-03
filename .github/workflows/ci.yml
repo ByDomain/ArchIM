@@ -11,6 +11,11 @@ on:
     branches: [master]
     tags: ['*']
 
+# The workflow's token only reads: the code, and a pull request's changed files (dorny/paths-filter).
+permissions:
+  contents: read
+  pull-requests: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -214,3 +219,18 @@ jobs:
           path: |
             var/junit/${{ env.RUN }}.xml
             var/coverage/${{ env.RUN }}/
+
+  # The one check the branch rules of master require: the jobs above depend on what changed, so their names vary.
+  # Green only when every job passed or was not needed (no package changed).
+  ci:
+    # always(), not !cancelled(): a skipped required check counts as passing, so a cancelled run must still end here
+    if: always()
+    needs: [validate, changes, test, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was not needed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          if jq -e 'any(.[]; .result == "failure" or .result == "cancelled")' <<< "$NEEDS" > /dev/null; then exit 1; fi
