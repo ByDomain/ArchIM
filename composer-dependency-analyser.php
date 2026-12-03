@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+use ShipMonk\ComposerDependencyAnalyser\Config\Configuration;
+use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
+
+/*
+ * Every package declares in its composer.json each library its code and tests use directly; one its code uses is in
+ * `require`, never only in `require-dev` (ADR 0015). Run with `composer dependencies`; CI runs it on every change.
+ *
+ * Run directly, this file checks every package in packages/ with composer-dependency-analyser, on the root vendor/.
+ * The analyser reads it back as its configuration, for the package named in ARCHIM_PACKAGE.
+ *
+ * In the monorepo the root composer.json replaces the archim/* packages, so they are not in vendor/ and the analyser
+ * sees none of their uses: their declarations are not reported as unused, and phparkitect.php checks that a package
+ * declares every archim/* package it uses.
+ */
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    $failed = [];
+    foreach (glob(__DIR__ . '/packages/*/composer.json') ?: [] as $file) {
+        $package = \dirname($file);
+        $composer = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
+        if (array_diff(array_keys([...$composer['require'] ?? [], ...$composer['require-dev'] ?? []]), ['php']) === []) {
+            continue; // a contract package: no dependencies, nothing to check
+        }
+        // the package's own composer.json, with the root vendor/
+        $composer['config']['vendor-dir'] = '../../vendor';
+        $analysed = $package . '/.composer-dependency-analyser.json';
+        file_put_contents($analysed, json_encode($composer, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES));
+
+        echo "\n{$composer['name']}\n";
+        passthru(\sprintf(
+            'ARCHIM_PACKAGE=%s %s %s --composer-json %s --config %s',
+            escapeshellarg($package),
+            escapeshellarg(\PHP_BINARY),
+            escapeshellarg(__DIR__ . '/bin/composer-dependency-analyser'),
+            escapeshellarg($analysed),
+            escapeshellarg(__FILE__),
+        ), $code);
+        unlink($analysed);
+        if ($code !== 0) {
+            $failed[] = $composer['name'];
+        }
+    }
+
+    if ($failed !== []) {
+        fwrite(\STDERR, "\nUndeclared or misplaced dependencies in: " . implode(', ', $failed) . "\n");
+        exit(1);
+    }
+
+    exit(0);
+}
+
+$composer = json_decode((string) file_get_contents(getenv('ARCHIM_PACKAGE') . '/composer.json'), true, flags: \JSON_THROW_ON_ERROR);
+$archim = array_values(array_filter(
+    array_keys([...$composer['require'] ?? [], ...$composer['require-dev'] ?? []]),
+    static fn(string $name): bool => str_starts_with($name, 'archim/'),
+));
+
+$config = new Configuration();
+$config->enableAnalysisOfUnusedDevDependencies();
+
+return $archim === [] ? $config : $config->ignoreErrorsOnPackages($archim, [ErrorType::UNUSED_DEPENDENCY]);

@@ -16,7 +16,8 @@ Two forces shape where the runtime lives:
 - the repository should stay simple: every module in one place.
 
 Note that the module packages are not framework-free anyway: `packages/party` and `packages/product` already require
-`ecotone/symfony-bundle`.
+`ecotone/symfony-bundle`. (Since [ADR 0015](./0015-tests-on-the-lowest-and-highest-dependencies.md) they no longer do:
+their code does not use it, and the runtime that does requires it.)
 
 ## Options
 

@@ -11,12 +11,10 @@
   "require": {
     "php": "^8.5",
     "ext-bcmath": "*",
-    "beberlei/assert": "^3.3",
-    "ecotone/ecotone": "^1.328"
+    "beberlei/assert": "^3.3.2",
+    "ecotone/ecotone": "^1.328.3"
   },
   "require-dev": {
-    "ecotone/amqp": "^1.328",
-    "ecotone/pdo-event-sourcing": "^1.328",
     "phpunit/phpunit": "^13.0"
   },
   "autoload": {

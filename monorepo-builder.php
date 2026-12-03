@@ -10,7 +10,7 @@ return static function (MBConfig $mbConfig): void {
     $mbConfig->defaultBranch('master');
     $mbConfig->dataToAppend([
         ComposerJsonSection::REQUIRE => [
-            "beberlei/assert" => "^3.3",
+            "beberlei/assert" => "^3.3.2",
         ],
         ComposerJsonSection::REQUIRE_DEV => [
             "friendsofphp/php-cs-fixer" => "^3.95",
@@ -18,6 +18,7 @@ return static function (MBConfig $mbConfig): void {
             "phparkitect/phparkitect" => "^1.3",
             "phpstan/phpstan" => "^2.2",
             "phpunit/phpunit" => "^13.0",
+            "shipmonk/composer-dependency-analyser" => "^1.8",
             "symplify/monorepo-builder" => "12.7.*",
         ],
     ]);

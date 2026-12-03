@@ -275,6 +275,10 @@ PHP classes of the published language stay in their modules. Consumers keep mapp
   module: [using a module](../engineering/using-a-module.md).
 - The test helpers modules share moved to a package of their own, `archim/testing`, so that a split package's tests
   need only what its `composer.json` declares.
+- No lock file in the repository; CI tests on the lowest and the highest dependencies, for every supported PHP version
+  ([ADR 0015](../../adr/0015-tests-on-the-lowest-and-highest-dependencies.md)); `doctrine/dbal: ^4.0` required where it
+  is used, Ecotone from 1.328.3 and `beberlei/assert` from 3.3.2. Every package declares the libraries its code and its
+  tests use, and nothing else (`composer dependencies` and `phparkitect.php`).
 - `description`, `homepage` and `support` in every `composer.json`; tests and PHPUnit configuration left out of the
   archives (`.gitattributes`).
 - `.github/workflows/split.yml`: every library split into `github.com/ByDomain/archim-<package>` on every push to

@@ -5,7 +5,7 @@ declare(strict_types=1);
 $finder = PhpCsFixer\Finder::create()
     ->in(__DIR__ . '/packages')
     ->name('*.php')
-    ->append([__DIR__ . '/phparkitect.php']);
+    ->append([__DIR__ . '/phparkitect.php', __DIR__ . '/composer-dependency-analyser.php']);
 
 return new PhpCsFixer\Config()
     ->setRiskyAllowed(true)

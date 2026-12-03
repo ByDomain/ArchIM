@@ -33,6 +33,9 @@ use Ecotone\Modelling\Attribute\NamedEvent;
  * - Messaging uses no module, and the shared kernel (packages/common, selected by directory) uses neither a module nor
  *   Messaging; nor do their tests.
  * - The test helpers (packages/testing) use only the shared kernel, and no library code uses them.
+ * - A package uses another archim/* package only if its composer.json declares it: in `require` for its code, in
+ *   `require` or `require-dev` for its tests. composer-dependency-analyser checks the other libraries, but cannot see
+ *   archim/* packages in the monorepo, where the root composer.json replaces them.
  * - A module's published language and read side never reach into its private events or infrastructure.
  * - Private events are named (#[NamedEvent]) and live in the module's Event namespace; public events live in its
  *   PublishedLanguage\PublicEvent namespace, implement PublicEvent and are never stored.
@@ -151,8 +154,59 @@ return static function (Config $config): void {
         ->that(new ResideInOneOfTheseNamespaces($testing))
         ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging'), $namespace('PersonalData'), $contract]))
         ->because('the test helpers serve every module, so they know none of them, only the shared kernel'));
+    foreach (declaredPackageRules() as [$classes, $rule]) {
+        $config->add($classes, $rule);
+    }
     $config->add($contracts, Rule::allClasses()
         ->that(new ResideInOneOfTheseNamespaces($contract))
         ->should(new DependsOnlyOnTheseNamespaces([]))
         ->because('a contract package holds only the schemas of a module\'s messages and where they are (ADR 0013)'));
 };
+
+/**
+ * One rule for the code and one for the tests of every package: no archim/* package it does not declare.
+ *
+ * @return list<array{ClassSet, ArchRule}>
+ */
+function declaredPackageRules(): array
+{
+    $packages = [];
+    foreach (glob(__DIR__ . '/packages/*/composer.json') ?: [] as $file) {
+        $composer = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
+        $namespaces = [];
+        foreach (array_keys($composer['autoload']['psr-4'] ?? []) as $prefix) {
+            // the shared kernel owns the root namespace: its top-level classes and namespaces stand for it
+            $namespaces = [...$namespaces, ...$prefix === 'ArchIM\\'
+                ? array_map(static fn(string $path): string => 'ArchIM\\' . basename($path, '.php'), glob(\dirname($file) . '/src/*') ?: [])
+                : [rtrim($prefix, '\\')]];
+        }
+        $packages[$composer['name']] = [
+            'dir' => \dirname($file),
+            'namespaces' => $namespaces,
+            'require' => array_keys($composer['require'] ?? []),
+            'require-dev' => array_keys($composer['require-dev'] ?? []),
+        ];
+    }
+
+    $rules = [];
+    foreach ($packages as $name => $package) {
+        $undeclared = static fn(array $declared): array => array_merge(...array_values(array_map(
+            static fn(array $other): array => $other['namespaces'],
+            array_diff_key($packages, array_flip([$name, ...$declared])),
+        )));
+        foreach (['src' => $package['require'], 'tests' => [...$package['require'], ...$package['require-dev']]] as $dir => $declared) {
+            if (!is_dir($package['dir'] . '/' . $dir)) {
+                continue;
+            }
+            $rules[] = [
+                ClassSet::fromDir($package['dir'] . '/' . $dir),
+                Rule::allClasses()
+                    ->that(new ResideInOneOfTheseNamespaces('ArchIM'))
+                    ->should(new NotDependsOnTheseNamespaces($undeclared($declared)))
+                    ->because(\sprintf('%s declares in composer.json every archim/* package %s (%s)', $name, $dir === 'src' ? 'its code uses' : 'its tests use', $dir === 'src' ? 'require' : 'require or require-dev')),
+            ];
+        }
+    }
+
+    return $rules;
+}

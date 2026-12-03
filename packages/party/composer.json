@@ -10,19 +10,25 @@
   },
   "require": {
     "php": "^8.5",
-    "ext-sodium": "*",
+    "ext-mbstring": "*",
     "archim/common": "^0.1",
     "archim/messaging": "^0.1",
     "archim/personal-data": "^0.1",
-    "ecotone/dbal": "^1.328",
-    "ecotone/pdo-event-sourcing": "^1.328",
-    "ecotone/symfony-bundle": "^1.328",
+    "beberlei/assert": "^3.3.2",
+    "doctrine/dbal": "^4.0",
+    "ecotone/amqp": "^1.328.3",
+    "ecotone/dbal": "^1.328.3",
+    "ecotone/ecotone": "^1.328.3",
+    "ecotone/enqueue": "^1.328.3",
+    "ecotone/pdo-event-sourcing": "^1.328.3",
     "munusphp/munus": "^0.17.0",
+    "queue-interop/queue-interop": "^0.8.1",
     "ramsey/uuid": "^4.9"
   },
   "require-dev": {
     "archim/party-contract": "^0.1",
-    "archim/testing": "^0.1"
+    "archim/testing": "^0.1",
+    "phpunit/phpunit": "^13.0"
   },
   "autoload": {
     "psr-4": {

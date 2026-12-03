@@ -31,6 +31,12 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
   leaves tests out of its archives. Links in a README are absolute, since it is read outside the monorepo.
 - The root `composer.json` is generated from the packages (`bin/monorepo-builder merge`) and lists every package in
   `replace`. `bin/monorepo-builder validate` runs in CI and fails on diverging dependency versions.
+- A package declares every library its code and its tests use directly, and nothing else: in `require` what its code
+  uses (never only in `require-dev`), in `require-dev` what only its tests use, PHP extensions included. A module's
+  runtime dependencies are not declared for it: Ecotone's Symfony bundle and the AMQP transport belong to the
+  application that wires the module. `composer dependencies` checks third-party libraries and extensions,
+  `phparkitect.php` the `archim/*` packages
+  ([ADR 0015](../../adr/0015-tests-on-the-lowest-and-highest-dependencies.md)).
 - Packages are developed together and tagged together (`bin/monorepo-builder release <version>`): one version number
   for the whole repository. Deployment is per module, not per tag.
 - `packages/common` is the shared kernel and stays small: generic value types (`Validity`, `ZipCode`,
@@ -238,10 +244,15 @@ Practices behind the tiers are in [testing guidelines](./testing-guidelines.md);
 
 ## Quality gates in CI (GitHub Actions)
 
-`.github/workflows/ci.yml`. For the whole repository: `monorepo-builder validate`, `phpstan`, `php-cs-fixer` (dry run,
-blocking), `phparkitect check` (`composer phparkitect`, rules in `phparkitect.php`). Per changed package
+`.github/workflows/ci.yml`. There is no lock file
+([ADR 0015](../../adr/0015-tests-on-the-lowest-and-highest-dependencies.md)): the tests run on the lowest and
+the highest dependencies the `composer.json` files allow (`lowest`, `highest`), for every supported PHP version; a
+package requires every library its code uses, with the lowest version that works. For the whole repository, on the
+highest dependencies: `monorepo-builder validate`, `phpstan`, `php-cs-fixer` (dry run, blocking), `phparkitect check`
+(`composer phparkitect`, rules in `phparkitect.php`), `composer audit`, `composer dependencies`. Per changed package
 (`dorny/paths-filter`; a package's suite also runs when a package it depends on changed): the package's tests with its
 own `phpunit.xml.dist`, including its architecture tests, with code coverage (pcov) of that package; the coverage
-summary goes to the job summary, the HTML and Clover reports and the JUnit log to the `test-<module>` artifact. The
-integration group runs against PostgreSQL and RabbitMQ service containers, with coverage as well (`test-integration`).
-A container image is built and deployed only for modules whose package, or a package they depend on, changed.
+summary goes to the job summary, the HTML and Clover reports and the JUnit log to the
+`test-<module>-<dependencies>-php<version>` artifact. The integration group runs against PostgreSQL and RabbitMQ service
+containers, on both sets of dependencies, with coverage as well (`test-integration-<dependencies>-php<version>`). A
+container image is built and deployed only for modules whose package, or a package they depend on, changed.

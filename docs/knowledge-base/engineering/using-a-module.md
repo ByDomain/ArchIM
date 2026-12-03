@@ -25,11 +25,12 @@ the [target model](../target-model/README.md#contexts).
   `ext-bcmath` for `archim/common`).
 - PostgreSQL: the event store (`ecotone/pdo-event-sourcing`), read models, the outbox and the dead letter. ArchIM is
   tested on PostgreSQL 18.
-- RabbitMQ for messages between deployments: Ecotone's Distributed Bus over AMQP (`ecotone/amqp`, through
-  `archim/messaging`). A module used alone, without other deployments, still needs the outbox, so a broker that
-  receives its public events.
-- Ecotone 1.328, free features only ([ADR 0002](../../adr/0002-ecotone-open-source-first.md)), with its Symfony
-  bundle or Ecotone Lite.
+- RabbitMQ for messages between deployments: Ecotone's Distributed Bus over AMQP. The application requires
+  `ecotone/amqp` and an AMQP transport (ArchIM's tests use `enqueue/amqp-ext`), since only Party and Ordering use AMQP
+  in their own code. A module used alone, without other deployments, still needs the outbox, so a broker that receives
+  its public events.
+- Ecotone 1.328 (from 1.328.3), free features only ([ADR 0002](../../adr/0002-ecotone-open-source-first.md)), with
+  its Symfony bundle (`ecotone/symfony-bundle`, required by the application) or Ecotone Lite.
 
 ## Wiring Ecotone
 

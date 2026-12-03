@@ -27,9 +27,9 @@ use ArchIM\Validity;
 use ArchIM\ZipCode;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use PHPUnit\Framework\TestCase;
 
-class AddressesTest extends KernelTestCase
+class AddressesTest extends TestCase
 {
     private const string FIXED_TIME = '2026-04-19 10:00:00';
     private const string GLN_A = '1111111111111';

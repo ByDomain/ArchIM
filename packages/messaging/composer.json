@@ -10,16 +10,19 @@
   },
   "require": {
     "php": "^8.5",
-    "beberlei/assert": "^3.3",
-    "ecotone/amqp": "^1.328",
-    "ecotone/dbal": "^1.328",
-    "ecotone/ecotone": "^1.328",
-    "ramsey/uuid": "^4.9"
+    "beberlei/assert": "^3.3.2",
+    "ecotone/dbal": "^1.328.3",
+    "ecotone/ecotone": "^1.328.3"
   },
   "require-dev": {
     "archim/common": "^0.1",
-    "ecotone/pdo-event-sourcing": "^1.328",
-    "phpunit/phpunit": "^13.0"
+    "doctrine/dbal": "^4.0",
+    "ecotone/amqp": "^1.328.3",
+    "ecotone/pdo-event-sourcing": "^1.328.3",
+    "enqueue/amqp-ext": "^0.10.20",
+    "phpunit/phpunit": "^13.0",
+    "queue-interop/amqp-interop": "^0.8.2",
+    "ramsey/uuid": "^4.9"
   },
   "autoload": {
     "psr-4": {

@@ -4,3 +4,5 @@
 /.phpunit.cache/
 /.php-cs-fixer.cache
 /var/
+/composer.lock
+/packages/*/.composer-dependency-analyser.json

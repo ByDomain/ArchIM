@@ -24,6 +24,7 @@ File names: `NNNN-short-title.md`. A superseded ADR stays, with a link to the on
 | [0012](./0012-party-accepts-commands-over-the-distributed-bus.md) | Party accepts commands over the Distributed Bus | Accepted |
 | [0013](./0013-message-contracts-in-packages-of-their-own.md) | Message contracts in packages of their own | Accepted |
 | [0014](./0014-publishing-the-packages.md) | Publishing the packages | Accepted |
+| [0015](./0015-tests-on-the-lowest-and-highest-dependencies.md) | Tests on the lowest and highest dependencies, without a lock file | Accepted |
 
 ## Open decisions
 
