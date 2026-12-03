@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\ReadModel;
+namespace ArchIM\Catalog\ReadModel;
 
 /** A party in a role of a product (Product's vocabulary); `name` is null when Catalog does not know it or it was erased. */
 final readonly class ProductParty

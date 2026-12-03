@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\ReadModel;
+namespace ArchIM\Catalog\ReadModel;
 
-use ByDomain\ArchIM\Catalog\Entry\Channel;
-use ByDomain\ArchIM\Catalog\Entry\Locale;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Entry\Locale;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
 
 /**
  * The offers of `channel` in `locale` at the moment `at` whose definitions Product relates to `product` then: hints on

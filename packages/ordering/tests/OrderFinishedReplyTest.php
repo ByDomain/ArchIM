@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering;
+namespace ArchIM\Ordering;
 
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
-use ByDomain\ArchIM\Ordering\Event\OrderReachedFinalState;
-use ByDomain\ArchIM\Ordering\Fixture\Orderer;
-use ByDomain\ArchIM\Ordering\Fixture\Orders;
-use ByDomain\ArchIM\Ordering\Fixture\RecordingDistributedBus;
-use ByDomain\ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
-use ByDomain\ArchIM\Ordering\Infrastructure\Converter\OrderReachedFinalStateConverter;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Issue;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderFinished;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderGateway;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatus;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\UpdateFulfillmentState;
+use ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Ordering\Event\OrderReachedFinalState;
+use ArchIM\Ordering\Fixture\Orderer;
+use ArchIM\Ordering\Fixture\Orders;
+use ArchIM\Ordering\Fixture\RecordingDistributedBus;
+use ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
+use ArchIM\Ordering\Infrastructure\Converter\OrderReachedFinalStateConverter;
+use ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
+use ArchIM\Ordering\PublishedLanguage\Issue;
+use ArchIM\Ordering\PublishedLanguage\OrderFinished;
+use ArchIM\Ordering\PublishedLanguage\OrderGateway;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderStatus;
+use ArchIM\Ordering\PublishedLanguage\UpdateFulfillmentState;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

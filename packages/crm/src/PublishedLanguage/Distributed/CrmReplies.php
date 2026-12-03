@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\Distributed;
+namespace ArchIM\Crm\PublishedLanguage\Distributed;
 
 /**
  * Where Party's answers to CRM's commands arrive (ADR 0012): commands to CRM's deployment, `service` `crm`, addressed

@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Capability;
+namespace ArchIM\Party\Capability;
 
-use ByDomain\ArchIM\FlowTestSupportMother;
-use ByDomain\ArchIM\Party\Capabilities;
-use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
-use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\ProductScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\ProtocolScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\TechnologyScope;
-use ByDomain\ArchIM\Party\Event\CapabilityAdded;
-use ByDomain\ArchIM\Party\Event\CapabilityInvalidated;
-use ByDomain\ArchIM\Party\PartyServices;
-use ByDomain\ArchIM\Party\PrivateEvents;
-use ByDomain\ArchIM\Party\PublishedLanguage\CapabilitiesGateway;
-use ByDomain\ArchIM\Party\PublishedLanguage\CapabilityId;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddCapability;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\InvalidateCapability;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\Capabilities;
+use ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
+use ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
+use ArchIM\Party\Capability\OperatingScope\ProductScope;
+use ArchIM\Party\Capability\OperatingScope\ProtocolScope;
+use ArchIM\Party\Capability\OperatingScope\TechnologyScope;
+use ArchIM\Party\Event\CapabilityAdded;
+use ArchIM\Party\Event\CapabilityInvalidated;
+use ArchIM\Party\PartyServices;
+use ArchIM\Party\PrivateEvents;
+use ArchIM\Party\PublishedLanguage\CapabilitiesGateway;
+use ArchIM\Party\PublishedLanguage\CapabilityId;
+use ArchIM\Party\PublishedLanguage\Command\AddCapability;
+use ArchIM\Party\PublishedLanguage\Command\InvalidateCapability;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Testing\FlowTestSupportMother;
+use ArchIM\Validity;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

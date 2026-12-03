@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage\PublicEvent;
+namespace ArchIM\Product\PublishedLanguage\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\FactOfAggregate;
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\FactOfAggregate;
+use ArchIM\Messaging\PublicEvent;
 
 /**
  * `from TYPE to` holds from `validFrom` to `validTo` (both inclusive; null is open). `type` is from Product's closed

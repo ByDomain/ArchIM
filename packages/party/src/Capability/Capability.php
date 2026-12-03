@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Capability;
+namespace ArchIM\Party\Capability;
 
+use ArchIM\Party\Capability\OperatingScope\OperatingScope;
+use ArchIM\Party\PublishedLanguage\CapabilityId;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Validity;
 use Assert\Assertion;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\OperatingScope;
-use ByDomain\ArchIM\Party\PublishedLanguage\CapabilityId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
 
 final readonly class Capability
 {

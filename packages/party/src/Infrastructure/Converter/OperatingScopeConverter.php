@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Party\Capability\OperatingScope\LocationScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\OperatingScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\ProductScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\ProtocolScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\QuantityPeriod;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\QuantityScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\ResourceScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\SkillLevelScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\TechnologyScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\TemporalProductScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\TemporalScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\TemporalTechnologyScope;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\Capability\OperatingScope\LocationScope;
+use ArchIM\Party\Capability\OperatingScope\OperatingScope;
+use ArchIM\Party\Capability\OperatingScope\ProductScope;
+use ArchIM\Party\Capability\OperatingScope\ProtocolScope;
+use ArchIM\Party\Capability\OperatingScope\QuantityPeriod;
+use ArchIM\Party\Capability\OperatingScope\QuantityScope;
+use ArchIM\Party\Capability\OperatingScope\ResourceScope;
+use ArchIM\Party\Capability\OperatingScope\SkillLevelScope;
+use ArchIM\Party\Capability\OperatingScope\TechnologyScope;
+use ArchIM\Party\Capability\OperatingScope\TemporalProductScope;
+use ArchIM\Party\Capability\OperatingScope\TemporalScope;
+use ArchIM\Party\Capability\OperatingScope\TemporalTechnologyScope;
+use ArchIM\Validity;
 use Ecotone\Messaging\Attribute\Converter;
 
 final class OperatingScopeConverter

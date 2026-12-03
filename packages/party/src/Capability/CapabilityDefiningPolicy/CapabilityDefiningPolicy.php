@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy;
+namespace ArchIM\Party\Capability\CapabilityDefiningPolicy;
 
-use ByDomain\ArchIM\Party\Capability\Capability;
+use ArchIM\Party\Capability\Capability;
 
 interface CapabilityDefiningPolicy
 {

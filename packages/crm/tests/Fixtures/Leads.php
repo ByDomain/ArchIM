@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Fixtures;
+namespace ArchIM\Crm\Fixtures;
 
-use ByDomain\ArchIM\Crm\Lead\ProposedOpportunity;
-use ByDomain\ArchIM\Crm\Lead\Prospect;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityTitle;
-use ByDomain\ArchIM\Crm\Opportunity\StageName;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\CaptureLead;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\ConvertLead;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\QualifyLead;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Distributed\CrmReplies;
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadGateway;
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Crm\Lead\ProposedOpportunity;
+use ArchIM\Crm\Lead\Prospect;
+use ArchIM\Crm\Opportunity\OpportunityTitle;
+use ArchIM\Crm\Opportunity\StageName;
+use ArchIM\Crm\PublishedLanguage\Command\CaptureLead;
+use ArchIM\Crm\PublishedLanguage\Command\ConvertLead;
+use ArchIM\Crm\PublishedLanguage\Command\QualifyLead;
+use ArchIM\Crm\PublishedLanguage\Distributed\CrmReplies;
+use ArchIM\Crm\PublishedLanguage\LeadGateway;
+use ArchIM\Crm\PublishedLanguage\LeadId;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Messaging\Reply\ReplyTo;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Modelling\CommandBus;
 

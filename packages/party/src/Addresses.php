@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party;
+namespace ArchIM\Party;
 
-use ByDomain\ArchIM\Party\Address\Address;
-use ByDomain\ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy;
-use ByDomain\ArchIM\Party\Address\EraseAddresses;
-use ByDomain\ArchIM\Party\Event\EmailAddressDefined;
-use ByDomain\ArchIM\Party\Event\EmailAddressRemoved;
-use ByDomain\ArchIM\Party\Event\EmailAddressUpdated;
-use ByDomain\ArchIM\Party\Event\GeoAddressDefined;
-use ByDomain\ArchIM\Party\Event\GeoAddressRemoved;
-use ByDomain\ArchIM\Party\Event\GeoAddressUpdated;
-use ByDomain\ArchIM\Party\Event\GLNAddressDefined;
-use ByDomain\ArchIM\Party\Event\GLNAddressRemoved;
-use ByDomain\ArchIM\Party\Event\GLNAddressUpdated;
-use ByDomain\ArchIM\Party\PublishedLanguage\AddressesGateway;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\DefineAddress;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveAddress;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\Address\Address;
+use ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy;
+use ArchIM\Party\Address\EraseAddresses;
+use ArchIM\Party\Event\EmailAddressDefined;
+use ArchIM\Party\Event\EmailAddressRemoved;
+use ArchIM\Party\Event\EmailAddressUpdated;
+use ArchIM\Party\Event\GeoAddressDefined;
+use ArchIM\Party\Event\GeoAddressRemoved;
+use ArchIM\Party\Event\GeoAddressUpdated;
+use ArchIM\Party\Event\GLNAddressDefined;
+use ArchIM\Party\Event\GLNAddressRemoved;
+use ArchIM\Party\Event\GLNAddressUpdated;
+use ArchIM\Party\PublishedLanguage\AddressesGateway;
+use ArchIM\Party\PublishedLanguage\Command\DefineAddress;
+use ArchIM\Party\PublishedLanguage\Command\RemoveAddress;
+use ArchIM\Party\PublishedLanguage\PartyId;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Reference;

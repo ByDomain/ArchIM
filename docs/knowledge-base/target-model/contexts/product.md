@@ -205,7 +205,7 @@ and stays when the definition is withdrawn: who manufactured a product remains a
 | Product type, package type, features with constraints, applicability | ✅ |
 | Configuration-based factory for types and constraints | ✅ |
 | Feature values validator in the published language | ✅ |
-| `Quantity\Unit` used by `ProductType` | ✅ in `packages/common` (`ByDomain\ArchIM\Quantity`) |
+| `Quantity\Unit` used by `ProductType` | ✅ in `packages/common` (`ArchIM\Quantity`) |
 | Persistent definitions (the JSON file repository is removed) | ✅ phase 2a: event-sourced `ProductDefinition` with hand-written converters |
 | Versioning and publication workflow | ✅ phase 2a: draft → publish → withdraw, versions valid by date, read model; review not modelled |
 | Public events of published definitions with JSON schemas and contract tests | ✅ phase 2a, consumer side with a stand-in Catalog |
@@ -220,7 +220,7 @@ and stays when the definition is withdrawn: who manufactured a product remains a
 
 - **Decided (2026-11-26): definitions are event-sourced** with immutable published versions
   ([ADR 0009](../../../adr/0009-event-sourced-product-definitions-with-immutable-versions.md)).
-- Units and quantities live in `packages/common` (`ByDomain\ArchIM\Quantity`), also for component quantities.
+- Units and quantities live in `packages/common` (`ArchIM\Quantity`), also for component quantities.
 - Review before publication (who approves a draft) is not modelled; add it when a customer needs it.
 - **Decided (2026-11-24): composition stays a simple relationship** — `CONSISTS_OF` with a quantity and unit, no
   variants (a component valid only for some feature values of the assembly) and no effectivity by serial number or

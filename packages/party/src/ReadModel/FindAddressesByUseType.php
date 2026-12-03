@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\ReadModel;
+namespace ArchIM\Party\ReadModel;
 
-use ByDomain\ArchIM\Party\Address\AddressUseType;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\Address\AddressUseType;
+use ArchIM\Party\PublishedLanguage\PartyId;
 
 /** Addresses of the party for the given use, valid at `validAt` (now when null). */
 final readonly class FindAddressesByUseType

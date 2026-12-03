@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Recoverability;
+namespace ArchIM\Messaging\Recoverability;
 
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Outbox\OutboxConfig;
 use Ecotone\Messaging\Endpoint\PollingMetadata;
 use Ecotone\Messaging\Handler\Recoverability\ErrorHandlerConfiguration;
 use PHPUnit\Framework\Attributes\Test;

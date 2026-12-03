@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Contract\Ordering;
+namespace ArchIM\Contract\Ordering;
 
 /**
  * Where the JSON Schemas of Ordering's messages are (ADR 0013): one file per message, named after it, with its examples, and

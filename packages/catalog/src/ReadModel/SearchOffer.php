@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\ReadModel;
+namespace ArchIM\Catalog\ReadModel;
 
-use ByDomain\ArchIM\Catalog\Category\CategoryId;
-use ByDomain\ArchIM\Catalog\Entry\Channel;
-use ByDomain\ArchIM\Catalog\Entry\Locale;
+use ArchIM\Catalog\Category\CategoryId;
+use ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Entry\Locale;
 
 /**
  * Offers in `channel`, in `locale`, at the moment `at` (UTC) that match every criterion given: words of their name and

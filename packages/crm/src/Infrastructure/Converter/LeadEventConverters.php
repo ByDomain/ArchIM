@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
+namespace ArchIM\Crm\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Crm\Event\LeadCaptured;
-use ByDomain\ArchIM\Crm\Event\LeadConversionRefused;
-use ByDomain\ArchIM\Crm\Event\LeadConversionRequested;
-use ByDomain\ArchIM\Crm\Event\LeadConverted;
-use ByDomain\ArchIM\Crm\Event\LeadDisqualified;
-use ByDomain\ArchIM\Crm\Event\LeadPersonalDataErased;
-use ByDomain\ArchIM\Crm\Event\LeadQualified;
-use ByDomain\ArchIM\Crm\Lead\DisqualificationReason;
-use ByDomain\ArchIM\Crm\Lead\ProposedOpportunity;
-use ByDomain\ArchIM\Crm\Lead\Prospect;
-use ByDomain\ArchIM\Crm\Opportunity\StageName;
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
-use ByDomain\ArchIM\PersonalData\PersonalDataSeal;
+use ArchIM\Crm\Event\LeadCaptured;
+use ArchIM\Crm\Event\LeadConversionRefused;
+use ArchIM\Crm\Event\LeadConversionRequested;
+use ArchIM\Crm\Event\LeadConverted;
+use ArchIM\Crm\Event\LeadDisqualified;
+use ArchIM\Crm\Event\LeadPersonalDataErased;
+use ArchIM\Crm\Event\LeadQualified;
+use ArchIM\Crm\Lead\DisqualificationReason;
+use ArchIM\Crm\Lead\ProposedOpportunity;
+use ArchIM\Crm\Lead\Prospect;
+use ArchIM\Crm\Opportunity\StageName;
+use ArchIM\Crm\PublishedLanguage\LeadId;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\PersonalData\PersonalDataKeys;
+use ArchIM\PersonalData\PersonalDataSeal;
 use Ecotone\Messaging\Attribute\Converter;
 
 /**

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage\Exception;
+namespace ArchIM\Ordering\PublishedLanguage\Exception;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLineId;
+use ArchIM\Ordering\PublishedLanguage\OrderLineId;
 
 class OrderLineNotFoundException extends OrderingException
 {

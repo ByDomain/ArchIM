@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\ReadModel;
+namespace ArchIM\Catalog\Infrastructure\ReadModel;
 
 use Doctrine\DBAL\Connection;
 use Ecotone\Dbal\DbalReconnectableConnectionFactory;

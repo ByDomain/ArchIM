@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Fixtures;
+namespace ArchIM\Catalog\Fixtures;
 
-use ByDomain\ArchIM\Catalog\Category\Categories;
-use ByDomain\ArchIM\Catalog\Category\CategoryRef;
+use ArchIM\Catalog\Category\Categories;
+use ArchIM\Catalog\Category\CategoryRef;
 
 /** The category trees as entries see them, for model tests. */
 final class InMemoryCategories implements Categories

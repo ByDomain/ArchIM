@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Fixtures;
+namespace ArchIM\Crm\Fixtures;
 
-use ByDomain\ArchIM\Crm\Consent\ConsentChannel;
-use ByDomain\ArchIM\Crm\Consent\ConsentPurpose;
-use ByDomain\ArchIM\Crm\Consent\ConsentSource;
-use ByDomain\ArchIM\Crm\Consent\ConsentTerms;
-use ByDomain\ArchIM\Crm\Consent\LegalBasis;
-use ByDomain\ArchIM\Crm\Consent\SourceKind;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\GiveConsent;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\WithdrawConsent;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\Consent\ConsentChannel;
+use ArchIM\Crm\Consent\ConsentPurpose;
+use ArchIM\Crm\Consent\ConsentSource;
+use ArchIM\Crm\Consent\ConsentTerms;
+use ArchIM\Crm\Consent\LegalBasis;
+use ArchIM\Crm\Consent\SourceKind;
+use ArchIM\Crm\PublishedLanguage\Command\GiveConsent;
+use ArchIM\Crm\PublishedLanguage\Command\WithdrawConsent;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 
 /** Consents for tests: a newsletter by email, signed up through a web form. */
 final class Consents

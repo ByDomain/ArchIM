@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Fixtures;
+namespace ArchIM\Catalog\Fixtures;
 
 /**
  * A consumer of Catalog's public events in another deployment (Syndication, later): it knows only the public names and

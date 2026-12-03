@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ReadModel;
+namespace ArchIM\Product\ReadModel;
 
+use ArchIM\Product\ProductKind;
 use Assert\Assertion;
-use ByDomain\ArchIM\Product\ProductKind;
 
 /**
  * Definitions with a version valid at `at` (now when null), of `kind` when given, whose name in that version contains

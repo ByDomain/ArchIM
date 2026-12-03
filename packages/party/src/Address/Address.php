@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Address;
+namespace ArchIM\Party\Address;
 
-use ByDomain\ArchIM\Party\PublishedLanguage\AddressId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\PublishedLanguage\AddressId;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Validity;
 
 abstract class Address implements AddressLifecycle
 {

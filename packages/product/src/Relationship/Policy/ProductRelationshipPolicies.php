@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Relationship\Policy;
+namespace ArchIM\Product\Relationship\Policy;
 
 /** Ready-made sets of policies; a deployment configures its own `ProductRelationshipDefiningPolicy` service. */
 final class ProductRelationshipPolicies

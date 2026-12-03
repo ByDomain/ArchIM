@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\ReadModel;
+namespace ArchIM\Product\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Product\Event\ProductPartyLinkAdded;
-use ByDomain\ArchIM\Product\Event\ProductPartyLinkInvalidated;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Product\ProductPartyLink;
+use ArchIM\Product\Event\ProductPartyLinkAdded;
+use ArchIM\Product\Event\ProductPartyLinkInvalidated;
+use ArchIM\Product\Infrastructure\Converter\StoredValues;
+use ArchIM\Product\ProductPartyLink;
 use Doctrine\DBAL\Connection;
 use Ecotone\EventSourcing\Attribute\FromAggregateStream;
 use Ecotone\EventSourcing\Attribute\ProjectionDelete;

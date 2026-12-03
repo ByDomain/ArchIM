@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Capability;
+namespace ArchIM\Party\Capability;
 
-use ByDomain\ArchIM\Party\Capability\OperatingScope\ProductScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\TechnologyScope;
+use ArchIM\Party\Capability\OperatingScope\ProductScope;
+use ArchIM\Party\Capability\OperatingScope\TechnologyScope;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

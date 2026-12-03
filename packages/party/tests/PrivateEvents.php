@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party;
+namespace ArchIM\Party;
 
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\PublicEvent;
 use Ecotone\Lite\Test\FlowTestSupport;
 
 /** Aggregate tests assert on the events the aggregate recorded; translated public events are tested separately. */

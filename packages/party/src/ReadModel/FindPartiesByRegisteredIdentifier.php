@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\ReadModel;
+namespace ArchIM\Party\ReadModel;
 
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierType;
 use Assert\Assertion;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierType;
 
 /**
  * Parties registered with the identifier `value` (exact match), of `type` when given, regardless of the identifier's

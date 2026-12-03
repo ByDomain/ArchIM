@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Event\ProductPartyLinkAdded;
-use ByDomain\ArchIM\Product\Event\ProductPartyLinkInvalidated;
-use ByDomain\ArchIM\Product\PartyLink\Policy\ProductPartyLinkDefiningPolicy;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyLinkGraph;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyRole;
-use ByDomain\ArchIM\Product\PartyLink\ProposedProductPartyLink;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\AddProductPartyLink;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductPartyLink;
-use ByDomain\ArchIM\Product\PublishedLanguage\Exception\ProductPartyLinkNotAllowed;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\Event\ProductPartyLinkAdded;
+use ArchIM\Product\Event\ProductPartyLinkInvalidated;
+use ArchIM\Product\PartyLink\Policy\ProductPartyLinkDefiningPolicy;
+use ArchIM\Product\PartyLink\ProductPartyLinkGraph;
+use ArchIM\Product\PartyLink\ProductPartyRole;
+use ArchIM\Product\PartyLink\ProposedProductPartyLink;
+use ArchIM\Product\PublishedLanguage\Command\AddProductPartyLink;
+use ArchIM\Product\PublishedLanguage\Command\InvalidateProductPartyLink;
+use ArchIM\Product\PublishedLanguage\Exception\ProductPartyLinkNotAllowed;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkGateway;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
+use ArchIM\Validity;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

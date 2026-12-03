@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\ReadModel;
+namespace ArchIM\Party\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Party\Event\PartyRelationshipAdded;
-use ByDomain\ArchIM\Party\Event\PartyRelationshipInvalidated;
-use ByDomain\ArchIM\Party\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Party\PartyRelationship;
+use ArchIM\Party\Event\PartyRelationshipAdded;
+use ArchIM\Party\Event\PartyRelationshipInvalidated;
+use ArchIM\Party\Infrastructure\Converter\StoredValues;
+use ArchIM\Party\PartyRelationship;
 use Doctrine\DBAL\Connection;
 use Ecotone\EventSourcing\Attribute\FromAggregateStream;
 use Ecotone\EventSourcing\Attribute\ProjectionDelete;

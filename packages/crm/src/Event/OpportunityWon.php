@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Event;
+namespace ArchIM\Crm\Event;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Quantity\Money\Money;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Quantity\Money\Money;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 #[NamedEvent(self::NAME)]

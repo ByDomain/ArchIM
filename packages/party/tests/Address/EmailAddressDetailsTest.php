@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Address;
+namespace ArchIM\Party\Address;
 
+use ArchIM\GlobalLocationNumber;
 use Assert\InvalidArgumentException;
-use ByDomain\ArchIM\GlobalLocationNumber;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

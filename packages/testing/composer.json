@@ -1,0 +1,23 @@
+{
+  "name": "archim/testing",
+  "description": "Test support for ArchIM modules: Ecotone Lite set up for a module, and contract tests against JSON Schemas",
+  "type": "library",
+  "homepage": "https://github.com/ByDomain/ArchIM",
+  "support": {
+    "issues": "https://github.com/ByDomain/ArchIM/issues",
+    "source": "https://github.com/ByDomain/ArchIM",
+    "docs": "https://github.com/ByDomain/ArchIM/tree/master/docs"
+  },
+  "require": {
+    "php": "^8.5",
+    "archim/common": "^0.1",
+    "ecotone/ecotone": "^1.328",
+    "opis/json-schema": "^2.6",
+    "phpunit/phpunit": "^13.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "ArchIM\\Testing\\": "src/"
+    }
+  }
+}

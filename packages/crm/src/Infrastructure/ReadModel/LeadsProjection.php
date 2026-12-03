@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\ReadModel;
+namespace ArchIM\Crm\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Crm\Event\LeadCaptured;
-use ByDomain\ArchIM\Crm\Event\LeadConversionRefused;
-use ByDomain\ArchIM\Crm\Event\LeadConversionRequested;
-use ByDomain\ArchIM\Crm\Event\LeadConverted;
-use ByDomain\ArchIM\Crm\Event\LeadDisqualified;
-use ByDomain\ArchIM\Crm\Event\LeadPersonalDataErased;
-use ByDomain\ArchIM\Crm\Event\LeadQualified;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Crm\Lead;
-use ByDomain\ArchIM\Crm\Lead\LeadStatus;
+use ArchIM\Crm\Event\LeadCaptured;
+use ArchIM\Crm\Event\LeadConversionRefused;
+use ArchIM\Crm\Event\LeadConversionRequested;
+use ArchIM\Crm\Event\LeadConverted;
+use ArchIM\Crm\Event\LeadDisqualified;
+use ArchIM\Crm\Event\LeadPersonalDataErased;
+use ArchIM\Crm\Event\LeadQualified;
+use ArchIM\Crm\Infrastructure\Converter\StoredValues;
+use ArchIM\Crm\Lead;
+use ArchIM\Crm\Lead\LeadStatus;
 use Doctrine\DBAL\Connection;
 use Ecotone\EventSourcing\Attribute\FromAggregateStream;
 use Ecotone\EventSourcing\Attribute\ProjectionDelete;

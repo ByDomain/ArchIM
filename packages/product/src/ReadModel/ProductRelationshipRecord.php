@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ReadModel;
+namespace ArchIM\Product\ReadModel;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
-use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
-use ByDomain\ArchIM\Quantity\Quantity;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ArchIM\Product\Relationship\ProductRelationshipType;
+use ArchIM\Quantity\Quantity;
 
 /** `from TYPE to`, valid from `validFrom` to `validTo` (both inclusive, null is open). */
 final readonly class ProductRelationshipRecord

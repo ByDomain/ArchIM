@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging;
+namespace ArchIM\Messaging;
 
 final class MessageHeaders
 {

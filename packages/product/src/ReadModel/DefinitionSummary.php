@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ReadModel;
+namespace ArchIM\Product\ReadModel;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\ProductKind;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\ProductKind;
 
 /** A definition with its version valid at the moment asked about. */
 final readonly class DefinitionSummary

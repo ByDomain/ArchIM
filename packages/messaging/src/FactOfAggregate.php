@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging;
+namespace ArchIM\Messaging;
 
 /**
  * For public events whose payload starts with the owner's aggregate `id` and its `version`

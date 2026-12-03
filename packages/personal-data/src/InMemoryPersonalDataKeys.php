@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\PersonalData;
+namespace ArchIM\PersonalData;
 
 /** Keys in memory, for the model tests of a module. */
 final class InMemoryPersonalDataKeys implements PersonalDataKeys

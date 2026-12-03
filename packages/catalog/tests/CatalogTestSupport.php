@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog;
+namespace ArchIM\Catalog;
 
-use ByDomain\ArchIM\Catalog\Category\Categories;
-use ByDomain\ArchIM\Catalog\Entry\OfferableProducts;
-use ByDomain\ArchIM\Catalog\Fixtures\InMemoryCategories;
-use ByDomain\ArchIM\Catalog\Fixtures\InMemoryOfferableProducts;
-use ByDomain\ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
-use ByDomain\ArchIM\Catalog\Infrastructure\Converter\CatalogEntryIdConverter;
-use ByDomain\ArchIM\Catalog\Infrastructure\PublicEvent\CatalogPublicEventTranslator;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryGateway;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CategoryTreeGateway;
+use ArchIM\Catalog\Category\Categories;
+use ArchIM\Catalog\Entry\OfferableProducts;
+use ArchIM\Catalog\Fixtures\InMemoryCategories;
+use ArchIM\Catalog\Fixtures\InMemoryOfferableProducts;
+use ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
+use ArchIM\Catalog\Infrastructure\Converter\CatalogEntryIdConverter;
+use ArchIM\Catalog\Infrastructure\PublicEvent\CatalogPublicEventTranslator;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryGateway;
+use ArchIM\Catalog\PublishedLanguage\CategoryTreeGateway;
 use Ecotone\Lite\EcotoneLite;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Config\ModulePackageList;

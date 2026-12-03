@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ArchIM\Messaging\PublicEvent;
 use Arkitect\ClassSet;
 use Arkitect\CLI\Config;
 use Arkitect\Expression\ForClasses\DependsOnlyOnTheseNamespaces;
@@ -16,7 +17,6 @@ use Arkitect\Expression\ForClasses\NotImplement;
 use Arkitect\Expression\ForClasses\ResideInOneOfTheseNamespaces;
 use Arkitect\Rules\DSL\ArchRule;
 use Arkitect\Rules\Rule;
-use ByDomain\ArchIM\Messaging\PublicEvent;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
@@ -32,6 +32,7 @@ use Ecotone\Modelling\Attribute\NamedEvent;
  *   uses another module.
  * - Messaging uses no module, and the shared kernel (packages/common, selected by directory) uses neither a module nor
  *   Messaging; nor do their tests.
+ * - The test helpers (packages/testing) use only the shared kernel, and no library code uses them.
  * - A module's published language and read side never reach into its private events or infrastructure.
  * - Private events are named (#[NamedEvent]) and live in the module's Event namespace; public events live in its
  *   PublishedLanguage\PublicEvent namespace, implement PublicEvent and are never stored.
@@ -51,7 +52,7 @@ return static function (Config $config): void {
         'Catalog' => ['Event', 'Infrastructure'],
         'Crm' => ['Event', 'Infrastructure'],
     ];
-    $namespace = static fn(string $name): string => 'ByDomain\ArchIM\\' . $name;
+    $namespace = static fn(string $name): string => 'ArchIM\\' . $name;
     $moduleNamespaces = array_map($namespace, array_keys($modules));
 
     $library = ClassSet::fromDir(...glob(__DIR__ . '/packages/*/src', \GLOB_ONLYDIR) ?: []);
@@ -61,6 +62,8 @@ return static function (Config $config): void {
     $personalData = ClassSet::fromDir(__DIR__ . '/packages/personal-data/src', __DIR__ . '/packages/personal-data/tests');
     $contracts = ClassSet::fromDir(...glob(__DIR__ . '/packages/*-contract/src', \GLOB_ONLYDIR) ?: []);
     $contract = $namespace('Contract');
+    $testing = $namespace('Testing');
+    $testHelpers = ClassSet::fromDir(__DIR__ . '/packages/testing/src');
 
     /** @var list<ArchRule> $libraryRules */
     $libraryRules = [];
@@ -72,7 +75,7 @@ return static function (Config $config): void {
 
         $libraryRules[] = Rule::allClasses()
             ->that(new ResideInOneOfTheseNamespaces($namespace($module)))
-            ->should(new NotDependsOnTheseNamespaces([...$others, $contract]))
+            ->should(new NotDependsOnTheseNamespaces([...$others, $contract, $testing]))
             ->because('across deployments modules know each other only through HTTP and public events (ADR 0001, ADR 0003), and only tests read the schemas of their contracts (ADR 0013)');
 
         $testRules[] = Rule::allClasses()
@@ -82,7 +85,7 @@ return static function (Config $config): void {
 
         $libraryRules[] = Rule::allClasses()
             ->that(new ResideInOneOfTheseNamespaces($namespace($module . 'App')))
-            ->should(new NotDependsOnTheseNamespaces([...$others, $contract]))
+            ->should(new NotDependsOnTheseNamespaces([...$others, $contract, $testing]))
             ->because('a runtime package wires its own module and Messaging only (ADR 0004)');
 
         $libraryRules[] = Rule::allClasses()
@@ -92,29 +95,29 @@ return static function (Config $config): void {
     }
 
     $messagingRule = Rule::allClasses()
-        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM'))
-        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $contract]))
+        ->that(new ResideInOneOfTheseNamespaces('ArchIM'))
+        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $contract, $testing]))
         ->because('Messaging is the infrastructure every module uses; it knows none of them');
 
     $personalDataRule = Rule::allClasses()
-        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM'))
-        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging'), $contract]))
+        ->that(new ResideInOneOfTheseNamespaces('ArchIM'))
+        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging'), $contract, $testing]))
         ->because('the sealing of personal data (ADR 0011) is used by modules and knows none of them');
 
     $sharedKernelRule = Rule::allClasses()
-        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM'))
-        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging'), $contract]))
+        ->that(new ResideInOneOfTheseNamespaces('ArchIM'))
+        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging'), $contract, $testing]))
         ->because('the shared kernel holds only generic types and knows no module');
 
     $libraryRules[] = Rule::allClasses()
-        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM\*\Event'))
+        ->that(new ResideInOneOfTheseNamespaces('ArchIM\*\Event'))
         ->andThat(new IsNotInterface())
         ->should(new HaveAttribute(NamedEvent::class))
         ->because('a stored event is known by its name, never by its class (public-events.md)');
 
     $libraryRules[] = Rule::allClasses()
         ->that(new HaveAttribute(NamedEvent::class))
-        ->should(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM\*\Event'))
+        ->should(new ResideInOneOfTheseNamespaces('ArchIM\*\Event'))
         ->because('private events live in the module\'s Event namespace, outside its published language');
 
     $libraryRules[] = Rule::allClasses()
@@ -123,17 +126,17 @@ return static function (Config $config): void {
         ->because('a public event is never stored');
 
     $libraryRules[] = Rule::allClasses()
-        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM\*\PublishedLanguage\PublicEvent'))
+        ->that(new ResideInOneOfTheseNamespaces('ArchIM\*\PublishedLanguage\PublicEvent'))
         ->should(new Implement(PublicEvent::class))
         ->because('a public event is published through the outbox as a PublicEvent');
 
     $libraryRules[] = Rule::allClasses()
-        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM\*\PublishedLanguage\PublicEvent'))
+        ->that(new ResideInOneOfTheseNamespaces('ArchIM\*\PublishedLanguage\PublicEvent'))
         ->should(new NotHaveAttribute(NamedEvent::class))
         ->because('a public event is never stored');
 
     $libraryRules[] = Rule::allClasses()
-        ->that(new ResideInOneOfTheseNamespaces('ByDomain\ArchIM\*\PublishedLanguage', 'ByDomain\ArchIM\*\ReadModel'))
+        ->that(new ResideInOneOfTheseNamespaces('ArchIM\*\PublishedLanguage', 'ArchIM\*\ReadModel'))
         ->andThat(new IsInterface())
         ->andThat(new HaveNameMatching('*Gateway'))
         ->should(new HaveAttribute(DbalTransaction::class))
@@ -144,6 +147,10 @@ return static function (Config $config): void {
     $config->add($sharedKernel, $sharedKernelRule);
     $config->add($messaging, $messagingRule);
     $config->add($personalData, $personalDataRule);
+    $config->add($testHelpers, Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces($testing))
+        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, $namespace('Messaging'), $namespace('PersonalData'), $contract]))
+        ->because('the test helpers serve every module, so they know none of them, only the shared kernel'));
     $config->add($contracts, Rule::allClasses()
         ->that(new ResideInOneOfTheseNamespaces($contract))
         ->should(new DependsOnlyOnTheseNamespaces([]))

@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Distributed;
+namespace ArchIM\Party\Infrastructure\Distributed;
 
-use ByDomain\ArchIM\Contract\Party\PartyContract;
-use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
-use ByDomain\ArchIM\Party\Fixture\RecordingDistributedBus;
-use ByDomain\ArchIM\Party\Infrastructure\Config\PartyConfig;
-use ByDomain\ArchIM\Party\Infrastructure\PartyDatabase;
-use ByDomain\ArchIM\Party\Party;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\ErasePersonalData;
-use ByDomain\ArchIM\Party\PublishedLanguage\Distributed\PartyCommands;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PersonGateway;
-use ByDomain\ArchIM\Party\ReadModel\PartyQueriesGateway;
-use ByDomain\ArchIM\Party\ReadModel\PartyRecord;
+use ArchIM\Contract\Party\PartyContract;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Party\Fixture\RecordingDistributedBus;
+use ArchIM\Party\Infrastructure\Config\PartyConfig;
+use ArchIM\Party\Infrastructure\PartyDatabase;
+use ArchIM\Party\Party;
+use ArchIM\Party\PublishedLanguage\Command\ErasePersonalData;
+use ArchIM\Party\PublishedLanguage\Distributed\PartyCommands;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\PublishedLanguage\PersonGateway;
+use ArchIM\Party\ReadModel\PartyQueriesGateway;
+use ArchIM\Party\ReadModel\PartyRecord;
+use ArchIM\Testing\JsonSchemaContract;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Conversion\MediaType;
 use Ecotone\Messaging\Endpoint\ExecutionPollingMetadata;

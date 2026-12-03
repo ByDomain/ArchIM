@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Address;
+namespace ArchIM\Party\Address;
 
-use ByDomain\ArchIM\GlobalLocationNumber;
-use ByDomain\ArchIM\Party\Event\GLNAddressDefined;
-use ByDomain\ArchIM\Party\Event\GLNAddressRemoved;
-use ByDomain\ArchIM\Party\Event\GLNAddressUpdated;
-use ByDomain\ArchIM\Party\PublishedLanguage\AddressId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\GlobalLocationNumber;
+use ArchIM\Party\Event\GLNAddressDefined;
+use ArchIM\Party\Event\GLNAddressRemoved;
+use ArchIM\Party\Event\GLNAddressUpdated;
+use ArchIM\Party\PublishedLanguage\AddressId;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Validity;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

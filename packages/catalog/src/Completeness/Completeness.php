@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Completeness;
+namespace ArchIM\Catalog\Completeness;
 
 /**
  * Whether an entry is complete for a channel: a transformation of the channel's requirements and of what the entry

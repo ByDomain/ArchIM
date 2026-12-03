@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy;
+namespace ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy;
 
-use ByDomain\ArchIM\Party\PartyRelationship\RelationshipName;
-use ByDomain\ArchIM\Party\Roles\PartyRole;
+use ArchIM\Party\PartyRelationship\RelationshipName;
+use ArchIM\Party\Roles\PartyRole;
 
 final class AlwaysAllowPartyRelationshipDefiningPolicy implements PartyRelationshipDefiningPolicy
 {

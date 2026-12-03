@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage\Command;
+namespace ArchIM\Party\PublishedLanguage\Command;
 
+use ArchIM\Party\Address\Address;
+use ArchIM\Party\PublishedLanguage\PartyId;
 use Assert\Assertion;
-use ByDomain\ArchIM\Party\Address\Address;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 final readonly class DefineAddress

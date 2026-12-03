@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\PersonalData;
+namespace ArchIM\PersonalData;
 
 /**
  * Seals personal data inside stored events with the party's key (XSalsa20-Poly1305, libsodium secretbox) and opens it

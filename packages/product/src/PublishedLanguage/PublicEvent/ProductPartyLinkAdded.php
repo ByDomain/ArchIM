@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage\PublicEvent;
+namespace ArchIM\Product\PublishedLanguage\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\FactOfAggregate;
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\FactOfAggregate;
+use ArchIM\Messaging\PublicEvent;
 
 /**
  * `party` is the `role` of `product` (manufacturer, brand owner, importer, …) from `validFrom` to `validTo` (both

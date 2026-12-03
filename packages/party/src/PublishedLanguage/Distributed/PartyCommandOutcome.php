@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage\Distributed;
+namespace ArchIM\Party\PublishedLanguage\Distributed;
 
 use Assert\Assertion;
 

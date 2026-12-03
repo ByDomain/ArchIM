@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\ReadModel;
+namespace ArchIM\Crm\ReadModel;
 
+use ArchIM\Crm\PublishedLanguage\PartyId;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
 
 /** The interactions `party` is about or took part in, latest first, up to `limit`, before `before` when given. */
 final readonly class FindTimeline

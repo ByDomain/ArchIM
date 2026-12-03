@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\ReadModel;
+namespace ArchIM\Catalog\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Catalog\CategoryTree;
-use ByDomain\ArchIM\Catalog\Event\CategoryTreeRevised;
-use ByDomain\ArchIM\Catalog\Infrastructure\Converter\StoredValues;
+use ArchIM\Catalog\CategoryTree;
+use ArchIM\Catalog\Event\CategoryTreeRevised;
+use ArchIM\Catalog\Infrastructure\Converter\StoredValues;
 use Doctrine\DBAL\Connection;
 use Ecotone\EventSourcing\Attribute\FromAggregateStream;
 use Ecotone\EventSourcing\Attribute\ProjectionDelete;

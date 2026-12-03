@@ -11,7 +11,7 @@ The mechanism uses only Ecotone features available under the Apache-2.0 licence
 
 ## How it works
 
-The mechanism lives in `packages/messaging` (`ByDomain\ArchIM\Messaging`), shared by every module. For a module
+The mechanism lives in `packages/messaging` (`ArchIM\Messaging`), shared by every module. For a module
 publishing public events:
 
 ```
@@ -118,8 +118,8 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
   it fails at once for a consumer that is not deployed. One that has to be stopped while its events are still in the
   outbox is cleared with `DELETE FROM enqueue WHERE queue = 'archim.republication';` and can be started again later:
   the consumer deduplicates what it already received.
-- **Configuration.** The runtime package loads `ByDomain\ArchIM\Messaging\Outbox` and
-  `ByDomain\ArchIM\Messaging\Recoverability` and sets the default error channel (see the guarantees above).
+- **Configuration.** The runtime package loads `ArchIM\Messaging\Outbox` and
+  `ArchIM\Messaging\Recoverability` and sets the default error channel (see the guarantees above).
 - **Dead letter.** Messages in the dead letter are checked after every deployment and on alert
   (`ecotone:deadletter:list`), and replayed once their cause is fixed.
 - **Tables.** `enqueue`, `ecotone_deduplication` and the dead letter's `ecotone_error_messages` are created by
@@ -130,9 +130,10 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
 
 ## Testing
 
-- The domain is tested with Ecotone Lite and in-memory channels (`packages/common/tests/FlowTestSupportMother.php`
-  skips the asynchronous and AMQP packages by default). Module tests do not load `ByDomain\ArchIM\Messaging`, so
-  translated public events stay visible in `getRecordedEvents()`; aggregate tests assert only private events.
+- The domain is tested with Ecotone Lite and in-memory channels (`ArchIM\Testing\FlowTestSupportMother` in
+  `packages/testing` skips the asynchronous and AMQP packages by default). Module tests do not load
+  `ArchIM\Messaging`, so translated public events stay visible in `getRecordedEvents()`; aggregate tests assert only
+  private events.
 - `packages/messaging/tests/PublicEventOutboxTest.php` (in memory): a public event waits in the outbox until the
   channel runs, then leaves with its JSON payload and the `public.*` headers only; a public event published without
   the time of the fact is rejected.
@@ -157,7 +158,7 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
 Notes:
 
 - Event-store events need converters (hand-written, as in `packages/party/src/Infrastructure/Converter/`); consumers
-  receive JSON payloads as arrays through `ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter` in
+  receive JSON payloads as arrays through `ArchIM\Infrastructure\Converter\JsonArrayConverter` in
   `packages/common`.
 - The distributed consumer channel uses Enqueue's default receive timeout (10 s per empty poll), which is not
   configurable through `AmqpDistributedBusConfiguration`; integration tests are therefore slow (about a minute) and run

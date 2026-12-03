@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\PublicEvent;
+namespace ArchIM\Crm\PublishedLanguage\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\FactOfAggregate;
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\FactOfAggregate;
+use ArchIM\Messaging\PublicEvent;
 
 /**
  * The plan of the opportunity `id` with `party` revised: now expected to close on `expectedCloseOn` for `expectedValue`.

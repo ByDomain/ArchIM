@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\PublicEvent;
+namespace ArchIM\Product\Infrastructure\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\SourceEvent;
-use ByDomain\ArchIM\Product\Event;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\DefinitionShape;
-use ByDomain\ArchIM\Product\ProductKind;
-use ByDomain\ArchIM\Product\PublishedLanguage\PublicEvent;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Messaging\SourceEvent;
+use ArchIM\Product\Event;
+use ArchIM\Product\Infrastructure\Converter\DefinitionShape;
+use ArchIM\Product\ProductKind;
+use ArchIM\Product\PublishedLanguage\PublicEvent;
+use ArchIM\Validity;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 use Ecotone\Modelling\EventBus;

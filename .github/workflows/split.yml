@@ -1,0 +1,70 @@
+# Splits every library package into its read-only repository, from which Packagist publishes it (ADR 0014):
+# packages/<package> → github.com/ByDomain/archim-<package>, published as archim/<package>. Runtime packages
+# (packages/*-app) are never split (ADR 0004).
+#
+# Runs only when the repository variable SPLIT_ENABLED is 'true', set once the target repositories exist and the
+# secret SPLIT_TOKEN holds a fine-grained token with write access to them only. The action is pinned to a commit.
+
+name: Split
+
+# The split writes with SPLIT_TOKEN; the workflow's own token only reads the monorepo.
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [master]
+    tags: ['*']
+
+concurrency:
+  group: split-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # The packages are read from packages/, so a new package is split without editing this workflow.
+  packages:
+    if: vars.SPLIT_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          list=$(find packages -mindepth 1 -maxdepth 1 -type d ! -name '*-app' -printf '%f\n' | sort | jq -R . | jq -cs .)
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
+  split:
+    needs: packages
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.packages.outputs.list) }}
+    env:
+      GITHUB_TOKEN: ${{ secrets.SPLIT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: danharrin/monorepo-split-github-action@14e42e2437f674b8987c1f50ca3689116aea1893 # v2.4.5
+        with:
+          package_directory: packages/${{ matrix.package }}
+          repository_organization: ByDomain
+          repository_name: archim-${{ matrix.package }}
+          branch: master
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: danharrin/monorepo-split-github-action@14e42e2437f674b8987c1f50ca3689116aea1893 # v2.4.5
+        with:
+          tag: ${{ github.ref_name }}
+          package_directory: packages/${{ matrix.package }}
+          repository_organization: ByDomain
+          repository_name: archim-${{ matrix.package }}
+          branch: master
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com

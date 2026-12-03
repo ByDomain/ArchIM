@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\ReadModel;
+namespace ArchIM\Crm\ReadModel;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\PublishedLanguage\LeadId;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

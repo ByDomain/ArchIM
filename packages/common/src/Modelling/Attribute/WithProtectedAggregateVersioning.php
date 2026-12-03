@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Modelling\Attribute;
+namespace ArchIM\Modelling\Attribute;
 
 use Ecotone\Modelling\Attribute\Version;
 

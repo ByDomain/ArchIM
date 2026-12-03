@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Fixture;
+namespace ArchIM\Ordering\Fixture;
 
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Address\EmailAddress;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\CreateOrder;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLine;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLineId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLineSpecification;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\PartyInOrder;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\PartySnapshot;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Pricing\CalculatedPricing;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Pricing\PriceBreakdown;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\RoleInOrder;
-use ByDomain\ArchIM\Quantity\Money\Money;
-use ByDomain\ArchIM\Quantity\Quantity;
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Ordering\PublishedLanguage\Address\EmailAddress;
+use ArchIM\Ordering\PublishedLanguage\CreateOrder;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderLine;
+use ArchIM\Ordering\PublishedLanguage\OrderLineId;
+use ArchIM\Ordering\PublishedLanguage\OrderLineSpecification;
+use ArchIM\Ordering\PublishedLanguage\PartyInOrder;
+use ArchIM\Ordering\PublishedLanguage\PartySnapshot;
+use ArchIM\Ordering\PublishedLanguage\Pricing\CalculatedPricing;
+use ArchIM\Ordering\PublishedLanguage\Pricing\PriceBreakdown;
+use ArchIM\Ordering\PublishedLanguage\RoleInOrder;
+use ArchIM\Quantity\Money\Money;
+use ArchIM\Quantity\Quantity;
+use ArchIM\Quantity\Unit;
 
 final class Orders
 {

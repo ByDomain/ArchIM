@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\PublicEvent;
+namespace ArchIM\Crm\PublishedLanguage\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\FactOfAggregate;
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\FactOfAggregate;
+use ArchIM\Messaging\PublicEvent;
 
 /**
  * An interaction `id` about the party `about`: its `kind`, the moment it `occurredAt` and the other parties in their

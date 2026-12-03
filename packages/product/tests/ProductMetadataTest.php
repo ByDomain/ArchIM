@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Quantity\Unit;
 use PHPUnit\Framework\TestCase;
 
 class ProductMetadataTest extends TestCase

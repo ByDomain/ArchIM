@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\Command;
+namespace ArchIM\Crm\PublishedLanguage\Command;
 
+use ArchIM\Crm\Consent\ConsentChannel;
+use ArchIM\Crm\Consent\ConsentPurpose;
+use ArchIM\Crm\Consent\ConsentTerms;
+use ArchIM\Crm\PublishedLanguage\ConsentId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\Consent\ConsentChannel;
-use ByDomain\ArchIM\Crm\Consent\ConsentPurpose;
-use ByDomain\ArchIM\Crm\Consent\ConsentTerms;
-use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 /**

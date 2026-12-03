@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage;
+namespace ArchIM\Crm\PublishedLanguage;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\LinkInteraction;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\LoseOpportunity;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\MoveOpportunity;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\OpenOpportunity;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\ReviseOpportunityPlan;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\WinOpportunity;
+use ArchIM\Crm\PublishedLanguage\Command\LinkInteraction;
+use ArchIM\Crm\PublishedLanguage\Command\LoseOpportunity;
+use ArchIM\Crm\PublishedLanguage\Command\MoveOpportunity;
+use ArchIM\Crm\PublishedLanguage\Command\OpenOpportunity;
+use ArchIM\Crm\PublishedLanguage\Command\ReviseOpportunityPlan;
+use ArchIM\Crm\PublishedLanguage\Command\WinOpportunity;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\Product;
+namespace ArchIM\Catalog\Infrastructure\Product;
 
-use ByDomain\ArchIM\Catalog\Entry\EntriesOfProducts;
-use ByDomain\ArchIM\Catalog\Entry\WithdrawalReason;
-use ByDomain\ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryGateway;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\WithdrawCatalogEntry;
+use ArchIM\Catalog\Entry\EntriesOfProducts;
+use ArchIM\Catalog\Entry\WithdrawalReason;
+use ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryGateway;
+use ArchIM\Catalog\PublishedLanguage\Command\WithdrawCatalogEntry;
 use Ecotone\Messaging\Attribute\Asynchronous;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\CommandHandler;

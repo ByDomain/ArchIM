@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Party\Address\EmailAddressDetails;
+use ArchIM\Party\Address\EmailAddressDetails;
 use Ecotone\Messaging\Attribute\Converter;
 
 class EmailAddressDetailsConverter

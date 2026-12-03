@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Event;
+namespace ArchIM\Crm\Event;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\PublishedLanguage\InteractionId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 #[NamedEvent(self::NAME)]

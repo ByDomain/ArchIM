@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Fulfillment;
+namespace ArchIM\Ordering\Fulfillment;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Fulfillment\OrderServices;
+use ArchIM\Ordering\PublishedLanguage\Fulfillment\OrderServices;
 
 /**
  * Local fulfillers by process id. A process without a local fulfiller gets `NoLocalFulfillment`: its fulfiller lives

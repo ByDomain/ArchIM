@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
+namespace ArchIM\Crm\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Crm\CalendarDate;
-use ByDomain\ArchIM\Crm\Opportunity\NextStep;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityPlan;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityTitle;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\PersonalData\PersonalDataSeal;
-use ByDomain\ArchIM\Quantity\Money\Money;
+use ArchIM\Crm\CalendarDate;
+use ArchIM\Crm\Opportunity\NextStep;
+use ArchIM\Crm\Opportunity\OpportunityPlan;
+use ArchIM\Crm\Opportunity\OpportunityTitle;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\PersonalData\PersonalDataSeal;
+use ArchIM\Quantity\Money\Money;
 
 /**
  * The title and the plan of an opportunity as stored, in the events of opportunities and of the leads that open them:

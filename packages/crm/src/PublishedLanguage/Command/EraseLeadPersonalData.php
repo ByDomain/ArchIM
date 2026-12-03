@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\Command;
+namespace ArchIM\Crm\PublishedLanguage\Command;
 
+use ArchIM\Crm\PublishedLanguage\LeadId;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 /**

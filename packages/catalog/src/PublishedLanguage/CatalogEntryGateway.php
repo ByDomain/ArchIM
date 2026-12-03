@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\PublishedLanguage;
+namespace ArchIM\Catalog\PublishedLanguage;
 
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\CreateCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\PublishCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\ReviseCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\WithdrawCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Command\CreateCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Command\PublishCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Command\ReviseCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Command\WithdrawCatalogEntry;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

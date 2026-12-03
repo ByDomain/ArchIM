@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\PublishedLanguage\PublicEvent;
+namespace ArchIM\Catalog\PublishedLanguage\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\FactOfAggregate;
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\FactOfAggregate;
+use ArchIM\Messaging\PublicEvent;
 
 /**
  * The whole category tree of the channel `id` after a revision: each category with its parent (null for a root), a

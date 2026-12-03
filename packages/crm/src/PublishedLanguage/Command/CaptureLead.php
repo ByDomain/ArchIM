@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\Command;
+namespace ArchIM\Crm\PublishedLanguage\Command;
 
+use ArchIM\Crm\Lead\Prospect;
+use ArchIM\Crm\PublishedLanguage\LeadId;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\Lead\Prospect;
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
 
 /** A lead is captured: a prospect not yet a party, with data of its own. */
 final readonly class CaptureLead

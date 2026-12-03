@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging;
+namespace ArchIM\Messaging;
 
 use Assert\Assertion;
 use Ecotone\Messaging\MessageHeaders as EcotoneMessageHeaders;

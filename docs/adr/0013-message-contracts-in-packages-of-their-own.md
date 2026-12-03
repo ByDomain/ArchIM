@@ -46,7 +46,8 @@ Only the second one is used by other modules.
 Option 3.
 
 - Each module that publishes or accepts messages from other deployments gets a package `packages/<module>-contract`
-  (`bydomain/archim-<module>-contract`, `"type": "library"`): Party, Ordering, Product, Catalog and CRM.
+  (`archim/<module>-contract` since [ADR 0014](./0014-publishing-the-packages.md), `"type": "library"`): Party,
+  Ordering, Product, Catalog and CRM.
 - The package holds the module's JSON Schemas, with their `examples` and shared definitions:
   - `schema/public-event/` for public events;
   - `schema/distributed/` for commands and replies over the Distributed Bus.
@@ -54,7 +55,7 @@ Option 3.
   The schema files and their `$id` stay as they are. Once the module has an HTTP API, its OpenAPI description also
   goes into this package.
 - The only PHP in the package is one class with the directories as constants, for example
-  `ByDomain\ArchIM\Contract\Party\PartyContract::PUBLIC_EVENTS`. Tests find the schemas through autoloading, both in
+  `ArchIM\Contract\Party\PartyContract::PUBLIC_EVENTS`. Tests find the schemas through autoloading, both in
   the monorepo and in a package split into a repository of its own. The package has no other code and no dependencies.
 - The owner and its consumers both require the contract package in `require-dev`, since only tests read the schemas.
   The owner checks against it what it sends and accepts. A consumer checks against it what it reads and sends. A
@@ -78,8 +79,9 @@ dependency on contracts it does not read.
 
 ## Consequences
 
-- Dependencies between modules become visible in `composer.json` (`require-dev`) and in CI, and a split package keeps
-  working tests.
+- Dependencies between modules become visible in `composer.json` (`require-dev`) and in CI, and a split package's
+  tests need only what its `composer.json` declares: the test helpers are a package of their own, `archim/testing`
+  ([ADR 0014](./0014-publishing-the-packages.md)).
 - A schema change is a change of the contract package. The rules for changing it stay those of
   [public events](../knowledge-base/engineering/public-events.md): additions are compatible, and a breaking change is a
   new name. A consumer's tests run on every change of a contract it requires.

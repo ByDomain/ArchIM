@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Event\ProductPartyLinkAdded;
-use ByDomain\ArchIM\Product\Event\ProductPartyLinkInvalidated;
-use ByDomain\ArchIM\Product\Fixtures\Definitions;
-use ByDomain\ArchIM\Product\Fixtures\InMemoryProductPartyLinkGraph;
-use ByDomain\ArchIM\Product\PartyLink\Policy\LimitOfPartiesInRole;
-use ByDomain\ArchIM\Product\PartyLink\Policy\ProductPartyLinkPolicies;
-use ByDomain\ArchIM\Product\PartyLink\Policy\RoleVocabulary;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyRole;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\AddProductPartyLink;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\DefineDraft;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductPartyLink;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\PublishVersion;
-use ByDomain\ArchIM\Product\PublishedLanguage\Exception\ProductPartyLinkNotAllowed;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
-use ByDomain\ArchIM\Product\PublishedLanguage\PublicEvent\ProductPartyLinkAdded as PublicProductPartyLinkAdded;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\Event\ProductPartyLinkAdded;
+use ArchIM\Product\Event\ProductPartyLinkInvalidated;
+use ArchIM\Product\Fixtures\Definitions;
+use ArchIM\Product\Fixtures\InMemoryProductPartyLinkGraph;
+use ArchIM\Product\PartyLink\Policy\LimitOfPartiesInRole;
+use ArchIM\Product\PartyLink\Policy\ProductPartyLinkPolicies;
+use ArchIM\Product\PartyLink\Policy\RoleVocabulary;
+use ArchIM\Product\PartyLink\ProductPartyRole;
+use ArchIM\Product\PublishedLanguage\Command\AddProductPartyLink;
+use ArchIM\Product\PublishedLanguage\Command\DefineDraft;
+use ArchIM\Product\PublishedLanguage\Command\InvalidateProductPartyLink;
+use ArchIM\Product\PublishedLanguage\Command\PublishVersion;
+use ArchIM\Product\PublishedLanguage\Exception\ProductPartyLinkNotAllowed;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
+use ArchIM\Product\PublishedLanguage\PublicEvent\ProductPartyLinkAdded as PublicProductPartyLinkAdded;
+use ArchIM\Validity;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

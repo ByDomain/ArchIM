@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\ReadModel;
+namespace ArchIM\Party\ReadModel;
 
 /** A name the party is known under: the full name of a person (`use` = `person`) or an organization name by its use. */
 final readonly class PartyName

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Party\RegisteredIdentifier\PassportNumber;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\Pesel;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierType;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\TaxNumber;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\TextualRegisteredIdentifier;
+use ArchIM\Party\RegisteredIdentifier\PassportNumber;
+use ArchIM\Party\RegisteredIdentifier\Pesel;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierType;
+use ArchIM\Party\RegisteredIdentifier\TaxNumber;
+use ArchIM\Party\RegisteredIdentifier\TextualRegisteredIdentifier;
 use Ecotone\Messaging\Attribute\Converter;
 
 final class RegisteredIdentifierConverter

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\ReadModel;
+namespace ArchIM\Catalog\ReadModel;
 
-use ByDomain\ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Entry\Channel;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

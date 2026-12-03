@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm;
+namespace ArchIM\Crm;
 
-use ByDomain\ArchIM\Crm\Consent\ConsentChannel;
-use ByDomain\ArchIM\Crm\Consent\ConsentPurpose;
-use ByDomain\ArchIM\Crm\Consent\ConsentTerms;
-use ByDomain\ArchIM\Crm\Event\ConsentGiven;
-use ByDomain\ArchIM\Crm\Event\ConsentWithdrawn;
-use ByDomain\ArchIM\Crm\Party\KnownParties;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\GiveConsent;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\WithdrawConsent;
-use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentGateway;
-use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Exception\ConsentNotAllowed;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\Consent\ConsentChannel;
+use ArchIM\Crm\Consent\ConsentPurpose;
+use ArchIM\Crm\Consent\ConsentTerms;
+use ArchIM\Crm\Event\ConsentGiven;
+use ArchIM\Crm\Event\ConsentWithdrawn;
+use ArchIM\Crm\Party\KnownParties;
+use ArchIM\Crm\PublishedLanguage\Command\GiveConsent;
+use ArchIM\Crm\PublishedLanguage\Command\WithdrawConsent;
+use ArchIM\Crm\PublishedLanguage\ConsentGateway;
+use ArchIM\Crm\PublishedLanguage\ConsentId;
+use ArchIM\Crm\PublishedLanguage\Exception\ConsentNotAllowed;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

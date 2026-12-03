@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure;
+namespace ArchIM\Party\Infrastructure;
 
-use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox;
-use ByDomain\ArchIM\Messaging\Republication\PublicEventRepublication;
-use ByDomain\ArchIM\Messaging\Republication\RepublicationGateway;
-use ByDomain\ArchIM\Messaging\Republication\RepublishableHistory;
-use ByDomain\ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy;
-use ByDomain\ArchIM\Party\Address\AddressDefiningPolicy\NoDuplicateAddressesPolicy;
-use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
-use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
-use ByDomain\ArchIM\Party\Fixture\RecordingDistributedBus;
-use ByDomain\ArchIM\Party\Infrastructure\Config\PartyConfig;
-use ByDomain\ArchIM\Party\Infrastructure\Distributed\PartyCommandsReceiver;
-use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PartyPersonalDataKeys;
-use ByDomain\ArchIM\Party\Infrastructure\PublicEvent\PartyHistory;
-use ByDomain\ArchIM\Party\Infrastructure\ReadModel\AddressesProjection;
-use ByDomain\ArchIM\Party\Infrastructure\ReadModel\DbalPartyQueries;
-use ByDomain\ArchIM\Party\Infrastructure\ReadModel\PartiesProjection;
-use ByDomain\ArchIM\Party\Infrastructure\ReadModel\RelationshipsProjection;
-use ByDomain\ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\AlwaysAllowPartyRelationshipDefiningPolicy;
-use ByDomain\ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
-use ByDomain\ArchIM\Party\PartyServices;
+use ArchIM\Infrastructure\Converter\JsonArrayConverter;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Outbox\PublicEventOutbox;
+use ArchIM\Messaging\Republication\PublicEventRepublication;
+use ArchIM\Messaging\Republication\RepublicationGateway;
+use ArchIM\Messaging\Republication\RepublishableHistory;
+use ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy;
+use ArchIM\Party\Address\AddressDefiningPolicy\NoDuplicateAddressesPolicy;
+use ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
+use ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
+use ArchIM\Party\Fixture\RecordingDistributedBus;
+use ArchIM\Party\Infrastructure\Config\PartyConfig;
+use ArchIM\Party\Infrastructure\Distributed\PartyCommandsReceiver;
+use ArchIM\Party\Infrastructure\PersonalData\PartyPersonalDataKeys;
+use ArchIM\Party\Infrastructure\PublicEvent\PartyHistory;
+use ArchIM\Party\Infrastructure\ReadModel\AddressesProjection;
+use ArchIM\Party\Infrastructure\ReadModel\DbalPartyQueries;
+use ArchIM\Party\Infrastructure\ReadModel\PartiesProjection;
+use ArchIM\Party\Infrastructure\ReadModel\RelationshipsProjection;
+use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\AlwaysAllowPartyRelationshipDefiningPolicy;
+use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
+use ArchIM\Party\PartyServices;
 use Doctrine\DBAL\Connection;
 use Ecotone\Dbal\Configuration\DbalConfiguration;
 use Ecotone\Dbal\DbalConnection;
@@ -194,6 +194,6 @@ final class PartyDatabase
     /** @return list<class-string> */
     private static function readSideClasses(): array
     {
-        return [\ByDomain\ArchIM\Party\ReadModel\PartyQueriesGateway::class];
+        return [\ArchIM\Party\ReadModel\PartyQueriesGateway::class];
     }
 }

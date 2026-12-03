@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\RegisteredIdentifier;
+namespace ArchIM\Party\RegisteredIdentifier;
 
-use ByDomain\ArchIM\Validity;
+use ArchIM\Validity;
 
 abstract readonly class RegisteredIdentifier implements \Stringable
 {

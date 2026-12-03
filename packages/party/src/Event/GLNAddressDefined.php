@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Event;
+namespace ArchIM\Party\Event;
 
-use ByDomain\ArchIM\Party\Address\Address;
-use ByDomain\ArchIM\Party\Address\AddressUseType;
-use ByDomain\ArchIM\Party\Address\GLNAddress;
-use ByDomain\ArchIM\Party\Address\GLNAddressDetails;
-use ByDomain\ArchIM\Party\PublishedLanguage\AddressId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\Address\Address;
+use ArchIM\Party\Address\AddressUseType;
+use ArchIM\Party\Address\GLNAddress;
+use ArchIM\Party\Address\GLNAddressDetails;
+use ArchIM\Party\PublishedLanguage\AddressId;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Validity;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 #[NamedEvent(self::NAME)]

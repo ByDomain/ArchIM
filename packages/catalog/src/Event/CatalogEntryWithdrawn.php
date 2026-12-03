@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Event;
+namespace ArchIM\Catalog\Event;
 
-use ByDomain\ArchIM\Catalog\Entry\WithdrawalReason;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Catalog\Entry\WithdrawalReason;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 /** Not offered from `withdrawnFrom` on; `wasPublished` tells whether it had been offered at all. */

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
+namespace ArchIM\Crm\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Crm\Event\LeadConversionRequested;
-use ByDomain\ArchIM\Crm\Event\OpportunityWon;
+use ArchIM\Crm\Event\LeadConversionRequested;
+use ArchIM\Crm\Event\OpportunityWon;
 use Ecotone\Messaging\Attribute\MediaTypeConverter;
 use Ecotone\Messaging\Conversion\Converter;
 use Ecotone\Messaging\Conversion\MediaType;

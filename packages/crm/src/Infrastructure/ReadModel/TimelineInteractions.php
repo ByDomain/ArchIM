@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\ReadModel;
+namespace ArchIM\Crm\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Crm\Interaction\KnownInteractions;
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\Interaction\KnownInteractions;
+use ArchIM\Crm\PublishedLanguage\InteractionId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 use Doctrine\DBAL\Connection;
 use Interop\Queue\ConnectionFactory;
 

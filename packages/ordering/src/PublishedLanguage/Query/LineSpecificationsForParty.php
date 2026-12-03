@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage\Query;
+namespace ArchIM\Ordering\PublishedLanguage\Query;
 
+use ArchIM\Ordering\PublishedLanguage\RoleInOrder;
 use Assert\Assertion;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\RoleInOrder;
 
 /** Specifications of every line of the process's orders in which the party plays the role at order level. */
 final readonly class LineSpecificationsForParty

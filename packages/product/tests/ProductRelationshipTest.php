@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Event\ProductRelationshipAdded;
-use ByDomain\ArchIM\Product\Event\ProductRelationshipInvalidated;
-use ByDomain\ArchIM\Product\Fixtures\Definitions;
-use ByDomain\ArchIM\Product\Infrastructure\Config\ProductConfig;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\AddProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\DefineDraft;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\PublishVersion;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
-use ByDomain\ArchIM\Product\PublishedLanguage\Exception\ProductRelationshipNotAllowed;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
-use ByDomain\ArchIM\Product\Relationship\Policy\LimitOfRelationships;
-use ByDomain\ArchIM\Product\Relationship\Policy\ProductRelationshipPolicies;
-use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
-use ByDomain\ArchIM\Quantity\Quantity;
-use ByDomain\ArchIM\Quantity\Unit;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\Event\ProductRelationshipAdded;
+use ArchIM\Product\Event\ProductRelationshipInvalidated;
+use ArchIM\Product\Fixtures\Definitions;
+use ArchIM\Product\Infrastructure\Config\ProductConfig;
+use ArchIM\Product\PublishedLanguage\Command\AddProductRelationship;
+use ArchIM\Product\PublishedLanguage\Command\DefineDraft;
+use ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
+use ArchIM\Product\PublishedLanguage\Command\PublishVersion;
+use ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
+use ArchIM\Product\PublishedLanguage\Exception\ProductRelationshipNotAllowed;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ArchIM\Product\Relationship\Policy\LimitOfRelationships;
+use ArchIM\Product\Relationship\Policy\ProductRelationshipPolicies;
+use ArchIM\Product\Relationship\ProductRelationshipType;
+use ArchIM\Quantity\Quantity;
+use ArchIM\Quantity\Unit;
+use ArchIM\Validity;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Endpoint\ExecutionPollingMetadata;
 use PHPUnit\Framework\Attributes\DataProvider;

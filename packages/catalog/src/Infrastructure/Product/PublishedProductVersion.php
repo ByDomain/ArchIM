@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\Product;
+namespace ArchIM\Catalog\Infrastructure\Product;
 
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
 
 /**
  * Catalog's reading of Product's `*_version_published` events, an anti-corruption layer: the definition's id, kind,

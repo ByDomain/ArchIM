@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage;
+namespace ArchIM\Ordering\PublishedLanguage;
 
+use ArchIM\Ordering\PublishedLanguage\Pricing\NotPricedYet;
+use ArchIM\Ordering\PublishedLanguage\Pricing\OrderLinePricing;
+use ArchIM\Ordering\PublishedLanguage\Pricing\OrderLinePricings;
+use ArchIM\Quantity\Quantity;
 use Assert\Assertion;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Pricing\NotPricedYet;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Pricing\OrderLinePricing;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Pricing\OrderLinePricings;
-use ByDomain\ArchIM\Quantity\Quantity;
 
 /**
  * A line of an order: a product (a leaf product type or a package), a quantity, the specification the orderer chose,

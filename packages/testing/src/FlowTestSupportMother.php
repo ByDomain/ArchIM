@@ -2,13 +2,19 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM;
+namespace ArchIM\Testing;
 
+use ArchIM\Infrastructure\Converter\JsonArrayConverter;
+use ArchIM\Infrastructure\Converter\ValidityConverter;
 use Ecotone\Lite\EcotoneLite;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Config\ModulePackageList;
 use Ecotone\Messaging\Config\ServiceConfiguration;
 
+/**
+ * Ecotone Lite for a module's tests: the shared kernel's converters and infrastructure, in memory unless a test asks
+ * for the database or asynchronous endpoints.
+ */
 final class FlowTestSupportMother
 {
     /** In-memory by default: no broker, no database, no event store; DB-backed tests enable them with withDatabase(). */
@@ -39,7 +45,7 @@ final class FlowTestSupportMother
             // only the shared kernel's infrastructure; each package adds its own namespace,
             // so a test never boots another package's handlers or converters
             namespaces: [
-                'ByDomain\ArchIM\Infrastructure',
+                'ArchIM\Infrastructure',
             ],
             skippedModules: self::ASYNC_MODULES,
             interceptors: [],
@@ -140,6 +146,6 @@ final class FlowTestSupportMother
 
     private static function converters(): array
     {
-        return ConvertersFactory::build();
+        return [new ValidityConverter(), new JsonArrayConverter()];
     }
 }

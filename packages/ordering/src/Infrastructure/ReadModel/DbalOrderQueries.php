@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure\ReadModel;
+namespace ArchIM\Ordering\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLineSpecification;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderQueriesGateway;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatuses;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Query\HasActiveOrderFor;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Query\HasOrderFor;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Query\LineSpecificationsForParty;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\RoleInOrder;
+use ArchIM\Ordering\PublishedLanguage\OrderLineSpecification;
+use ArchIM\Ordering\PublishedLanguage\OrderQueriesGateway;
+use ArchIM\Ordering\PublishedLanguage\OrderStatuses;
+use ArchIM\Ordering\PublishedLanguage\Query\HasActiveOrderFor;
+use ArchIM\Ordering\PublishedLanguage\Query\HasOrderFor;
+use ArchIM\Ordering\PublishedLanguage\Query\LineSpecificationsForParty;
+use ArchIM\Ordering\PublishedLanguage\RoleInOrder;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Ecotone\Dbal\DbalReconnectableConnectionFactory;

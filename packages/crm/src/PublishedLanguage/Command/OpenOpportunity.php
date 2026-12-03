@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\Command;
+namespace ArchIM\Crm\PublishedLanguage\Command;
 
+use ArchIM\Crm\Opportunity\OpportunityPlan;
+use ArchIM\Crm\Opportunity\OpportunityTitle;
+use ArchIM\Crm\Opportunity\StageName;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityPlan;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityTitle;
-use ByDomain\ArchIM\Crm\Opportunity\StageName;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
 
 /** An opportunity with the party `party`, in the open stage `stage`, with its first plan. */
 final readonly class OpenOpportunity

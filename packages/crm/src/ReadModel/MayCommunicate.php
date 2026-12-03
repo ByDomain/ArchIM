@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\ReadModel;
+namespace ArchIM\Crm\ReadModel;
 
+use ArchIM\Crm\Consent\ConsentChannel;
+use ArchIM\Crm\Consent\ConsentPurpose;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\Consent\ConsentChannel;
-use ByDomain\ArchIM\Crm\Consent\ConsentPurpose;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
 
 /** Whether the person allowed communication for the purpose through the channel at the moment (UTC). */
 final readonly class MayCommunicate

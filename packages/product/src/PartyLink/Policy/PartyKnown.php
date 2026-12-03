@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PartyLink\Policy;
+namespace ArchIM\Product\PartyLink\Policy;
 
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyLinkGraph;
-use ByDomain\ArchIM\Product\PartyLink\ProposedProductPartyLink;
+use ArchIM\Product\PartyLink\ProductPartyLinkGraph;
+use ArchIM\Product\PartyLink\ProposedProductPartyLink;
 
 /**
  * The party is registered in Party, as far as Product knows from Party's public events. Only its existence is checked:

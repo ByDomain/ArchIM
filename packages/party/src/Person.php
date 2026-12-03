@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party;
+namespace ArchIM\Party;
 
-use ByDomain\ArchIM\Party\Event\PersonalDataErased;
-use ByDomain\ArchIM\Party\Event\PersonalDataUpdated;
-use ByDomain\ArchIM\Party\Event\PersonRegistered;
-use ByDomain\ArchIM\Party\Person\PersonalData;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\ErasePersonalData;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RegisterPerson;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\UpdatePersonalData;
-use ByDomain\ArchIM\Party\PublishedLanguage\PersonGateway;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy\AlwaysAllowRegisteredIdentifierDefiningPolicy;
+use ArchIM\Party\Event\PersonalDataErased;
+use ArchIM\Party\Event\PersonalDataUpdated;
+use ArchIM\Party\Event\PersonRegistered;
+use ArchIM\Party\Person\PersonalData;
+use ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\AddRole;
+use ArchIM\Party\PublishedLanguage\Command\ErasePersonalData;
+use ArchIM\Party\PublishedLanguage\Command\RegisterPerson;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRole;
+use ArchIM\Party\PublishedLanguage\Command\UpdatePersonalData;
+use ArchIM\Party\PublishedLanguage\PersonGateway;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy\AlwaysAllowRegisteredIdentifierDefiningPolicy;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Modelling\Attribute\CommandHandler;

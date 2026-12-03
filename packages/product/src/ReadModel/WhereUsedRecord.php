@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ReadModel;
+namespace ArchIM\Product\ReadModel;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Quantity\Quantity;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Quantity\Quantity;
 
 /** An assembly using `component` (`quantity` in one assembly) at `level` (1 uses the product asked about directly). */
 final readonly class WhereUsedRecord

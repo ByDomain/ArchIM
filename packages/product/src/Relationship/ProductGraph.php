@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Relationship;
+namespace ArchIM\Product\Relationship;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Validity;
 
 /**
  * What the defining policies need to know about the products and the relationships already defined. In a deployment
@@ -32,7 +32,7 @@ interface ProductGraph
     /**
      * Relationships from or to `product` that are still valid at `at` and started before it.
      *
-     * @return list<\ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId>
+     * @return list<\ArchIM\Product\PublishedLanguage\ProductRelationshipId>
      */
     public function stillValidAt(ProductIdentifier $product, \DateTimeImmutable $at): array;
 }

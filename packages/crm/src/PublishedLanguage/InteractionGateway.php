@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage;
+namespace ArchIM\Crm\PublishedLanguage;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RetractInteraction;
+use ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
+use ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
+use ArchIM\Crm\PublishedLanguage\Command\RetractInteraction;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

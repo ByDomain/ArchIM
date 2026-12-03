@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Fixtures;
+namespace ArchIM\Crm\Fixtures;
 
 use Ecotone\Messaging\Conversion\MediaType;
 use Ecotone\Modelling\DistributedBus;

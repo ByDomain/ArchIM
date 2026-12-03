@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog;
+namespace ArchIM\Catalog;
 
-use ByDomain\ArchIM\Catalog\Category\Category;
-use ByDomain\ArchIM\Catalog\Category\CategoryId;
-use ByDomain\ArchIM\Catalog\Entry\Channel;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\ReviseCategoryTree;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Exception\CategoryTreeChangedMeanwhile;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Exception\CategoryTreeNotAllowed;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\PublicEvent\CategoryTreeChanged;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Catalog\Category\Category;
+use ArchIM\Catalog\Category\CategoryId;
+use ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\PublishedLanguage\Command\ReviseCategoryTree;
+use ArchIM\Catalog\PublishedLanguage\Exception\CategoryTreeChangedMeanwhile;
+use ArchIM\Catalog\PublishedLanguage\Exception\CategoryTreeNotAllowed;
+use ArchIM\Catalog\PublishedLanguage\PublicEvent\CategoryTreeChanged;
+use ArchIM\Validity;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

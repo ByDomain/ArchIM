@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy;
+namespace ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy;
 
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
 
 interface RegisteredIdentifierDefiningPolicy
 {

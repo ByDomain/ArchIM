@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\PublishedLanguage;
+namespace ArchIM\Catalog\PublishedLanguage;
 
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage\Fulfillment;
+namespace ArchIM\Ordering\PublishedLanguage\Fulfillment;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
 
 /**
  * SPI of a fulfiller deployed in the same runtime as Ordering, registered for its process id. It is called

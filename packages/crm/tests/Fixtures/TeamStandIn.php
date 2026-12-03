@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Fixtures;
+namespace ArchIM\Crm\Fixtures;
 
 /**
  * A consumer of CRM's public events in another deployment (a reporting module, later): it knows only the public names

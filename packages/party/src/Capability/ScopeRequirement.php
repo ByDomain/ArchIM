@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Capability;
+namespace ArchIM\Party\Capability;
 
+use ArchIM\Party\Capability\OperatingScope\OperatingScope;
 use Assert\Assertion;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\OperatingScope;
 
 /**
  * Represents a requirement for a specific scope within a capability requirement.

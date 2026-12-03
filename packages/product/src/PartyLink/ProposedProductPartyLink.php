@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PartyLink;
+namespace ArchIM\Product\PartyLink;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Validity;
 
 /** A link asked for, before the defining policies allow it: `party` is the `role` of `product` during `validity`. */
 final readonly class ProposedProductPartyLink

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage\Command;
+namespace ArchIM\Product\PublishedLanguage\Command;
 
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 /**

@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure;
+namespace ArchIM\Ordering\Infrastructure;
 
-use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox;
-use ByDomain\ArchIM\Ordering\Fixture\RecordingDistributedBus;
-use ByDomain\ArchIM\Ordering\Fulfillment\OrderServicesLocator;
-use ByDomain\ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
-use ByDomain\ArchIM\Ordering\Infrastructure\Converter\OrderEventConverters;
-use ByDomain\ArchIM\Ordering\Infrastructure\Converter\OrderIdConverter;
-use ByDomain\ArchIM\Ordering\Infrastructure\Converter\OrderReachedFinalStateConverter;
-use ByDomain\ArchIM\Ordering\Infrastructure\Distributed\FulfillmentStateReceiver;
-use ByDomain\ArchIM\Ordering\Infrastructure\PublicEvent\OrderingPublicEventTranslator;
-use ByDomain\ArchIM\Ordering\Infrastructure\ReadModel\DbalOrderQueries;
-use ByDomain\ArchIM\Ordering\Infrastructure\ReadModel\OrdersProjection;
-use ByDomain\ArchIM\Ordering\Order;
-use ByDomain\ArchIM\Ordering\OrderFinishedReplier;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderGateway;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderQueriesGateway;
-use ByDomain\ArchIM\Ordering\RoleValidation\RoleValidationPolicyLocator;
+use ArchIM\Infrastructure\Converter\JsonArrayConverter;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Outbox\PublicEventOutbox;
+use ArchIM\Ordering\Fixture\RecordingDistributedBus;
+use ArchIM\Ordering\Fulfillment\OrderServicesLocator;
+use ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
+use ArchIM\Ordering\Infrastructure\Converter\OrderEventConverters;
+use ArchIM\Ordering\Infrastructure\Converter\OrderIdConverter;
+use ArchIM\Ordering\Infrastructure\Converter\OrderReachedFinalStateConverter;
+use ArchIM\Ordering\Infrastructure\Distributed\FulfillmentStateReceiver;
+use ArchIM\Ordering\Infrastructure\PublicEvent\OrderingPublicEventTranslator;
+use ArchIM\Ordering\Infrastructure\ReadModel\DbalOrderQueries;
+use ArchIM\Ordering\Infrastructure\ReadModel\OrdersProjection;
+use ArchIM\Ordering\Order;
+use ArchIM\Ordering\OrderFinishedReplier;
+use ArchIM\Ordering\PublishedLanguage\OrderGateway;
+use ArchIM\Ordering\PublishedLanguage\OrderQueriesGateway;
+use ArchIM\Ordering\RoleValidation\RoleValidationPolicyLocator;
 use Doctrine\DBAL\Connection;
 use Ecotone\Amqp\Distribution\AmqpDistributedBusConfiguration;
 use Ecotone\Dbal\Configuration\DbalConfiguration;
@@ -33,6 +33,7 @@ use Ecotone\Messaging\Config\ModulePackageList;
 use Ecotone\Messaging\Config\ServiceConfiguration;
 use Enqueue\AmqpExt\AmqpConnectionFactory;
 use Enqueue\Dbal\DbalConnectionFactory;
+use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -113,7 +114,7 @@ final class OrderingDatabase
         }
 
         return EcotoneLite::bootstrapFlowTesting(
-            classesToResolve: $classes,
+            classesToResolve: [...$classes, ...self::eventClasses()],
             containerOrAvailableServices: $services,
             configuration: ServiceConfiguration::createWithDefaults()
                 ->withEnvironment('test')
@@ -148,11 +149,27 @@ final class OrderingDatabase
     {
         $table = self::connection()->fetchOne('SELECT stream_name FROM event_streams WHERE real_stream_name = ?', [Order::STREAM]);
 
-        return $table === false ? 0 : (int) self::connection()->fetchOne(\sprintf('SELECT count(*) FROM %s WHERE metadata->>\'_aggregate_id\' = ?', $table), [$orderId]);
+        $names = $table === false ? [] : self::connection()->fetchFirstColumn(\sprintf('SELECT event_name FROM %s WHERE metadata->>\'_aggregate_id\' = ?', $table), [$orderId]);
+        foreach ($names as $name) {
+            Assert::assertMatchesRegularExpression('/^ordering\.[a-z_]+$/', $name, 'stored under its name, never its class');
+        }
+
+        return \count($names);
     }
 
     public static function connection(): Connection
     {
         return DbalConnection::fromDsn(self::databaseDsn())->createContext()->getDbalConnection();
+    }
+
+    /**
+     * The module's private events, so that Ecotone stores them under their `#[NamedEvent]` names, as a deployment that
+     * scans the namespace does; an event class Ecotone has not resolved is stored under its class name.
+     *
+     * @return list<class-string>
+     */
+    private static function eventClasses(): array
+    {
+        return array_map(static fn(string $file): string => 'ArchIM\\Ordering\\Event\\' . basename($file, '.php'), glob(__DIR__ . '/../../src/Event/*.php') ?: []);
     }
 }

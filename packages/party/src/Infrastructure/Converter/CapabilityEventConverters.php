@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Party\Capability\Capability;
-use ByDomain\ArchIM\Party\Capability\CapabilityType;
-use ByDomain\ArchIM\Party\Event\CapabilityAdded;
-use ByDomain\ArchIM\Party\Event\CapabilityInvalidated;
-use ByDomain\ArchIM\Party\PublishedLanguage\CapabilityId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\Capability\Capability;
+use ArchIM\Party\Capability\CapabilityType;
+use ArchIM\Party\Event\CapabilityAdded;
+use ArchIM\Party\Event\CapabilityInvalidated;
+use ArchIM\Party\PublishedLanguage\CapabilityId;
+use ArchIM\Party\PublishedLanguage\PartyId;
 use Ecotone\Messaging\Attribute\Converter;
 
 /** Hand-written converters of the events of the `capabilities` stream for the event store. Scopes are stored as `OperatingScopeConverter` shapes them. */

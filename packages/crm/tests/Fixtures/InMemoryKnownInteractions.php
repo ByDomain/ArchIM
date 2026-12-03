@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Fixtures;
+namespace ArchIM\Crm\Fixtures;
 
-use ByDomain\ArchIM\Crm\Interaction\KnownInteractions;
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\Interaction\KnownInteractions;
+use ArchIM\Crm\PublishedLanguage\InteractionId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 
 /** The interactions CRM knows, for model tests. */
 final class InMemoryKnownInteractions implements KnownInteractions

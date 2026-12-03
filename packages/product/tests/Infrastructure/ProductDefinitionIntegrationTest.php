@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure;
+namespace ArchIM\Product\Infrastructure;
 
-use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
-use ByDomain\ArchIM\Messaging\MessageHeaders;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Product\Fixtures\Definitions;
-use ByDomain\ArchIM\Product\Fixtures\RecordingDistributedBus;
-use ByDomain\ArchIM\Product\ProductDefinition;
-use ByDomain\ArchIM\Product\ProductKind;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\DefineDraft;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\PublishVersion;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
-use ByDomain\ArchIM\Product\PublishedLanguage\ContractTest;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
-use ByDomain\ArchIM\Product\ReadModel\FindDefinitionsValidAt;
-use ByDomain\ArchIM\Product\ReadModel\FindVersionValidAt;
-use ByDomain\ArchIM\Product\ReadModel\ProductQueriesGateway;
+use ArchIM\Messaging\MessageHeaders;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Product\Fixtures\Definitions;
+use ArchIM\Product\Fixtures\RecordingDistributedBus;
+use ArchIM\Product\ProductDefinition;
+use ArchIM\Product\ProductKind;
+use ArchIM\Product\PublishedLanguage\Command\DefineDraft;
+use ArchIM\Product\PublishedLanguage\Command\PublishVersion;
+use ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
+use ArchIM\Product\PublishedLanguage\ContractTest;
+use ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
+use ArchIM\Product\ReadModel\FindDefinitionsValidAt;
+use ArchIM\Product\ReadModel\FindVersionValidAt;
+use ArchIM\Product\ReadModel\ProductQueriesGateway;
+use ArchIM\Testing\JsonSchemaContract;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Endpoint\ExecutionPollingMetadata;
 use PHPUnit\Framework\Attributes\Group;
@@ -122,7 +122,7 @@ final class ProductDefinitionIntegrationTest extends TestCase
         self::assertSame(0, ProductDatabase::outboxRows());
     }
 
-    private function publish(FlowTestSupport $ecotone, \ByDomain\ArchIM\Product\Product $definition, string $validFrom): void
+    private function publish(FlowTestSupport $ecotone, \ArchIM\Product\Product $definition, string $validFrom): void
     {
         $this->definitions($ecotone)->defineDraft(new DefineDraft($definition, self::date(self::DRAFTED_AT)));
         $this->definitions($ecotone)->publishVersion(new PublishVersion($definition->id(), self::date($validFrom), self::date(self::PUBLISHED_AT)));

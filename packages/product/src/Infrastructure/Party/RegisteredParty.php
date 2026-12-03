@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\Party;
+namespace ArchIM\Product\Infrastructure\Party;
 
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Product\PublishedLanguage\PartyId;
 
 /**
  * Product's reading of Party's registration events, the anti-corruption layer of ADR 0005: from

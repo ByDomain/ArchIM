@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\ReadModel;
+namespace ArchIM\Catalog\ReadModel;
 
-use ByDomain\ArchIM\Catalog\Category\CategoryId;
+use ArchIM\Catalog\Category\CategoryId;
 
 /** A category shown at the moment asked about; `name` is null when it has no name in the locale asked about. */
 final readonly class CategoryRecord

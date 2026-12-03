@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Relationship\Policy;
+namespace ArchIM\Product\Relationship\Policy;
 
-use ByDomain\ArchIM\Product\Relationship\ProductGraph;
-use ByDomain\ArchIM\Product\Relationship\ProposedRelationship;
+use ArchIM\Product\Relationship\ProductGraph;
+use ArchIM\Product\Relationship\ProposedRelationship;
 
 /** No chain of `CONSISTS_OF`, `UPGRADABLE_TO` or `REPLACED_BY` leads back to where it started. */
 final readonly class NoCycle implements ProductRelationshipDefiningPolicy

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Entry;
+namespace ArchIM\Catalog\Entry;
 
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Validity;
 
 /**
  * Catalog's knowledge of Product's definitions, from Product's public events (`Infrastructure\Product\CatalogProducts`):

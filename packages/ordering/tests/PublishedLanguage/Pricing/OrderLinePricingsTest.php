@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage\Pricing;
+namespace ArchIM\Ordering\PublishedLanguage\Pricing;
 
-use ByDomain\ArchIM\Quantity\Money\Money;
+use ArchIM\Quantity\Money\Money;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

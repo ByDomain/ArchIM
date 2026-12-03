@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Contract\Product;
+namespace ArchIM\Contract\Product;
 
 /**
  * Where the JSON Schemas of Product's messages are (ADR 0013): one file per message, named after it, with its examples, and

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Completeness;
+namespace ArchIM\Catalog\Completeness;
 
+use ArchIM\Catalog\Entry\Channel;
 use Assert\Assertion;
-use ByDomain\ArchIM\Catalog\Entry\Channel;
 
 /** Requirements by channel name; a channel not named requires nothing beyond being published in it. */
 final readonly class ConfiguredCompletenessRules implements CompletenessRules

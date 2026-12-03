@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Package;
+namespace ArchIM\Product\Package;
 
+use ArchIM\Product\ProductIdentifier;
 use Assert\Assertion;
-use ByDomain\ArchIM\Product\ProductIdentifier;
 
 /**
  * Represents a product selected by customer with quantity.

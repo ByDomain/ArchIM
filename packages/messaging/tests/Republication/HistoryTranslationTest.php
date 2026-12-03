@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Republication;
+namespace ArchIM\Messaging\Republication;
 
-use ByDomain\ArchIM\Messaging\Fixture\ParcelPublicEventTranslator;
-use ByDomain\ArchIM\Messaging\Fixture\ParcelRegistered;
-use ByDomain\ArchIM\Messaging\Fixture\PublicParcelRegistered;
-use ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox;
-use ByDomain\ArchIM\Messaging\PublicEventId;
+use ArchIM\Messaging\Fixture\ParcelPublicEventTranslator;
+use ArchIM\Messaging\Fixture\ParcelRegistered;
+use ArchIM\Messaging\Fixture\PublicParcelRegistered;
+use ArchIM\Messaging\Outbox\PublicEventOutbox;
+use ArchIM\Messaging\PublicEventId;
 use Ecotone\Messaging\MessageHeaders as EcotoneMessageHeaders;
 use Ecotone\Modelling\Event;
 use Ecotone\Modelling\EventBus;

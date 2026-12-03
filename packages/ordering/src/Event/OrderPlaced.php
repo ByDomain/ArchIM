@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Event;
+namespace ArchIM\Ordering\Event;
 
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLine;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderParties;
+use ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderLine;
+use ArchIM\Ordering\PublishedLanguage\OrderParties;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 /** The original intent: what was ordered, by whom, for which process; later changes never overwrite it. */

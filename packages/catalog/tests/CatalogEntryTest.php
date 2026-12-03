@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog;
+namespace ArchIM\Catalog;
 
-use ByDomain\ArchIM\Catalog\Category\CategoryId;
-use ByDomain\ArchIM\Catalog\Category\CategoryRef;
-use ByDomain\ArchIM\Catalog\Entry\Channel;
-use ByDomain\ArchIM\Catalog\Entry\EntryContent;
-use ByDomain\ArchIM\Catalog\Entry\WithdrawalReason;
-use ByDomain\ArchIM\Catalog\Fixtures\Entries;
-use ByDomain\ArchIM\Catalog\Fixtures\InMemoryCategories;
-use ByDomain\ArchIM\Catalog\Fixtures\InMemoryOfferableProducts;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\CreateCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\PublishCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\ReviseCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\WithdrawCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Exception\CatalogEntryNotAllowed;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\PublicEvent;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Catalog\Category\CategoryId;
+use ArchIM\Catalog\Category\CategoryRef;
+use ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Entry\EntryContent;
+use ArchIM\Catalog\Entry\WithdrawalReason;
+use ArchIM\Catalog\Fixtures\Entries;
+use ArchIM\Catalog\Fixtures\InMemoryCategories;
+use ArchIM\Catalog\Fixtures\InMemoryOfferableProducts;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
+use ArchIM\Catalog\PublishedLanguage\Command\CreateCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Command\PublishCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Command\ReviseCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Command\WithdrawCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Exception\CatalogEntryNotAllowed;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Catalog\PublishedLanguage\PublicEvent;
+use ArchIM\Validity;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -240,7 +240,7 @@ final class CatalogEntryTest extends TestCase
     private static function ofClass(FlowTestSupport $ecotone, string $class, ?array &$public = null): array
     {
         $events = $ecotone->getRecordedEvents();
-        $public = array_values(array_filter($events, static fn(object $event): bool => $event instanceof \ByDomain\ArchIM\Messaging\PublicEvent));
+        $public = array_values(array_filter($events, static fn(object $event): bool => $event instanceof \ArchIM\Messaging\PublicEvent));
 
         return array_values(array_filter($events, static fn(object $event): bool => $event instanceof $class));
     }

@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm;
+namespace ArchIM\Crm;
 
-use ByDomain\ArchIM\Crm\Fixtures\InMemoryKnownParties;
-use ByDomain\ArchIM\Crm\Fixtures\Interactions;
-use ByDomain\ArchIM\Crm\Interaction\InteractionContent;
-use ByDomain\ArchIM\Crm\Interaction\InteractionKind;
-use ByDomain\ArchIM\Crm\Interaction\Participant;
-use ByDomain\ArchIM\Crm\Interaction\ParticipantRole;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RetractInteraction;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Exception\InteractionNotAllowed;
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PublicEvent;
-use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
+use ArchIM\Crm\Fixtures\InMemoryKnownParties;
+use ArchIM\Crm\Fixtures\Interactions;
+use ArchIM\Crm\Interaction\InteractionContent;
+use ArchIM\Crm\Interaction\InteractionKind;
+use ArchIM\Crm\Interaction\Participant;
+use ArchIM\Crm\Interaction\ParticipantRole;
+use ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
+use ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
+use ArchIM\Crm\PublishedLanguage\Command\RetractInteraction;
+use ArchIM\Crm\PublishedLanguage\Exception\InteractionNotAllowed;
+use ArchIM\Crm\PublishedLanguage\InteractionId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\PublishedLanguage\PublicEvent;
+use ArchIM\Messaging\PublicEvent as PublicEventContract;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

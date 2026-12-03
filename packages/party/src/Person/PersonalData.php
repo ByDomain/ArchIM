@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Person;
+namespace ArchIM\Party\Person;
 
 final readonly class PersonalData
 {

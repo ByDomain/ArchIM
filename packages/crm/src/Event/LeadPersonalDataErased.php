@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Event;
+namespace ArchIM\Crm\Event;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\PublishedLanguage\LeadId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 /** The key of `prospectId` is forgotten: the prospect reads as erased. */

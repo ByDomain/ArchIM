@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Relationship\Policy;
+namespace ArchIM\Product\Relationship\Policy;
 
-use ByDomain\ArchIM\Product\Relationship\ProductGraph;
-use ByDomain\ArchIM\Product\Relationship\ProposedRelationship;
+use ArchIM\Product\Relationship\ProductGraph;
+use ArchIM\Product\Relationship\ProposedRelationship;
 
 /** The same relationship is not defined twice for overlapping periods (a change of quantity is a new period). */
 final readonly class NoDuplicate implements ProductRelationshipDefiningPolicy

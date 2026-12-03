@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage;
+namespace ArchIM\Product\PublishedLanguage;
 
-use ByDomain\ArchIM\Product\Product;
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\DefineDraft;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\DiscardDraft;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\PublishVersion;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
+use ArchIM\Product\Product;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\Command\DefineDraft;
+use ArchIM\Product\PublishedLanguage\Command\DiscardDraft;
+use ArchIM\Product\PublishedLanguage\Command\PublishVersion;
+use ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

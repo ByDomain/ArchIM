@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Fixtures;
+namespace ArchIM\Product\Fixtures;
 
 /**
  * A consumer of Product's public events in another deployment (as Catalog would be): it reads only the payload as it

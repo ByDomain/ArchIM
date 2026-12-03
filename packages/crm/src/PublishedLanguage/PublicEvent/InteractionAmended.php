@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\PublicEvent;
+namespace ArchIM\Crm\PublishedLanguage\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\FactOfAggregate;
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\FactOfAggregate;
+use ArchIM\Messaging\PublicEvent;
 
 /** The interaction `id` corrected: its whole new kind, moment and participants, in the shape of `interaction_recorded`. */
 final readonly class InteractionAmended implements PublicEvent

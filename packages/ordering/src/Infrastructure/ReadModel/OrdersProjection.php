@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure\ReadModel;
+namespace ArchIM\Ordering\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Ordering\Event\FulfillmentStateUpdated;
-use ByDomain\ArchIM\Ordering\Event\OrderCancelled;
-use ByDomain\ArchIM\Ordering\Event\OrderConfirmed;
-use ByDomain\ArchIM\Ordering\Event\OrderLineAdded;
-use ByDomain\ArchIM\Ordering\Event\OrderLineRemoved;
-use ByDomain\ArchIM\Ordering\Event\OrderPlaced;
-use ByDomain\ArchIM\Ordering\Order;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLine;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatus;
+use ArchIM\Ordering\Event\FulfillmentStateUpdated;
+use ArchIM\Ordering\Event\OrderCancelled;
+use ArchIM\Ordering\Event\OrderConfirmed;
+use ArchIM\Ordering\Event\OrderLineAdded;
+use ArchIM\Ordering\Event\OrderLineRemoved;
+use ArchIM\Ordering\Event\OrderPlaced;
+use ArchIM\Ordering\Order;
+use ArchIM\Ordering\PublishedLanguage\OrderLine;
+use ArchIM\Ordering\PublishedLanguage\OrderStatus;
 use Doctrine\DBAL\Connection;
 use Ecotone\Dbal\DbalReconnectableConnectionFactory;
 use Ecotone\Enqueue\CachedConnectionFactory;

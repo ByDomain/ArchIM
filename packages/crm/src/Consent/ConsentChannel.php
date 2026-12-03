@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Consent;
+namespace ArchIM\Crm\Consent;
 
-use ByDomain\ArchIM\Crm\Vocabulary;
+use ArchIM\Crm\Vocabulary;
 
 /** Through which channel (`email`, `sms`, `phone`, `post`, …): CRM's vocabulary, configured per customer. A channel, not
  * an address: which address of the channel stays in Party. */

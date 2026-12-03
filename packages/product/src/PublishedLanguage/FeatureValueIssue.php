@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage;
+namespace ArchIM\Product\PublishedLanguage;
 
 final readonly class FeatureValueIssue
 {

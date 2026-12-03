@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\ReadModel;
+namespace ArchIM\Crm\ReadModel;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\PublishedLanguage\InteractionId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 
 /**
  * An interaction on a timeline. `subject` and `notes` are null once the person it is about was erased; the parties are

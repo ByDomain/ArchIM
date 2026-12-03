@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Address;
+namespace ArchIM\Party\Address;
 
-use ByDomain\ArchIM\GlobalLocationNumber;
+use ArchIM\GlobalLocationNumber;
 
 final readonly class GLNAddressDetails implements AddressDetails
 {

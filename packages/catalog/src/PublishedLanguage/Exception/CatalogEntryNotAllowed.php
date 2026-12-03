@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\PublishedLanguage\Exception;
+namespace ArchIM\Catalog\PublishedLanguage\Exception;
 
 /** A change of a catalog entry that its rules refuse; the message says why. */
 final class CatalogEntryNotAllowed extends \DomainException {}

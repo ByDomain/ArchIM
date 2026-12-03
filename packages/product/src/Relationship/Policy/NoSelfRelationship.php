@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Relationship\Policy;
+namespace ArchIM\Product\Relationship\Policy;
 
-use ByDomain\ArchIM\Product\Relationship\ProductGraph;
-use ByDomain\ArchIM\Product\Relationship\ProposedRelationship;
+use ArchIM\Product\Relationship\ProductGraph;
+use ArchIM\Product\Relationship\ProposedRelationship;
 
 final readonly class NoSelfRelationship implements ProductRelationshipDefiningPolicy
 {

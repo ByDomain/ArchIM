@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
 /**
  * ProductMetadata represents static, unchanging properties of a ProductType.

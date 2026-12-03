@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\ReadModel;
+namespace ArchIM\Party\ReadModel;
 
 enum PartyKind: string
 {

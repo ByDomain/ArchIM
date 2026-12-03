@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Party\Address\AddressDetails;
-use ByDomain\ArchIM\Party\Address\AddressType;
-use ByDomain\ArchIM\Party\Address\AddressUseType;
-use ByDomain\ArchIM\Party\Event\EmailAddressDefined;
-use ByDomain\ArchIM\Party\Event\EmailAddressRemoved;
-use ByDomain\ArchIM\Party\Event\EmailAddressUpdated;
-use ByDomain\ArchIM\Party\Event\GeoAddressDefined;
-use ByDomain\ArchIM\Party\Event\GeoAddressRemoved;
-use ByDomain\ArchIM\Party\Event\GeoAddressUpdated;
-use ByDomain\ArchIM\Party\Event\GLNAddressDefined;
-use ByDomain\ArchIM\Party\Event\GLNAddressRemoved;
-use ByDomain\ArchIM\Party\Event\GLNAddressUpdated;
-use ByDomain\ArchIM\Party\PublishedLanguage\AddressId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
-use ByDomain\ArchIM\PersonalData\PersonalDataSeal;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\Address\AddressDetails;
+use ArchIM\Party\Address\AddressType;
+use ArchIM\Party\Address\AddressUseType;
+use ArchIM\Party\Event\EmailAddressDefined;
+use ArchIM\Party\Event\EmailAddressRemoved;
+use ArchIM\Party\Event\EmailAddressUpdated;
+use ArchIM\Party\Event\GeoAddressDefined;
+use ArchIM\Party\Event\GeoAddressRemoved;
+use ArchIM\Party\Event\GeoAddressUpdated;
+use ArchIM\Party\Event\GLNAddressDefined;
+use ArchIM\Party\Event\GLNAddressRemoved;
+use ArchIM\Party\Event\GLNAddressUpdated;
+use ArchIM\Party\PublishedLanguage\AddressId;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\PersonalData\PersonalDataKeys;
+use ArchIM\PersonalData\PersonalDataSeal;
+use ArchIM\Validity;
 use Ecotone\Messaging\Attribute\Converter;
 
 /**

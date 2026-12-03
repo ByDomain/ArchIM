@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Fixture;
+namespace ArchIM\Messaging\Fixture;
 
 use Ecotone\Modelling\Attribute\EventHandler;
 

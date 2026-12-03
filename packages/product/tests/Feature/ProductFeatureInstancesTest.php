@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Feature;
+namespace ArchIM\Product\Feature;
 
 use PHPUnit\Framework\TestCase;
 

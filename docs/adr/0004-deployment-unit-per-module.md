@@ -34,8 +34,8 @@ Option 2. Everything lives in `packages/`:
 ```
 packages/
   common/                 shared kernel (library)
-  party/                  bydomain/archim-party       — "type": "library"; domain, published language, adapters
-  party-app/              bydomain/archim-party-app   — "type": "project"; kernel, config, migrations, Dockerfile
+  party/                  archim/party                — "type": "library"; domain, published language, adapters
+  party-app/              archim/party-app            — "type": "project"; kernel, config, migrations, Dockerfile
   product/
   product-app/
   …

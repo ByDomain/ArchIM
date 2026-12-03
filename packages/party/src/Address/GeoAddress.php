@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Address;
+namespace ArchIM\Party\Address;
 
-use ByDomain\ArchIM\Party\Event\AddressDefinedEvent;
-use ByDomain\ArchIM\Party\Event\AddressRemovedEvent;
-use ByDomain\ArchIM\Party\Event\AddressUpdatedEvent;
-use ByDomain\ArchIM\Party\Event\GeoAddressDefined;
-use ByDomain\ArchIM\Party\Event\GeoAddressRemoved;
-use ByDomain\ArchIM\Party\Event\GeoAddressUpdated;
-use ByDomain\ArchIM\Party\PublishedLanguage\AddressId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
-use ByDomain\ArchIM\ZipCode;
+use ArchIM\Party\Event\AddressDefinedEvent;
+use ArchIM\Party\Event\AddressRemovedEvent;
+use ArchIM\Party\Event\AddressUpdatedEvent;
+use ArchIM\Party\Event\GeoAddressDefined;
+use ArchIM\Party\Event\GeoAddressRemoved;
+use ArchIM\Party\Event\GeoAddressUpdated;
+use ArchIM\Party\PublishedLanguage\AddressId;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Validity;
+use ArchIM\ZipCode;
 
 final class GeoAddress extends Address
 {

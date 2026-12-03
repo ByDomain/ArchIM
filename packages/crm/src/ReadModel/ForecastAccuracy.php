@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\ReadModel;
+namespace ArchIM\Crm\ReadModel;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
 
 /**
  * How a closed opportunity went against its plans: the value and day of the first plan and of the last one before it

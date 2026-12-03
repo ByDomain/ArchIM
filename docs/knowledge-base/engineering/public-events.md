@@ -9,10 +9,10 @@ and other internal events stay private to the package that records them (target 
 - A public event has a public name in the format `public.<module>.<fact_in_past>`, for example
   `public.party.person_registered`, `public.product.product_type_version_published`,
   `public.catalog.catalog_entry_withdrawn`. The name is the routing key and the only name consumers know.
-- The class lives in the owner's `PublishedLanguage/PublicEvent/`, implements `ByDomain\ArchIM\Messaging\PublicEvent`
+- The class lives in the owner's `PublishedLanguage/PublicEvent/`, implements `ArchIM\Messaging\PublicEvent`
   and exposes `publicName()`. It is never stored in the event store and never applied by an `#[EventSourcingHandler]`;
   no `#[NamedEvent]` name may start with `public.`.
-- Private (event-sourcing) events live in the module's `Event/` namespace (for Party `ByDomain\ArchIM\Party\Event`),
+- Private (event-sourcing) events live in the module's `Event/` namespace (for Party `ArchIM\Party\Event`),
   never in `PublishedLanguage/`. Their `#[NamedEvent]` names are what the event store relies on.
 - The payload carries the owner's aggregate identifier and version (`id`, `version`; `FactOfAggregate` implements
   `factId()` and `factVersion()` from them) plus the business fields the consumers need to react without calling
@@ -31,7 +31,7 @@ and other internal events stay private to the package that records them (target 
   [ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md)) and for every command or reply it accepts
   or sends over the Distributed Bus (`schema/distributed/`); tests find them through `<Module>Contract`. Its
   contract test checks both sides with
-  `ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract` (`packages/messaging/tests`): the messages it sends match,
+  `ArchIM\Testing\JsonSchemaContract` (`archim/testing`): the messages it sends match,
   the examples are accepted, every public event has a schema. Definitions shared by several schemas of a module live
   next to them (`party.definitions.json`, `product.definitions.json`, `issue.json`) and are referenced by a relative
   `$ref`. Ordering, Party and Product have them; Party's and Product's contract tests also run a stand-in consumer in
@@ -58,7 +58,7 @@ and other internal events stay private to the package that records them (target 
    }
    ```
 
-3. `ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox` stores it in the module's [outbox](./outbox.md) and later
+3. `ArchIM\Messaging\Outbox\PublicEventOutbox` stores it in the module's [outbox](./outbox.md) and later
    sends it with `DistributedBus::publishEvent()` using the public name as the routing key and these headers (and
    no others):
    - `public.eventId` — a UUIDv5 of the public name, `id` and `version` (`PublicEventId`), stable across retries and

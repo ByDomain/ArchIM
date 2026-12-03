@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Applicability\ApplicabilityConstraint;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureType;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureTypeDefinition;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureTypes;
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Product\Applicability\ApplicabilityConstraint;
+use ArchIM\Product\Feature\ProductFeatureType;
+use ArchIM\Product\Feature\ProductFeatureTypeDefinition;
+use ArchIM\Product\Feature\ProductFeatureTypes;
+use ArchIM\Quantity\Unit;
 
 final class ProductTypeBuilder
 {

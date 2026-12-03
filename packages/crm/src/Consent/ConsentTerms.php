@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Consent;
+namespace ArchIM\Crm\Consent;
 
 use Assert\Assertion;
 

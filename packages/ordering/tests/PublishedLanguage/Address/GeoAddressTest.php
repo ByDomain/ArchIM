@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage\Address;
+namespace ArchIM\Ordering\PublishedLanguage\Address;
 
 use Assert\AssertionFailedException;
 use PHPUnit\Framework\Attributes\DataProvider;

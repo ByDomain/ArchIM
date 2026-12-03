@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\Product;
+namespace ArchIM\Catalog\Infrastructure\Product;
 
-use ByDomain\ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
-use ByDomain\ArchIM\Catalog\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Catalog\Infrastructure\ReadModel\ReadModelConnection;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
-use ByDomain\ArchIM\Messaging\MessageHeaders;
+use ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
+use ArchIM\Catalog\Infrastructure\Converter\StoredValues;
+use ArchIM\Catalog\Infrastructure\ReadModel\ReadModelConnection;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Messaging\MessageHeaders;
 use Doctrine\DBAL\Connection;
 use Ecotone\Messaging\Attribute\Asynchronous;
 use Ecotone\Messaging\Attribute\Deduplicated;

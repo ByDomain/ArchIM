@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\ReadModel;
+namespace ArchIM\Crm\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Crm\Event\InteractionAmended;
-use ByDomain\ArchIM\Crm\Event\InteractionRecorded;
-use ByDomain\ArchIM\Crm\Event\InteractionRetracted;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Crm\Interaction;
-use ByDomain\ArchIM\Crm\Interaction\InteractionContent;
-use ByDomain\ArchIM\Crm\Interaction\Participant;
+use ArchIM\Crm\Event\InteractionAmended;
+use ArchIM\Crm\Event\InteractionRecorded;
+use ArchIM\Crm\Event\InteractionRetracted;
+use ArchIM\Crm\Infrastructure\Converter\StoredValues;
+use ArchIM\Crm\Interaction;
+use ArchIM\Crm\Interaction\InteractionContent;
+use ArchIM\Crm\Interaction\Participant;
 use Doctrine\DBAL\Connection;
 use Ecotone\EventSourcing\Attribute\FromAggregateStream;
 use Ecotone\EventSourcing\Attribute\ProjectionDelete;

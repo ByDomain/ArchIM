@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage;
+namespace ArchIM\Ordering\PublishedLanguage;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Address\EmailAddress;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Address\GeoAddress;
-use ByDomain\ArchIM\Ordering\RoleValidation\AlwaysValidRolePolicy;
+use ArchIM\Ordering\PublishedLanguage\Address\EmailAddress;
+use ArchIM\Ordering\PublishedLanguage\Address\GeoAddress;
+use ArchIM\Ordering\RoleValidation\AlwaysValidRolePolicy;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
+namespace ArchIM\Crm\Infrastructure\Converter;
 
 /**
  * The stored shape of moments inside CRM's private events and read models: ISO 8601 with microseconds, in UTC.

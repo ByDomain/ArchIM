@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage\PublicEvent;
+namespace ArchIM\Party\PublishedLanguage\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\FactOfAggregate;
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\FactOfAggregate;
+use ArchIM\Messaging\PublicEvent;
 
 /** An organization was registered with its names, roles and registered identifiers. `id` is the party id. */
 final readonly class OrganizationRegistered implements PublicEvent

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging;
+namespace ArchIM\Messaging;
 
-use ByDomain\ArchIM\Messaging\Fixture\Parcel;
-use ByDomain\ArchIM\Messaging\Fixture\ParcelPublicEventTranslator;
-use ByDomain\ArchIM\Messaging\Fixture\PublicParcelRegistered;
-use ByDomain\ArchIM\Messaging\Fixture\RecordingDistributedBus;
-use ByDomain\ArchIM\Messaging\Fixture\RegisterParcel;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox;
+use ArchIM\Messaging\Fixture\Parcel;
+use ArchIM\Messaging\Fixture\ParcelPublicEventTranslator;
+use ArchIM\Messaging\Fixture\PublicParcelRegistered;
+use ArchIM\Messaging\Fixture\RecordingDistributedBus;
+use ArchIM\Messaging\Fixture\RegisterParcel;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Outbox\PublicEventOutbox;
 use Ecotone\Lite\EcotoneLite;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Channel\SimpleMessageChannelBuilder;

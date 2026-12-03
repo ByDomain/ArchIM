@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging;
+namespace ArchIM\Messaging;
 
 /**
  * A fact a module publishes for other modules (docs/knowledge-base/engineering/public-events.md).

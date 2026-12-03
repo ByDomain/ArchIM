@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\ReadModel;
+namespace ArchIM\Catalog\ReadModel;
 
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
 
 /** The gaps of an entry for a channel (`Completeness\Completeness`); complete when there are none. */
 final readonly class CompletenessRecord

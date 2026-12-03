@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Reply;
+namespace ArchIM\Messaging\Reply;
 
-use ByDomain\ArchIM\Messaging\Fixture\RecordingDistributedBus;
-use ByDomain\ArchIM\Messaging\Fixture\Reply;
-use ByDomain\ArchIM\Messaging\Fixture\ReplyRecipient;
+use ArchIM\Messaging\Fixture\RecordingDistributedBus;
+use ArchIM\Messaging\Fixture\Reply;
+use ArchIM\Messaging\Fixture\ReplyRecipient;
 use Ecotone\Lite\EcotoneLite;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Channel\SimpleMessageChannelBuilder;

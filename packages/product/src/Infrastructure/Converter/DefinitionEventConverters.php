@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\Converter;
+namespace ArchIM\Product\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Product\Event\DefinitionWithdrawn;
-use ByDomain\ArchIM\Product\Event\DraftDefined;
-use ByDomain\ArchIM\Product\Event\DraftDiscarded;
-use ByDomain\ArchIM\Product\Event\VersionPublished;
-use ByDomain\ArchIM\Product\ProductKind;
+use ArchIM\Product\Event\DefinitionWithdrawn;
+use ArchIM\Product\Event\DraftDefined;
+use ArchIM\Product\Event\DraftDiscarded;
+use ArchIM\Product\Event\VersionPublished;
+use ArchIM\Product\ProductKind;
 use Ecotone\Messaging\Attribute\Converter;
 
 /**

@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure\Distributed;
+namespace ArchIM\Ordering\Infrastructure\Distributed;
 
-use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
-use ByDomain\ArchIM\Ordering\Fixture\Orders;
-use ByDomain\ArchIM\Ordering\Fixture\Remote\RemoteFulfiller;
-use ByDomain\ArchIM\Ordering\Fixture\Remote\RemoteOrderer;
-use ByDomain\ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
-use ByDomain\ArchIM\Ordering\Infrastructure\OrderingDatabase;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderGateway;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLine;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLineId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLineSpecification;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatus;
-use ByDomain\ArchIM\Quantity\Quantity;
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Infrastructure\Converter\JsonArrayConverter;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Ordering\Fixture\Orders;
+use ArchIM\Ordering\Fixture\Remote\RemoteFulfiller;
+use ArchIM\Ordering\Fixture\Remote\RemoteOrderer;
+use ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
+use ArchIM\Ordering\Infrastructure\OrderingDatabase;
+use ArchIM\Ordering\PublishedLanguage\OrderGateway;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderLine;
+use ArchIM\Ordering\PublishedLanguage\OrderLineId;
+use ArchIM\Ordering\PublishedLanguage\OrderLineSpecification;
+use ArchIM\Ordering\PublishedLanguage\OrderStatus;
+use ArchIM\Quantity\Quantity;
+use ArchIM\Quantity\Unit;
 use Ecotone\Amqp\Distribution\AmqpDistributedBusConfiguration;
 use Ecotone\Lite\EcotoneLite;
 use Ecotone\Lite\Test\FlowTestSupport;

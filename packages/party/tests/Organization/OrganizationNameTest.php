@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Organization;
+namespace ArchIM\Party\Organization;
 
-use ByDomain\ArchIM\Validity;
+use ArchIM\Validity;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

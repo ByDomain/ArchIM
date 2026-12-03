@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Feature;
+namespace ArchIM\Product\Feature;
 
+use ArchIM\Product\Feature\Constraint\FeatureConstraintConfig;
 use Assert\Assertion;
-use ByDomain\ArchIM\Product\Feature\Constraint\FeatureConstraintConfig;
 
 final readonly class MandatoryFeature
 {

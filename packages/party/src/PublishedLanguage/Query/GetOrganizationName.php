@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage\Query;
+namespace ArchIM\Party\PublishedLanguage\Query;
 
-use ByDomain\ArchIM\Party\Organization\OrganizationNameUse;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\Organization\OrganizationNameUse;
+use ArchIM\Party\PublishedLanguage\PartyId;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 final readonly class GetOrganizationName

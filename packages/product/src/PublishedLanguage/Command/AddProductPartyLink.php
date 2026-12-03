@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage\Command;
+namespace ArchIM\Product\PublishedLanguage\Command;
 
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyRole;
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\PartyLink\ProductPartyRole;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
+use ArchIM\Validity;
 
 /**
  * `party` is the `role` of `product` (its manufacturer, brand owner, importer, …) for `validity` (both ends inclusive).

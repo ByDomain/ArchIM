@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure\Distributed;
+namespace ArchIM\Ordering\Infrastructure\Distributed;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderGateway;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\UpdateFulfillmentState;
+use ArchIM\Ordering\PublishedLanguage\OrderGateway;
+use ArchIM\Ordering\PublishedLanguage\UpdateFulfillmentState;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\CommandHandler;
 use Ecotone\Modelling\Attribute\Distributed;

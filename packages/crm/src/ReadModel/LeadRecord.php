@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\ReadModel;
+namespace ArchIM\Crm\ReadModel;
 
-use ByDomain\ArchIM\Crm\Lead\LeadStatus;
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\Lead\LeadStatus;
+use ArchIM\Crm\PublishedLanguage\LeadId;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 
 /**
  * A lead as it is now. `kind` is `person` (with `firstName` and `lastName`) or `organization` (with `name`); the names

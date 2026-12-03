@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PartyLink\Policy;
+namespace ArchIM\Product\PartyLink\Policy;
 
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyLinkGraph;
-use ByDomain\ArchIM\Product\PartyLink\ProposedProductPartyLink;
+use ArchIM\Product\PartyLink\ProductPartyLinkGraph;
+use ArchIM\Product\PartyLink\ProposedProductPartyLink;
 
 /** The same party is not linked in the same role to the same product twice for overlapping periods. */
 final readonly class NoDuplicateLink implements ProductPartyLinkDefiningPolicy

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage;
+namespace ArchIM\Ordering\PublishedLanguage;
 
+use ArchIM\Ordering\PublishedLanguage\Fulfillment\RoleValidationPolicy;
 use Assert\Assertion;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Fulfillment\RoleValidationPolicy;
 
 final readonly class OrderParties
 {

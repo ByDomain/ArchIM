@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage\PublicEvent;
+namespace ArchIM\Party\PublishedLanguage\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\FactOfAggregate;
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\FactOfAggregate;
+use ArchIM\Messaging\PublicEvent;
 
 /** A relationship holds only until `validTo` (the business date); `invalidatedAt` is the date of the operation. `id` is the relationship id. */
 final readonly class RelationshipInvalidated implements PublicEvent

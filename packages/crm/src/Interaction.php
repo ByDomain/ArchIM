@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm;
+namespace ArchIM\Crm;
 
-use ByDomain\ArchIM\Crm\Event\InteractionAmended;
-use ByDomain\ArchIM\Crm\Event\InteractionRecorded;
-use ByDomain\ArchIM\Crm\Event\InteractionRetracted;
-use ByDomain\ArchIM\Crm\Interaction\InteractionContent;
-use ByDomain\ArchIM\Crm\Party\KnownParties;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\RetractInteraction;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Exception\InteractionNotAllowed;
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionGateway;
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\Event\InteractionAmended;
+use ArchIM\Crm\Event\InteractionRecorded;
+use ArchIM\Crm\Event\InteractionRetracted;
+use ArchIM\Crm\Interaction\InteractionContent;
+use ArchIM\Crm\Party\KnownParties;
+use ArchIM\Crm\PublishedLanguage\Command\AmendInteraction;
+use ArchIM\Crm\PublishedLanguage\Command\RecordInteraction;
+use ArchIM\Crm\PublishedLanguage\Command\RetractInteraction;
+use ArchIM\Crm\PublishedLanguage\Exception\InteractionNotAllowed;
+use ArchIM\Crm\PublishedLanguage\InteractionGateway;
+use ArchIM\Crm\PublishedLanguage\InteractionId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

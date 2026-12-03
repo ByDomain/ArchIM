@@ -2,39 +2,39 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure;
+namespace ArchIM\Catalog\Infrastructure;
 
-use ByDomain\ArchIM\Catalog\CatalogEntry;
-use ByDomain\ArchIM\Catalog\Category\Categories;
-use ByDomain\ArchIM\Catalog\CategoryTree;
-use ByDomain\ArchIM\Catalog\Completeness\CompletenessRules;
-use ByDomain\ArchIM\Catalog\Completeness\ConfiguredCompletenessRules;
-use ByDomain\ArchIM\Catalog\Entry\EntriesOfProducts;
-use ByDomain\ArchIM\Catalog\Entry\OfferableProducts;
-use ByDomain\ArchIM\Catalog\Fixtures\RecordingDistributedBus;
-use ByDomain\ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
-use ByDomain\ArchIM\Catalog\Infrastructure\Converter\CatalogEntryEventConverters;
-use ByDomain\ArchIM\Catalog\Infrastructure\Converter\CatalogEntryIdConverter;
-use ByDomain\ArchIM\Catalog\Infrastructure\Converter\CategoryTreeEventConverters;
-use ByDomain\ArchIM\Catalog\Infrastructure\Party\CatalogParties;
-use ByDomain\ArchIM\Catalog\Infrastructure\Product\CatalogProducts;
-use ByDomain\ArchIM\Catalog\Infrastructure\Product\EntriesOfWithdrawnProducts;
-use ByDomain\ArchIM\Catalog\Infrastructure\Product\ProductConnections;
-use ByDomain\ArchIM\Catalog\Infrastructure\PublicEvent\CatalogHistory;
-use ByDomain\ArchIM\Catalog\Infrastructure\PublicEvent\CatalogPublicEventTranslator;
-use ByDomain\ArchIM\Catalog\Infrastructure\ReadModel\CatalogEntriesProjection;
-use ByDomain\ArchIM\Catalog\Infrastructure\ReadModel\CategoriesProjection;
-use ByDomain\ArchIM\Catalog\Infrastructure\ReadModel\DbalCatalogQueries;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryGateway;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CategoryTreeGateway;
-use ByDomain\ArchIM\Catalog\ReadModel\CatalogQueriesGateway;
-use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox;
-use ByDomain\ArchIM\Messaging\Republication\PublicEventRepublication;
-use ByDomain\ArchIM\Messaging\Republication\RepublicationGateway;
-use ByDomain\ArchIM\Messaging\Republication\RepublishableHistory;
-use ByDomain\ArchIM\Messaging\Republication\RepublishedPublicEventReceiver;
+use ArchIM\Catalog\CatalogEntry;
+use ArchIM\Catalog\Category\Categories;
+use ArchIM\Catalog\CategoryTree;
+use ArchIM\Catalog\Completeness\CompletenessRules;
+use ArchIM\Catalog\Completeness\ConfiguredCompletenessRules;
+use ArchIM\Catalog\Entry\EntriesOfProducts;
+use ArchIM\Catalog\Entry\OfferableProducts;
+use ArchIM\Catalog\Fixtures\RecordingDistributedBus;
+use ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
+use ArchIM\Catalog\Infrastructure\Converter\CatalogEntryEventConverters;
+use ArchIM\Catalog\Infrastructure\Converter\CatalogEntryIdConverter;
+use ArchIM\Catalog\Infrastructure\Converter\CategoryTreeEventConverters;
+use ArchIM\Catalog\Infrastructure\Party\CatalogParties;
+use ArchIM\Catalog\Infrastructure\Product\CatalogProducts;
+use ArchIM\Catalog\Infrastructure\Product\EntriesOfWithdrawnProducts;
+use ArchIM\Catalog\Infrastructure\Product\ProductConnections;
+use ArchIM\Catalog\Infrastructure\PublicEvent\CatalogHistory;
+use ArchIM\Catalog\Infrastructure\PublicEvent\CatalogPublicEventTranslator;
+use ArchIM\Catalog\Infrastructure\ReadModel\CatalogEntriesProjection;
+use ArchIM\Catalog\Infrastructure\ReadModel\CategoriesProjection;
+use ArchIM\Catalog\Infrastructure\ReadModel\DbalCatalogQueries;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryGateway;
+use ArchIM\Catalog\PublishedLanguage\CategoryTreeGateway;
+use ArchIM\Catalog\ReadModel\CatalogQueriesGateway;
+use ArchIM\Infrastructure\Converter\JsonArrayConverter;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Outbox\PublicEventOutbox;
+use ArchIM\Messaging\Republication\PublicEventRepublication;
+use ArchIM\Messaging\Republication\RepublicationGateway;
+use ArchIM\Messaging\Republication\RepublishableHistory;
+use ArchIM\Messaging\Republication\RepublishedPublicEventReceiver;
 use Doctrine\DBAL\Connection;
 use Ecotone\Dbal\Configuration\DbalConfiguration;
 use Ecotone\Dbal\DbalConnection;
@@ -104,7 +104,7 @@ final class CatalogDatabase
         ];
 
         return EcotoneLite::bootstrapFlowTesting(
-            classesToResolve: [CatalogEntry::class, CatalogEntryGateway::class, CategoryTree::class, CategoryTreeGateway::class, CatalogQueriesGateway::class, RepublicationGateway::class, ...array_map(get_class(...), $services)],
+            classesToResolve: [...self::eventClasses(), CatalogEntry::class, CatalogEntryGateway::class, CategoryTree::class, CategoryTreeGateway::class, CatalogQueriesGateway::class, RepublicationGateway::class, ...array_map(get_class(...), $services)],
             containerOrAvailableServices: [
                 ...$services,
                 OfferableProducts::class => $products,
@@ -186,8 +186,27 @@ final class CatalogDatabase
         }, $rows);
     }
 
+    /** @return list<string> the names an aggregate's events are stored under, in order */
+    public static function storedEventNames(string $stream, string $aggregateId): array
+    {
+        $table = self::connection()->fetchOne('SELECT stream_name FROM event_streams WHERE real_stream_name = ?', [$stream]);
+
+        return $table === false ? [] : self::connection()->fetchFirstColumn(\sprintf('SELECT event_name FROM %s WHERE metadata->>\'_aggregate_id\' = ? ORDER BY no', $table), [$aggregateId]);
+    }
+
     public static function connection(): Connection
     {
         return DbalConnection::fromDsn(self::databaseDsn())->createContext()->getDbalConnection();
+    }
+
+    /**
+     * The module's private events, so that Ecotone stores them under their `#[NamedEvent]` names, as a deployment that
+     * scans the namespace does; an event class Ecotone has not resolved is stored under its class name.
+     *
+     * @return list<class-string>
+     */
+    private static function eventClasses(): array
+    {
+        return array_map(static fn(string $file): string => 'ArchIM\\Catalog\\Event\\' . basename($file, '.php'), glob(__DIR__ . '/../../src/Event/*.php') ?: []);
     }
 }

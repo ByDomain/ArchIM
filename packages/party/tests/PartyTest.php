@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party;
+namespace ArchIM\Party;
 
-use ByDomain\ArchIM\Party\Event\RegisteredIdentifierAdded;
-use ByDomain\ArchIM\Party\Event\RegisteredIdentifierRemoved;
-use ByDomain\ArchIM\Party\Event\RoleAdded;
-use ByDomain\ArchIM\Party\Event\RoleRemoved;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\Pesel;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy\AlwaysAllowRegisteredIdentifierDefiningPolicy;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy\RegisteredIdentifierDefiningPolicy;
-use ByDomain\ArchIM\Party\Roles\Role;
+use ArchIM\Party\Event\RegisteredIdentifierAdded;
+use ArchIM\Party\Event\RegisteredIdentifierRemoved;
+use ArchIM\Party\Event\RoleAdded;
+use ArchIM\Party\Event\RoleRemoved;
+use ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\AddRole;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRole;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\RegisteredIdentifier\Pesel;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy\AlwaysAllowRegisteredIdentifierDefiningPolicy;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy\RegisteredIdentifierDefiningPolicy;
+use ArchIM\Party\Roles\Role;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage\PublicEvent;
+namespace ArchIM\Party\PublishedLanguage\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\FactOfAggregate;
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\FactOfAggregate;
+use ArchIM\Messaging\PublicEvent;
 
 /** A capability holds only until `validTo` (the business date); `invalidatedAt` is the date of the operation. `id` is the party id (the party's capabilities aggregate). */
 final readonly class CapabilityInvalidated implements PublicEvent

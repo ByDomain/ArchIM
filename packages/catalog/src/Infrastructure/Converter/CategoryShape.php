@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\Converter;
+namespace ArchIM\Catalog\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Catalog\Category\Category;
-use ByDomain\ArchIM\Catalog\Category\CategoryId;
+use ArchIM\Catalog\Category\Category;
+use ArchIM\Catalog\Category\CategoryId;
 
 /**
  * A category as stored and as published: names as a list, so that the shape does not depend on the locales.

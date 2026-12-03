@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\ReadModel;
+namespace ArchIM\Crm\ReadModel;
 
+use ArchIM\Crm\CalendarDate;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\CalendarDate;
 
 /** The open opportunities expected to close from `from` to `until`, both days included. */
 final readonly class Forecast

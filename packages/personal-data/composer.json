@@ -1,5 +1,13 @@
 {
-  "name": "bydomain/archim-personal-data",
+  "name": "archim/personal-data",
+  "description": "Personal data sealed with a key per party and erased by forgetting the key (crypto-shredding)",
+  "type": "library",
+  "homepage": "https://github.com/ByDomain/ArchIM",
+  "support": {
+    "issues": "https://github.com/ByDomain/ArchIM/issues",
+    "source": "https://github.com/ByDomain/ArchIM",
+    "docs": "https://github.com/ByDomain/ArchIM/tree/master/docs"
+  },
   "require": {
     "php": "^8.5",
     "ext-sodium": "*",
@@ -7,13 +15,12 @@
   },
   "autoload": {
     "psr-4": {
-      "ByDomain\\ArchIM\\PersonalData\\": "src/"
+      "ArchIM\\PersonalData\\": "src/"
     }
   },
-  "type": "library",
   "autoload-dev": {
     "psr-4": {
-      "ByDomain\\ArchIM\\PersonalData\\": "tests/"
+      "ArchIM\\PersonalData\\": "tests/"
     }
   }
 }

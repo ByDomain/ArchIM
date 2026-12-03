@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\Command;
+namespace ArchIM\Crm\PublishedLanguage\Command;
 
+use ArchIM\Crm\PublishedLanguage\InteractionId;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 /** An interaction recorded by mistake leaves the timelines; its history stays in the event store. */

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Address;
+namespace ArchIM\Party\Address;
 
-use ByDomain\ArchIM\Party\Event\AddressDefinedEvent;
-use ByDomain\ArchIM\Party\Event\AddressRemovedEvent;
-use ByDomain\ArchIM\Party\Event\AddressUpdatedEvent;
+use ArchIM\Party\Event\AddressDefinedEvent;
+use ArchIM\Party\Event\AddressRemovedEvent;
+use ArchIM\Party\Event\AddressUpdatedEvent;
 
 interface AddressLifecycle
 {

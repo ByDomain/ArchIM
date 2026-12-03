@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Event\DefinitionWithdrawn;
-use ByDomain\ArchIM\Product\Event\DraftDefined;
-use ByDomain\ArchIM\Product\Event\DraftDiscarded;
-use ByDomain\ArchIM\Product\Event\VersionPublished;
-use ByDomain\ArchIM\Product\Fixtures\Definitions;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\DefineDraft;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\DiscardDraft;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\PublishVersion;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
-use ByDomain\ArchIM\Product\PublishedLanguage\Exception\DefinitionException;
-use ByDomain\ArchIM\Product\PublishedLanguage\PublicEvent\PackageTypeVersionPublished;
-use ByDomain\ArchIM\Product\PublishedLanguage\PublicEvent\ProductTypeVersionPublished;
-use ByDomain\ArchIM\Product\PublishedLanguage\PublicEvent\ProductTypeWithdrawn;
+use ArchIM\Product\Event\DefinitionWithdrawn;
+use ArchIM\Product\Event\DraftDefined;
+use ArchIM\Product\Event\DraftDiscarded;
+use ArchIM\Product\Event\VersionPublished;
+use ArchIM\Product\Fixtures\Definitions;
+use ArchIM\Product\PublishedLanguage\Command\DefineDraft;
+use ArchIM\Product\PublishedLanguage\Command\DiscardDraft;
+use ArchIM\Product\PublishedLanguage\Command\PublishVersion;
+use ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
+use ArchIM\Product\PublishedLanguage\Exception\DefinitionException;
+use ArchIM\Product\PublishedLanguage\PublicEvent\PackageTypeVersionPublished;
+use ArchIM\Product\PublishedLanguage\PublicEvent\ProductTypeVersionPublished;
+use ArchIM\Product\PublishedLanguage\PublicEvent\ProductTypeWithdrawn;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -175,7 +175,7 @@ final class ProductDefinitionTest extends TestCase
      */
     private static function privateEvents(array $recorded): array
     {
-        return array_values(array_filter($recorded, static fn(object $event): bool => str_starts_with($event::class, 'ByDomain\ArchIM\Product\Event\\')));
+        return array_values(array_filter($recorded, static fn(object $event): bool => str_starts_with($event::class, 'ArchIM\Product\Event\\')));
     }
 
     /**
@@ -185,7 +185,7 @@ final class ProductDefinitionTest extends TestCase
      */
     private static function publicEvents(array $recorded): array
     {
-        return array_values(array_filter($recorded, static fn(object $event): bool => $event instanceof \ByDomain\ArchIM\Messaging\PublicEvent));
+        return array_values(array_filter($recorded, static fn(object $event): bool => $event instanceof \ArchIM\Messaging\PublicEvent));
     }
 
     private static function date(string $date): \DateTimeImmutable

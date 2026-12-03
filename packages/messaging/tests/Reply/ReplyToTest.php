@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Reply;
+namespace ArchIM\Messaging\Reply;
 
 use Assert\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;

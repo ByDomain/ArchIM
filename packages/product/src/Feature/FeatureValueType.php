@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Feature;
+namespace ArchIM\Product\Feature;
 
 /**
  * Defines the safe set of data types that can be used for product feature values.

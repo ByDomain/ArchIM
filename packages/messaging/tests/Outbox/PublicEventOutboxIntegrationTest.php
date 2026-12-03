@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Outbox;
+namespace ArchIM\Messaging\Outbox;
 
-use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
-use ByDomain\ArchIM\Messaging\Fixture\CatalogConsumer;
-use ByDomain\ArchIM\Messaging\Fixture\FailingSynchronousReaction;
-use ByDomain\ArchIM\Messaging\Fixture\Parcel;
-use ByDomain\ArchIM\Messaging\Fixture\ParcelPublicEventTranslator;
-use ByDomain\ArchIM\Messaging\Fixture\ParcelRegisteredConverter;
-use ByDomain\ArchIM\Messaging\Fixture\PublicParcelRegistered;
-use ByDomain\ArchIM\Messaging\Fixture\RegisterParcel;
-use ByDomain\ArchIM\Messaging\MessageHeaders;
-use ByDomain\ArchIM\Messaging\PublicEventId;
+use ArchIM\Infrastructure\Converter\JsonArrayConverter;
+use ArchIM\Messaging\Fixture\CatalogConsumer;
+use ArchIM\Messaging\Fixture\FailingSynchronousReaction;
+use ArchIM\Messaging\Fixture\Parcel;
+use ArchIM\Messaging\Fixture\ParcelPublicEventTranslator;
+use ArchIM\Messaging\Fixture\ParcelRegisteredConverter;
+use ArchIM\Messaging\Fixture\PublicParcelRegistered;
+use ArchIM\Messaging\Fixture\RegisterParcel;
+use ArchIM\Messaging\MessageHeaders;
+use ArchIM\Messaging\PublicEventId;
 use Doctrine\DBAL\Connection;
 use Ecotone\Amqp\Distribution\AmqpDistributedBusConfiguration;
 use Ecotone\Dbal\Configuration\DbalConfiguration;

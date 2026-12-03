@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Lead;
+namespace ArchIM\Crm\Lead;
 
 /** Where a lead is: captured, then qualified or disqualified; a qualified lead is converted, through Party when it registers a party. */
 enum LeadStatus: string

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure\Converter;
+namespace ArchIM\Ordering\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
-use ByDomain\ArchIM\Ordering\Event\OrderReachedFinalState;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Issue;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatus;
+use ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Ordering\Event\OrderReachedFinalState;
+use ArchIM\Ordering\PublishedLanguage\Issue;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderStatus;
 use Ecotone\Messaging\Attribute\Converter;
 
 /** The event crosses the durable `ordering.replies` channel, so it is stored in `enqueue` and read back. */

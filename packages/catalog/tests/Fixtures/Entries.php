@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Fixtures;
+namespace ArchIM\Catalog\Fixtures;
 
-use ByDomain\ArchIM\Catalog\Entry\Channel;
-use ByDomain\ArchIM\Catalog\Entry\EntryContent;
-use ByDomain\ArchIM\Catalog\Entry\EntryText;
-use ByDomain\ArchIM\Catalog\Entry\Locale;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Entry\EntryContent;
+use ArchIM\Catalog\Entry\EntryText;
+use ArchIM\Catalog\Entry\Locale;
+use ArchIM\Validity;
 
 /** Contents of entries for tests: the pen offered on the web and in the shop, in Polish and German. */
 final class Entries

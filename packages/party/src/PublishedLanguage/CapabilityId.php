@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage;
+namespace ArchIM\Party\PublishedLanguage;
 
 use Assert\Assertion;
 use Ramsey\Uuid\Uuid;

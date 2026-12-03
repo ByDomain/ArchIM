@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure\PublicEvent;
+namespace ArchIM\Ordering\Infrastructure\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\SourceEvent;
-use ByDomain\ArchIM\Ordering\Event;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLine;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\PublicEvent;
+use ArchIM\Messaging\SourceEvent;
+use ArchIM\Ordering\Event;
+use ArchIM\Ordering\PublishedLanguage\OrderLine;
+use ArchIM\Ordering\PublishedLanguage\PublicEvent;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 use Ecotone\Modelling\EventBus;

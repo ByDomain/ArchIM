@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\PublicEvent;
+namespace ArchIM\Crm\Infrastructure\PublicEvent;
 
-use ByDomain\ArchIM\Crm\CalendarDate;
-use ByDomain\ArchIM\Crm\Event;
-use ByDomain\ArchIM\Crm\Interaction\InteractionContent;
-use ByDomain\ArchIM\Crm\Interaction\Participant;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PublicEvent;
-use ByDomain\ArchIM\Messaging\SourceEvent;
-use ByDomain\ArchIM\Quantity\Money\Money;
+use ArchIM\Crm\CalendarDate;
+use ArchIM\Crm\Event;
+use ArchIM\Crm\Interaction\InteractionContent;
+use ArchIM\Crm\Interaction\Participant;
+use ArchIM\Crm\PublishedLanguage\PublicEvent;
+use ArchIM\Messaging\SourceEvent;
+use ArchIM\Quantity\Money\Money;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 use Ecotone\Modelling\EventBus;

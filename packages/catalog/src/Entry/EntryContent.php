@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Entry;
+namespace ArchIM\Catalog\Entry;
 
+use ArchIM\Catalog\Category\CategoryRef;
+use ArchIM\Validity;
 use Assert\Assertion;
-use ByDomain\ArchIM\Catalog\Category\CategoryRef;
-use ByDomain\ArchIM\Validity;
 
 /**
  * What an entry offers, apart from the product: its texts per locale, the channels it is offered in, its places in the

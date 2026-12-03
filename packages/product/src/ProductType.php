@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Applicability\AlwaysTrueConstraint;
-use ByDomain\ArchIM\Product\Applicability\ApplicabilityConstraint;
-use ByDomain\ArchIM\Product\Applicability\ApplicabilityContext;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureTypes;
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Product\Applicability\AlwaysTrueConstraint;
+use ArchIM\Product\Applicability\ApplicabilityConstraint;
+use ArchIM\Product\Applicability\ApplicabilityContext;
+use ArchIM\Product\Feature\ProductFeatureTypes;
+use ArchIM\Quantity\Unit;
 
 /**
  * ProductType represents a type/definition of a product (not a specific instance).

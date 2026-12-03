@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\ReadModel;
+namespace ArchIM\Party\ReadModel;
 
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyRelationshipId;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\PublishedLanguage\PartyRelationshipId;
 
 final readonly class PartyRelationshipRecord
 {

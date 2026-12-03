@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\ReadModel;
+namespace ArchIM\Product\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Product\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
-use ByDomain\ArchIM\Product\Relationship\ProductGraph;
-use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\Infrastructure\Converter\StoredValues;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ArchIM\Product\Relationship\ProductGraph;
+use ArchIM\Product\Relationship\ProductRelationshipType;
+use ArchIM\Validity;
 use Doctrine\DBAL\Connection;
 use Interop\Queue\ConnectionFactory;
 

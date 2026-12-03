@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Interaction;
+namespace ArchIM\Crm\Interaction;
 
-use ByDomain\ArchIM\Crm\Vocabulary;
+use ArchIM\Crm\Vocabulary;
 
 /** What happened (`call`, `meeting`, `email`, `note`, `visit`, …): CRM's own vocabulary, configured per customer. */
 final readonly class InteractionKind implements \Stringable

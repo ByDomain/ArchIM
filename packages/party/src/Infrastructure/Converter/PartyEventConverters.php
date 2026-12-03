@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Party\Event\OrganizationNameDefined;
-use ByDomain\ArchIM\Party\Event\OrganizationNameInvalidated;
-use ByDomain\ArchIM\Party\Event\OrganizationNameUpdated;
-use ByDomain\ArchIM\Party\Event\OrganizationRegistered;
-use ByDomain\ArchIM\Party\Event\PersonalDataErased;
-use ByDomain\ArchIM\Party\Event\PersonalDataUpdated;
-use ByDomain\ArchIM\Party\Event\PersonRegistered;
-use ByDomain\ArchIM\Party\Event\RegisteredIdentifierAdded;
-use ByDomain\ArchIM\Party\Event\RegisteredIdentifierRemoved;
-use ByDomain\ArchIM\Party\Event\RoleAdded;
-use ByDomain\ArchIM\Party\Event\RoleRemoved;
-use ByDomain\ArchIM\Party\Organization\OrganizationName;
-use ByDomain\ArchIM\Party\Person\PersonalData;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
-use ByDomain\ArchIM\Party\Roles\Role;
-use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
-use ByDomain\ArchIM\PersonalData\PersonalDataSeal;
+use ArchIM\Party\Event\OrganizationNameDefined;
+use ArchIM\Party\Event\OrganizationNameInvalidated;
+use ArchIM\Party\Event\OrganizationNameUpdated;
+use ArchIM\Party\Event\OrganizationRegistered;
+use ArchIM\Party\Event\PersonalDataErased;
+use ArchIM\Party\Event\PersonalDataUpdated;
+use ArchIM\Party\Event\PersonRegistered;
+use ArchIM\Party\Event\RegisteredIdentifierAdded;
+use ArchIM\Party\Event\RegisteredIdentifierRemoved;
+use ArchIM\Party\Event\RoleAdded;
+use ArchIM\Party\Event\RoleRemoved;
+use ArchIM\Party\Organization\OrganizationName;
+use ArchIM\Party\Person\PersonalData;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
+use ArchIM\Party\Roles\Role;
+use ArchIM\PersonalData\PersonalDataKeys;
+use ArchIM\PersonalData\PersonalDataSeal;
 use Ecotone\Messaging\Attribute\Converter;
 
 /**

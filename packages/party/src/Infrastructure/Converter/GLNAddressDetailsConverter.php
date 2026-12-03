@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\GlobalLocationNumber;
-use ByDomain\ArchIM\Party\Address\GLNAddressDetails;
+use ArchIM\GlobalLocationNumber;
+use ArchIM\Party\Address\GLNAddressDetails;
 use Ecotone\Messaging\Attribute\Converter;
 
 final class GLNAddressDetailsConverter

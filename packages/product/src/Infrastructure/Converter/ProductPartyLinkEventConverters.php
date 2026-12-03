@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\Converter;
+namespace ArchIM\Product\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Product\Event\ProductPartyLinkAdded;
-use ByDomain\ArchIM\Product\Event\ProductPartyLinkInvalidated;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyRole;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
+use ArchIM\Product\Event\ProductPartyLinkAdded;
+use ArchIM\Product\Event\ProductPartyLinkInvalidated;
+use ArchIM\Product\PartyLink\ProductPartyRole;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
 use Ecotone\Messaging\Attribute\Converter;
 
 /**

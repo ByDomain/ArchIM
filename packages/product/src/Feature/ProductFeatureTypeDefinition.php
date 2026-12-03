@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Feature;
+namespace ArchIM\Product\Feature;
 
 /**
  * Defines a product feature type along with whether it's mandatory or optional.

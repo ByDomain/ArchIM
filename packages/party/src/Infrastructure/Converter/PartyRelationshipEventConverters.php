@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Party\Event\PartyRelationshipAdded;
-use ByDomain\ArchIM\Party\Event\PartyRelationshipInvalidated;
-use ByDomain\ArchIM\Party\PartyRelationship\RelationshipName;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyRelationshipId;
+use ArchIM\Party\Event\PartyRelationshipAdded;
+use ArchIM\Party\Event\PartyRelationshipInvalidated;
+use ArchIM\Party\PartyRelationship\RelationshipName;
+use ArchIM\Party\PublishedLanguage\PartyRelationshipId;
 use Ecotone\Messaging\Attribute\Converter;
 
 /** Hand-written converters of the events of the `party_relationship` stream for the event store. */

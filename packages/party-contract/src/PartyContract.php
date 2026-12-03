@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Contract\Party;
+namespace ArchIM\Contract\Party;
 
 /**
  * Where the JSON Schemas of Party's messages are (ADR 0013): one file per message, named after it, with its examples, and

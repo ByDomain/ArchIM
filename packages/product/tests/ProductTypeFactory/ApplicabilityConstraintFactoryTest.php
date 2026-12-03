@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ProductTypeFactory;
+namespace ArchIM\Product\ProductTypeFactory;
 
-use ByDomain\ArchIM\Product\Applicability\ApplicabilityContext;
+use ArchIM\Product\Applicability\ApplicabilityContext;
 use PHPUnit\Framework\TestCase;
 
 final class ApplicabilityConstraintFactoryTest extends TestCase

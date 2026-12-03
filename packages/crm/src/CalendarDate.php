@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm;
+namespace ArchIM\Crm;
 
 use Assert\Assertion;
 

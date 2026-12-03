@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\Party;
+namespace ArchIM\Catalog\Infrastructure\Party;
 
-use ByDomain\ArchIM\Contract\Party\PartyContract;
-use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
+use ArchIM\Contract\Party\PartyContract;
+use ArchIM\Testing\JsonSchemaContract;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

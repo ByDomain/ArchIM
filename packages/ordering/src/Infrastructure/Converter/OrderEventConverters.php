@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure\Converter;
+namespace ArchIM\Ordering\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
-use ByDomain\ArchIM\Ordering\Event\FulfillmentStateUpdated;
-use ByDomain\ArchIM\Ordering\Event\OrderCancelled;
-use ByDomain\ArchIM\Ordering\Event\OrderConfirmed;
-use ByDomain\ArchIM\Ordering\Event\OrderLineAdded;
-use ByDomain\ArchIM\Ordering\Event\OrderLineRemoved;
-use ByDomain\ArchIM\Ordering\Event\OrderPlaced;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Issue;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLine;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLineId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderParties;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatus;
+use ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Ordering\Event\FulfillmentStateUpdated;
+use ArchIM\Ordering\Event\OrderCancelled;
+use ArchIM\Ordering\Event\OrderConfirmed;
+use ArchIM\Ordering\Event\OrderLineAdded;
+use ArchIM\Ordering\Event\OrderLineRemoved;
+use ArchIM\Ordering\Event\OrderPlaced;
+use ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
+use ArchIM\Ordering\PublishedLanguage\Issue;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderLine;
+use ArchIM\Ordering\PublishedLanguage\OrderLineId;
+use ArchIM\Ordering\PublishedLanguage\OrderParties;
+use ArchIM\Ordering\PublishedLanguage\OrderStatus;
 use Ecotone\Messaging\Attribute\Converter;
 
 /**

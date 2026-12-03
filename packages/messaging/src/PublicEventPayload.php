@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging;
+namespace ArchIM\Messaging;
 
 /**
  * The JSON contract of a public event: its public properties, with dates as ISO 8601 strings (with microseconds)

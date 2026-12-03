@@ -104,7 +104,8 @@ Option 1. Authentication uses Symfony Security in every `*-app`. ArchIM does not
   slower".
 - Asynchronous work (outbox forwarding, consumers) runs without a Symfony security token. Who caused a change is
   carried in the message metadata (account and party), not taken from the security context.
-- Tests: `KernelBrowser::loginUser()` does not work with stateless firewalls. Functional tests send
+- Tests: `KernelBrowser::loginUser()` does not work with stateless firewalls. Functional tests (Behat scenarios of
+  the runtime package, [module conventions](../knowledge-base/engineering/module-conventions.md#tests)) send
   `Authorization: Bearer` with tokens signed by a test key set (a static `keyset` under `when@test`, or
   `bin/console security:oidc:generate-token`).
 - The provider, and whether it is operated by ArchIM or by the customer, is a deployment decision, not a code change.

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\ReadModel;
+namespace ArchIM\Product\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Product\Event\DefinitionWithdrawn;
-use ByDomain\ArchIM\Product\Event\VersionPublished;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\DefinitionShape;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Product\ProductDefinition;
-use ByDomain\ArchIM\Product\ProductKind;
+use ArchIM\Product\Event\DefinitionWithdrawn;
+use ArchIM\Product\Event\VersionPublished;
+use ArchIM\Product\Infrastructure\Converter\DefinitionShape;
+use ArchIM\Product\Infrastructure\Converter\StoredValues;
+use ArchIM\Product\ProductDefinition;
+use ArchIM\Product\ProductKind;
 use Doctrine\DBAL\Connection;
 use Ecotone\EventSourcing\Attribute\FromAggregateStream;
 use Ecotone\EventSourcing\Attribute\ProjectionDelete;

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
+namespace ArchIM\Crm\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Crm\Consent\ConsentChannel;
-use ByDomain\ArchIM\Crm\Consent\ConsentPurpose;
-use ByDomain\ArchIM\Crm\Consent\ConsentSource;
-use ByDomain\ArchIM\Crm\Consent\ConsentTerms;
-use ByDomain\ArchIM\Crm\Consent\LegalBasis;
-use ByDomain\ArchIM\Crm\Consent\SourceKind;
-use ByDomain\ArchIM\Crm\Event\ConsentGiven;
-use ByDomain\ArchIM\Crm\Event\ConsentWithdrawn;
-use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
-use ByDomain\ArchIM\PersonalData\PersonalDataSeal;
+use ArchIM\Crm\Consent\ConsentChannel;
+use ArchIM\Crm\Consent\ConsentPurpose;
+use ArchIM\Crm\Consent\ConsentSource;
+use ArchIM\Crm\Consent\ConsentTerms;
+use ArchIM\Crm\Consent\LegalBasis;
+use ArchIM\Crm\Consent\SourceKind;
+use ArchIM\Crm\Event\ConsentGiven;
+use ArchIM\Crm\Event\ConsentWithdrawn;
+use ArchIM\Crm\PublishedLanguage\ConsentId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\PersonalData\PersonalDataKeys;
+use ArchIM\PersonalData\PersonalDataSeal;
 use Ecotone\Messaging\Attribute\Converter;
 
 /**

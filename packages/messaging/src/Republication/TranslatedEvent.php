@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Republication;
+namespace ArchIM\Messaging\Republication;
 
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\PublicEvent;
 
 /** A public event translated from a stored event, with the moment of its source fact (Unix seconds). */
 final readonly class TranslatedEvent

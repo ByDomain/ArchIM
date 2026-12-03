@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\ReadModel;
+namespace ArchIM\Crm\ReadModel;
 
 /**
  * The forecast in one currency: how many open opportunities, their expected value, and that value weighted by the

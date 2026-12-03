@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Capability;
+namespace ArchIM\Party\Capability;
 
 use Assert\Assertion;
 

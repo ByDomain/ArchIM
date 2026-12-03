@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Event;
+namespace ArchIM\Party\Event;
 
-use ByDomain\ArchIM\Party\Person\PersonalData;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\Person\PersonalData;
+use ArchIM\Party\PublishedLanguage\PartyId;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 #[NamedEvent(self::NAME)]

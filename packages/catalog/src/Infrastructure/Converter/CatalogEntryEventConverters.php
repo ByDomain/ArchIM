@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\Converter;
+namespace ArchIM\Catalog\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Catalog\Entry\WithdrawalReason;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryCreated;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryPublished;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryRevised;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryWithdrawn;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Catalog\Entry\WithdrawalReason;
+use ArchIM\Catalog\Event\CatalogEntryCreated;
+use ArchIM\Catalog\Event\CatalogEntryPublished;
+use ArchIM\Catalog\Event\CatalogEntryRevised;
+use ArchIM\Catalog\Event\CatalogEntryWithdrawn;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
 use Ecotone\Messaging\Attribute\Converter;
 
 /** Hand-written converters of the events of the `catalog_entry` stream, in the shape of `ContentShape` and `StoredValues`. */

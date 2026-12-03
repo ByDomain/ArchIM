@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Fixture;
+namespace ArchIM\Messaging\Fixture;
 
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\PublicEvent;
 
 final readonly class PublicParcelRegistered implements PublicEvent
 {

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\ReadModel;
+namespace ArchIM\Catalog\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Catalog\CatalogEntry;
-use ByDomain\ArchIM\Catalog\Entry\EntryContent;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryCreated;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryPublished;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryRevised;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryWithdrawn;
-use ByDomain\ArchIM\Catalog\Infrastructure\Converter\ContentShape;
-use ByDomain\ArchIM\Catalog\Infrastructure\Converter\StoredValues;
+use ArchIM\Catalog\CatalogEntry;
+use ArchIM\Catalog\Entry\EntryContent;
+use ArchIM\Catalog\Event\CatalogEntryCreated;
+use ArchIM\Catalog\Event\CatalogEntryPublished;
+use ArchIM\Catalog\Event\CatalogEntryRevised;
+use ArchIM\Catalog\Event\CatalogEntryWithdrawn;
+use ArchIM\Catalog\Infrastructure\Converter\ContentShape;
+use ArchIM\Catalog\Infrastructure\Converter\StoredValues;
 use Doctrine\DBAL\Connection;
 use Ecotone\EventSourcing\Attribute\FromAggregateStream;
 use Ecotone\EventSourcing\Attribute\ProjectionDelete;

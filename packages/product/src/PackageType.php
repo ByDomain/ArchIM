@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Applicability\AlwaysTrueConstraint;
-use ByDomain\ArchIM\Product\Applicability\ApplicabilityConstraint;
-use ByDomain\ArchIM\Product\Applicability\ApplicabilityContext;
-use ByDomain\ArchIM\Product\Package\PackageStructure;
-use ByDomain\ArchIM\Product\Package\PackageValidationResult;
-use ByDomain\ArchIM\Product\Package\SelectedProduct;
+use ArchIM\Product\Applicability\AlwaysTrueConstraint;
+use ArchIM\Product\Applicability\ApplicabilityConstraint;
+use ArchIM\Product\Applicability\ApplicabilityContext;
+use ArchIM\Product\Package\PackageStructure;
+use ArchIM\Product\Package\PackageValidationResult;
+use ArchIM\Product\Package\SelectedProduct;
 
 /**
  * PackageType represents a product composed of other products.

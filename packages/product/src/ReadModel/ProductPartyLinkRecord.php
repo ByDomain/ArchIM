@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ReadModel;
+namespace ArchIM\Product\ReadModel;
 
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyRole;
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
+use ArchIM\Product\PartyLink\ProductPartyRole;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
 
 /** `party` is the `role` of `product`, valid from `validFrom` to `validTo` (both inclusive, null is open). */
 final readonly class ProductPartyLinkRecord

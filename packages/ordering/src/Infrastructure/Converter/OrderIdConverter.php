@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure\Converter;
+namespace ArchIM\Ordering\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
 use Ecotone\Messaging\Attribute\Converter;
 
 /** The aggregate identifier in the event store metadata (`_aggregate_id`). */

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\Converter;
+namespace ArchIM\Catalog\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Catalog\Category\Category;
-use ByDomain\ArchIM\Catalog\Category\CategoryId;
-use ByDomain\ArchIM\Catalog\Category\CategoryRef;
-use ByDomain\ArchIM\Catalog\Entry\Channel;
-use ByDomain\ArchIM\Catalog\Entry\EntryContent;
-use ByDomain\ArchIM\Catalog\Entry\WithdrawalReason;
-use ByDomain\ArchIM\Catalog\Event;
-use ByDomain\ArchIM\Catalog\Event\CategoryTreeRevised;
-use ByDomain\ArchIM\Catalog\Fixtures\Entries;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Catalog\Category\Category;
+use ArchIM\Catalog\Category\CategoryId;
+use ArchIM\Catalog\Category\CategoryRef;
+use ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Entry\EntryContent;
+use ArchIM\Catalog\Entry\WithdrawalReason;
+use ArchIM\Catalog\Event;
+use ArchIM\Catalog\Event\CategoryTreeRevised;
+use ArchIM\Catalog\Fixtures\Entries;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Validity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Entry;
+namespace ArchIM\Catalog\Entry;
 
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
 
 /** The entries of a definition, read from the entries' read model. */
 interface EntriesOfProducts

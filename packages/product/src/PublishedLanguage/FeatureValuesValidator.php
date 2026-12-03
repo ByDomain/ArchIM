@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage;
+namespace ArchIM\Product\PublishedLanguage;
 
-use ByDomain\ArchIM\Product\Feature\FeatureValueType;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureTypes;
+use ArchIM\Product\Feature\FeatureValueType;
+use ArchIM\Product\Feature\ProductFeatureTypes;
 
 final readonly class FeatureValuesValidator
 {

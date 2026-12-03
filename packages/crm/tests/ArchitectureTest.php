@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm;
+namespace ArchIM\Crm;
 
-use ByDomain\ArchIM\Messaging\MessageHeaders;
+use ArchIM\Messaging\MessageHeaders;
 use Ecotone\Messaging\Attribute\Asynchronous;
 use Ecotone\Messaging\Attribute\Deduplicated;
 use Ecotone\Modelling\Attribute\Distributed;

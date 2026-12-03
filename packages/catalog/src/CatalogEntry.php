@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog;
+namespace ArchIM\Catalog;
 
-use ByDomain\ArchIM\Catalog\Category\Categories;
-use ByDomain\ArchIM\Catalog\Entry\EntryContent;
-use ByDomain\ArchIM\Catalog\Entry\OfferableProducts;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryCreated;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryPublished;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryRevised;
-use ByDomain\ArchIM\Catalog\Event\CatalogEntryWithdrawn;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryGateway;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\CreateCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\PublishCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\ReviseCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\WithdrawCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Exception\CatalogEntryNotAllowed;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Catalog\Category\Categories;
+use ArchIM\Catalog\Entry\EntryContent;
+use ArchIM\Catalog\Entry\OfferableProducts;
+use ArchIM\Catalog\Event\CatalogEntryCreated;
+use ArchIM\Catalog\Event\CatalogEntryPublished;
+use ArchIM\Catalog\Event\CatalogEntryRevised;
+use ArchIM\Catalog\Event\CatalogEntryWithdrawn;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryGateway;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
+use ArchIM\Catalog\PublishedLanguage\Command\CreateCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Command\PublishCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Command\ReviseCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Command\WithdrawCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Exception\CatalogEntryNotAllowed;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

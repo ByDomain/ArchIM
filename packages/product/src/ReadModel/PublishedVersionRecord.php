@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ReadModel;
+namespace ArchIM\Product\ReadModel;
 
-use ByDomain\ArchIM\Product\Product;
-use ByDomain\ArchIM\Product\ProductKind;
+use ArchIM\Product\Product;
+use ArchIM\Product\ProductKind;
 
 /** A published version of a definition: valid from `validFrom` until `validTo` (exclusive; null while it is the latest). */
 final readonly class PublishedVersionRecord

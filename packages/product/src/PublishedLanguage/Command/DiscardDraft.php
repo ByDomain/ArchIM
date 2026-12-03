@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage\Command;
+namespace ArchIM\Product\PublishedLanguage\Command;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\ProductIdentifier;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 final readonly class DiscardDraft

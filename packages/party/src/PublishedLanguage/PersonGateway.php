@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage;
+namespace ArchIM\Party\PublishedLanguage;
 
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\ErasePersonalData;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RegisterPerson;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\UpdatePersonalData;
+use ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\AddRole;
+use ArchIM\Party\PublishedLanguage\Command\ErasePersonalData;
+use ArchIM\Party\PublishedLanguage\Command\RegisterPerson;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRole;
+use ArchIM\Party\PublishedLanguage\Command\UpdatePersonalData;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\PersonalData;
+namespace ArchIM\Party\Infrastructure\PersonalData;
 
-use ByDomain\ArchIM\Party\Address\EraseAddresses;
-use ByDomain\ArchIM\Party\Event\PersonalDataErased;
-use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
+use ArchIM\Party\Address\EraseAddresses;
+use ArchIM\Party\Event\PersonalDataErased;
+use ArchIM\PersonalData\PersonalDataKeys;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 use Ecotone\Modelling\CommandBus;

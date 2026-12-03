@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party;
+namespace ArchIM\Party;
 
-use ByDomain\ArchIM\Party\Event\PartyRelationshipAdded;
-use ByDomain\ArchIM\Party\Event\PartyRelationshipInvalidated;
-use ByDomain\ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
-use ByDomain\ArchIM\Party\PartyRelationship\RelationshipName;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddPartyRelationship;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\InvalidatePartyRelationship;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyRelationshipGateway;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyRelationshipId;
-use ByDomain\ArchIM\Party\Roles\PartyRole;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\Event\PartyRelationshipAdded;
+use ArchIM\Party\Event\PartyRelationshipInvalidated;
+use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
+use ArchIM\Party\PartyRelationship\RelationshipName;
+use ArchIM\Party\PublishedLanguage\Command\AddPartyRelationship;
+use ArchIM\Party\PublishedLanguage\Command\InvalidatePartyRelationship;
+use ArchIM\Party\PublishedLanguage\PartyRelationshipGateway;
+use ArchIM\Party\PublishedLanguage\PartyRelationshipId;
+use ArchIM\Party\Roles\PartyRole;
+use ArchIM\Validity;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Reference;

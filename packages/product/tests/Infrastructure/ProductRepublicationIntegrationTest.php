@@ -2,36 +2,39 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure;
+namespace ArchIM\Product\Infrastructure;
 
-use ByDomain\ArchIM\Contract\Party\PartyContract;
-use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
-use ByDomain\ArchIM\Messaging\MessageHeaders;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Messaging\Republication\RepublicationGateway;
-use ByDomain\ArchIM\Messaging\Republication\RepublishedPublicEventReceiver;
-use ByDomain\ArchIM\Messaging\Republication\RepublishPublicEvents;
-use ByDomain\ArchIM\Product\Fixtures\Definitions;
-use ByDomain\ArchIM\Product\Infrastructure\Config\ProductConfig;
-use ByDomain\ArchIM\Product\Infrastructure\Party\KnownParties;
-use ByDomain\ArchIM\Product\Infrastructure\Party\RegisteredParty;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyRole;
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\AddProductPartyLink;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\AddProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\DefineDraft;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\PublishVersion;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
-use ByDomain\ArchIM\Product\PublishedLanguage\RepublishablePublicEvents;
-use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
-use ByDomain\ArchIM\Quantity\Quantity;
-use ByDomain\ArchIM\Quantity\Unit;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Contract\Party\PartyContract;
+use ArchIM\Messaging\MessageHeaders;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Republication\RepublicationGateway;
+use ArchIM\Messaging\Republication\RepublishedPublicEventReceiver;
+use ArchIM\Messaging\Republication\RepublishPublicEvents;
+use ArchIM\Product\Event\DraftDefined;
+use ArchIM\Product\Event\VersionPublished;
+use ArchIM\Product\Fixtures\Definitions;
+use ArchIM\Product\Infrastructure\Config\ProductConfig;
+use ArchIM\Product\Infrastructure\Party\KnownParties;
+use ArchIM\Product\Infrastructure\Party\RegisteredParty;
+use ArchIM\Product\PartyLink\ProductPartyRole;
+use ArchIM\Product\ProductDefinition;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\Command\AddProductPartyLink;
+use ArchIM\Product\PublishedLanguage\Command\AddProductRelationship;
+use ArchIM\Product\PublishedLanguage\Command\DefineDraft;
+use ArchIM\Product\PublishedLanguage\Command\PublishVersion;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkGateway;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ArchIM\Product\PublishedLanguage\RepublishablePublicEvents;
+use ArchIM\Product\Relationship\ProductRelationshipType;
+use ArchIM\Quantity\Quantity;
+use ArchIM\Quantity\Unit;
+use ArchIM\Testing\JsonSchemaContract;
+use ArchIM\Validity;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Endpoint\ExecutionPollingMetadata;
 use PHPUnit\Framework\Attributes\Group;
@@ -84,6 +87,7 @@ final class ProductRepublicationIntegrationTest extends TestCase
         self::assertCount(4, $live, 'two published versions, a relationship and a link');
         self::assertSame(['catalog'], array_values(array_unique(array_column($republished, 'consumer'))), 'addressed to the consumer');
         self::assertSame(self::byEventId($live), self::byEventId($republished), 'the live publication, by event id, payload and moment of the fact');
+        self::assertSame([DraftDefined::NAME, VersionPublished::NAME], ProductDatabase::storedEventNames(ProductDefinition::STREAM, (string) $pen), 'stored under their names, never their classes');
     }
 
     #[Test]

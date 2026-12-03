@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Consent;
+namespace ArchIM\Crm\Consent;
 
 /** The legal basis of processing the person's data for the purpose (GDPR, article 6(1)). */
 enum LegalBasis: string

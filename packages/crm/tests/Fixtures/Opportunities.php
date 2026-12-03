@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Fixtures;
+namespace ArchIM\Crm\Fixtures;
 
-use ByDomain\ArchIM\Crm\Opportunity\ConfiguredPipeline;
-use ByDomain\ArchIM\Crm\Opportunity\NextStep;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityPlan;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityTitle;
-use ByDomain\ArchIM\Crm\Opportunity\PipelineStage;
-use ByDomain\ArchIM\Crm\Opportunity\StageName;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\OpenOpportunity;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Quantity\Money\Money;
+use ArchIM\Crm\Opportunity\ConfiguredPipeline;
+use ArchIM\Crm\Opportunity\NextStep;
+use ArchIM\Crm\Opportunity\OpportunityPlan;
+use ArchIM\Crm\Opportunity\OpportunityTitle;
+use ArchIM\Crm\Opportunity\PipelineStage;
+use ArchIM\Crm\Opportunity\StageName;
+use ArchIM\Crm\PublishedLanguage\Command\OpenOpportunity;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Quantity\Money\Money;
 
 /** Opportunities for tests: a pipeline of three stages and an offer of pens. */
 final class Opportunities

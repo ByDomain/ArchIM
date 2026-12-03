@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage;
+namespace ArchIM\Product\PublishedLanguage;
 
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\AddProductPartyLink;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductPartyLink;
+use ArchIM\Product\PublishedLanguage\Command\AddProductPartyLink;
+use ArchIM\Product\PublishedLanguage\Command\InvalidateProductPartyLink;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

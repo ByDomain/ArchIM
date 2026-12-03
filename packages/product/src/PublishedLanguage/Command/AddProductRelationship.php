@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage\Command;
+namespace ArchIM\Product\PublishedLanguage\Command;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
-use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
-use ByDomain\ArchIM\Quantity\Quantity;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ArchIM\Product\Relationship\ProductRelationshipType;
+use ArchIM\Quantity\Quantity;
+use ArchIM\Validity;
 
 /**
  * Defines `from TYPE to` for `validity` (both ends inclusive). `CONSISTS_OF` needs the quantity of the component in one

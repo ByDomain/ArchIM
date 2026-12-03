@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\PublishedLanguage;
+namespace ArchIM\Catalog\PublishedLanguage;
 
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\ReviseCategoryTree;
+use ArchIM\Catalog\PublishedLanguage\Command\ReviseCategoryTree;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

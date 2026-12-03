@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Fixture;
+namespace ArchIM\Ordering\Fixture;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderConfirmed;
+use ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderConfirmed;
 use Ecotone\Modelling\Attribute\EventHandler;
 
 /** Fails inside the command transaction, after the public event went to the outbox, when switched on. */

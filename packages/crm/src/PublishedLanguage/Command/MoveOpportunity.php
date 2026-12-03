@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\Command;
+namespace ArchIM\Crm\PublishedLanguage\Command;
 
+use ArchIM\Crm\Opportunity\StageName;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\Opportunity\StageName;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 /** The opportunity moves to another open stage of the pipeline; moving it to the stage it is in changes nothing. */

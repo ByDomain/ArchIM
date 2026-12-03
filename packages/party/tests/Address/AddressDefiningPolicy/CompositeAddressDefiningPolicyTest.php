@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Address\AddressDefiningPolicy;
+namespace ArchIM\Party\Address\AddressDefiningPolicy;
 
-use ByDomain\ArchIM\GlobalLocationNumber;
-use ByDomain\ArchIM\Party\Address\Address;
-use ByDomain\ArchIM\Party\Address\GLNAddress;
-use ByDomain\ArchIM\Party\Address\GLNAddressDetails;
-use ByDomain\ArchIM\Party\PublishedLanguage\AddressId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\GlobalLocationNumber;
+use ArchIM\Party\Address\Address;
+use ArchIM\Party\Address\GLNAddress;
+use ArchIM\Party\Address\GLNAddressDetails;
+use ArchIM\Party\PublishedLanguage\AddressId;
+use ArchIM\Party\PublishedLanguage\PartyId;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

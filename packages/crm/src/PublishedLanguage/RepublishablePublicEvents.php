@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage;
+namespace ArchIM\Crm\PublishedLanguage;
 
 /**
  * The public events of CRM a consumer deployed later may have re-published to it (ADR 0010), part of CRM's published

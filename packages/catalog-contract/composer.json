@@ -1,13 +1,19 @@
 {
-  "name": "bydomain/archim-catalog-contract",
-  "description": "The JSON Schemas of the messages of ArchIM's Catalog module (ADR 0013)",
+  "name": "archim/catalog-contract",
+  "description": "JSON Schemas of the messages of ArchIM's Catalog module, for contract tests of the module and its consumers",
+  "type": "library",
+  "homepage": "https://github.com/ByDomain/ArchIM",
+  "support": {
+    "issues": "https://github.com/ByDomain/ArchIM/issues",
+    "source": "https://github.com/ByDomain/ArchIM",
+    "docs": "https://github.com/ByDomain/ArchIM/tree/master/docs"
+  },
   "require": {
     "php": "^8.5"
   },
   "autoload": {
     "psr-4": {
-      "ByDomain\\ArchIM\\Contract\\Catalog\\": "src/"
+      "ArchIM\\Contract\\Catalog\\": "src/"
     }
-  },
-  "type": "library"
+  }
 }

@@ -12,31 +12,32 @@
     ],
     "autoload": {
         "psr-4": {
-            "ByDomain\\ArchIM\\": "packages/common/src/",
-            "ByDomain\\ArchIM\\Catalog\\": "packages/catalog/src/",
-            "ByDomain\\ArchIM\\Contract\\Catalog\\": "packages/catalog-contract/src/",
-            "ByDomain\\ArchIM\\Contract\\Crm\\": "packages/crm-contract/src/",
-            "ByDomain\\ArchIM\\Contract\\Ordering\\": "packages/ordering-contract/src/",
-            "ByDomain\\ArchIM\\Contract\\Party\\": "packages/party-contract/src/",
-            "ByDomain\\ArchIM\\Contract\\Product\\": "packages/product-contract/src/",
-            "ByDomain\\ArchIM\\Crm\\": "packages/crm/src/",
-            "ByDomain\\ArchIM\\Messaging\\": "packages/messaging/src/",
-            "ByDomain\\ArchIM\\Ordering\\": "packages/ordering/src/",
-            "ByDomain\\ArchIM\\Party\\": "packages/party/src/",
-            "ByDomain\\ArchIM\\PersonalData\\": "packages/personal-data/src/",
-            "ByDomain\\ArchIM\\Product\\": "packages/product/src/"
+            "ArchIM\\": "packages/common/src/",
+            "ArchIM\\Catalog\\": "packages/catalog/src/",
+            "ArchIM\\Contract\\Catalog\\": "packages/catalog-contract/src/",
+            "ArchIM\\Contract\\Crm\\": "packages/crm-contract/src/",
+            "ArchIM\\Contract\\Ordering\\": "packages/ordering-contract/src/",
+            "ArchIM\\Contract\\Party\\": "packages/party-contract/src/",
+            "ArchIM\\Contract\\Product\\": "packages/product-contract/src/",
+            "ArchIM\\Crm\\": "packages/crm/src/",
+            "ArchIM\\Messaging\\": "packages/messaging/src/",
+            "ArchIM\\Ordering\\": "packages/ordering/src/",
+            "ArchIM\\Party\\": "packages/party/src/",
+            "ArchIM\\PersonalData\\": "packages/personal-data/src/",
+            "ArchIM\\Product\\": "packages/product/src/",
+            "ArchIM\\Testing\\": "packages/testing/src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "ByDomain\\ArchIM\\": "packages/common/tests/",
-            "ByDomain\\ArchIM\\Catalog\\": "packages/catalog/tests/",
-            "ByDomain\\ArchIM\\Crm\\": "packages/crm/tests/",
-            "ByDomain\\ArchIM\\Messaging\\": "packages/messaging/tests/",
-            "ByDomain\\ArchIM\\Ordering\\": "packages/ordering/tests/",
-            "ByDomain\\ArchIM\\Party\\": "packages/party/tests/",
-            "ByDomain\\ArchIM\\PersonalData\\": "packages/personal-data/tests/",
-            "ByDomain\\ArchIM\\Product\\": "packages/product/tests/"
+            "ArchIM\\": "packages/common/tests/",
+            "ArchIM\\Catalog\\": "packages/catalog/tests/",
+            "ArchIM\\Crm\\": "packages/crm/tests/",
+            "ArchIM\\Messaging\\": "packages/messaging/tests/",
+            "ArchIM\\Ordering\\": "packages/ordering/tests/",
+            "ArchIM\\Party\\": "packages/party/tests/",
+            "ArchIM\\PersonalData\\": "packages/personal-data/tests/",
+            "ArchIM\\Product\\": "packages/product/tests/"
         }
     },
     "config": {
@@ -59,32 +60,33 @@
         "ecotone/pdo-event-sourcing": "^1.328",
         "ecotone/symfony-bundle": "^1.328",
         "munusphp/munus": "^0.17.0",
+        "opis/json-schema": "^2.6",
+        "phpunit/phpunit": "^13.0",
         "ramsey/uuid": "^4.9"
     },
     "minimum-stability": "stable",
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95",
-        "opis/json-schema": "^2.6",
         "php-coveralls/php-coveralls": "^2.9",
         "phparkitect/phparkitect": "^1.3",
         "phpstan/phpstan": "^2.2",
-        "phpunit/phpunit": "^13.0",
         "symplify/monorepo-builder": "12.7.*"
     },
     "replace": {
-        "bydomain/archim-catalog": "self.version",
-        "bydomain/archim-common": "self.version",
-        "bydomain/archim-crm": "self.version",
-        "bydomain/archim-messaging": "self.version",
-        "bydomain/archim-ordering": "self.version",
-        "bydomain/archim-party": "self.version",
-        "bydomain/archim-personal-data": "self.version",
-        "bydomain/archim-product": "self.version",
-        "bydomain/archim-catalog-contract": "self.version",
-        "bydomain/archim-crm-contract": "self.version",
-        "bydomain/archim-ordering-contract": "self.version",
-        "bydomain/archim-party-contract": "self.version",
-        "bydomain/archim-product-contract": "self.version"
+        "archim/catalog": "self.version",
+        "archim/catalog-contract": "self.version",
+        "archim/common": "self.version",
+        "archim/crm": "self.version",
+        "archim/crm-contract": "self.version",
+        "archim/messaging": "self.version",
+        "archim/ordering": "self.version",
+        "archim/ordering-contract": "self.version",
+        "archim/party": "self.version",
+        "archim/party-contract": "self.version",
+        "archim/personal-data": "self.version",
+        "archim/product": "self.version",
+        "archim/product-contract": "self.version",
+        "archim/testing": "self.version"
     },
     "scripts": {
         "phparkitect": "bin/phparkitect check",

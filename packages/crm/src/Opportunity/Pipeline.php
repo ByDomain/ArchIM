@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Opportunity;
+namespace ArchIM\Crm\Opportunity;
 
 /**
  * The open stages of opportunities, configured per customer, in their order. Winning and losing are not stages: they

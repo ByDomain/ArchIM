@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Relationship\Policy;
+namespace ArchIM\Product\Relationship\Policy;
 
+use ArchIM\Product\Relationship\ProductGraph;
+use ArchIM\Product\Relationship\ProductRelationshipType;
+use ArchIM\Product\Relationship\ProposedRelationship;
 use Assert\Assertion;
-use ByDomain\ArchIM\Product\Relationship\ProductGraph;
-use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
-use ByDomain\ArchIM\Product\Relationship\ProposedRelationship;
 
 /** At most `limit` relationships of `type` out of one product at a time, for example complements per product. */
 final readonly class LimitOfRelationships implements ProductRelationshipDefiningPolicy

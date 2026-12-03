@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Reply;
+namespace ArchIM\Messaging\Reply;
 
-use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
-use ByDomain\ArchIM\Messaging\Fixture\DistributedReplyRecipient;
-use ByDomain\ArchIM\Messaging\Fixture\Reply;
+use ArchIM\Infrastructure\Converter\JsonArrayConverter;
+use ArchIM\Messaging\Fixture\DistributedReplyRecipient;
+use ArchIM\Messaging\Fixture\Reply;
 use Ecotone\Amqp\Distribution\AmqpDistributedBusConfiguration;
 use Ecotone\Lite\EcotoneLite;
 use Ecotone\Lite\Test\FlowTestSupport;

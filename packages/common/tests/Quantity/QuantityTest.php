@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Quantity;
+namespace ArchIM\Quantity;
 
 use Assert\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;

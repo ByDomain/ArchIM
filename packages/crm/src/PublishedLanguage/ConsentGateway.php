@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage;
+namespace ArchIM\Crm\PublishedLanguage;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\GiveConsent;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\WithdrawConsent;
+use ArchIM\Crm\PublishedLanguage\Command\GiveConsent;
+use ArchIM\Crm\PublishedLanguage\Command\WithdrawConsent;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

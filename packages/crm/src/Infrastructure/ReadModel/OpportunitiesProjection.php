@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\ReadModel;
+namespace ArchIM\Crm\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Crm\CalendarDate;
-use ByDomain\ArchIM\Crm\Event\InteractionLinked;
-use ByDomain\ArchIM\Crm\Event\OpportunityClientRoleAdded;
-use ByDomain\ArchIM\Crm\Event\OpportunityClientRoleRefused;
-use ByDomain\ArchIM\Crm\Event\OpportunityLost;
-use ByDomain\ArchIM\Crm\Event\OpportunityMoved;
-use ByDomain\ArchIM\Crm\Event\OpportunityOpened;
-use ByDomain\ArchIM\Crm\Event\OpportunityPlanRevised;
-use ByDomain\ArchIM\Crm\Event\OpportunityWon;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Crm\Opportunity;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityPlan;
+use ArchIM\Crm\CalendarDate;
+use ArchIM\Crm\Event\InteractionLinked;
+use ArchIM\Crm\Event\OpportunityClientRoleAdded;
+use ArchIM\Crm\Event\OpportunityClientRoleRefused;
+use ArchIM\Crm\Event\OpportunityLost;
+use ArchIM\Crm\Event\OpportunityMoved;
+use ArchIM\Crm\Event\OpportunityOpened;
+use ArchIM\Crm\Event\OpportunityPlanRevised;
+use ArchIM\Crm\Event\OpportunityWon;
+use ArchIM\Crm\Infrastructure\Converter\StoredValues;
+use ArchIM\Crm\Opportunity;
+use ArchIM\Crm\Opportunity\OpportunityPlan;
 use Doctrine\DBAL\Connection;
 use Ecotone\EventSourcing\Attribute\FromAggregateStream;
 use Ecotone\EventSourcing\Attribute\ProjectionDelete;

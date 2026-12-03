@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Relationship;
+namespace ArchIM\Product\Relationship;
 
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Quantity\Quantity;
+use ArchIM\Validity;
 use Assert\Assertion;
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Quantity\Quantity;
-use ByDomain\ArchIM\Validity;
 
 /** A relationship asked for, before the defining policies allow it. */
 final readonly class ProposedRelationship

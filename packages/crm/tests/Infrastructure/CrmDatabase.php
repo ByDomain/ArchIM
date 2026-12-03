@@ -2,54 +2,54 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure;
+namespace ArchIM\Crm\Infrastructure;
 
-use ByDomain\ArchIM\Crm\Consent;
-use ByDomain\ArchIM\Crm\Fixtures\Opportunities;
-use ByDomain\ArchIM\Crm\Fixtures\RecordingDistributedBus;
-use ByDomain\ArchIM\Crm\Infrastructure\Config\CrmConfig;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\ConsentEventConverters;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\ConsentIdConverter;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\InteractionEventConverters;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\InteractionIdConverter;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\LeadEventConverters;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\LeadIdConverter;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\OpportunityEventConverters;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\OpportunityIdConverter;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\PartyCommandsChannelConverter;
-use ByDomain\ArchIM\Crm\Infrastructure\Distributed\PartyCommandsSender;
-use ByDomain\ArchIM\Crm\Infrastructure\Party\CrmParties;
-use ByDomain\ArchIM\Crm\Infrastructure\PersonalData\CrmPersonalDataKeys;
-use ByDomain\ArchIM\Crm\Infrastructure\PersonalData\LeadPersonalData;
-use ByDomain\ArchIM\Crm\Infrastructure\PublicEvent\CrmHistory;
-use ByDomain\ArchIM\Crm\Infrastructure\PublicEvent\CrmPublicEventTranslator;
-use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\ConsentsProjection;
-use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\DbalCrmQueries;
-use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\LeadsProjection;
-use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\OpportunitiesProjection;
-use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\TimelineInteractions;
-use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\TimelineProjection;
-use ByDomain\ArchIM\Crm\Interaction;
-use ByDomain\ArchIM\Crm\Interaction\KnownInteractions;
-use ByDomain\ArchIM\Crm\Lead;
-use ByDomain\ArchIM\Crm\Lead\LeadConversion;
-use ByDomain\ArchIM\Crm\Opportunity;
-use ByDomain\ArchIM\Crm\Opportunity\Pipeline;
-use ByDomain\ArchIM\Crm\Party\KnownParties;
-use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentGateway;
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionGateway;
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadGateway;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityGateway;
-use ByDomain\ArchIM\Crm\ReadModel\CrmQueriesGateway;
-use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox;
-use ByDomain\ArchIM\Messaging\Recoverability\ErrorHandlingConfig;
-use ByDomain\ArchIM\Messaging\Republication\PublicEventRepublication;
-use ByDomain\ArchIM\Messaging\Republication\RepublicationGateway;
-use ByDomain\ArchIM\Messaging\Republication\RepublishableHistory;
-use ByDomain\ArchIM\Messaging\Republication\RepublishedPublicEventReceiver;
-use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
+use ArchIM\Crm\Consent;
+use ArchIM\Crm\Fixtures\Opportunities;
+use ArchIM\Crm\Fixtures\RecordingDistributedBus;
+use ArchIM\Crm\Infrastructure\Config\CrmConfig;
+use ArchIM\Crm\Infrastructure\Converter\ConsentEventConverters;
+use ArchIM\Crm\Infrastructure\Converter\ConsentIdConverter;
+use ArchIM\Crm\Infrastructure\Converter\InteractionEventConverters;
+use ArchIM\Crm\Infrastructure\Converter\InteractionIdConverter;
+use ArchIM\Crm\Infrastructure\Converter\LeadEventConverters;
+use ArchIM\Crm\Infrastructure\Converter\LeadIdConverter;
+use ArchIM\Crm\Infrastructure\Converter\OpportunityEventConverters;
+use ArchIM\Crm\Infrastructure\Converter\OpportunityIdConverter;
+use ArchIM\Crm\Infrastructure\Converter\PartyCommandsChannelConverter;
+use ArchIM\Crm\Infrastructure\Distributed\PartyCommandsSender;
+use ArchIM\Crm\Infrastructure\Party\CrmParties;
+use ArchIM\Crm\Infrastructure\PersonalData\CrmPersonalDataKeys;
+use ArchIM\Crm\Infrastructure\PersonalData\LeadPersonalData;
+use ArchIM\Crm\Infrastructure\PublicEvent\CrmHistory;
+use ArchIM\Crm\Infrastructure\PublicEvent\CrmPublicEventTranslator;
+use ArchIM\Crm\Infrastructure\ReadModel\ConsentsProjection;
+use ArchIM\Crm\Infrastructure\ReadModel\DbalCrmQueries;
+use ArchIM\Crm\Infrastructure\ReadModel\LeadsProjection;
+use ArchIM\Crm\Infrastructure\ReadModel\OpportunitiesProjection;
+use ArchIM\Crm\Infrastructure\ReadModel\TimelineInteractions;
+use ArchIM\Crm\Infrastructure\ReadModel\TimelineProjection;
+use ArchIM\Crm\Interaction;
+use ArchIM\Crm\Interaction\KnownInteractions;
+use ArchIM\Crm\Lead;
+use ArchIM\Crm\Lead\LeadConversion;
+use ArchIM\Crm\Opportunity;
+use ArchIM\Crm\Opportunity\Pipeline;
+use ArchIM\Crm\Party\KnownParties;
+use ArchIM\Crm\PublishedLanguage\ConsentGateway;
+use ArchIM\Crm\PublishedLanguage\InteractionGateway;
+use ArchIM\Crm\PublishedLanguage\LeadGateway;
+use ArchIM\Crm\PublishedLanguage\OpportunityGateway;
+use ArchIM\Crm\ReadModel\CrmQueriesGateway;
+use ArchIM\Infrastructure\Converter\JsonArrayConverter;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Outbox\PublicEventOutbox;
+use ArchIM\Messaging\Recoverability\ErrorHandlingConfig;
+use ArchIM\Messaging\Republication\PublicEventRepublication;
+use ArchIM\Messaging\Republication\RepublicationGateway;
+use ArchIM\Messaging\Republication\RepublishableHistory;
+use ArchIM\Messaging\Republication\RepublishedPublicEventReceiver;
+use ArchIM\PersonalData\PersonalDataKeys;
 use Doctrine\DBAL\Connection;
 use Ecotone\Dbal\Configuration\DbalConfiguration;
 use Ecotone\Dbal\DbalConnection;
@@ -151,7 +151,7 @@ final class CrmDatabase
         }
 
         return EcotoneLite::bootstrapFlowTesting(
-            classesToResolve: [Interaction::class, InteractionGateway::class, Consent::class, ConsentGateway::class, Opportunity::class, OpportunityGateway::class, Lead::class, LeadGateway::class, CrmQueriesGateway::class, RepublicationGateway::class, ...array_map(get_class(...), $services)],
+            classesToResolve: [...self::eventClasses(), Interaction::class, InteractionGateway::class, Consent::class, ConsentGateway::class, Opportunity::class, OpportunityGateway::class, Lead::class, LeadGateway::class, CrmQueriesGateway::class, RepublicationGateway::class, ...array_map(get_class(...), $services)],
             containerOrAvailableServices: [
                 ...$services,
                 KnownParties::class => $parties,
@@ -215,13 +215,18 @@ final class CrmDatabase
         }, $rows);
     }
 
-    /** The stored payloads of an interaction's events, as text. */
-    /** The stored payloads of an aggregate as text; never empty, so that what is checked not to be in them is checked. */
+    /**
+     * The stored payloads of an aggregate as text; never empty, so that what is checked not to be in them is checked.
+     * Each event is stored under its `#[NamedEvent]` name, never its class.
+     */
     public static function storedEventsOf(string $stream, string $aggregateId): string
     {
         $table = self::connection()->fetchOne('SELECT stream_name FROM event_streams WHERE real_stream_name = ?', [$stream]);
         $payloads = $table === false ? [] : self::connection()->fetchFirstColumn(\sprintf('SELECT payload::text FROM %s WHERE metadata->>\'_aggregate_id\' = ?', $table), [$aggregateId]);
         Assert::assertNotSame([], $payloads, \sprintf('No events of %s in stream %s', $aggregateId, $stream));
+        foreach (self::connection()->fetchFirstColumn(\sprintf('SELECT event_name FROM %s WHERE metadata->>\'_aggregate_id\' = ?', $table), [$aggregateId]) as $name) {
+            Assert::assertMatchesRegularExpression('/^crm\.[a-z_]+$/', $name, 'stored under its name, never its class');
+        }
 
         return implode("\n", $payloads);
     }
@@ -229,5 +234,16 @@ final class CrmDatabase
     public static function connection(): Connection
     {
         return DbalConnection::fromDsn(self::databaseDsn())->createContext()->getDbalConnection();
+    }
+
+    /**
+     * The module's private events, so that Ecotone stores them under their `#[NamedEvent]` names, as a deployment that
+     * scans the namespace does; an event class Ecotone has not resolved is stored under its class name.
+     *
+     * @return list<class-string>
+     */
+    private static function eventClasses(): array
+    {
+        return array_map(static fn(string $file): string => 'ArchIM\\Crm\\Event\\' . basename($file, '.php'), glob(__DIR__ . '/../../src/Event/*.php') ?: []);
     }
 }

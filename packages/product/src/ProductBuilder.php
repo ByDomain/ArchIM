@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Applicability\AlwaysTrueConstraint;
-use ByDomain\ArchIM\Product\Applicability\ApplicabilityConstraint;
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Product\Applicability\AlwaysTrueConstraint;
+use ArchIM\Product\Applicability\ApplicabilityConstraint;
+use ArchIM\Quantity\Unit;
 
 /**
  * Builder for creating both ProductType and PackageType with fluent API.

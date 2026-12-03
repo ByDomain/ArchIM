@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\RoleValidation;
+namespace ArchIM\Ordering\RoleValidation;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Fulfillment\RoleValidationPolicy;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\RoleInOrder;
+use ArchIM\Ordering\PublishedLanguage\Fulfillment\RoleValidationPolicy;
+use ArchIM\Ordering\PublishedLanguage\RoleInOrder;
 
 /** General order-level rules of the Ordering archetype (one ORDERER, one EXECUTOR, at most one PAYER); a process may register them. */
 final class OrderLevelRolePolicy implements RoleValidationPolicy

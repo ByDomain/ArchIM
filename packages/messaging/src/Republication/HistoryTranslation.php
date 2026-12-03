@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Republication;
+namespace ArchIM\Messaging\Republication;
 
+use ArchIM\Messaging\MessageHeaders;
+use ArchIM\Messaging\PublicEvent;
 use Assert\Assertion;
-use ByDomain\ArchIM\Messaging\MessageHeaders;
-use ByDomain\ArchIM\Messaging\PublicEvent;
 use Ecotone\Messaging\Conversion\MediaType;
 use Ecotone\Modelling\Attribute\EventHandler;
 use Ecotone\Modelling\Event;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Completeness;
+namespace ArchIM\Catalog\Completeness;
 
+use ArchIM\Catalog\Entry\Locale;
 use Assert\Assertion;
-use ByDomain\ArchIM\Catalog\Entry\Locale;
 
 /**
  * What an entry needs to be complete for a channel, a customer's rule: a text in every one of `locales`, every one of

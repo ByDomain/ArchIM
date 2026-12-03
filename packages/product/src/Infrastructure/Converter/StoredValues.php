@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\Converter;
+namespace ArchIM\Product\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Quantity\Quantity;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Quantity\Quantity;
+use ArchIM\Validity;
 
 /**
  * The stored shape of the values inside Product's private events, shared by the hand-written event converters and the

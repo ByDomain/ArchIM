@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Fixtures;
+namespace ArchIM\Catalog\Fixtures;
 
-use ByDomain\ArchIM\Catalog\Entry\OfferableProducts;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Catalog\Entry\OfferableProducts;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Validity;
 
 /** Product's definitions as Catalog knows them, for model tests: published from a date, until a withdrawal (exclusive). */
 final class InMemoryOfferableProducts implements OfferableProducts

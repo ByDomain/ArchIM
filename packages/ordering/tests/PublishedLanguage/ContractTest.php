@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage;
+namespace ArchIM\Ordering\PublishedLanguage;
 
-use ByDomain\ArchIM\Contract\Ordering\OrderingContract;
-use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
-use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
-use ByDomain\ArchIM\Messaging\PublicEventPayload;
-use ByDomain\ArchIM\Ordering\Fixture\Orders;
-use ByDomain\ArchIM\Ordering\OrderingTestSupport;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderCancelled;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderConfirmed;
+use ArchIM\Contract\Ordering\OrderingContract;
+use ArchIM\Messaging\PublicEvent as PublicEventContract;
+use ArchIM\Messaging\PublicEventPayload;
+use ArchIM\Ordering\Fixture\Orders;
+use ArchIM\Ordering\OrderingTestSupport;
+use ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderCancelled;
+use ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderConfirmed;
+use ArchIM\Testing\JsonSchemaContract;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -57,13 +57,13 @@ final class ContractTest extends TestCase
         $ecotone = OrderingTestSupport::bootstrap();
         $orderId = OrderId::random();
         $orders = $ecotone->getGateway(OrderGateway::class);
-        $orders->createOrder(Orders::create($orderId, lines: [Orders::line(parties: [Orders::contactOnLine()]), new OrderLine(OrderLineId::random(), 'p', \ByDomain\ArchIM\Quantity\Quantity::of(1, \ByDomain\ArchIM\Quantity\Unit::pieces()), OrderLineSpecification::empty())]));
+        $orders->createOrder(Orders::create($orderId, lines: [Orders::line(parties: [Orders::contactOnLine()]), new OrderLine(OrderLineId::random(), 'p', \ArchIM\Quantity\Quantity::of(1, \ArchIM\Quantity\Unit::pieces()), OrderLineSpecification::empty())]));
         $orders->confirm($orderId);
         $orders->removeLine(new RemoveLine($orderId, $orders->linesOf($orderId)[1]->id, 'not needed any more'));
         $orders->cancel($orderId);
 
         $published = array_values(array_filter($ecotone->getRecordedEvents(), static fn(object $event): bool => $event instanceof PublicEventContract));
-        self::assertSame([OrderConfirmed::class, \ByDomain\ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderLineRemoved::class, OrderCancelled::class], array_map(get_class(...), $published));
+        self::assertSame([OrderConfirmed::class, \ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderLineRemoved::class, OrderCancelled::class], array_map(get_class(...), $published));
         foreach ($published as $event) {
             JsonSchemaContract::assertMatches(self::PUBLIC_EVENTS . $event::publicName() . '.json', self::asTransmitted(PublicEventPayload::toJson($event)));
         }

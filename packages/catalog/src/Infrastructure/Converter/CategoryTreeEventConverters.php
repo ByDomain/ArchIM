@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\Converter;
+namespace ArchIM\Catalog\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Catalog\Entry\Channel;
-use ByDomain\ArchIM\Catalog\Event\CategoryTreeRevised;
+use ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Event\CategoryTreeRevised;
 use Ecotone\Messaging\Attribute\Converter;
 
 /** Hand-written converters of the events of the `catalog_category_tree` stream, in the shape of `CategoryShape`. */

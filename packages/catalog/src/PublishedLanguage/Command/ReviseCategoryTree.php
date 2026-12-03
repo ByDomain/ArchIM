@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\PublishedLanguage\Command;
+namespace ArchIM\Catalog\PublishedLanguage\Command;
 
-use ByDomain\ArchIM\Catalog\Category\Category;
-use ByDomain\ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Category\Category;
+use ArchIM\Catalog\Entry\Channel;
 
 /**
  * The whole category tree of a channel, replacing the one it had: read the tree with its version from

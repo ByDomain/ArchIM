@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\Converter;
+namespace ArchIM\Catalog\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Catalog\Category\CategoryId;
-use ByDomain\ArchIM\Catalog\Category\CategoryRef;
-use ByDomain\ArchIM\Catalog\Entry\Channel;
-use ByDomain\ArchIM\Catalog\Entry\EntryContent;
-use ByDomain\ArchIM\Catalog\Entry\EntryText;
-use ByDomain\ArchIM\Catalog\Entry\Locale;
+use ArchIM\Catalog\Category\CategoryId;
+use ArchIM\Catalog\Category\CategoryRef;
+use ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Entry\EntryContent;
+use ArchIM\Catalog\Entry\EntryText;
+use ArchIM\Catalog\Entry\Locale;
 
 /**
  * The content of an entry as stored and as published (event-carried state): texts, metadata and categories as lists,

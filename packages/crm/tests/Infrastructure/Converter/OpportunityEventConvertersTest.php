@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
+namespace ArchIM\Crm\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Crm\Event;
-use ByDomain\ArchIM\Crm\Fixtures\Opportunities;
-use ByDomain\ArchIM\Crm\Opportunity\LossReason;
-use ByDomain\ArchIM\Crm\Opportunity\NextStep;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityPlan;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityTitle;
-use ByDomain\ArchIM\Crm\Opportunity\PipelineStage;
-use ByDomain\ArchIM\Crm\Opportunity\StageName;
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\PersonalData\InMemoryPersonalDataKeys;
-use ByDomain\ArchIM\Quantity\Money\Money;
+use ArchIM\Crm\Event;
+use ArchIM\Crm\Fixtures\Opportunities;
+use ArchIM\Crm\Opportunity\LossReason;
+use ArchIM\Crm\Opportunity\NextStep;
+use ArchIM\Crm\Opportunity\OpportunityPlan;
+use ArchIM\Crm\Opportunity\OpportunityTitle;
+use ArchIM\Crm\Opportunity\PipelineStage;
+use ArchIM\Crm\Opportunity\StageName;
+use ArchIM\Crm\PublishedLanguage\InteractionId;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\PersonalData\InMemoryPersonalDataKeys;
+use ArchIM\Quantity\Money\Money;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

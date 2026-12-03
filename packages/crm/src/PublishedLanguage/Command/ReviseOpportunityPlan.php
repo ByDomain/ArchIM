@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\Command;
+namespace ArchIM\Crm\PublishedLanguage\Command;
 
+use ArchIM\Crm\Opportunity\OpportunityPlan;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityPlan;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 /** A new plan of the opportunity, kept with the earlier ones; the same plan again changes nothing. */

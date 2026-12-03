@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\ReadModel;
+namespace ArchIM\Party\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Party\Address\AddressType;
-use ByDomain\ArchIM\Party\Addresses;
-use ByDomain\ArchIM\Party\Event\AddressDefinedEvent;
-use ByDomain\ArchIM\Party\Event\AddressRemovedEvent;
-use ByDomain\ArchIM\Party\Event\AddressUpdatedEvent;
-use ByDomain\ArchIM\Party\Event\EmailAddressDefined;
-use ByDomain\ArchIM\Party\Event\EmailAddressRemoved;
-use ByDomain\ArchIM\Party\Event\EmailAddressUpdated;
-use ByDomain\ArchIM\Party\Event\GeoAddressDefined;
-use ByDomain\ArchIM\Party\Event\GeoAddressRemoved;
-use ByDomain\ArchIM\Party\Event\GeoAddressUpdated;
-use ByDomain\ArchIM\Party\Event\GLNAddressDefined;
-use ByDomain\ArchIM\Party\Event\GLNAddressRemoved;
-use ByDomain\ArchIM\Party\Event\GLNAddressUpdated;
-use ByDomain\ArchIM\Party\Infrastructure\Converter\StoredValues;
+use ArchIM\Party\Address\AddressType;
+use ArchIM\Party\Addresses;
+use ArchIM\Party\Event\AddressDefinedEvent;
+use ArchIM\Party\Event\AddressRemovedEvent;
+use ArchIM\Party\Event\AddressUpdatedEvent;
+use ArchIM\Party\Event\EmailAddressDefined;
+use ArchIM\Party\Event\EmailAddressRemoved;
+use ArchIM\Party\Event\EmailAddressUpdated;
+use ArchIM\Party\Event\GeoAddressDefined;
+use ArchIM\Party\Event\GeoAddressRemoved;
+use ArchIM\Party\Event\GeoAddressUpdated;
+use ArchIM\Party\Event\GLNAddressDefined;
+use ArchIM\Party\Event\GLNAddressRemoved;
+use ArchIM\Party\Event\GLNAddressUpdated;
+use ArchIM\Party\Infrastructure\Converter\StoredValues;
 use Doctrine\DBAL\Connection;
 use Ecotone\EventSourcing\Attribute\FromAggregateStream;
 use Ecotone\EventSourcing\Attribute\ProjectionDelete;

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\Party;
+namespace ArchIM\Product\Infrastructure\Party;
 
-use ByDomain\ArchIM\Messaging\MessageHeaders;
-use ByDomain\ArchIM\Product\Infrastructure\Config\ProductConfig;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Product\Infrastructure\ReadModel\ReadModelConnection;
+use ArchIM\Messaging\MessageHeaders;
+use ArchIM\Product\Infrastructure\Config\ProductConfig;
+use ArchIM\Product\Infrastructure\Converter\StoredValues;
+use ArchIM\Product\Infrastructure\ReadModel\ReadModelConnection;
 use Doctrine\DBAL\Connection;
 use Ecotone\Messaging\Attribute\Asynchronous;
 use Ecotone\Messaging\Attribute\Deduplicated;

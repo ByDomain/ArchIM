@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog;
+namespace ArchIM\Catalog;
 
-use ByDomain\ArchIM\Catalog\Category\Category;
-use ByDomain\ArchIM\Catalog\Event\CategoryTreeRevised;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CategoryTreeGateway;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\ReviseCategoryTree;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Exception\CategoryTreeChangedMeanwhile;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Exception\CategoryTreeNotAllowed;
+use ArchIM\Catalog\Category\Category;
+use ArchIM\Catalog\Event\CategoryTreeRevised;
+use ArchIM\Catalog\PublishedLanguage\CategoryTreeGateway;
+use ArchIM\Catalog\PublishedLanguage\Command\ReviseCategoryTree;
+use ArchIM\Catalog\PublishedLanguage\Exception\CategoryTreeChangedMeanwhile;
+use ArchIM\Catalog\PublishedLanguage\Exception\CategoryTreeNotAllowed;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

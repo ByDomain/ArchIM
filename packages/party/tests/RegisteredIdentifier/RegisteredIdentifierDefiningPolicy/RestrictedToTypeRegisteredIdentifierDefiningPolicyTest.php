@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy;
+namespace ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy;
 
-use ByDomain\ArchIM\Party\RegisteredIdentifier\PassportNumber;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\Pesel;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierType;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\TaxNumber;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\RegisteredIdentifier\PassportNumber;
+use ArchIM\Party\RegisteredIdentifier\Pesel;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierType;
+use ArchIM\Party\RegisteredIdentifier\TaxNumber;
+use ArchIM\Validity;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

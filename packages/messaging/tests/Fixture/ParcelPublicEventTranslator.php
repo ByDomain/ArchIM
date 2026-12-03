@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Fixture;
+namespace ArchIM\Messaging\Fixture;
 
-use ByDomain\ArchIM\Messaging\SourceEvent;
+use ArchIM\Messaging\SourceEvent;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 use Ecotone\Modelling\EventBus;

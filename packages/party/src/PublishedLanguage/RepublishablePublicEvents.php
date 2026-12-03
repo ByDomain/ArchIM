@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage;
+namespace ArchIM\Party\PublishedLanguage;
 
 /**
  * The public events of Party a consumer deployed later may have re-published to it (ADR 0010), part of Party's

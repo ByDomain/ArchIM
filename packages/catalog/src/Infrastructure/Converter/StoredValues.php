@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\Converter;
+namespace ArchIM\Catalog\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Validity;
+use ArchIM\Validity;
 
 /**
  * The stored shape of values inside Catalog's private events, shared by the event converters and the read models.

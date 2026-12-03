@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm;
+namespace ArchIM\Crm;
 
-use ByDomain\ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\PublicEvent;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Modelling\Attribute\EventSourcingHandler;

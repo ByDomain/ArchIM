@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering;
+namespace ArchIM\Ordering;
 
-use ByDomain\ArchIM\Messaging\Reply\ReplySender;
-use ByDomain\ArchIM\Ordering\Event\OrderReachedFinalState;
-use ByDomain\ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderFinished;
+use ArchIM\Messaging\Reply\ReplySender;
+use ArchIM\Ordering\Event\OrderReachedFinalState;
+use ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
+use ArchIM\Ordering\PublishedLanguage\OrderFinished;
 use Ecotone\Messaging\Attribute\Asynchronous;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;

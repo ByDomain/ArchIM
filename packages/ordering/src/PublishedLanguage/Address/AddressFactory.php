@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage\Address;
+namespace ArchIM\Ordering\PublishedLanguage\Address;
 
+use ArchIM\Ordering\PublishedLanguage\Address;
 use Assert\Assertion;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Address;
 
 final class AddressFactory
 {

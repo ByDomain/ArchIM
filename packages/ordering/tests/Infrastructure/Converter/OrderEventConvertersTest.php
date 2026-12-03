@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure\Converter;
+namespace ArchIM\Ordering\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Messaging\PublicEvent;
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
-use ByDomain\ArchIM\Ordering\Fixture\Orderer;
-use ByDomain\ArchIM\Ordering\Fixture\Orders;
-use ByDomain\ArchIM\Ordering\OrderingTestSupport;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\AddLine;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Issue;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderGateway;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLineId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\RemoveLine;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\UpdateFulfillmentState;
+use ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Ordering\Fixture\Orderer;
+use ArchIM\Ordering\Fixture\Orders;
+use ArchIM\Ordering\OrderingTestSupport;
+use ArchIM\Ordering\PublishedLanguage\AddLine;
+use ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
+use ArchIM\Ordering\PublishedLanguage\Issue;
+use ArchIM\Ordering\PublishedLanguage\OrderGateway;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderLineId;
+use ArchIM\Ordering\PublishedLanguage\RemoveLine;
+use ArchIM\Ordering\PublishedLanguage\UpdateFulfillmentState;
 use Ecotone\Modelling\Attribute\NamedEvent;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -103,7 +103,7 @@ final class OrderEventConvertersTest extends TestCase
     {
         $classes = [];
         foreach (glob(__DIR__ . '/../../../src/Event/*.php') as $file) {
-            $class = 'ByDomain\ArchIM\Ordering\Event\\' . basename($file, '.php');
+            $class = 'ArchIM\Ordering\Event\\' . basename($file, '.php');
             if (new \ReflectionClass($class)->getAttributes(NamedEvent::class) !== []) {
                 $classes[] = $class;
             }

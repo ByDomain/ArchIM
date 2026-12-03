@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Lead;
+namespace ArchIM\Crm\Lead;
 
-use ByDomain\ArchIM\Crm\Event\LeadConverted;
-use ByDomain\ArchIM\Crm\Party\KnownParties;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\OpenOpportunity;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityGateway;
+use ArchIM\Crm\Event\LeadConverted;
+use ArchIM\Crm\Party\KnownParties;
+use ArchIM\Crm\PublishedLanguage\Command\OpenOpportunity;
+use ArchIM\Crm\PublishedLanguage\OpportunityGateway;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 

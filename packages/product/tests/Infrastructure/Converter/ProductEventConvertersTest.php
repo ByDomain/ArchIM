@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\Converter;
+namespace ArchIM\Product\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Product\Event;
-use ByDomain\ArchIM\Product\Fixtures\Definitions;
-use ByDomain\ArchIM\Product\Package\PackageStructure;
-use ByDomain\ArchIM\Product\Package\ProductSet;
-use ByDomain\ArchIM\Product\Package\SelectionRule;
-use ByDomain\ArchIM\Product\PackageType;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyRole;
-use ByDomain\ArchIM\Product\ProductDescription;
-use ByDomain\ArchIM\Product\ProductKind;
-use ByDomain\ArchIM\Product\ProductMetadata;
-use ByDomain\ArchIM\Product\ProductName;
-use ByDomain\ArchIM\Product\ProductTrackingStrategy;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
-use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
-use ByDomain\ArchIM\Product\TextualProductIdentifier;
-use ByDomain\ArchIM\Quantity\Quantity;
-use ByDomain\ArchIM\Quantity\Unit;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\Event;
+use ArchIM\Product\Fixtures\Definitions;
+use ArchIM\Product\Package\PackageStructure;
+use ArchIM\Product\Package\ProductSet;
+use ArchIM\Product\Package\SelectionRule;
+use ArchIM\Product\PackageType;
+use ArchIM\Product\PartyLink\ProductPartyRole;
+use ArchIM\Product\ProductDescription;
+use ArchIM\Product\ProductKind;
+use ArchIM\Product\ProductMetadata;
+use ArchIM\Product\ProductName;
+use ArchIM\Product\ProductTrackingStrategy;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ArchIM\Product\Relationship\ProductRelationshipType;
+use ArchIM\Product\TextualProductIdentifier;
+use ArchIM\Quantity\Quantity;
+use ArchIM\Quantity\Unit;
+use ArchIM\Validity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -45,7 +45,7 @@ final class ProductEventConvertersTest extends TestCase
         $covered = array_map(static fn(array $case): string => $case[0]::class, iterator_to_array(self::event_provider()));
 
         foreach (glob(__DIR__ . '/../../../src/Event/*.php') ?: [] as $file) {
-            $class = 'ByDomain\ArchIM\Product\Event\\' . basename($file, '.php');
+            $class = 'ArchIM\Product\Event\\' . basename($file, '.php');
             self::assertContains($class, $covered);
         }
     }
@@ -55,7 +55,7 @@ final class ProductEventConvertersTest extends TestCase
     {
         $id = TextualProductIdentifier::of('bundle-minimal');
         $set = ProductSet::of('any', TextualProductIdentifier::of('a'));
-        $bundle = new PackageType($id, ProductName::of('Minimal'), ProductDescription::empty(), ProductTrackingStrategy::IDENTICAL, ProductMetadata::empty(), \ByDomain\ArchIM\Product\Applicability\ApplicabilityConstraint::alwaysTrue(), new PackageStructure([$set], [SelectionRule::required($set)]));
+        $bundle = new PackageType($id, ProductName::of('Minimal'), ProductDescription::empty(), ProductTrackingStrategy::IDENTICAL, ProductMetadata::empty(), \ArchIM\Product\Applicability\ApplicabilityConstraint::alwaysTrue(), new PackageStructure([$set], [SelectionRule::required($set)]));
 
         $stored = $this->stored(new Event\DraftDefined($id, $bundle, new \DateTimeImmutable(self::AT)));
 
@@ -67,7 +67,7 @@ final class ProductEventConvertersTest extends TestCase
     #[Test]
     public function the_command_ending_a_relationship_survives_the_housekeeping_channel(): void
     {
-        $command = new \ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship(ProductRelationshipId::random(), new \DateTimeImmutable('2027-02-28T23:59:59.999999+00:00'), new \DateTimeImmutable(self::AT));
+        $command = new \ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship(ProductRelationshipId::random(), new \DateTimeImmutable('2027-02-28T23:59:59.999999+00:00'), new \DateTimeImmutable(self::AT));
         $converters = new ProductRelationshipEventConverters();
 
         self::assertEquals($command, $converters->toInvalidateProductRelationship(json_decode(json_encode($converters->fromInvalidateProductRelationship($command), \JSON_THROW_ON_ERROR), true, flags: \JSON_THROW_ON_ERROR)));

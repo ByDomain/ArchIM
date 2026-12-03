@@ -1,30 +1,37 @@
 {
-  "name": "bydomain/archim-party",
+  "name": "archim/party",
+  "description": "Party archetype: persons and organizations, their roles, relationships, addresses, registered identifiers and capabilities, with erasure of personal data",
+  "type": "library",
+  "homepage": "https://github.com/ByDomain/ArchIM",
+  "support": {
+    "issues": "https://github.com/ByDomain/ArchIM/issues",
+    "source": "https://github.com/ByDomain/ArchIM",
+    "docs": "https://github.com/ByDomain/ArchIM/tree/master/docs"
+  },
   "require": {
     "php": "^8.5",
-    "bydomain/archim-common": "^0.1",
-    "bydomain/archim-messaging": "^0.1",
-    "bydomain/archim-personal-data": "^0.1",
+    "ext-sodium": "*",
+    "archim/common": "^0.1",
+    "archim/messaging": "^0.1",
+    "archim/personal-data": "^0.1",
     "ecotone/dbal": "^1.328",
     "ecotone/pdo-event-sourcing": "^1.328",
     "ecotone/symfony-bundle": "^1.328",
-    "ext-sodium": "*",
     "munusphp/munus": "^0.17.0",
     "ramsey/uuid": "^4.9"
   },
   "require-dev": {
-    "bydomain/archim-party-contract": "^0.1",
-    "opis/json-schema": "^2.6"
+    "archim/party-contract": "^0.1",
+    "archim/testing": "^0.1"
   },
   "autoload": {
     "psr-4": {
-      "ByDomain\\ArchIM\\Party\\": "src/"
+      "ArchIM\\Party\\": "src/"
     }
   },
-  "type": "library",
   "autoload-dev": {
     "psr-4": {
-      "ByDomain\\ArchIM\\Party\\": "tests/"
+      "ArchIM\\Party\\": "tests/"
     }
   }
 }

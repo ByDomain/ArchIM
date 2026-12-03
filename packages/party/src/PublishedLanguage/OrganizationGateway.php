@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage;
+namespace ArchIM\Party\PublishedLanguage;
 
-use ByDomain\ArchIM\Party\Organization\OrganizationName;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\DefineOrganizationName;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\InvalidateOrganizationName;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RegisterCompany;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\Query\GetOrganizationName;
+use ArchIM\Party\Organization\OrganizationName;
+use ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\AddRole;
+use ArchIM\Party\PublishedLanguage\Command\DefineOrganizationName;
+use ArchIM\Party\PublishedLanguage\Command\InvalidateOrganizationName;
+use ArchIM\Party\PublishedLanguage\Command\RegisterCompany;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRole;
+use ArchIM\Party\PublishedLanguage\Query\GetOrganizationName;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

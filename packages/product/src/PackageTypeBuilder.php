@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Applicability\ApplicabilityConstraint;
-use ByDomain\ArchIM\Product\Package\PackageStructure;
-use ByDomain\ArchIM\Product\Package\ProductSet;
-use ByDomain\ArchIM\Product\Package\SelectionRule;
+use ArchIM\Product\Applicability\ApplicabilityConstraint;
+use ArchIM\Product\Package\PackageStructure;
+use ArchIM\Product\Package\ProductSet;
+use ArchIM\Product\Package\SelectionRule;
 
 final class PackageTypeBuilder
 {

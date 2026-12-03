@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Party\Organization\OrganizationName;
-use ByDomain\ArchIM\Party\Organization\OrganizationNameUse;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\Organization\OrganizationName;
+use ArchIM\Party\Organization\OrganizationNameUse;
+use ArchIM\Validity;
 use Ecotone\Messaging\Attribute\Converter;
 
 final class OrganizationNameConverter

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Package;
+namespace ArchIM\Product\Package;
 
 use Assert\Assertion;
 

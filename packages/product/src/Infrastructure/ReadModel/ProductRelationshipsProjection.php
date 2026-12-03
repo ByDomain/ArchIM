@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\ReadModel;
+namespace ArchIM\Product\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Product\Event\ProductRelationshipAdded;
-use ByDomain\ArchIM\Product\Event\ProductRelationshipInvalidated;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\ProductRelationship;
+use ArchIM\Product\Event\ProductRelationshipAdded;
+use ArchIM\Product\Event\ProductRelationshipInvalidated;
+use ArchIM\Product\Infrastructure\Converter\StoredValues;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\ProductRelationship;
 use Doctrine\DBAL\Connection;
 use Ecotone\EventSourcing\Attribute\FromAggregateStream;
 use Ecotone\EventSourcing\Attribute\ProjectionDelete;

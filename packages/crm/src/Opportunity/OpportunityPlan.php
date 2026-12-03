@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Opportunity;
+namespace ArchIM\Crm\Opportunity;
 
+use ArchIM\Crm\CalendarDate;
+use ArchIM\Quantity\Money\Money;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\CalendarDate;
-use ByDomain\ArchIM\Quantity\Money\Money;
 
 /**
  * The plan of an opportunity (the archetype of plan and execution): the value expected and the day it is expected to

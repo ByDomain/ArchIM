@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage\Distributed;
+namespace ArchIM\Party\PublishedLanguage\Distributed;
 
 /**
  * The commands Party accepts from other deployments over the Distributed Bus (ADR 0012), JSON with a schema in Party's

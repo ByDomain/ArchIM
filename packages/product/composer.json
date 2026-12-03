@@ -1,29 +1,36 @@
 {
-  "name": "bydomain/archim-product",
+  "name": "archim/product",
+  "description": "Product archetype: versioned definitions of products and packages, with features, composition, relationships and the parties behind them",
+  "type": "library",
+  "homepage": "https://github.com/ByDomain/ArchIM",
+  "support": {
+    "issues": "https://github.com/ByDomain/ArchIM/issues",
+    "source": "https://github.com/ByDomain/ArchIM",
+    "docs": "https://github.com/ByDomain/ArchIM/tree/master/docs"
+  },
   "require": {
     "php": "^8.5",
+    "archim/common": "^0.1",
+    "archim/messaging": "^0.1",
     "beberlei/assert": "^3.3",
-    "bydomain/archim-common": "^0.1",
-    "bydomain/archim-messaging": "^0.1",
     "ecotone/dbal": "^1.328",
     "ecotone/pdo-event-sourcing": "^1.328",
     "ecotone/symfony-bundle": "^1.328",
     "ramsey/uuid": "^4.9"
   },
+  "require-dev": {
+    "archim/party-contract": "^0.1",
+    "archim/product-contract": "^0.1",
+    "archim/testing": "^0.1"
+  },
   "autoload": {
     "psr-4": {
-      "ByDomain\\ArchIM\\Product\\": "src/"
+      "ArchIM\\Product\\": "src/"
     }
   },
-  "type": "library",
   "autoload-dev": {
     "psr-4": {
-      "ByDomain\\ArchIM\\Product\\": "tests/"
+      "ArchIM\\Product\\": "tests/"
     }
-  },
-  "require-dev": {
-    "bydomain/archim-party-contract": "^0.1",
-    "bydomain/archim-product-contract": "^0.1",
-    "opis/json-schema": "^2.6"
   }
 }

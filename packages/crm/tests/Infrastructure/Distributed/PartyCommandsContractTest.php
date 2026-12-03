@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Distributed;
+namespace ArchIM\Crm\Infrastructure\Distributed;
 
-use ByDomain\ArchIM\Contract\Party\PartyContract;
-use ByDomain\ArchIM\Crm\CrmTestSupport;
-use ByDomain\ArchIM\Crm\Event\LeadConversionRefused;
-use ByDomain\ArchIM\Crm\Event\LeadConverted;
-use ByDomain\ArchIM\Crm\Fixtures\InMemoryKnownParties;
-use ByDomain\ArchIM\Crm\Fixtures\Leads;
-use ByDomain\ArchIM\Crm\Fixtures\Opportunities;
-use ByDomain\ArchIM\Crm\Fixtures\RecordingDistributedBus;
-use ByDomain\ArchIM\Crm\Infrastructure\Config\CrmConfig;
-use ByDomain\ArchIM\Crm\Lead\Prospect;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\WinOpportunity;
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
-use ByDomain\ArchIM\Quantity\Money\Money;
+use ArchIM\Contract\Party\PartyContract;
+use ArchIM\Crm\CrmTestSupport;
+use ArchIM\Crm\Event\LeadConversionRefused;
+use ArchIM\Crm\Event\LeadConverted;
+use ArchIM\Crm\Fixtures\InMemoryKnownParties;
+use ArchIM\Crm\Fixtures\Leads;
+use ArchIM\Crm\Fixtures\Opportunities;
+use ArchIM\Crm\Fixtures\RecordingDistributedBus;
+use ArchIM\Crm\Infrastructure\Config\CrmConfig;
+use ArchIM\Crm\Lead\Prospect;
+use ArchIM\Crm\PublishedLanguage\Command\WinOpportunity;
+use ArchIM\Crm\PublishedLanguage\LeadId;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Quantity\Money\Money;
+use ArchIM\Testing\JsonSchemaContract;
 use Ecotone\Messaging\Endpoint\ExecutionPollingMetadata;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage\Pricing;
+namespace ArchIM\Ordering\PublishedLanguage\Pricing;
 
+use ArchIM\Quantity\Money\Money;
 use Assert\Assertion;
-use ByDomain\ArchIM\Quantity\Money\Money;
 
 final class OrderLinePricings
 {

@@ -2,36 +2,36 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\GlobalLocationNumber;
-use ByDomain\ArchIM\Party\Address\AddressUseType;
-use ByDomain\ArchIM\Party\Address\EmailAddressDetails;
-use ByDomain\ArchIM\Party\Address\GeoAddressDetails;
-use ByDomain\ArchIM\Party\Address\GLNAddressDetails;
-use ByDomain\ArchIM\Party\Capability\Capability;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\LocationScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\QuantityScope;
-use ByDomain\ArchIM\Party\Event;
-use ByDomain\ArchIM\Party\Organization\OrganizationName;
-use ByDomain\ArchIM\Party\Organization\OrganizationNameUse;
-use ByDomain\ArchIM\Party\PartyRelationship\RelationshipName;
-use ByDomain\ArchIM\Party\Person\PersonalData;
-use ByDomain\ArchIM\Party\PublishedLanguage\AddressId;
-use ByDomain\ArchIM\Party\PublishedLanguage\CapabilityId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyRelationshipId;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\PassportNumber;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\Pesel;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\TaxNumber;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\TextualRegisteredIdentifier;
-use ByDomain\ArchIM\Party\Roles\Client;
-use ByDomain\ArchIM\Party\Roles\HeadOffice;
-use ByDomain\ArchIM\Party\Roles\PartyRole;
-use ByDomain\ArchIM\Party\Roles\Subsidiary;
-use ByDomain\ArchIM\PersonalData\InMemoryPersonalDataKeys;
-use ByDomain\ArchIM\Validity;
-use ByDomain\ArchIM\ZipCode;
+use ArchIM\GlobalLocationNumber;
+use ArchIM\Party\Address\AddressUseType;
+use ArchIM\Party\Address\EmailAddressDetails;
+use ArchIM\Party\Address\GeoAddressDetails;
+use ArchIM\Party\Address\GLNAddressDetails;
+use ArchIM\Party\Capability\Capability;
+use ArchIM\Party\Capability\OperatingScope\LocationScope;
+use ArchIM\Party\Capability\OperatingScope\QuantityScope;
+use ArchIM\Party\Event;
+use ArchIM\Party\Organization\OrganizationName;
+use ArchIM\Party\Organization\OrganizationNameUse;
+use ArchIM\Party\PartyRelationship\RelationshipName;
+use ArchIM\Party\Person\PersonalData;
+use ArchIM\Party\PublishedLanguage\AddressId;
+use ArchIM\Party\PublishedLanguage\CapabilityId;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\PublishedLanguage\PartyRelationshipId;
+use ArchIM\Party\RegisteredIdentifier\PassportNumber;
+use ArchIM\Party\RegisteredIdentifier\Pesel;
+use ArchIM\Party\RegisteredIdentifier\TaxNumber;
+use ArchIM\Party\RegisteredIdentifier\TextualRegisteredIdentifier;
+use ArchIM\Party\Roles\Client;
+use ArchIM\Party\Roles\HeadOffice;
+use ArchIM\Party\Roles\PartyRole;
+use ArchIM\Party\Roles\Subsidiary;
+use ArchIM\PersonalData\InMemoryPersonalDataKeys;
+use ArchIM\Validity;
+use ArchIM\ZipCode;
 use Ecotone\Modelling\Attribute\NamedEvent;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -59,7 +59,7 @@ final class PartyEventConvertersTest extends TestCase
         $covered = array_map(static fn(array $case): string => $case[0]::class, iterator_to_array(self::events()));
         $private = [];
         foreach (glob(\dirname(__DIR__, 3) . '/src/Event/*.php') ?: [] as $file) {
-            $class = 'ByDomain\\ArchIM\\Party\\Event\\' . basename($file, '.php');
+            $class = 'ArchIM\\Party\\Event\\' . basename($file, '.php');
             if (new \ReflectionClass($class)->getAttributes(NamedEvent::class) !== []) {
                 $private[] = $class;
             }

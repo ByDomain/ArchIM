@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\Command;
+namespace ArchIM\Crm\PublishedLanguage\Command;
 
+use ArchIM\Crm\Interaction\InteractionContent;
+use ArchIM\Crm\PublishedLanguage\InteractionId;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\Interaction\InteractionContent;
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 /** The whole content corrected; whom the interaction is about does not change. */

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\PublishedLanguage\PartyId;
 use Ecotone\Messaging\Attribute\Converter;
 
 final class PartyIdConverter

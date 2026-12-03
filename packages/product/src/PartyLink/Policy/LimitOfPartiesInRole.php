@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PartyLink\Policy;
+namespace ArchIM\Product\PartyLink\Policy;
 
+use ArchIM\Product\PartyLink\ProductPartyLinkGraph;
+use ArchIM\Product\PartyLink\ProductPartyRole;
+use ArchIM\Product\PartyLink\ProposedProductPartyLink;
 use Assert\Assertion;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyLinkGraph;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyRole;
-use ByDomain\ArchIM\Product\PartyLink\ProposedProductPartyLink;
 
 /** A customer rule: at most `limit` parties in `role` of one product at a time, for example one brand owner. */
 final readonly class LimitOfPartiesInRole implements ProductPartyLinkDefiningPolicy

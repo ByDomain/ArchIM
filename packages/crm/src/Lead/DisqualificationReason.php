@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Lead;
+namespace ArchIM\Crm\Lead;
 
-use ByDomain\ArchIM\Crm\Vocabulary;
+use ArchIM\Crm\Vocabulary;
 
 /** Why a lead was disqualified (`no-need`, `no-budget`, `unreachable`, `duplicate`, …): CRM's vocabulary. */
 final readonly class DisqualificationReason implements \Stringable

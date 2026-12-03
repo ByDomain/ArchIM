@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ProductTypeFactory;
+namespace ArchIM\Product\ProductTypeFactory;
 
-use ByDomain\ArchIM\Product\Feature\Constraint\AllowedValuesConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\DateRangeConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\DecimalRangeConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\NumericRangeConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\RegexConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\Unconstrained;
-use ByDomain\ArchIM\Product\Feature\FeatureValueType;
+use ArchIM\Product\Feature\Constraint\AllowedValuesConstraint;
+use ArchIM\Product\Feature\Constraint\DateRangeConstraint;
+use ArchIM\Product\Feature\Constraint\DecimalRangeConstraint;
+use ArchIM\Product\Feature\Constraint\NumericRangeConstraint;
+use ArchIM\Product\Feature\Constraint\RegexConstraint;
+use ArchIM\Product\Feature\Constraint\Unconstrained;
+use ArchIM\Product\Feature\FeatureValueType;
 use PHPUnit\Framework\TestCase;
 
 class FeatureValueConstraintFactoryTest extends TestCase

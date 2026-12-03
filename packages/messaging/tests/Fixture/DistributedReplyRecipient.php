@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Fixture;
+namespace ArchIM\Messaging\Fixture;
 
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Messaging\Reply\ReplyTo;
 use Ecotone\Modelling\Attribute\Aggregate;
 use Ecotone\Modelling\Attribute\CommandHandler;
 use Ecotone\Modelling\Attribute\Distributed;

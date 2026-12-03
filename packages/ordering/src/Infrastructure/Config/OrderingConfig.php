@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure\Config;
+namespace ArchIM\Ordering\Infrastructure\Config;
 
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Outbox\OutboxConfig;
 use Ecotone\Amqp\AmqpBackedMessageChannelBuilder;
 use Ecotone\AnnotationFinder\Attribute\Environment;
 use Ecotone\Messaging\Attribute\ServiceContext;

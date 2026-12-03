@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Opportunity;
+namespace ArchIM\Crm\Opportunity;
 
 use Assert\Assertion;
 

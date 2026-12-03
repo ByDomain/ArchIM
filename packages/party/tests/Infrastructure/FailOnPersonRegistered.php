@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure;
+namespace ArchIM\Party\Infrastructure;
 
-use ByDomain\ArchIM\Party\Event\PersonRegistered;
+use ArchIM\Party\Event\PersonRegistered;
 use Ecotone\Modelling\Attribute\EventHandler;
 
 /** A synchronous reaction that fails after the registration was recorded, to prove the whole transaction rolls back. */

@@ -2,33 +2,33 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering;
+namespace ArchIM\Ordering;
 
-use ByDomain\ArchIM\Messaging\PublicEvent;
-use ByDomain\ArchIM\Ordering\Fixture\Orders;
-use ByDomain\ArchIM\Ordering\Fixture\RecordingOrderServices;
-use ByDomain\ArchIM\Ordering\Fulfillment\OrderServicesLocator;
-use ByDomain\ArchIM\Ordering\Infrastructure\Distributed\FulfillmentStateReceiver;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\AddLine;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Exception\CannotAddLinesException;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Exception\CannotCancelOrderException;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Exception\OnlyDraftOrdersCanBeConfirmedException;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Exception\OrderLineNotFoundException;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Issue;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\LinePartiesOf;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderGateway;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLineId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatus;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderCancelled;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderConfirmed;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\RemoveLine;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\RoleInOrder;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\UpdateFulfillmentState;
-use ByDomain\ArchIM\Ordering\RoleValidation\OrderLevelRolePolicy;
-use ByDomain\ArchIM\Ordering\RoleValidation\OrderLineLevelRolePolicy;
-use ByDomain\ArchIM\Ordering\RoleValidation\RoleValidationPolicyLocator;
+use ArchIM\Messaging\PublicEvent;
+use ArchIM\Ordering\Fixture\Orders;
+use ArchIM\Ordering\Fixture\RecordingOrderServices;
+use ArchIM\Ordering\Fulfillment\OrderServicesLocator;
+use ArchIM\Ordering\Infrastructure\Distributed\FulfillmentStateReceiver;
+use ArchIM\Ordering\PublishedLanguage\AddLine;
+use ArchIM\Ordering\PublishedLanguage\Exception\CannotAddLinesException;
+use ArchIM\Ordering\PublishedLanguage\Exception\CannotCancelOrderException;
+use ArchIM\Ordering\PublishedLanguage\Exception\OnlyDraftOrdersCanBeConfirmedException;
+use ArchIM\Ordering\PublishedLanguage\Exception\OrderLineNotFoundException;
+use ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
+use ArchIM\Ordering\PublishedLanguage\Issue;
+use ArchIM\Ordering\PublishedLanguage\LinePartiesOf;
+use ArchIM\Ordering\PublishedLanguage\OrderGateway;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderLineId;
+use ArchIM\Ordering\PublishedLanguage\OrderStatus;
+use ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderCancelled;
+use ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderConfirmed;
+use ArchIM\Ordering\PublishedLanguage\RemoveLine;
+use ArchIM\Ordering\PublishedLanguage\RoleInOrder;
+use ArchIM\Ordering\PublishedLanguage\UpdateFulfillmentState;
+use ArchIM\Ordering\RoleValidation\OrderLevelRolePolicy;
+use ArchIM\Ordering\RoleValidation\OrderLineLevelRolePolicy;
+use ArchIM\Ordering\RoleValidation\RoleValidationPolicyLocator;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -262,8 +262,8 @@ final class OrderTest extends TestCase
         $this->orders($ecotone)->removeLine(new RemoveLine($orderId, $lineId, 'customer withdrew it'));
 
         self::assertCount(1, $this->orders($ecotone)->linesOf($orderId));
-        $removed = array_values(array_filter($this->published($ecotone), static fn(PublicEvent $event): bool => $event instanceof \ByDomain\ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderLineRemoved));
-        self::assertEquals([new \ByDomain\ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderLineRemoved((string) $orderId, 3, Orders::PROCESS, (string) $lineId, 'customer withdrew it')], $removed);
+        $removed = array_values(array_filter($this->published($ecotone), static fn(PublicEvent $event): bool => $event instanceof \ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderLineRemoved));
+        self::assertEquals([new \ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderLineRemoved((string) $orderId, 3, Orders::PROCESS, (string) $lineId, 'customer withdrew it')], $removed);
     }
 
     #[Test]
@@ -278,7 +278,7 @@ final class OrderTest extends TestCase
 
         $recorded = $ecotone->getRecordedEvents();
         self::assertSame(
-            [\ByDomain\ArchIM\Ordering\Event\OrderPlaced::class, \ByDomain\ArchIM\Ordering\Event\OrderLineAdded::class, \ByDomain\ArchIM\Ordering\Event\OrderLineRemoved::class],
+            [\ArchIM\Ordering\Event\OrderPlaced::class, \ArchIM\Ordering\Event\OrderLineAdded::class, \ArchIM\Ordering\Event\OrderLineRemoved::class],
             array_map(get_class(...), $recorded),
             'the stream keeps the original intent and every change, and nothing of a draft is published',
         );

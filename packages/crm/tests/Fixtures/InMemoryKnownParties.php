@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Fixtures;
+namespace ArchIM\Crm\Fixtures;
 
-use ByDomain\ArchIM\Crm\Party\KnownParties;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\Party\KnownParties;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 
 /** The parties CRM knows, for model tests. */
 final class InMemoryKnownParties implements KnownParties

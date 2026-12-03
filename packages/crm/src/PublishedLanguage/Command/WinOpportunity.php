@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage\Command;
+namespace ArchIM\Crm\PublishedLanguage\Command;
 
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Quantity\Money\Money;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
-use ByDomain\ArchIM\Quantity\Money\Money;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 /** The opportunity is won, for `actualValue`. Final; winning it again for the same value changes nothing. */

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Category;
+namespace ArchIM\Catalog\Category;
 
+use ArchIM\Catalog\Entry\Locale;
+use ArchIM\Validity;
 use Assert\Assertion;
-use ByDomain\ArchIM\Catalog\Entry\Locale;
-use ByDomain\ArchIM\Validity;
 
 /**
  * A category of a channel's tree: under `parent` (null for a root), with a name per locale, shown within its validity

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\PublishedLanguage;
+namespace ArchIM\Catalog\PublishedLanguage;
 
 /**
  * The public events of Catalog a consumer deployed later may have re-published to it (ADR 0010), part of Catalog's

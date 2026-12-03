@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Republication;
+namespace ArchIM\Messaging\Republication;
 
 /** A re-publication was requested for a consumer no deployment on the Distributed Bus answers to. */
 final class ConsumerNotDeployed extends \RuntimeException {}

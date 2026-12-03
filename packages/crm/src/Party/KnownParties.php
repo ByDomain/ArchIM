@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Party;
+namespace ArchIM\Crm\Party;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 
 /**
  * CRM's knowledge of the parties Party registered, from Party's public events (`Infrastructure\Party\CrmParties`):

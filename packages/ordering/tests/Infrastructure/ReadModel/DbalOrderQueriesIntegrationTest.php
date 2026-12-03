@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure\ReadModel;
+namespace ArchIM\Ordering\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Ordering\Fixture\Orders;
-use ByDomain\ArchIM\Ordering\Infrastructure\OrderingDatabase;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderGateway;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLineId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLineSpecification;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderQueriesGateway;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatus;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatuses;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Query\HasActiveOrderFor;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Query\HasOrderFor;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Query\LineSpecificationsForParty;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\RoleInOrder;
-use ByDomain\ArchIM\Quantity\Quantity;
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Ordering\Fixture\Orders;
+use ArchIM\Ordering\Infrastructure\OrderingDatabase;
+use ArchIM\Ordering\PublishedLanguage\OrderGateway;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderLineId;
+use ArchIM\Ordering\PublishedLanguage\OrderLineSpecification;
+use ArchIM\Ordering\PublishedLanguage\OrderQueriesGateway;
+use ArchIM\Ordering\PublishedLanguage\OrderStatus;
+use ArchIM\Ordering\PublishedLanguage\OrderStatuses;
+use ArchIM\Ordering\PublishedLanguage\Query\HasActiveOrderFor;
+use ArchIM\Ordering\PublishedLanguage\Query\HasOrderFor;
+use ArchIM\Ordering\PublishedLanguage\Query\LineSpecificationsForParty;
+use ArchIM\Ordering\PublishedLanguage\RoleInOrder;
+use ArchIM\Quantity\Quantity;
+use ArchIM\Quantity\Unit;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -101,7 +101,7 @@ final class DbalOrderQueriesIntegrationTest extends TestCase
         self::assertSame([], $this->queries()->lineSpecificationsForParty(new LineSpecificationsForParty(Orders::EXECUTOR_PARTY, RoleInOrder::of(RoleInOrder::PAYER), $this->process)));
     }
 
-    /** @param list<\ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLine> $lines */
+    /** @param list<\ArchIM\Ordering\PublishedLanguage\OrderLine> $lines */
     private function order(array $lines = []): OrderId
     {
         $orderId = OrderId::random();
@@ -111,9 +111,9 @@ final class DbalOrderQueriesIntegrationTest extends TestCase
     }
 
     /** @param array<string, string> $attributes */
-    private function lineWith(array $attributes): \ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLine
+    private function lineWith(array $attributes): \ArchIM\Ordering\PublishedLanguage\OrderLine
     {
-        return new \ByDomain\ArchIM\Ordering\PublishedLanguage\OrderLine(OrderLineId::random(), 'coffee-machine-service', Quantity::of(1, Unit::pieces()), OrderLineSpecification::of($attributes));
+        return new \ArchIM\Ordering\PublishedLanguage\OrderLine(OrderLineId::random(), 'coffee-machine-service', Quantity::of(1, Unit::pieces()), OrderLineSpecification::of($attributes));
     }
 
     private function queries(): OrderQueriesGateway

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PartyLink\Policy;
+namespace ArchIM\Product\PartyLink\Policy;
 
 /** Ready-made sets of policies; a deployment configures its own `ProductPartyLinkDefiningPolicy` service. */
 final class ProductPartyLinkPolicies

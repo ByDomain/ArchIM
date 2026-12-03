@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\PersonalData;
+namespace ArchIM\Crm\Infrastructure\PersonalData;
 
-use ByDomain\ArchIM\PersonalData\DbalPersonalDataKeys;
+use ArchIM\PersonalData\DbalPersonalDataKeys;
 use Interop\Queue\ConnectionFactory;
 
 /**

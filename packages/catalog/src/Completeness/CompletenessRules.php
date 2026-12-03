@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Completeness;
+namespace ArchIM\Catalog\Completeness;
 
-use ByDomain\ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Entry\Channel;
 
 /** The customer's requirements per channel; the runtime configures them (`ConfiguredCompletenessRules`). */
 interface CompletenessRules

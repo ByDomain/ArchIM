@@ -1,30 +1,37 @@
 {
-  "name": "bydomain/archim-crm",
+  "name": "archim/crm",
+  "description": "Customer relationship management over Party: interactions, consents, leads and opportunities",
+  "type": "library",
+  "homepage": "https://github.com/ByDomain/ArchIM",
+  "support": {
+    "issues": "https://github.com/ByDomain/ArchIM/issues",
+    "source": "https://github.com/ByDomain/ArchIM",
+    "docs": "https://github.com/ByDomain/ArchIM/tree/master/docs"
+  },
   "require": {
     "php": "^8.5",
+    "archim/common": "^0.1",
+    "archim/messaging": "^0.1",
+    "archim/personal-data": "^0.1",
     "beberlei/assert": "^3.3",
-    "bydomain/archim-common": "^0.1",
-    "bydomain/archim-messaging": "^0.1",
-    "bydomain/archim-personal-data": "^0.1",
     "ecotone/dbal": "^1.328",
     "ecotone/pdo-event-sourcing": "^1.328",
     "ecotone/symfony-bundle": "^1.328",
     "ramsey/uuid": "^4.9"
   },
+  "require-dev": {
+    "archim/crm-contract": "^0.1",
+    "archim/party-contract": "^0.1",
+    "archim/testing": "^0.1"
+  },
   "autoload": {
     "psr-4": {
-      "ByDomain\\ArchIM\\Crm\\": "src/"
+      "ArchIM\\Crm\\": "src/"
     }
   },
-  "type": "library",
   "autoload-dev": {
     "psr-4": {
-      "ByDomain\\ArchIM\\Crm\\": "tests/"
+      "ArchIM\\Crm\\": "tests/"
     }
-  },
-  "require-dev": {
-    "bydomain/archim-crm-contract": "^0.1",
-    "bydomain/archim-party-contract": "^0.1",
-    "opis/json-schema": "^2.6"
   }
 }

@@ -15,6 +15,7 @@ parameters:
         - packages/personal-data/src
         - packages/product/src
         - packages/product-contract/src
+        - packages/testing/src
     tmpDir: var/phpstan
     ignoreErrors:
         # Shared-kernel traits are offered to aggregates of other packages; an unused one is not a defect.

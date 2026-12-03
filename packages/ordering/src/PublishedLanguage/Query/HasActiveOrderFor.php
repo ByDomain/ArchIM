@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage\Query;
+namespace ArchIM\Ordering\PublishedLanguage\Query;
 
 use Assert\Assertion;
 

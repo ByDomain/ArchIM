@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Outbox;
+namespace ArchIM\Messaging\Outbox;
 
+use ArchIM\Messaging\MessageHeaders;
+use ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\PublicEventId;
+use ArchIM\Messaging\PublicEventPayload;
 use Assert\Assertion;
-use ByDomain\ArchIM\Messaging\MessageHeaders;
-use ByDomain\ArchIM\Messaging\PublicEvent;
-use ByDomain\ArchIM\Messaging\PublicEventId;
-use ByDomain\ArchIM\Messaging\PublicEventPayload;
 use Ecotone\Messaging\Attribute\Asynchronous;
 use Ecotone\Messaging\Attribute\Parameter\Header;
 use Ecotone\Messaging\Attribute\Parameter\Headers;

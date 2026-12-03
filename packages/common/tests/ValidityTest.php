@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM;
+namespace ArchIM;
 
 use Assert\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;

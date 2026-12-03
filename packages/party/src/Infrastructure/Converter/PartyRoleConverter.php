@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Party\Roles\PartyRole;
-use ByDomain\ArchIM\Party\Roles\Role;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\Roles\PartyRole;
+use ArchIM\Party\Roles\Role;
 use Ecotone\Messaging\Attribute\Converter;
 
 final class PartyRoleConverter

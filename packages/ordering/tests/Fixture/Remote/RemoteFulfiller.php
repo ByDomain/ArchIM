@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Fixture\Remote;
+namespace ArchIM\Ordering\Fixture\Remote;
 
-use ByDomain\ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
-use ByDomain\ArchIM\Ordering\Infrastructure\Distributed\FulfillmentStateReceiver;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderConfirmed;
+use ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
+use ArchIM\Ordering\Infrastructure\Distributed\FulfillmentStateReceiver;
+use ArchIM\Ordering\PublishedLanguage\PublicEvent\OrderConfirmed;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\Distributed;
 use Ecotone\Modelling\Attribute\EventHandler;

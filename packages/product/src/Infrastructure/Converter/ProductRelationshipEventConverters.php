@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\Converter;
+namespace ArchIM\Product\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Product\Event\ProductRelationshipAdded;
-use ByDomain\ArchIM\Product\Event\ProductRelationshipInvalidated;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
-use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
+use ArchIM\Product\Event\ProductRelationshipAdded;
+use ArchIM\Product\Event\ProductRelationshipInvalidated;
+use ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ArchIM\Product\Relationship\ProductRelationshipType;
 use Ecotone\Messaging\Attribute\Converter;
 
 /**

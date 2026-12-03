@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ReadModel;
+namespace ArchIM\Product\ReadModel;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Quantity\Quantity;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Quantity\Quantity;
 
 /**
  * A component of an assembly at `level` (1 is a direct component of the product asked about): `quantity` in one

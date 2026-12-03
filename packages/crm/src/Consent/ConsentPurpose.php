@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Consent;
+namespace ArchIM\Crm\Consent;
 
-use ByDomain\ArchIM\Crm\Vocabulary;
+use ArchIM\Crm\Vocabulary;
 
 /** What a person consents to (`newsletter`, `offers`, `surveys`, …): CRM's vocabulary, configured per customer. */
 final readonly class ConsentPurpose implements \Stringable

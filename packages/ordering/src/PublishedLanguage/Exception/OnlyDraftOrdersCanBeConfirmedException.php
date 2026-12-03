@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage\Exception;
+namespace ArchIM\Ordering\PublishedLanguage\Exception;
 
 class OnlyDraftOrdersCanBeConfirmedException extends OrderingException
 {

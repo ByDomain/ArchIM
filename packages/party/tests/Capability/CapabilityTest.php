@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Capability;
+namespace ArchIM\Party\Capability;
 
-use ByDomain\ArchIM\Party\Capability\OperatingScope\LocationScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\ProductScope;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\TechnologyScope;
-use ByDomain\ArchIM\Party\PublishedLanguage\CapabilityId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\Capability\OperatingScope\LocationScope;
+use ArchIM\Party\Capability\OperatingScope\ProductScope;
+use ArchIM\Party\Capability\OperatingScope\TechnologyScope;
+use ArchIM\Party\PublishedLanguage\CapabilityId;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Validity;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

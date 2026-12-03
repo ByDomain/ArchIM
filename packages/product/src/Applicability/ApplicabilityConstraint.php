@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Applicability;
+namespace ArchIM\Product\Applicability;
 
 /**
  * Constraint that can be evaluated against ApplicabilityContext.

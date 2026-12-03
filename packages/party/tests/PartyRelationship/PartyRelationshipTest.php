@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PartyRelationship;
+namespace ArchIM\Party\PartyRelationship;
 
-use ByDomain\ArchIM\FlowTestSupportMother;
-use ByDomain\ArchIM\Party\Event\PartyRelationshipAdded;
-use ByDomain\ArchIM\Party\Event\PartyRelationshipInvalidated;
-use ByDomain\ArchIM\Party\PartyRelationship;
-use ByDomain\ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\AlwaysAllowPartyRelationshipDefiningPolicy;
-use ByDomain\ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
-use ByDomain\ArchIM\Party\PartyServices;
-use ByDomain\ArchIM\Party\PrivateEvents;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddPartyRelationship;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\InvalidatePartyRelationship;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyRelationshipGateway;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyRelationshipId;
-use ByDomain\ArchIM\Party\Roles\HeadOffice;
-use ByDomain\ArchIM\Party\Roles\PartyRole;
-use ByDomain\ArchIM\Party\Roles\Role;
-use ByDomain\ArchIM\Party\Roles\Subsidiary;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\Event\PartyRelationshipAdded;
+use ArchIM\Party\Event\PartyRelationshipInvalidated;
+use ArchIM\Party\PartyRelationship;
+use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\AlwaysAllowPartyRelationshipDefiningPolicy;
+use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
+use ArchIM\Party\PartyServices;
+use ArchIM\Party\PrivateEvents;
+use ArchIM\Party\PublishedLanguage\Command\AddPartyRelationship;
+use ArchIM\Party\PublishedLanguage\Command\InvalidatePartyRelationship;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\PublishedLanguage\PartyRelationshipGateway;
+use ArchIM\Party\PublishedLanguage\PartyRelationshipId;
+use ArchIM\Party\Roles\HeadOffice;
+use ArchIM\Party\Roles\PartyRole;
+use ArchIM\Party\Roles\Role;
+use ArchIM\Party\Roles\Subsidiary;
+use ArchIM\Testing\FlowTestSupportMother;
+use ArchIM\Validity;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -313,7 +313,7 @@ class PartyRelationshipTest extends TestCase
                 PartyRelationship::class,
             ])
             ->withAddedNamespaces([
-                'ByDomain\ArchIM\Party\Infrastructure\Converter',
+                'ArchIM\Party\Infrastructure\Converter',
             ])
             ->withContainer([
                 ...PartyServices::all(),

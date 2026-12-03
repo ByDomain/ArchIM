@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Capability;
+namespace ArchIM\Party\Capability;
 
-use ByDomain\ArchIM\Party\Capability\OperatingScope\OperatingScope;
+use ArchIM\Party\Capability\OperatingScope\OperatingScope;
 
 final class CapabilityRequirementBuilder
 {

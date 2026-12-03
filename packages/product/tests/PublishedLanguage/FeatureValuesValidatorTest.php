@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage;
+namespace ArchIM\Product\PublishedLanguage;
 
-use ByDomain\ArchIM\Product\Feature\FeatureValueType;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureType;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureTypeDefinition;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureTypes;
+use ArchIM\Product\Feature\FeatureValueType;
+use ArchIM\Product\Feature\ProductFeatureType;
+use ArchIM\Product\Feature\ProductFeatureTypeDefinition;
+use ArchIM\Product\Feature\ProductFeatureTypes;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

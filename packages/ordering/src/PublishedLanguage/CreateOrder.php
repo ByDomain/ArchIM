@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage;
+namespace ArchIM\Ordering\PublishedLanguage;
 
+use ArchIM\Messaging\Reply\ReplyTo;
 use Assert\Assertion;
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 final readonly class CreateOrder

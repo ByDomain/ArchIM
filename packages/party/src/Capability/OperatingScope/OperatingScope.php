@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Capability\OperatingScope;
+namespace ArchIM\Party\Capability\OperatingScope;
 
 interface OperatingScope
 {

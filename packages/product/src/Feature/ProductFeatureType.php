@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Feature;
+namespace ArchIM\Product\Feature;
 
+use ArchIM\Product\Feature\Constraint\AllowedValuesConstraint;
+use ArchIM\Product\Feature\Constraint\DateRangeConstraint;
+use ArchIM\Product\Feature\Constraint\DecimalRangeConstraint;
+use ArchIM\Product\Feature\Constraint\FeatureValueConstraint;
+use ArchIM\Product\Feature\Constraint\NumericRangeConstraint;
+use ArchIM\Product\Feature\Constraint\RegexConstraint;
+use ArchIM\Product\Feature\Constraint\Unconstrained;
 use Assert\Assertion;
-use ByDomain\ArchIM\Product\Feature\Constraint\AllowedValuesConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\DateRangeConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\DecimalRangeConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\FeatureValueConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\NumericRangeConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\RegexConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\Unconstrained;
 
 /**
  * ProductFeatureType represents a type of feature (e.g. color) of a product

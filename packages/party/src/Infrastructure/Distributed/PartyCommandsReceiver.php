@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Distributed;
+namespace ArchIM\Party\Infrastructure\Distributed;
 
+use ArchIM\Messaging\Reply\ReplySender;
+use ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Party\Infrastructure\Config\PartyConfig;
+use ArchIM\Party\Organization\OrganizationName;
+use ArchIM\Party\Organization\OrganizationNameUse;
+use ArchIM\Party\Person\PersonalData;
+use ArchIM\Party\PublishedLanguage\Command\AddRole;
+use ArchIM\Party\PublishedLanguage\Command\RegisterCompany;
+use ArchIM\Party\PublishedLanguage\Command\RegisterPerson;
+use ArchIM\Party\PublishedLanguage\Distributed\PartyCommandOutcome;
+use ArchIM\Party\PublishedLanguage\Distributed\PartyCommands;
+use ArchIM\Party\PublishedLanguage\OrganizationGateway;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\PublishedLanguage\PersonGateway;
+use ArchIM\Party\ReadModel\PartyKind;
+use ArchIM\Party\ReadModel\PartyQueriesGateway;
+use ArchIM\Party\ReadModel\PartyRecord;
+use ArchIM\Party\Roles\Role;
 use Assert\Assertion;
-use ByDomain\ArchIM\Messaging\Reply\ReplySender;
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
-use ByDomain\ArchIM\Party\Infrastructure\Config\PartyConfig;
-use ByDomain\ArchIM\Party\Organization\OrganizationName;
-use ByDomain\ArchIM\Party\Organization\OrganizationNameUse;
-use ByDomain\ArchIM\Party\Person\PersonalData;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RegisterCompany;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RegisterPerson;
-use ByDomain\ArchIM\Party\PublishedLanguage\Distributed\PartyCommandOutcome;
-use ByDomain\ArchIM\Party\PublishedLanguage\Distributed\PartyCommands;
-use ByDomain\ArchIM\Party\PublishedLanguage\OrganizationGateway;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PersonGateway;
-use ByDomain\ArchIM\Party\ReadModel\PartyKind;
-use ByDomain\ArchIM\Party\ReadModel\PartyQueriesGateway;
-use ByDomain\ArchIM\Party\ReadModel\PartyRecord;
-use ByDomain\ArchIM\Party\Roles\Role;
 use Ecotone\Messaging\Attribute\Asynchronous;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\CommandHandler;

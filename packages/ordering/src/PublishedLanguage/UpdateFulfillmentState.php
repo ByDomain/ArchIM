@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage;
+namespace ArchIM\Ordering\PublishedLanguage;
 
 use Assert\Assertion;
 use Ecotone\Modelling\Attribute\TargetIdentifier;

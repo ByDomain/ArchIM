@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage\Query;
+namespace ArchIM\Ordering\PublishedLanguage\Query;
 
+use ArchIM\Ordering\PublishedLanguage\OrderStatuses;
+use ArchIM\Ordering\PublishedLanguage\RoleInOrder;
 use Assert\Assertion;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatuses;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\RoleInOrder;
 
 /** Does the party play the role at order level in an order of one of the processes, in one of the statuses? */
 final readonly class HasOrderFor

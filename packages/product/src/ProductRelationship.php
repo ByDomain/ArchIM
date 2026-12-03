@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Event\ProductRelationshipAdded;
-use ByDomain\ArchIM\Product\Event\ProductRelationshipInvalidated;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\AddProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\Exception\ProductRelationshipNotAllowed;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
-use ByDomain\ArchIM\Product\Relationship\Policy\ProductRelationshipDefiningPolicy;
-use ByDomain\ArchIM\Product\Relationship\ProductGraph;
-use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
-use ByDomain\ArchIM\Product\Relationship\ProposedRelationship;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\Event\ProductRelationshipAdded;
+use ArchIM\Product\Event\ProductRelationshipInvalidated;
+use ArchIM\Product\PublishedLanguage\Command\AddProductRelationship;
+use ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
+use ArchIM\Product\PublishedLanguage\Exception\ProductRelationshipNotAllowed;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ArchIM\Product\Relationship\Policy\ProductRelationshipDefiningPolicy;
+use ArchIM\Product\Relationship\ProductGraph;
+use ArchIM\Product\Relationship\ProductRelationshipType;
+use ArchIM\Product\Relationship\ProposedRelationship;
+use ArchIM\Validity;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

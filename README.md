@@ -2,16 +2,33 @@
   <img src="docs/archim-logo-dark.svg" alt="ArchIM — Archetype-based Information Management" width="480">
 </p>
 
-# Documentation
+# ArchIM
 
-Documentation of ArchIM (Archetype-based Information Management): product information management (PIM) and customer
-relationship management (CRM) built from software archetypes, as modules developed in one monorepo and deployed
-separately.
+Archetype-based Information Management: product information management (PIM) and customer relationship management
+(CRM) built from software archetypes, as modules developed in one monorepo and deployed separately.
 
-Start with the [target model](./knowledge-base/target-model/README.md) and the [roadmap](./knowledge-base/target-model/roadmap.md),
-then the rest of the knowledge base.
+Start with the [target model](./docs/knowledge-base/target-model/README.md) and the
+[roadmap](./docs/knowledge-base/target-model/roadmap.md), then the rest of the knowledge base. An application that
+installs a module starts with [using a module](./docs/knowledge-base/engineering/using-a-module.md).
 
-## Contents
+## Packages
+
+Each library is published on its own ([ADR 0014](./docs/adr/0014-publishing-the-packages.md)).
+
+| Package | What it is |
+|---|---|
+| [`archim/party`](./packages/party) | Party archetype: persons and organizations, roles, relationships, addresses, identifiers, capabilities |
+| [`archim/product`](./packages/product) | Product archetype: versioned definitions of products and packages, their relationships and parties |
+| [`archim/catalog`](./packages/catalog) | Catalog (PIM): offers per channel, market and language, categories, search, completeness |
+| [`archim/crm`](./packages/crm) | CRM over Party: interactions, consents, leads and opportunities |
+| [`archim/ordering`](./packages/ordering) | Ordering archetype: orders coordinating their fulfillment, also across deployments |
+| `archim/<module>-contract` | the JSON Schemas of a module's messages, for contract tests ([party](./packages/party-contract), [product](./packages/product-contract), [catalog](./packages/catalog-contract), [crm](./packages/crm-contract), [ordering](./packages/ordering-contract)) |
+| [`archim/messaging`](./packages/messaging) | messaging between deployments: public events, outbox, replies, re-publication |
+| [`archim/personal-data`](./packages/personal-data) | personal data sealed with a key per party and erased by forgetting it |
+| [`archim/common`](./packages/common) | shared kernel: generic value types and Ecotone helpers |
+| [`archim/testing`](./packages/testing) | test helpers of the modules: Ecotone Lite set up for a module, contract tests against JSON Schemas |
+
+## Documentation
 
 | Directory | What you find there |
 |---|---|

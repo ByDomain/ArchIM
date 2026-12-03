@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PartyRelationship;
+namespace ArchIM\Party\PartyRelationship;
 
 use Assert\Assertion;
 

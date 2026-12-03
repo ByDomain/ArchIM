@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
 /** What a definition defines; fixed when its first draft is defined. */
 enum ProductKind: string

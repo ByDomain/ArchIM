@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Opportunity;
+namespace ArchIM\Crm\Opportunity;
 
-use ByDomain\ArchIM\Crm\Vocabulary;
+use ArchIM\Crm\Vocabulary;
 
 /** Why an opportunity was lost (`price`, `competitor`, `no-budget`, `no-decision`, …): CRM's vocabulary. */
 final readonly class LossReason implements \Stringable

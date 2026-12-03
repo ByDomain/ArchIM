@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Capability;
+namespace ArchIM\Party\Capability;
 
+use ArchIM\Party\Capability\OperatingScope\ProductScope;
 use Assert\InvalidArgumentException;
-use ByDomain\ArchIM\Party\Capability\OperatingScope\ProductScope;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

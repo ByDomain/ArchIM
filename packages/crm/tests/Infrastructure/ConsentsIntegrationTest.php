@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure;
+namespace ArchIM\Crm\Infrastructure;
 
-use ByDomain\ArchIM\Contract\Party\PartyContract;
-use ByDomain\ArchIM\Crm\Consent;
-use ByDomain\ArchIM\Crm\Consent\ConsentChannel;
-use ByDomain\ArchIM\Crm\Consent\ConsentPurpose;
-use ByDomain\ArchIM\Crm\Consent\LegalBasis;
-use ByDomain\ArchIM\Crm\Fixtures\Consents;
-use ByDomain\ArchIM\Crm\Infrastructure\Config\CrmConfig;
-use ByDomain\ArchIM\Crm\Infrastructure\Party\CrmParties;
-use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentGateway;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Exception\ConsentNotAllowed;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Crm\ReadModel\ConsentGrant;
-use ByDomain\ArchIM\Crm\ReadModel\CrmQueriesGateway;
-use ByDomain\ArchIM\Crm\ReadModel\MayCommunicate;
-use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
-use ByDomain\ArchIM\Messaging\MessageHeaders;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Contract\Party\PartyContract;
+use ArchIM\Crm\Consent;
+use ArchIM\Crm\Consent\ConsentChannel;
+use ArchIM\Crm\Consent\ConsentPurpose;
+use ArchIM\Crm\Consent\LegalBasis;
+use ArchIM\Crm\Fixtures\Consents;
+use ArchIM\Crm\Infrastructure\Config\CrmConfig;
+use ArchIM\Crm\Infrastructure\Party\CrmParties;
+use ArchIM\Crm\PublishedLanguage\ConsentGateway;
+use ArchIM\Crm\PublishedLanguage\Exception\ConsentNotAllowed;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\ReadModel\ConsentGrant;
+use ArchIM\Crm\ReadModel\CrmQueriesGateway;
+use ArchIM\Crm\ReadModel\MayCommunicate;
+use ArchIM\Messaging\MessageHeaders;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Testing\JsonSchemaContract;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Conversion\MediaType;
 use Ecotone\Modelling\EventBus;

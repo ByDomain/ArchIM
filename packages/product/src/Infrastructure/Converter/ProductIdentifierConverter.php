@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\Converter;
+namespace ArchIM\Product\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\TextualProductIdentifier;
-use ByDomain\ArchIM\Product\UuidProductIdentifier;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\TextualProductIdentifier;
+use ArchIM\Product\UuidProductIdentifier;
 use Ecotone\Messaging\Attribute\Converter;
 
 /**

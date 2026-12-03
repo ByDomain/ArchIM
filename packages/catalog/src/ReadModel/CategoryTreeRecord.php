@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\ReadModel;
+namespace ArchIM\Catalog\ReadModel;
 
-use ByDomain\ArchIM\Catalog\Category\Category;
+use ArchIM\Catalog\Category\Category;
 
 /**
  * A channel's whole category tree, to be edited: every category whatever its validity, with all its names, and the

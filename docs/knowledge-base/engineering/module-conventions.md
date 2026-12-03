@@ -7,16 +7,28 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
 ## Repository
 
 - One GitHub repository, managed as a monorepo with `symplify/monorepo-builder` (`monorepo-builder.php`). Every module
-  is a library package in `packages/<module>` with its own `composer.json` (`bydomain/archim-<module>`) and namespace
-  `ByDomain\ArchIM\<Module>`, plus a runtime package `packages/<module>-app` (`bydomain/archim-<module>-app`) once it
-  is deployed.
+  is a library package in `packages/<module>` with its own `composer.json` (`archim/<module>`) and namespace
+  `ArchIM\<Module>`, plus a runtime package `packages/<module>-app` (`archim/<module>-app`) once it is deployed. The
+  root `composer.json` (`bydomain/archim`) is the monorepo's own and is not published.
 - The contract of a module's messages lives in a package of its own, `packages/<module>-contract`
-  (`bydomain/archim-<module>-contract`, [ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md)):
+  (`archim/<module>-contract`, [ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md)):
   the JSON Schemas of its public events (`schema/public-event/`) and of its Distributed Bus messages
   (`schema/distributed/`), later its OpenAPI definition (`api/openapi.yaml`), and one class with their directories as
-  constants (`ByDomain\ArchIM\Contract\<Module>\<Module>Contract`). It has no other code and no dependencies, and
+  constants (`ArchIM\Contract\<Module>\<Module>Contract`). It has no other code and no dependencies, and
   no tests of its own: the owner's contract tests check it. The owner and every consumer require it in `require-dev`,
-  since only tests read it: a package requires every contract its tests read, so that it still runs on its own.
+  since only tests read it: a package requires every contract its tests read, so that its tests need nothing it does
+  not declare.
+- `packages/testing` (`archim/testing`, namespace `ArchIM\Testing`) holds the test helpers modules share:
+  `FlowTestSupportMother` (Ecotone Lite with the shared kernel's converters) and `JsonSchemaContract` (contract tests
+  against JSON Schemas). A package whose tests use them requires it in `require-dev`; no library code uses it. A test
+  helper used by one package only stays in that package's `tests/`, since Composer never installs another package's
+  `autoload-dev`.
+- Every library is published on Packagist from a read-only repository, `github.com/ByDomain/archim-<package>`, split
+  from the monorepo by `.github/workflows/split.yml` ([ADR 0014](../../adr/0014-publishing-the-packages.md)); runtime
+  packages are not. So every package has a `README.md` with its scope (a module's business scope, linking to its card
+  and to [using a module](./using-a-module.md); what a contract or a library gives), without the technical requirements
+  its `composer.json` states; a `composer.json` with `description`, `homepage` and `support`; a `.gitattributes` that
+  leaves tests out of its archives. Links in a README are absolute, since it is read outside the monorepo.
 - The root `composer.json` is generated from the packages (`bin/monorepo-builder merge`) and lists every package in
   `replace`. `bin/monorepo-builder validate` runs in CI and fails on diverging dependency versions.
 - Packages are developed together and tagged together (`bin/monorepo-builder release <version>`): one version number
@@ -24,10 +36,10 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
 - `packages/common` is the shared kernel and stays small: generic value types (`Validity`, `ZipCode`,
   `GlobalLocationNumber`), Ecotone modelling helpers and their converters. A type moves there only when it is genuinely
   generic and stateless. Never put a stateful model or a module's language there.
-- `packages/messaging` (`ByDomain\ArchIM\Messaging`) is the infrastructure every module uses to talk to others: the
+- `packages/messaging` (`ArchIM\Messaging`) is the infrastructure every module uses to talk to others: the
   `PublicEvent` contract, the transactional [outbox](./outbox.md) and its forwarder, the `public.*` headers. It
   depends on `ecotone/dbal` and `ecotone/amqp`, which is why it is not part of `common`.
-- `packages/personal-data` (`ByDomain\ArchIM\PersonalData`) seals personal data inside a module's stored events and
+- `packages/personal-data` (`ArchIM\PersonalData`) seals personal data inside a module's stored events and
   erases it by forgetting a key ([ADR 0008](../../adr/0008-erasure-of-personal-data-by-crypto-shredding.md),
   [ADR 0011](../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)): `PersonalDataSeal`, `PersonalDataKeys`,
   `DbalPersonalDataKeys` (a keys table each module names in its own database) and `InMemoryPersonalDataKeys` for
@@ -118,7 +130,7 @@ packages/<module>/
   `PublishedLanguage/RepublishablePublicEvents` and describes its history in `Infrastructure/PublicEvent/<Module>History`
   (streams in order, translator); its runtime registers the history as the `RepublishableHistory` service and offers
   the re-publication as a post-deploy console command (ADR 0010).
-- The runtime package loads `ByDomain\ArchIM\Messaging\Recoverability` and sets the default error channel
+- The runtime package loads `ArchIM\Messaging\Recoverability` and sets the default error channel
   (`ecotone.defaultErrorChannel: errorChannel`); without it a failing asynchronous message is resent for ever, with no
   delay and no dead letter ([outbox](./outbox.md#guarantees)).
 - In-memory model tests resolve the module's classes without the read side (`PartyServices::modelClasses()`), since
@@ -134,7 +146,7 @@ packages/<module>/
 - The runtime of a module (Symfony kernel, configuration per environment, routing, migrations, Dockerfile, process
   definitions) lives in a separate runtime package `packages/<module>-app` (`"type": "project"`), which requires
   `packages/<module>` and holds no domain logic ([ADR 0004](../../adr/0004-deployment-unit-per-module.md)). Its
-  namespace is `ByDomain\ArchIM\<Module>App`; it may use its own module (infrastructure included) and Messaging, never
+  namespace is `ArchIM\<Module>App`; it may use its own module (infrastructure included) and Messaging, never
   another module (`phparkitect.php`).
 
 ## Security
@@ -197,6 +209,10 @@ CI on its own; the root `phpunit.xml.dist` runs every package together. A new pa
 suite in the root one. A new module is also added to `$modules` in `phparkitect.php`, with the namespaces its
 published language must not reach; the shared kernel and Messaging are selected there by directory, tests included.
 
+A module's database bootstrap (`tests/Infrastructure/<Module>Database.php`) gives Ecotone the classes a deployment
+finds by scanning its namespace, its private events included: an event class Ecotone has not resolved is stored under
+its class name instead of its `#[NamedEvent]` name. Its integration tests check the names in the event store.
+
 Code coverage uses pcov, switched on per run, not in `phpunit.xml.dist` (a run without a coverage driver would warn,
 and warnings fail the build):
 
@@ -211,9 +227,9 @@ review, it does not prove a module is well tested.
 | Tier | Tooling | Use for |
 |---|---|---|
 | Unit | `PHPUnit\Framework\TestCase` | value objects, policies, validators, calculators |
-| Model, in memory | Ecotone Lite through `packages/common/tests/FlowTestSupportMother.php` | aggregates, command and query handlers, sagas; assert on recorded events |
+| Model, in memory | Ecotone Lite through `ArchIM\Testing\FlowTestSupportMother` (`packages/testing`) | aggregates, command and query handlers, sagas; assert on recorded events |
 | Model, database | Ecotone Lite with DBAL on PostgreSQL in a container | projections, repositories, outbox, deduplication |
-| Functional HTTP | the module's kernel with `KernelBrowser`, responses validated against the module's `api/openapi.yaml` in its contract package; requests carry `Authorization: Bearer` tokens signed by a test key set (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
+| Functional HTTP | Behat scenarios in the runtime package (`packages/<module>-app/features/`, run with `--strict`), sending requests through the module's kernel (Symfony extension for Behat), responses validated against the module's `api/openapi.yaml` in its contract package; requests carry `Authorization: Bearer` tokens signed by a test key set (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
 | Contract | JSON schemas of public events and the OpenAPI definition | provider side in the owner, consumer stubs validated in consumers |
 | Architecture | `phparkitect.php` (phparkitect, whole repository) and reflection tests per package | dependencies between packages (runtime packages included) and inside a module, private and public events; reflection tests keep what a namespace rule cannot see (public names, aggregates applying public events, every `#[BusinessMethod]` interface in a transaction, subscriptions by name) |
 

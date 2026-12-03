@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\RegisteredIdentifier;
+namespace ArchIM\Party\RegisteredIdentifier;
 
-use ByDomain\ArchIM\Validity;
+use ArchIM\Validity;
 
 final readonly class TextualRegisteredIdentifier extends RegisteredIdentifier
 {

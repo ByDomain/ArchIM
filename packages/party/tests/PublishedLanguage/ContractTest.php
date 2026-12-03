@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage;
+namespace ArchIM\Party\PublishedLanguage;
 
-use ByDomain\ArchIM\Contract\Party\PartyContract;
-use ByDomain\ArchIM\FlowTestSupportMother;
-use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
-use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
-use ByDomain\ArchIM\Messaging\PublicEventPayload;
-use ByDomain\ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy;
-use ByDomain\ArchIM\Party\Address\AddressDefiningPolicy\NoDuplicateAddressesPolicy;
-use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
-use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
-use ByDomain\ArchIM\Party\Fixture\EveryPublicEvent;
-use ByDomain\ArchIM\Party\Fixture\PartyDirectoryConsumer;
-use ByDomain\ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\AlwaysAllowPartyRelationshipDefiningPolicy;
-use ByDomain\ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
-use ByDomain\ArchIM\Party\PartyServices;
+use ArchIM\Contract\Party\PartyContract;
+use ArchIM\Messaging\PublicEvent as PublicEventContract;
+use ArchIM\Messaging\PublicEventPayload;
+use ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy;
+use ArchIM\Party\Address\AddressDefiningPolicy\NoDuplicateAddressesPolicy;
+use ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
+use ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
+use ArchIM\Party\Fixture\EveryPublicEvent;
+use ArchIM\Party\Fixture\PartyDirectoryConsumer;
+use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\AlwaysAllowPartyRelationshipDefiningPolicy;
+use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
+use ArchIM\Party\PartyServices;
+use ArchIM\Testing\FlowTestSupportMother;
+use ArchIM\Testing\JsonSchemaContract;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;

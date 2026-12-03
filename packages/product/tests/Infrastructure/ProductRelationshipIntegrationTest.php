@@ -2,41 +2,41 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure;
+namespace ArchIM\Product\Infrastructure;
 
-use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Product\Fixtures\Definitions;
-use ByDomain\ArchIM\Product\Fixtures\RecordingDistributedBus;
-use ByDomain\ArchIM\Product\Infrastructure\Config\ProductConfig;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyRole;
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\ProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\AddProductPartyLink;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\AddProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\DefineDraft;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductPartyLink;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\PublishVersion;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
-use ByDomain\ArchIM\Product\PublishedLanguage\ContractTest;
-use ByDomain\ArchIM\Product\PublishedLanguage\Exception\ProductRelationshipNotAllowed;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
-use ByDomain\ArchIM\Product\ReadModel\ComponentRecord;
-use ByDomain\ArchIM\Product\ReadModel\FindComponents;
-use ByDomain\ArchIM\Product\ReadModel\FindRelatedProducts;
-use ByDomain\ArchIM\Product\ReadModel\FindWhereUsed;
-use ByDomain\ArchIM\Product\ReadModel\ProductQueriesGateway;
-use ByDomain\ArchIM\Product\ReadModel\WhereUsedRecord;
-use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
-use ByDomain\ArchIM\Quantity\Quantity;
-use ByDomain\ArchIM\Quantity\Unit;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Product\Fixtures\Definitions;
+use ArchIM\Product\Fixtures\RecordingDistributedBus;
+use ArchIM\Product\Infrastructure\Config\ProductConfig;
+use ArchIM\Product\PartyLink\ProductPartyRole;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\ProductRelationship;
+use ArchIM\Product\PublishedLanguage\Command\AddProductPartyLink;
+use ArchIM\Product\PublishedLanguage\Command\AddProductRelationship;
+use ArchIM\Product\PublishedLanguage\Command\DefineDraft;
+use ArchIM\Product\PublishedLanguage\Command\InvalidateProductPartyLink;
+use ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
+use ArchIM\Product\PublishedLanguage\Command\PublishVersion;
+use ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
+use ArchIM\Product\PublishedLanguage\ContractTest;
+use ArchIM\Product\PublishedLanguage\Exception\ProductRelationshipNotAllowed;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkGateway;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ArchIM\Product\ReadModel\ComponentRecord;
+use ArchIM\Product\ReadModel\FindComponents;
+use ArchIM\Product\ReadModel\FindRelatedProducts;
+use ArchIM\Product\ReadModel\FindWhereUsed;
+use ArchIM\Product\ReadModel\ProductQueriesGateway;
+use ArchIM\Product\ReadModel\WhereUsedRecord;
+use ArchIM\Product\Relationship\ProductRelationshipType;
+use ArchIM\Quantity\Quantity;
+use ArchIM\Quantity\Unit;
+use ArchIM\Testing\JsonSchemaContract;
+use ArchIM\Validity;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Endpoint\ExecutionPollingMetadata;
 use PHPUnit\Framework\Attributes\Group;
@@ -166,7 +166,7 @@ final class ProductRelationshipIntegrationTest extends TestCase
         }
 
         self::assertSame(0, ProductDatabase::housekeepingMessages());
-        self::assertNotNull(ProductDatabase::bootstrap()->getGateway(ProductQueriesGateway::class)->versionValidAt(new \ByDomain\ArchIM\Product\ReadModel\FindVersionValidAt($pen, self::date('2027-03-01T00:00:00+00:00'))), 'not withdrawn');
+        self::assertNotNull(ProductDatabase::bootstrap()->getGateway(ProductQueriesGateway::class)->versionValidAt(new \ArchIM\Product\ReadModel\FindVersionValidAt($pen, self::date('2027-03-01T00:00:00+00:00'))), 'not withdrawn');
     }
 
     #[Test]
@@ -225,7 +225,7 @@ final class ProductRelationshipIntegrationTest extends TestCase
         return $ids;
     }
 
-    private static function publish(FlowTestSupport $ecotone, \ByDomain\ArchIM\Product\Product $definition): void
+    private static function publish(FlowTestSupport $ecotone, \ArchIM\Product\Product $definition): void
     {
         $ecotone->getGateway(ProductDefinitionGateway::class)->defineDraft(new DefineDraft($definition, self::date(self::AT)));
         $ecotone->getGateway(ProductDefinitionGateway::class)->publishVersion(new PublishVersion($definition->id(), self::date(self::PUBLISHED_FROM), self::date(self::AT)));

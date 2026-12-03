@@ -22,7 +22,7 @@ A Party is any person or organization the system deals with, identified once and
 
 ## In ArchIM
 
-**Status: implemented in part** in `packages/party` (namespace `ByDomain\ArchIM\Party`). Party is the foundation of the CRM side and the first module to be deployed on its own ([roadmap](../target-model/roadmap.md)).
+**Status: implemented in part** in `packages/party` (namespace `ArchIM\Party`). Party is the foundation of the CRM side and the first module to be deployed on its own ([roadmap](../target-model/roadmap.md)).
 
 - `Party` is an abstract event-sourced Ecotone aggregate with two kinds: `Person` (with `PersonalData`) and `Organization` (with time-bound `OrganizationName`s). Both carry roles and registered identifiers; the stream is `party`.
 - Roles are values with a name (`Roles/RoleName.php`, `RoleNameRegistry.php`); state roles (`Active`, `Suspended`, `Removed`) sit next to business roles (`Client`, `HeadOffice`, `Subsidiary`). See [open questions](../modeling/open-questions.md).

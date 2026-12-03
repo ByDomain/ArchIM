@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Relationship;
+namespace ArchIM\Product\Relationship;
 
 /**
  * The closed vocabulary of relationships between products, owned by Product. A relationship is directed from `from` to

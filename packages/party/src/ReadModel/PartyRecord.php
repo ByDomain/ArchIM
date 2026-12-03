@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\ReadModel;
+namespace ArchIM\Party\ReadModel;
 
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\PublishedLanguage\PartyId;
 
 /** A party as it is now: its names (with their validity), roles and registered identifiers. */
 final readonly class PartyRecord

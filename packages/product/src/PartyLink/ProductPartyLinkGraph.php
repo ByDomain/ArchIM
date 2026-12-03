@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PartyLink;
+namespace ArchIM\Product\PartyLink;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Validity;
 
 /**
  * What the defining policies of product–party links need to know. In a deployment it reads Product's read models,

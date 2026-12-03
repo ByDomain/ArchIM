@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\PersonalData;
+namespace ArchIM\Party\Infrastructure\PersonalData;
 
-use ByDomain\ArchIM\PersonalData\DbalPersonalDataKeys;
+use ArchIM\PersonalData\DbalPersonalDataKeys;
 use Interop\Queue\ConnectionFactory;
 
 /**
  * Party's keys of personal data (ADR 0008), in its own database: the table of the shared mechanism
- * (`ByDomain\ArchIM\PersonalData`, ADR 0011). The runtime registers `in()` as the `PersonalDataKeys` service and its
+ * (`ArchIM\PersonalData`, ADR 0011). The runtime registers `in()` as the `PersonalDataKeys` service and its
  * migration runs `schemaSql()`.
  */
 final class PartyPersonalDataKeys

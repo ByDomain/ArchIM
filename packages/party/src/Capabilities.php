@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party;
+namespace ArchIM\Party;
 
-use ByDomain\ArchIM\Party\Capability\Capability;
-use ByDomain\ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
-use ByDomain\ArchIM\Party\Capability\CapabilityType;
-use ByDomain\ArchIM\Party\Event\CapabilityAdded;
-use ByDomain\ArchIM\Party\Event\CapabilityInvalidated;
-use ByDomain\ArchIM\Party\PublishedLanguage\CapabilitiesGateway;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddCapability;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\InvalidateCapability;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\Capability\Capability;
+use ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
+use ArchIM\Party\Capability\CapabilityType;
+use ArchIM\Party\Event\CapabilityAdded;
+use ArchIM\Party\Event\CapabilityInvalidated;
+use ArchIM\Party\PublishedLanguage\CapabilitiesGateway;
+use ArchIM\Party\PublishedLanguage\Command\AddCapability;
+use ArchIM\Party\PublishedLanguage\Command\InvalidateCapability;
+use ArchIM\Party\PublishedLanguage\PartyId;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Header;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Infrastructure\Converter;
+namespace ArchIM\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Validity;
+use ArchIM\Validity;
 use Ecotone\Messaging\Attribute\Converter;
 
 final class ValidityConverter

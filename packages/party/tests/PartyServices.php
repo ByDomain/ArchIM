@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party;
+namespace ArchIM\Party;
 
-use ByDomain\ArchIM\Party\Infrastructure\PersonalData\PersonalDataEraser;
-use ByDomain\ArchIM\Party\Infrastructure\PublicEvent\PartyPublicEventTranslator;
-use ByDomain\ArchIM\PersonalData\InMemoryPersonalDataKeys;
-use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
+use ArchIM\Party\Infrastructure\PersonalData\PersonalDataEraser;
+use ArchIM\Party\Infrastructure\PublicEvent\PartyPublicEventTranslator;
+use ArchIM\PersonalData\InMemoryPersonalDataKeys;
+use ArchIM\PersonalData\PersonalDataKeys;
 
 /**
  * What an in-memory Party test container needs: the module's converters and public event translator, and its classes

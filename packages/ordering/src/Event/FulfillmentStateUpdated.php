@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Event;
+namespace ArchIM\Ordering\Event;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Issue;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatus;
+use ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
+use ArchIM\Ordering\PublishedLanguage\Issue;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderStatus;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 /** A progress report of the fulfiller and the order status it led to. */

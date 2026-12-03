@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Event;
+namespace ArchIM\Crm\Event;
 
-use ByDomain\ArchIM\Crm\Lead\ProposedOpportunity;
-use ByDomain\ArchIM\Crm\Lead\Prospect;
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\Lead\ProposedOpportunity;
+use ArchIM\Crm\Lead\Prospect;
+use ArchIM\Crm\PublishedLanguage\LeadId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 /** Party is asked to register `prospect` as `party`; it crosses CRM's durable `crm.party_commands` channel, sealed. */

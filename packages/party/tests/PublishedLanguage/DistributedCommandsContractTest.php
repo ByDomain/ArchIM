@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage;
+namespace ArchIM\Party\PublishedLanguage;
 
-use ByDomain\ArchIM\Contract\Party\PartyContract;
-use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
-use ByDomain\ArchIM\Party\PublishedLanguage\Distributed\PartyCommandOutcome;
-use ByDomain\ArchIM\Party\PublishedLanguage\Distributed\PartyCommands;
+use ArchIM\Contract\Party\PartyContract;
+use ArchIM\Party\PublishedLanguage\Distributed\PartyCommandOutcome;
+use ArchIM\Party\PublishedLanguage\Distributed\PartyCommands;
+use ArchIM\Testing\JsonSchemaContract;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure;
+namespace ArchIM\Product\Infrastructure;
 
-use ByDomain\ArchIM\Product\Event\ProductRelationshipInvalidated;
+use ArchIM\Product\Event\ProductRelationshipInvalidated;
 use Ecotone\Modelling\Attribute\EventHandler;
 
 /** Fails the transaction of the second relationship invalidated, once. */

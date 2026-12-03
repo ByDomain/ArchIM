@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Event;
+namespace ArchIM\Catalog\Event;
 
-use ByDomain\ArchIM\Catalog\Category\Category;
-use ByDomain\ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Category\Category;
+use ArchIM\Catalog\Entry\Channel;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 /** The whole category tree of `channel` after the revision (event-carried state). */

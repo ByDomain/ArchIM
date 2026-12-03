@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\PublicEvent;
+namespace ArchIM\Catalog\Infrastructure\PublicEvent;
 
-use ByDomain\ArchIM\Catalog\Category\Category;
-use ByDomain\ArchIM\Catalog\Entry\EntryContent;
-use ByDomain\ArchIM\Catalog\Event;
-use ByDomain\ArchIM\Catalog\Infrastructure\Converter\CategoryShape;
-use ByDomain\ArchIM\Catalog\Infrastructure\Converter\ContentShape;
-use ByDomain\ArchIM\Catalog\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\PublicEvent;
-use ByDomain\ArchIM\Messaging\SourceEvent;
+use ArchIM\Catalog\Category\Category;
+use ArchIM\Catalog\Entry\EntryContent;
+use ArchIM\Catalog\Event;
+use ArchIM\Catalog\Infrastructure\Converter\CategoryShape;
+use ArchIM\Catalog\Infrastructure\Converter\ContentShape;
+use ArchIM\Catalog\Infrastructure\Converter\StoredValues;
+use ArchIM\Catalog\PublishedLanguage\PublicEvent;
+use ArchIM\Messaging\SourceEvent;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 use Ecotone\Modelling\EventBus;

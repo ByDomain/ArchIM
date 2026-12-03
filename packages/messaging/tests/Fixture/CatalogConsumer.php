@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Messaging\Fixture;
+namespace ArchIM\Messaging\Fixture;
 
-use ByDomain\ArchIM\Messaging\MessageHeaders;
+use ArchIM\Messaging\MessageHeaders;
 use Ecotone\Messaging\Attribute\Deduplicated;
 use Ecotone\Modelling\Attribute\Distributed;
 use Ecotone\Modelling\Attribute\EventHandler;

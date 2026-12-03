@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Event\DefinitionWithdrawn;
-use ByDomain\ArchIM\Product\Event\DraftDefined;
-use ByDomain\ArchIM\Product\Event\DraftDiscarded;
-use ByDomain\ArchIM\Product\Event\VersionPublished;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\DefineDraft;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\DiscardDraft;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\PublishVersion;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
-use ByDomain\ArchIM\Product\PublishedLanguage\Exception\DefinitionException;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
+use ArchIM\Product\Event\DefinitionWithdrawn;
+use ArchIM\Product\Event\DraftDefined;
+use ArchIM\Product\Event\DraftDiscarded;
+use ArchIM\Product\Event\VersionPublished;
+use ArchIM\Product\PublishedLanguage\Command\DefineDraft;
+use ArchIM\Product\PublishedLanguage\Command\DiscardDraft;
+use ArchIM\Product\PublishedLanguage\Command\PublishVersion;
+use ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
+use ArchIM\Product\PublishedLanguage\Exception\DefinitionException;
+use ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

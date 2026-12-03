@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Infrastructure;
+namespace ArchIM\Ordering\Infrastructure;
 
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Messaging\Reply\ReplyTo;
-use ByDomain\ArchIM\Ordering\Fixture\FailOnConfirmation;
-use ByDomain\ArchIM\Ordering\Fixture\Orders;
-use ByDomain\ArchIM\Ordering\Fixture\RecordingDistributedBus;
-use ByDomain\ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
-use ByDomain\ArchIM\Ordering\Infrastructure\ReadModel\OrdersProjection;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderGateway;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderStatus;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\UpdateFulfillmentState;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Reply\ReplyTo;
+use ArchIM\Ordering\Fixture\FailOnConfirmation;
+use ArchIM\Ordering\Fixture\Orders;
+use ArchIM\Ordering\Fixture\RecordingDistributedBus;
+use ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
+use ArchIM\Ordering\Infrastructure\ReadModel\OrdersProjection;
+use ArchIM\Ordering\PublishedLanguage\FulfillmentStatus;
+use ArchIM\Ordering\PublishedLanguage\OrderGateway;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderStatus;
+use ArchIM\Ordering\PublishedLanguage\UpdateFulfillmentState;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Endpoint\ExecutionPollingMetadata;
 use PHPUnit\Framework\Attributes\Group;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Capability\OperatingScope;
+namespace ArchIM\Party\Capability\OperatingScope;
 
-use ByDomain\ArchIM\Validity;
+use ArchIM\Validity;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

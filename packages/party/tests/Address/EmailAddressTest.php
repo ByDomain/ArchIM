@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Address;
+namespace ArchIM\Party\Address;
 
-use ByDomain\ArchIM\GlobalLocationNumber;
-use ByDomain\ArchIM\Party\Event\EmailAddressDefined;
-use ByDomain\ArchIM\Party\Event\EmailAddressRemoved;
-use ByDomain\ArchIM\Party\Event\EmailAddressUpdated;
-use ByDomain\ArchIM\Party\PublishedLanguage\AddressId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\GlobalLocationNumber;
+use ArchIM\Party\Event\EmailAddressDefined;
+use ArchIM\Party\Event\EmailAddressRemoved;
+use ArchIM\Party\Event\EmailAddressUpdated;
+use ArchIM\Party\PublishedLanguage\AddressId;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Validity;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

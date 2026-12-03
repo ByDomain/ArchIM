@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Feature\Constraint;
+namespace ArchIM\Product\Feature\Constraint;
 
-use ByDomain\ArchIM\Product\Feature\FeatureValueType;
+use ArchIM\Product\Feature\FeatureValueType;
 
 /**
  * Defines constraints on product feature values.

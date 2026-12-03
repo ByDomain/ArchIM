@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\PublishedLanguage;
+namespace ArchIM\Party\PublishedLanguage;
 
-use ByDomain\ArchIM\Party\Capability\Capability;
-use ByDomain\ArchIM\Party\Capability\CapabilityType;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddCapability;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\InvalidateCapability;
+use ArchIM\Party\Capability\Capability;
+use ArchIM\Party\Capability\CapabilityType;
+use ArchIM\Party\PublishedLanguage\Command\AddCapability;
+use ArchIM\Party\PublishedLanguage\Command\InvalidateCapability;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Header;

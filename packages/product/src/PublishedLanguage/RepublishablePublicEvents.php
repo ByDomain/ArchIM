@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage;
+namespace ArchIM\Product\PublishedLanguage;
 
 /**
  * The public events of Product a consumer deployed later may have re-published to it (ADR 0010), part of Product's

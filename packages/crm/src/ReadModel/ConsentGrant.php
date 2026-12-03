@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\ReadModel;
+namespace ArchIM\Crm\ReadModel;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentId;
+use ArchIM\Crm\PublishedLanguage\ConsentId;
 
 /**
  * A consent as it was given once: its terms, in force from `validFrom`, included, until the earlier of `validUntil` and

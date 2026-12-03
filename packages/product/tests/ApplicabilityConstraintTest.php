@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Applicability\ApplicabilityConstraint;
-use ByDomain\ArchIM\Product\Applicability\ApplicabilityContext;
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Product\Applicability\ApplicabilityConstraint;
+use ArchIM\Product\Applicability\ApplicabilityContext;
+use ArchIM\Quantity\Unit;
 use PHPUnit\Framework\TestCase;
 
 class ApplicabilityConstraintTest extends TestCase

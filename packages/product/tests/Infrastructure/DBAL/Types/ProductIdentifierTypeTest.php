@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\DBAL\Types;
+namespace ArchIM\Product\Infrastructure\DBAL\Types;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\TextualProductIdentifier;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\TextualProductIdentifier;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\DBAL\Types\Exception\InvalidType;

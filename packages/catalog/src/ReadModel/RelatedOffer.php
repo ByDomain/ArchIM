@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\ReadModel;
+namespace ArchIM\Catalog\ReadModel;
 
 /**
  * An offer related to the product asked about, by a relationship of Product read "from TYPE to": `to` when the product

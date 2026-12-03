@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Interaction;
+namespace ArchIM\Crm\Interaction;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\PublishedLanguage\InteractionId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
 
 /** The interactions CRM recorded, from its timelines: an opportunity is carried out through interactions with its party. */
 interface KnownInteractions

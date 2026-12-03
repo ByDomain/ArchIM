@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Interaction;
+namespace ArchIM\Crm\Interaction;
 
 use Assert\Assertion;
 

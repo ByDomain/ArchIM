@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Event;
+namespace ArchIM\Product\Event;
 
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyRole;
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
+use ArchIM\Product\PartyLink\ProductPartyRole;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 /** The link holds no more after `validTo` (the business date); `invalidatedAt` is the date of the operation. */

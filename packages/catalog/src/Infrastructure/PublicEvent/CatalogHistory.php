@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\PublicEvent;
+namespace ArchIM\Catalog\Infrastructure\PublicEvent;
 
-use ByDomain\ArchIM\Catalog\CatalogEntry;
-use ByDomain\ArchIM\Catalog\CategoryTree;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\RepublishablePublicEvents;
-use ByDomain\ArchIM\Messaging\Republication\RepublishableHistory;
+use ArchIM\Catalog\CatalogEntry;
+use ArchIM\Catalog\CategoryTree;
+use ArchIM\Catalog\PublishedLanguage\RepublishablePublicEvents;
+use ArchIM\Messaging\Republication\RepublishableHistory;
 
 /**
  * Catalog's history for a consumer deployed after Catalog published (ADR 0010), Syndication first of all. The runtime

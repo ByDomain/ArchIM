@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Fulfillment;
+namespace ArchIM\Ordering\Fulfillment;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Fulfillment\OrderServices;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\Fulfillment\OrderServices;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
 
 /** The process is fulfilled in another deployment, through `public.ordering.order_confirmed` / `order_cancelled`. */
 final class NoLocalFulfillment implements OrderServices

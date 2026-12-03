@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Fixtures;
+namespace ArchIM\Product\Fixtures;
 
-use ByDomain\ArchIM\Product\Event\DefinitionWithdrawn;
-use ByDomain\ArchIM\Product\Event\ProductPartyLinkAdded;
-use ByDomain\ArchIM\Product\Event\ProductPartyLinkInvalidated;
-use ByDomain\ArchIM\Product\Event\VersionPublished;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyLinkGraph;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyRole;
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\Event\DefinitionWithdrawn;
+use ArchIM\Product\Event\ProductPartyLinkAdded;
+use ArchIM\Product\Event\ProductPartyLinkInvalidated;
+use ArchIM\Product\Event\VersionPublished;
+use ArchIM\Product\PartyLink\ProductPartyLinkGraph;
+use ArchIM\Product\PartyLink\ProductPartyRole;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Validity;
 use Ecotone\Modelling\Attribute\EventHandler;
 
 /**

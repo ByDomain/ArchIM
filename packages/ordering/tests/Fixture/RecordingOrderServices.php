@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\Fixture;
+namespace ArchIM\Ordering\Fixture;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Fulfillment\OrderServices;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\Fulfillment\OrderServices;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
 
 /** A local fulfiller. */
 final class RecordingOrderServices implements OrderServices

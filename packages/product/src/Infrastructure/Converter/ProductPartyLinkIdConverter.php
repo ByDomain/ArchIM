@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\Converter;
+namespace ArchIM\Product\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
 use Ecotone\Messaging\Attribute\Converter;
 
 /** The product–party link's aggregate identifier in the event store metadata (`_aggregate_id`). */

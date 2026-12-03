@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Feature\FeatureValueType;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureType;
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Product\Feature\FeatureValueType;
+use ArchIM\Product\Feature\ProductFeatureType;
+use ArchIM\Quantity\Unit;
 use PHPUnit\Framework\TestCase;
 
 class PackageTypeTest extends TestCase

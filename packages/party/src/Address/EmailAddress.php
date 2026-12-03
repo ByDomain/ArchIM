@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Address;
+namespace ArchIM\Party\Address;
 
-use ByDomain\ArchIM\Party\Event\AddressDefinedEvent;
-use ByDomain\ArchIM\Party\Event\AddressRemovedEvent;
-use ByDomain\ArchIM\Party\Event\AddressUpdatedEvent;
-use ByDomain\ArchIM\Party\Event\EmailAddressDefined;
-use ByDomain\ArchIM\Party\Event\EmailAddressRemoved;
-use ByDomain\ArchIM\Party\Event\EmailAddressUpdated;
-use ByDomain\ArchIM\Party\PublishedLanguage\AddressId;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\Event\AddressDefinedEvent;
+use ArchIM\Party\Event\AddressRemovedEvent;
+use ArchIM\Party\Event\AddressUpdatedEvent;
+use ArchIM\Party\Event\EmailAddressDefined;
+use ArchIM\Party\Event\EmailAddressRemoved;
+use ArchIM\Party\Event\EmailAddressUpdated;
+use ArchIM\Party\PublishedLanguage\AddressId;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Validity;
 
 final class EmailAddress extends Address
 {

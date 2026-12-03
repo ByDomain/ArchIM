@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Lead;
+namespace ArchIM\Crm\Lead;
 
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityPlan;
-use ByDomain\ArchIM\Crm\Opportunity\OpportunityTitle;
-use ByDomain\ArchIM\Crm\Opportunity\StageName;
+use ArchIM\Crm\Opportunity\OpportunityPlan;
+use ArchIM\Crm\Opportunity\OpportunityTitle;
+use ArchIM\Crm\Opportunity\StageName;
 
 /** The opportunity a lead opens once converted: given with the conversion, opened when the party is known. */
 final readonly class ProposedOpportunity

@@ -30,7 +30,7 @@ Persistence: event sourcing (as Party), a state-stored aggregate with an own DBA
   `public.ordering.order_confirmed` (with parties and lines, so a fulfiller does not call back) and
   `public.ordering.order_cancelled`. A fulfiller in another deployment reports progress with the Distributed Bus command
   `ordering.update_fulfillment_state` (JSON) to the `ordering` service; a repeated report of the final state is ignored.
-- **Reply address with a service.** `ByDomain\ArchIM\Messaging\Reply\ReplyTo { routingKey, target, context, service }`.
+- **Reply address with a service.** `ArchIM\Messaging\Reply\ReplyTo { routingKey, target, context, service }`.
   Without `service` the reply goes through the command bus with `aggregate.id = target`; with it, over the Distributed
   Bus as JSON. The Distributed Bus drops `aggregate.id` (verified on RabbitMQ), so `target` travels as flat
   `reply.target.<name>` headers and the recipient maps them with `identifierMetadataMapping`; it receives the payload

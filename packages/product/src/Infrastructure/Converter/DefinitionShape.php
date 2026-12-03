@@ -2,36 +2,36 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\Converter;
+namespace ArchIM\Product\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Product\Feature\Constraint\AllowedValuesConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\DateRangeConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\DecimalRangeConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\FeatureValueConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\NumericRangeConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\RegexConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\Unconstrained;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureType;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureTypeDefinition;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureTypes;
-use ByDomain\ArchIM\Product\Package\PackageStructure;
-use ByDomain\ArchIM\Product\Package\ProductSet;
-use ByDomain\ArchIM\Product\Package\SelectionRule;
-use ByDomain\ArchIM\Product\PackageType;
-use ByDomain\ArchIM\Product\Product;
-use ByDomain\ArchIM\Product\ProductDescription;
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\ProductKind;
-use ByDomain\ArchIM\Product\ProductMetadata;
-use ByDomain\ArchIM\Product\ProductName;
-use ByDomain\ArchIM\Product\ProductTrackingStrategy;
-use ByDomain\ArchIM\Product\ProductType;
-use ByDomain\ArchIM\Product\ProductTypeFactory\ApplicabilityConstraintFactory;
-use ByDomain\ArchIM\Product\ProductTypeFactory\FeatureValueConstraintFactory;
-use ByDomain\ArchIM\Product\ProductTypeFactory\SelectionRuleFactory;
-use ByDomain\ArchIM\Product\TextualProductIdentifier;
-use ByDomain\ArchIM\Product\UuidProductIdentifier;
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Product\Feature\Constraint\AllowedValuesConstraint;
+use ArchIM\Product\Feature\Constraint\DateRangeConstraint;
+use ArchIM\Product\Feature\Constraint\DecimalRangeConstraint;
+use ArchIM\Product\Feature\Constraint\FeatureValueConstraint;
+use ArchIM\Product\Feature\Constraint\NumericRangeConstraint;
+use ArchIM\Product\Feature\Constraint\RegexConstraint;
+use ArchIM\Product\Feature\Constraint\Unconstrained;
+use ArchIM\Product\Feature\ProductFeatureType;
+use ArchIM\Product\Feature\ProductFeatureTypeDefinition;
+use ArchIM\Product\Feature\ProductFeatureTypes;
+use ArchIM\Product\Package\PackageStructure;
+use ArchIM\Product\Package\ProductSet;
+use ArchIM\Product\Package\SelectionRule;
+use ArchIM\Product\PackageType;
+use ArchIM\Product\Product;
+use ArchIM\Product\ProductDescription;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\ProductKind;
+use ArchIM\Product\ProductMetadata;
+use ArchIM\Product\ProductName;
+use ArchIM\Product\ProductTrackingStrategy;
+use ArchIM\Product\ProductType;
+use ArchIM\Product\ProductTypeFactory\ApplicabilityConstraintFactory;
+use ArchIM\Product\ProductTypeFactory\FeatureValueConstraintFactory;
+use ArchIM\Product\ProductTypeFactory\SelectionRuleFactory;
+use ArchIM\Product\TextualProductIdentifier;
+use ArchIM\Product\UuidProductIdentifier;
+use ArchIM\Quantity\Unit;
 
 /**
  * The shape of a product or package type definition, lossless both ways: stored in Product's private events and

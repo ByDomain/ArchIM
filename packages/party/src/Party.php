@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party;
+namespace ArchIM\Party;
 
-use ByDomain\ArchIM\Modelling\Attribute\WithProtectedAggregateVersioning;
-use ByDomain\ArchIM\Party\Event\RegisteredIdentifierAdded;
-use ByDomain\ArchIM\Party\Event\RegisteredIdentifierRemoved;
-use ByDomain\ArchIM\Party\Event\RoleAdded;
-use ByDomain\ArchIM\Party\Event\RoleRemoved;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy\RegisteredIdentifierDefiningPolicy;
-use ByDomain\ArchIM\Party\Roles\Role;
+use ArchIM\Modelling\Attribute\WithProtectedAggregateVersioning;
+use ArchIM\Party\Event\RegisteredIdentifierAdded;
+use ArchIM\Party\Event\RegisteredIdentifierRemoved;
+use ArchIM\Party\Event\RoleAdded;
+use ArchIM\Party\Event\RoleRemoved;
+use ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\AddRole;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRole;
+use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy\RegisteredIdentifierDefiningPolicy;
+use ArchIM\Party\Roles\Role;
 use Ecotone\Modelling\Attribute\EventSourcingHandler;
 use Ecotone\Modelling\Attribute\Identifier;
 

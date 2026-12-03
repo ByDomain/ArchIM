@@ -30,7 +30,7 @@ or describes them must not.
 
 Option 1, with the mechanism of ADR 0008 moved to a package of its own, used by Party and CRM:
 
-- `packages/personal-data` (`ByDomain\ArchIM\PersonalData`): `PersonalDataKeys` (a key per subject, the person's party
+- `packages/personal-data` (`ArchIM\PersonalData`): `PersonalDataKeys` (a key per subject, the person's party
   id as a string), `DbalPersonalDataKeys` (a keys table in the module's own database, named by the module, written in
   the command's transaction), `PersonalDataSeal` (libsodium secretbox, a sealed value stored as `{"sealed": …}`, an
   unopenable one read as erased) and `InMemoryPersonalDataKeys` for model tests.

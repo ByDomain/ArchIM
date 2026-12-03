@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure\Converter;
+namespace ArchIM\Catalog\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
 use Ecotone\Messaging\Attribute\Converter;
 
 /** The catalog entry's aggregate identifier in the event store metadata (`_aggregate_id`). */

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Package;
+namespace ArchIM\Product\Package;
 
 /**
  * SelectionRule defines constraints about how products can be selected in a package.

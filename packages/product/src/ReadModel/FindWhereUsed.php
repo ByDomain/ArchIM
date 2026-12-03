@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ReadModel;
+namespace ArchIM\Product\ReadModel;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\ProductIdentifier;
 
 /** Which assemblies use `productId` at `at` (now when null): directly, or up to the top assemblies when `transitive`. */
 final readonly class FindWhereUsed

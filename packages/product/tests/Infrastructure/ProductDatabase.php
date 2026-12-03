@@ -2,47 +2,47 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure;
+namespace ArchIM\Product\Infrastructure;
 
-use ByDomain\ArchIM\Infrastructure\Converter\JsonArrayConverter;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Messaging\Outbox\PublicEventOutbox;
-use ByDomain\ArchIM\Messaging\Republication\PublicEventRepublication;
-use ByDomain\ArchIM\Messaging\Republication\RepublicationGateway;
-use ByDomain\ArchIM\Messaging\Republication\RepublishableHistory;
-use ByDomain\ArchIM\Messaging\Republication\RepublishedPublicEventReceiver;
-use ByDomain\ArchIM\Product\Fixtures\RecordingDistributedBus;
-use ByDomain\ArchIM\Product\Infrastructure\Config\ProductConfig;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\DefinitionEventConverters;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductIdentifierConverter;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductPartyLinkEventConverters;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductPartyLinkIdConverter;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductRelationshipEventConverters;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductRelationshipIdConverter;
-use ByDomain\ArchIM\Product\Infrastructure\Party\KnownParties;
-use ByDomain\ArchIM\Product\Infrastructure\PublicEvent\ProductHistory;
-use ByDomain\ArchIM\Product\Infrastructure\PublicEvent\ProductPublicEventTranslator;
-use ByDomain\ArchIM\Product\Infrastructure\ReadModel\DbalProductGraph;
-use ByDomain\ArchIM\Product\Infrastructure\ReadModel\DbalProductPartyLinkGraph;
-use ByDomain\ArchIM\Product\Infrastructure\ReadModel\DbalProductQueries;
-use ByDomain\ArchIM\Product\Infrastructure\ReadModel\DefinitionVersionsProjection;
-use ByDomain\ArchIM\Product\Infrastructure\ReadModel\ProductPartyLinksProjection;
-use ByDomain\ArchIM\Product\Infrastructure\ReadModel\ProductRelationshipsProjection;
-use ByDomain\ArchIM\Product\PartyLink\Policy\ProductPartyLinkDefiningPolicy;
-use ByDomain\ArchIM\Product\PartyLink\Policy\ProductPartyLinkPolicies;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyLinkGraph;
-use ByDomain\ArchIM\Product\ProductDefinition;
-use ByDomain\ArchIM\Product\ProductPartyLink;
-use ByDomain\ArchIM\Product\ProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
-use ByDomain\ArchIM\Product\ReadModel\ProductQueriesGateway;
-use ByDomain\ArchIM\Product\Relationship\Policy\ProductRelationshipDefiningPolicy;
-use ByDomain\ArchIM\Product\Relationship\Policy\ProductRelationshipPolicies;
-use ByDomain\ArchIM\Product\Relationship\ProductGraph;
-use ByDomain\ArchIM\Product\Relationship\RelationshipsOfWithdrawnDefinitions;
+use ArchIM\Infrastructure\Converter\JsonArrayConverter;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Outbox\PublicEventOutbox;
+use ArchIM\Messaging\Republication\PublicEventRepublication;
+use ArchIM\Messaging\Republication\RepublicationGateway;
+use ArchIM\Messaging\Republication\RepublishableHistory;
+use ArchIM\Messaging\Republication\RepublishedPublicEventReceiver;
+use ArchIM\Product\Fixtures\RecordingDistributedBus;
+use ArchIM\Product\Infrastructure\Config\ProductConfig;
+use ArchIM\Product\Infrastructure\Converter\DefinitionEventConverters;
+use ArchIM\Product\Infrastructure\Converter\ProductIdentifierConverter;
+use ArchIM\Product\Infrastructure\Converter\ProductPartyLinkEventConverters;
+use ArchIM\Product\Infrastructure\Converter\ProductPartyLinkIdConverter;
+use ArchIM\Product\Infrastructure\Converter\ProductRelationshipEventConverters;
+use ArchIM\Product\Infrastructure\Converter\ProductRelationshipIdConverter;
+use ArchIM\Product\Infrastructure\Party\KnownParties;
+use ArchIM\Product\Infrastructure\PublicEvent\ProductHistory;
+use ArchIM\Product\Infrastructure\PublicEvent\ProductPublicEventTranslator;
+use ArchIM\Product\Infrastructure\ReadModel\DbalProductGraph;
+use ArchIM\Product\Infrastructure\ReadModel\DbalProductPartyLinkGraph;
+use ArchIM\Product\Infrastructure\ReadModel\DbalProductQueries;
+use ArchIM\Product\Infrastructure\ReadModel\DefinitionVersionsProjection;
+use ArchIM\Product\Infrastructure\ReadModel\ProductPartyLinksProjection;
+use ArchIM\Product\Infrastructure\ReadModel\ProductRelationshipsProjection;
+use ArchIM\Product\PartyLink\Policy\ProductPartyLinkDefiningPolicy;
+use ArchIM\Product\PartyLink\Policy\ProductPartyLinkPolicies;
+use ArchIM\Product\PartyLink\ProductPartyLinkGraph;
+use ArchIM\Product\ProductDefinition;
+use ArchIM\Product\ProductPartyLink;
+use ArchIM\Product\ProductRelationship;
+use ArchIM\Product\PublishedLanguage\PartyId;
+use ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkGateway;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
+use ArchIM\Product\ReadModel\ProductQueriesGateway;
+use ArchIM\Product\Relationship\Policy\ProductRelationshipDefiningPolicy;
+use ArchIM\Product\Relationship\Policy\ProductRelationshipPolicies;
+use ArchIM\Product\Relationship\ProductGraph;
+use ArchIM\Product\Relationship\RelationshipsOfWithdrawnDefinitions;
 use Doctrine\DBAL\Connection;
 use Ecotone\Dbal\Configuration\DbalConfiguration;
 use Ecotone\Dbal\DbalConnection;
@@ -116,6 +116,7 @@ final class ProductDatabase
 
         return EcotoneLite::bootstrapFlowTesting(
             classesToResolve: [
+                ...self::eventClasses(),
                 ProductDefinition::class, ProductDefinitionGateway::class,
                 ProductRelationship::class, ProductRelationshipGateway::class,
                 ProductPartyLink::class, ProductPartyLinkGateway::class,
@@ -246,8 +247,27 @@ final class ProductDatabase
         }
     }
 
+    /** @return list<string> the names an aggregate's events are stored under, in order */
+    public static function storedEventNames(string $stream, string $aggregateId): array
+    {
+        $table = self::connection()->fetchOne('SELECT stream_name FROM event_streams WHERE real_stream_name = ?', [$stream]);
+
+        return $table === false ? [] : self::connection()->fetchFirstColumn(\sprintf('SELECT event_name FROM %s WHERE metadata->>\'_aggregate_id\' = ? ORDER BY no', $table), [$aggregateId]);
+    }
+
     public static function connection(): Connection
     {
         return DbalConnection::fromDsn(self::databaseDsn())->createContext()->getDbalConnection();
+    }
+
+    /**
+     * The module's private events, so that Ecotone stores them under their `#[NamedEvent]` names, as a deployment that
+     * scans the namespace does; an event class Ecotone has not resolved is stored under its class name.
+     *
+     * @return list<class-string>
+     */
+    private static function eventClasses(): array
+    {
+        return array_map(static fn(string $file): string => 'ArchIM\\Product\\Event\\' . basename($file, '.php'), glob(__DIR__ . '/../../src/Event/*.php') ?: []);
     }
 }

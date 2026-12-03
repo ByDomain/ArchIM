@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage\Exception;
+namespace ArchIM\Product\PublishedLanguage\Exception;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\ProductKind;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\ProductKind;
 
 /** A change of a definition its lifecycle does not allow. */
 final class DefinitionException extends \DomainException

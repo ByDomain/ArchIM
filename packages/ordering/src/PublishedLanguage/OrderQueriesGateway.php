@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\PublishedLanguage;
+namespace ArchIM\Ordering\PublishedLanguage;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Query\HasActiveOrderFor;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Query\HasOrderFor;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Query\LineSpecificationsForParty;
+use ArchIM\Ordering\PublishedLanguage\Query\HasActiveOrderFor;
+use ArchIM\Ordering\PublishedLanguage\Query\HasOrderFor;
+use ArchIM\Ordering\PublishedLanguage\Query\LineSpecificationsForParty;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\PersonalData;
+namespace ArchIM\PersonalData;
 
 /**
  * The keys that seal data which may be personal in a module's event store, one per party (organizations included, their

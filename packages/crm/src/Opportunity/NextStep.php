@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Opportunity;
+namespace ArchIM\Crm\Opportunity;
 
+use ArchIM\Crm\CalendarDate;
 use Assert\Assertion;
-use ByDomain\ArchIM\Crm\CalendarDate;
 
 /**
  * What is planned next and by which day. The description is free text about the party, sealed with its key (ADR 0011);

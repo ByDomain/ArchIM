@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering\RoleValidation;
+namespace ArchIM\Ordering\RoleValidation;
 
-use ByDomain\ArchIM\Ordering\PublishedLanguage\Fulfillment\RoleValidationPolicy;
+use ArchIM\Ordering\PublishedLanguage\Fulfillment\RoleValidationPolicy;
 
 /** Role policies by process id, registered by the modules that define the processes; any role is allowed otherwise. */
 final readonly class RoleValidationPolicyLocator

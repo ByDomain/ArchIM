@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Party;
+namespace ArchIM\Crm\Infrastructure\Party;
 
-use ByDomain\ArchIM\Crm\Infrastructure\Config\CrmConfig;
-use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\ConsentsProjection;
-use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\LeadsProjection;
-use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\OpportunitiesProjection;
-use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\ReadModelConnection;
-use ByDomain\ArchIM\Crm\Infrastructure\ReadModel\TimelineProjection;
-use ByDomain\ArchIM\Crm\Party\KnownParties;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Messaging\MessageHeaders;
-use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
+use ArchIM\Crm\Infrastructure\Config\CrmConfig;
+use ArchIM\Crm\Infrastructure\ReadModel\ConsentsProjection;
+use ArchIM\Crm\Infrastructure\ReadModel\LeadsProjection;
+use ArchIM\Crm\Infrastructure\ReadModel\OpportunitiesProjection;
+use ArchIM\Crm\Infrastructure\ReadModel\ReadModelConnection;
+use ArchIM\Crm\Infrastructure\ReadModel\TimelineProjection;
+use ArchIM\Crm\Party\KnownParties;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Messaging\MessageHeaders;
+use ArchIM\PersonalData\PersonalDataKeys;
 use Doctrine\DBAL\Connection;
 use Ecotone\Messaging\Attribute\Asynchronous;
 use Ecotone\Messaging\Attribute\Deduplicated;

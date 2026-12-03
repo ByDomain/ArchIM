@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ProductTypeFactory;
+namespace ArchIM\Product\ProductTypeFactory;
 
-use ByDomain\ArchIM\Product\Applicability\ApplicabilityConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\Unconstrained;
-use ByDomain\ArchIM\Product\Feature\FeatureValueType;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureType;
-use ByDomain\ArchIM\Product\Feature\ProductFeatureTypeDefinition;
-use ByDomain\ArchIM\Product\ProductBuilder;
-use ByDomain\ArchIM\Product\ProductDescription;
-use ByDomain\ArchIM\Product\ProductMetadata;
-use ByDomain\ArchIM\Product\ProductName;
-use ByDomain\ArchIM\Product\ProductTrackingStrategy;
-use ByDomain\ArchIM\Product\ProductType;
-use ByDomain\ArchIM\Product\TextualProductIdentifier;
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Product\Applicability\ApplicabilityConstraint;
+use ArchIM\Product\Feature\Constraint\Unconstrained;
+use ArchIM\Product\Feature\FeatureValueType;
+use ArchIM\Product\Feature\ProductFeatureType;
+use ArchIM\Product\Feature\ProductFeatureTypeDefinition;
+use ArchIM\Product\ProductBuilder;
+use ArchIM\Product\ProductDescription;
+use ArchIM\Product\ProductMetadata;
+use ArchIM\Product\ProductName;
+use ArchIM\Product\ProductTrackingStrategy;
+use ArchIM\Product\ProductType;
+use ArchIM\Product\TextualProductIdentifier;
+use ArchIM\Quantity\Unit;
 
 readonly class ConfigurableProductTypeFactory
 {

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ProductTypeFactory;
+namespace ArchIM\Product\ProductTypeFactory;
 
-use ByDomain\ArchIM\Product\Feature\Constraint\AllowedValuesConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\DateRangeConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\NumericRangeConstraint;
-use ByDomain\ArchIM\Product\Feature\Constraint\RegexConstraint;
-use ByDomain\ArchIM\Product\Fixtures\Resource;
-use ByDomain\ArchIM\Product\ProductTrackingStrategy;
-use ByDomain\ArchIM\Quantity\Unit;
+use ArchIM\Product\Feature\Constraint\AllowedValuesConstraint;
+use ArchIM\Product\Feature\Constraint\DateRangeConstraint;
+use ArchIM\Product\Feature\Constraint\NumericRangeConstraint;
+use ArchIM\Product\Feature\Constraint\RegexConstraint;
+use ArchIM\Product\Fixtures\Resource;
+use ArchIM\Product\ProductTrackingStrategy;
+use ArchIM\Quantity\Unit;
 use PHPUnit\Framework\TestCase;
 
 class ConfigurableProductTypeFactoryTest extends TestCase

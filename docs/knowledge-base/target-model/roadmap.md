@@ -23,8 +23,9 @@ authentication, databases and deployment) is planned later, in [runtime and depl
 | 3 | Catalog | minimal PIM: the Catalog library over Product's and Party's public events | 2 (Party for references) |
 | 4 | CRM | minimal CRM: the CRM library over Party (interactions, consents, then pipeline) | 1 |
 | 5 | Contracts | the schemas of every module's messages in `<module>-contract` packages, required by the tests of their consumers | 1–4 |
-| 6 | Syndication | first channel connector and first import | 2, 3, 5 |
-| 7 | Later | first release, runtime and deployment (`*-app`), Assets, Pricing, Ecotone Enterprise | as needed |
+| 6 | Publishing | every library ready for Packagist: `archim/*` names, `ArchIM` namespaces, READMEs, metadata, split repositories | 5 |
+| 7 | Syndication | first channel connector and first import | 2, 3, 5 |
+| 8 | Later | runtime and deployment (`*-app`), Assets, Pricing, Ecotone Enterprise | as needed |
 
 ## Phase 0 — Foundations
 
@@ -58,9 +59,9 @@ authentication, databases and deployment) is planned later, in [runtime and depl
 - Make every package a real package: `packages/common` has no `composer.json` and is not listed in the root
   `replace`; add it and run `bin/monorepo-builder merge` and `validate`.
 - Make the suite run. Today `bin/phpunit` stops before running any test:
-  - `ByDomain\ArchIM\EcotoneMessagingTestCase` (used by the Party projection tests) does not exist;
+  - `ArchIM\EcotoneMessagingTestCase` (used by the Party projection tests) does not exist;
   - the Party projections tested in `packages/party/tests/Infrastructure/Projection/` have no sources;
-  - `packages/product` uses `ByDomain\ArchIM\Quantity\Unit`, but there is no `quantity` package;
+  - `packages/product` uses `ArchIM\Quantity\Unit`, but there is no `quantity` package;
   - `phpunit.xml.dist` has no test suite for `packages/common`.
 - Local environment: Docker Compose with PHP 8.5, PostgreSQL and RabbitMQ.
 
@@ -100,8 +101,7 @@ consumes it exactly once in effect (deduplicated, idempotent).
 
 **Exit criteria**: the Party library is stable: model, read models and public events covered in CI by model,
 database, contract and architecture tests; its public events are consumed by a contract test on the consumer side;
-architecture tests prevent other packages from importing Party internals. Party is the first candidate for the
-[first release](#phase-7--later).
+architecture tests prevent other packages from importing Party internals.
 
 ## Phase 1b — Ordering
 
@@ -242,12 +242,12 @@ master data of its own.
 ## Phase 5 — Contract packages
 
 **Status: done locally (2026-12-02).** Decided in
-[ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md), so that Syndication (phase 6) and the
+[ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md), so that Syndication (phase 7) and the
 `*-app` packages start from it.
 
-- `packages/<module>-contract` (`bydomain/archim-<module>-contract`) for Party, Ordering, Product, Catalog and CRM:
+- `packages/<module>-contract` (`archim/<module>-contract`) for Party, Ordering, Product, Catalog and CRM:
   - the module's JSON Schemas, moved with their history: `schema/public-event/` and `schema/distributed/`;
-  - one class with the directories as constants (`ByDomain\ArchIM\Contract\<Module>\<Module>Contract`);
+  - one class with the directories as constants (`ArchIM\Contract\<Module>\<Module>Contract`);
   - no other code and no dependencies.
 - The owner and every consumer require the contract in `require-dev`. Relative paths into another module's source
   are replaced by the contract's constants.
@@ -263,15 +263,36 @@ PHP classes of the published language stay in their modules. Consumers keep mapp
 **Exit criteria**: no test reads another module's `src`; every package's tests pass with only the packages its
 `composer.json` declares; all gates green.
 
-## Phase 6 — Syndication
+## Phase 6 — Publishing the packages
+
+**Status: done locally (2026-12-03).** Decided in [ADR 0014](../../adr/0014-publishing-the-packages.md).
+
+- Package names with the vendor `archim` (`archim/party`, `archim/party-contract`, `archim/common`, …), the root
+  `composer.json` kept as `bydomain/archim` (`"type": "project"`, not published); PHP namespaces `ArchIM\…` instead of
+  `ByDomain\ArchIM\…`.
+- A `README.md` in every package: the business scope of a module, what a contract or a library gives, absolute links
+  to the documentation; technical requirements stay in `composer.json`. A guide for an application that installs a
+  module: [using a module](../engineering/using-a-module.md).
+- The test helpers modules share moved to a package of their own, `archim/testing`, so that a split package's tests
+  need only what its `composer.json` declares.
+- `description`, `homepage` and `support` in every `composer.json`; tests and PHPUnit configuration left out of the
+  archives (`.gitattributes`).
+- `.github/workflows/split.yml`: every library split into `github.com/ByDomain/archim-<package>` on every push to
+  `master` and tag, the packages read from `packages/`, runtime packages excluded; it runs once `SPLIT_ENABLED` is
+  set.
+- Outside the repository, before the split runs: the target repositories, the secret `SPLIT_TOKEN`, the packages
+  registered on Packagist under the vendor `archim`.
+
+**Exit criteria**: every library has a README and complete metadata, `composer validate` passes for each, the split
+workflow is ready, and all gates are green.
+
+## Phase 7 — Syndication
 
 Scope ([card](./contexts/syndication.md)): the first channel connector (export) and the first import, both chosen
 with the first customer.
 
-## Phase 7 — Later
+## Phase 8 — Later
 
-- **First release**: tagged with `bin/monorepo-builder release` (one version for every package) as soon as the first
-  module is stable (Party is the first candidate, phase 1); until then nothing is tagged.
 - **Runtime and deployment** (`*-app`): to be planned; see [below](#runtime-and-deployment).
 - **Assets** (digital assets for catalog entries) and **Pricing** (price components instead of prices on products).
 - **Ecotone Enterprise**: adopt when a named need appears — an Orchestrator for multi-step processes, Distributed Bus
@@ -289,7 +310,7 @@ Not planned yet; collected here so that nothing decided so far is lost:
 - HTTP API v1 of every module with its OpenAPI definition ([HTTP API changes](../engineering/http-api-changes.md)).
 - Authentication and authorisation as in [ADR 0007](../../adr/0007-authentication-with-symfony-security.md): the
   `api` firewall, the claims-based user provider shared by all `*-app` packages, voters, problem+json for 401 and 403,
-  functional tests with tokens signed by a test key set; `ext-gmp` in the runtime image.
+  functional tests in Behat with tokens signed by a test key set; `ext-gmp` in the runtime image.
 - Container images built in CI and pushed to the GitHub Container Registry (`ghcr.io`) only when a module or a package
   it depends on changed; deployment per module.
 - First end-to-end check: a module deployed on its own to a staging environment accepts an authenticated HTTP command

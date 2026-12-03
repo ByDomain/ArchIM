@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Distributed;
+namespace ArchIM\Crm\Infrastructure\Distributed;
 
-use ByDomain\ArchIM\Crm\Event\LeadConversionRequested;
-use ByDomain\ArchIM\Crm\Event\OpportunityWon;
-use ByDomain\ArchIM\Crm\Infrastructure\Config\CrmConfig;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\StoredValues;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Distributed\CrmReplies;
+use ArchIM\Crm\Event\LeadConversionRequested;
+use ArchIM\Crm\Event\OpportunityWon;
+use ArchIM\Crm\Infrastructure\Config\CrmConfig;
+use ArchIM\Crm\Infrastructure\Converter\StoredValues;
+use ArchIM\Crm\PublishedLanguage\Distributed\CrmReplies;
 use Ecotone\Messaging\Attribute\Asynchronous;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Messaging\Conversion\MediaType;

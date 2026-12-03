@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Config;
+namespace ArchIM\Crm\Infrastructure\Config;
 
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Outbox\OutboxConfig;
 use Ecotone\Dbal\DbalBackedMessageChannelBuilder;
 use Ecotone\Messaging\Channel\SimpleMessageChannelBuilder;
 use Ecotone\Messaging\Conversion\MediaType;

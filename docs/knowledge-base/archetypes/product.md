@@ -14,7 +14,7 @@ A product type is the description of something that can be offered — its featu
 
 ## In ArchIM
 
-**Status: implemented in part** in `packages/product` (namespace `ByDomain\ArchIM\Product`). Product is the foundation of the PIM side ([roadmap](../target-model/roadmap.md)).
+**Status: implemented in part** in `packages/product` (namespace `ArchIM\Product`). Product is the foundation of the PIM side ([roadmap](../target-model/roadmap.md)).
 
 - Composite: `Product` is the component interface, `ProductType` the leaf and `PackageType` the composite with a `PackageStructure` of named `ProductSet`s and `SelectionRule`s (`isSubsetOf`, `single`, `optional`, `required`, `and`, `or`, `not`, `ifThen`).
 - `ProductType` has an identifier (`UuidProductIdentifier`, `TextualProductIdentifier`), name, description, preferred unit, a `ProductTrackingStrategy` (`UNIQUE`, `IDENTICAL`, `INDIVIDUALLY_TRACKED`, `BATCH_TRACKED`, …), feature types, metadata and an applicability constraint.

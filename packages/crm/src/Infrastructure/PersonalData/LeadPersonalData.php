@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\PersonalData;
+namespace ArchIM\Crm\Infrastructure\PersonalData;
 
-use ByDomain\ArchIM\Crm\Event\LeadConverted;
-use ByDomain\ArchIM\Crm\Event\LeadPersonalDataErased;
-use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
+use ArchIM\Crm\Event\LeadConverted;
+use ArchIM\Crm\Event\LeadPersonalDataErased;
+use ArchIM\PersonalData\PersonalDataKeys;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 

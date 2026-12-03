@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\PublishedLanguage\Command;
+namespace ArchIM\Product\PublishedLanguage\Command;
 
-use ByDomain\ArchIM\Product\Product;
-use ByDomain\ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\Product;
+use ArchIM\Product\ProductIdentifier;
 use Ecotone\Modelling\Attribute\TargetIdentifier;
 
 /** Defines the draft of the definition `definition->id()`, replacing the current draft; creates the definition. */

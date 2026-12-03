@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\PublishedLanguage;
+namespace ArchIM\Crm\PublishedLanguage;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\CaptureLead;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\ConvertLead;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\ConvertLeadToKnownParty;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\DisqualifyLead;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\EraseLeadPersonalData;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\QualifyLead;
+use ArchIM\Crm\PublishedLanguage\Command\CaptureLead;
+use ArchIM\Crm\PublishedLanguage\Command\ConvertLead;
+use ArchIM\Crm\PublishedLanguage\Command\ConvertLeadToKnownParty;
+use ArchIM\Crm\PublishedLanguage\Command\DisqualifyLead;
+use ArchIM\Crm\PublishedLanguage\Command\EraseLeadPersonalData;
+use ArchIM\Crm\PublishedLanguage\Command\QualifyLead;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

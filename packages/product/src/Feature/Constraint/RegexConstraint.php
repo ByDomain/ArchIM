@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Feature\Constraint;
+namespace ArchIM\Product\Feature\Constraint;
 
+use ArchIM\Product\Feature\FeatureValueType;
 use Assert\Assertion;
-use ByDomain\ArchIM\Product\Feature\FeatureValueType;
 
 /**
  * Validates text values against a regular expression pattern.

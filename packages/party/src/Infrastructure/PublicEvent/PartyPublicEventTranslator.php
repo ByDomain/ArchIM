@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\PublicEvent;
+namespace ArchIM\Party\Infrastructure\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\PublicEvent;
-use ByDomain\ArchIM\Messaging\SourceEvent;
-use ByDomain\ArchIM\Party\Address\AddressDetails;
-use ByDomain\ArchIM\Party\Address\AddressType;
-use ByDomain\ArchIM\Party\Address\AddressUseType;
-use ByDomain\ArchIM\Party\Address\EmailAddressDetails;
-use ByDomain\ArchIM\Party\Address\GeoAddressDetails;
-use ByDomain\ArchIM\Party\Address\GLNAddressDetails;
-use ByDomain\ArchIM\Party\Event;
-use ByDomain\ArchIM\Party\Infrastructure\Converter\OperatingScopeConverter;
-use ByDomain\ArchIM\Party\Organization\OrganizationName;
-use ByDomain\ArchIM\Party\PublishedLanguage\PublicEvent as Public_;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
-use ByDomain\ArchIM\Party\Roles\Role;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Messaging\PublicEvent;
+use ArchIM\Messaging\SourceEvent;
+use ArchIM\Party\Address\AddressDetails;
+use ArchIM\Party\Address\AddressType;
+use ArchIM\Party\Address\AddressUseType;
+use ArchIM\Party\Address\EmailAddressDetails;
+use ArchIM\Party\Address\GeoAddressDetails;
+use ArchIM\Party\Address\GLNAddressDetails;
+use ArchIM\Party\Event;
+use ArchIM\Party\Infrastructure\Converter\OperatingScopeConverter;
+use ArchIM\Party\Organization\OrganizationName;
+use ArchIM\Party\PublishedLanguage\PublicEvent as Public_;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifier;
+use ArchIM\Party\Roles\Role;
+use ArchIM\Validity;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\EventHandler;
 use Ecotone\Modelling\EventBus;

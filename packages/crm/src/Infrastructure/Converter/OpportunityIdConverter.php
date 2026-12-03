@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
+namespace ArchIM\Crm\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
 use Ecotone\Messaging\Attribute\Converter;
 
 /** The opportunity's aggregate identifier in the event store metadata (`_aggregate_id`). */

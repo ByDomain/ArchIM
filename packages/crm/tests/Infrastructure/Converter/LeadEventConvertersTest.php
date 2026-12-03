@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
+namespace ArchIM\Crm\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Crm\Event;
-use ByDomain\ArchIM\Crm\Fixtures\Leads;
-use ByDomain\ArchIM\Crm\Lead\DisqualificationReason;
-use ByDomain\ArchIM\Crm\Lead\Prospect;
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\PersonalData\InMemoryPersonalDataKeys;
+use ArchIM\Crm\Event;
+use ArchIM\Crm\Fixtures\Leads;
+use ArchIM\Crm\Lead\DisqualificationReason;
+use ArchIM\Crm\Lead\Prospect;
+use ArchIM\Crm\PublishedLanguage\LeadId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\PersonalData\InMemoryPersonalDataKeys;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

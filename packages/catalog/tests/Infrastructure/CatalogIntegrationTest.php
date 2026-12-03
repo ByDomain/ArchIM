@@ -2,35 +2,38 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Infrastructure;
+namespace ArchIM\Catalog\Infrastructure;
 
-use ByDomain\ArchIM\Catalog\Entry\Channel;
-use ByDomain\ArchIM\Catalog\Entry\Locale;
-use ByDomain\ArchIM\Catalog\Fixtures\Entries;
-use ByDomain\ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
-use ByDomain\ArchIM\Catalog\Infrastructure\Product\PublishedProductVersion;
-use ByDomain\ArchIM\Catalog\Infrastructure\Product\WithdrawnProduct;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryGateway;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\CreateCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Command\PublishCatalogEntry;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\Exception\CatalogEntryNotAllowed;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\ProductId;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\PublicEvent\CatalogEntryWithdrawn;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\RepublishablePublicEvents;
-use ByDomain\ArchIM\Catalog\ReadModel\CatalogEntryRecord;
-use ByDomain\ArchIM\Catalog\ReadModel\CatalogQueriesGateway;
-use ByDomain\ArchIM\Catalog\ReadModel\FindEntriesOfProduct;
-use ByDomain\ArchIM\Catalog\ReadModel\FindOffer;
-use ByDomain\ArchIM\Catalog\ReadModel\OfferRecord;
-use ByDomain\ArchIM\Contract\Product\ProductContract;
-use ByDomain\ArchIM\Messaging\Contract\JsonSchemaContract;
-use ByDomain\ArchIM\Messaging\MessageHeaders;
-use ByDomain\ArchIM\Messaging\Outbox\OutboxConfig;
-use ByDomain\ArchIM\Messaging\Republication\RepublicationGateway;
-use ByDomain\ArchIM\Messaging\Republication\RepublishedPublicEventReceiver;
-use ByDomain\ArchIM\Messaging\Republication\RepublishPublicEvents;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Catalog\CatalogEntry;
+use ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\Entry\Locale;
+use ArchIM\Catalog\Event\CatalogEntryCreated;
+use ArchIM\Catalog\Event\CatalogEntryPublished;
+use ArchIM\Catalog\Fixtures\Entries;
+use ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
+use ArchIM\Catalog\Infrastructure\Product\PublishedProductVersion;
+use ArchIM\Catalog\Infrastructure\Product\WithdrawnProduct;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryGateway;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
+use ArchIM\Catalog\PublishedLanguage\Command\CreateCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Command\PublishCatalogEntry;
+use ArchIM\Catalog\PublishedLanguage\Exception\CatalogEntryNotAllowed;
+use ArchIM\Catalog\PublishedLanguage\ProductId;
+use ArchIM\Catalog\PublishedLanguage\PublicEvent\CatalogEntryWithdrawn;
+use ArchIM\Catalog\PublishedLanguage\RepublishablePublicEvents;
+use ArchIM\Catalog\ReadModel\CatalogEntryRecord;
+use ArchIM\Catalog\ReadModel\CatalogQueriesGateway;
+use ArchIM\Catalog\ReadModel\FindEntriesOfProduct;
+use ArchIM\Catalog\ReadModel\FindOffer;
+use ArchIM\Catalog\ReadModel\OfferRecord;
+use ArchIM\Contract\Product\ProductContract;
+use ArchIM\Messaging\MessageHeaders;
+use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Messaging\Republication\RepublicationGateway;
+use ArchIM\Messaging\Republication\RepublishedPublicEventReceiver;
+use ArchIM\Messaging\Republication\RepublishPublicEvents;
+use ArchIM\Testing\JsonSchemaContract;
+use ArchIM\Validity;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Conversion\MediaType;
 use Ecotone\Modelling\EventBus;
@@ -199,6 +202,7 @@ final class CatalogIntegrationTest extends TestCase
         self::assertSame(['syndication'], array_column($republished, 'consumer'));
         unset($republished[0]['consumer'], $live[0]['consumer']);
         self::assertSame($live, $republished);
+        self::assertSame([CatalogEntryCreated::NAME, CatalogEntryPublished::NAME], CatalogDatabase::storedEventNames(CatalogEntry::STREAM, (string) $entry), 'stored under their names, never their classes');
     }
 
     /** A product id of its own per test: the database is shared by the integration tests. */

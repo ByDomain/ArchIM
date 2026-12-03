@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm;
+namespace ArchIM\Crm;
 
-use ByDomain\ArchIM\Crm\Consent\ConsentChannel;
-use ByDomain\ArchIM\Crm\Consent\ConsentPurpose;
-use ByDomain\ArchIM\Crm\Consent\ConsentSource;
-use ByDomain\ArchIM\Crm\Consent\ConsentTerms;
-use ByDomain\ArchIM\Crm\Consent\LegalBasis;
-use ByDomain\ArchIM\Crm\Consent\SourceKind;
-use ByDomain\ArchIM\Crm\Fixtures\Consents;
-use ByDomain\ArchIM\Crm\Fixtures\InMemoryKnownParties;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\GiveConsent;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Command\WithdrawConsent;
-use ByDomain\ArchIM\Crm\PublishedLanguage\ConsentId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\Exception\ConsentNotAllowed;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PublicEvent;
-use ByDomain\ArchIM\Messaging\PublicEvent as PublicEventContract;
+use ArchIM\Crm\Consent\ConsentChannel;
+use ArchIM\Crm\Consent\ConsentPurpose;
+use ArchIM\Crm\Consent\ConsentSource;
+use ArchIM\Crm\Consent\ConsentTerms;
+use ArchIM\Crm\Consent\LegalBasis;
+use ArchIM\Crm\Consent\SourceKind;
+use ArchIM\Crm\Fixtures\Consents;
+use ArchIM\Crm\Fixtures\InMemoryKnownParties;
+use ArchIM\Crm\PublishedLanguage\Command\GiveConsent;
+use ArchIM\Crm\PublishedLanguage\Command\WithdrawConsent;
+use ArchIM\Crm\PublishedLanguage\ConsentId;
+use ArchIM\Crm\PublishedLanguage\Exception\ConsentNotAllowed;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\Crm\PublishedLanguage\PublicEvent;
+use ArchIM\Messaging\PublicEvent as PublicEventContract;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

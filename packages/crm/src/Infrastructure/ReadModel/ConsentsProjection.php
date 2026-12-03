@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\ReadModel;
+namespace ArchIM\Crm\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Crm\Consent;
-use ByDomain\ArchIM\Crm\Event\ConsentGiven;
-use ByDomain\ArchIM\Crm\Event\ConsentWithdrawn;
-use ByDomain\ArchIM\Crm\Infrastructure\Converter\StoredValues;
+use ArchIM\Crm\Consent;
+use ArchIM\Crm\Event\ConsentGiven;
+use ArchIM\Crm\Event\ConsentWithdrawn;
+use ArchIM\Crm\Infrastructure\Converter\StoredValues;
 use Doctrine\DBAL\Connection;
 use Ecotone\EventSourcing\Attribute\FromAggregateStream;
 use Ecotone\EventSourcing\Attribute\ProjectionDelete;

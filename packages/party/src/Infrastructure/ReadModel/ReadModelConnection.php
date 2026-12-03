@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\ReadModel;
+namespace ArchIM\Party\Infrastructure\ReadModel;
 
-use ByDomain\ArchIM\Party\Infrastructure\Converter\StoredValues;
+use ArchIM\Party\Infrastructure\Converter\StoredValues;
 use Doctrine\DBAL\Connection;
 use Ecotone\Dbal\DbalReconnectableConnectionFactory;
 use Ecotone\Enqueue\CachedConnectionFactory;

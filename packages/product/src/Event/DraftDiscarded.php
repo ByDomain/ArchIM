@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Event;
+namespace ArchIM\Product\Event;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\ProductIdentifier;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 /** The draft was dropped without being published. */

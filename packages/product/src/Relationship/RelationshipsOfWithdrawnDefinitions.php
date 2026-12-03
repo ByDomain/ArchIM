@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Relationship;
+namespace ArchIM\Product\Relationship;
 
-use ByDomain\ArchIM\Product\Event\DefinitionWithdrawn;
-use ByDomain\ArchIM\Product\Infrastructure\Config\ProductConfig;
-use ByDomain\ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
+use ArchIM\Product\Event\DefinitionWithdrawn;
+use ArchIM\Product\Infrastructure\Config\ProductConfig;
+use ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
 use Ecotone\Messaging\Attribute\Asynchronous;
 use Ecotone\Messaging\Attribute\Parameter\Reference;
 use Ecotone\Modelling\Attribute\CommandHandler;

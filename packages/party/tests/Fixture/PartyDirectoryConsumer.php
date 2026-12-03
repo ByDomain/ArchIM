@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Fixture;
+namespace ArchIM\Party\Fixture;
 
 /**
  * A consumer of Party's public events in another deployment (as CRM or Catalog would be): it reads only the payload as

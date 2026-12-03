@@ -1,0 +1,2 @@
+# Left out of the archives Composer installs (ADR 0014)
+/.gitattributes export-ignore

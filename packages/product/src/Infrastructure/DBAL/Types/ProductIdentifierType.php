@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\DBAL\Types;
+namespace ArchIM\Product\Infrastructure\DBAL\Types;
 
-use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductIdentifierConverter;
-use ByDomain\ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\Infrastructure\Converter\ProductIdentifierConverter;
+use ArchIM\Product\ProductIdentifier;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Types\Exception\InvalidType;
 use Doctrine\DBAL\Types\Exception\ValueNotConvertible;

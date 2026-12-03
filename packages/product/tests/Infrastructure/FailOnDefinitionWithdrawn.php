@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure;
+namespace ArchIM\Product\Infrastructure;
 
-use ByDomain\ArchIM\Product\Event\DefinitionWithdrawn;
+use ArchIM\Product\Event\DefinitionWithdrawn;
 use Ecotone\Modelling\Attribute\EventHandler;
 
 /** Fails the withdrawal's transaction after the definition was withdrawn and its housekeeping message enqueued. */

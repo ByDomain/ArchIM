@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Infrastructure\PublicEvent;
+namespace ArchIM\Product\Infrastructure\PublicEvent;
 
-use ByDomain\ArchIM\Messaging\Republication\RepublishableHistory;
-use ByDomain\ArchIM\Product\ProductDefinition;
-use ByDomain\ArchIM\Product\ProductPartyLink;
-use ByDomain\ArchIM\Product\ProductRelationship;
-use ByDomain\ArchIM\Product\PublishedLanguage\RepublishablePublicEvents;
+use ArchIM\Messaging\Republication\RepublishableHistory;
+use ArchIM\Product\ProductDefinition;
+use ArchIM\Product\ProductPartyLink;
+use ArchIM\Product\ProductRelationship;
+use ArchIM\Product\PublishedLanguage\RepublishablePublicEvents;
 
 /**
  * Product's history for a consumer deployed after Product published, Catalog first of all (ADR 0010): definitions

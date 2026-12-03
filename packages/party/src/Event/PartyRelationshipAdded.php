@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Event;
+namespace ArchIM\Party\Event;
 
-use ByDomain\ArchIM\Party\PartyRelationship\RelationshipName;
-use ByDomain\ArchIM\Party\PublishedLanguage\PartyRelationshipId;
-use ByDomain\ArchIM\Party\Roles\PartyRole;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Party\PartyRelationship\RelationshipName;
+use ArchIM\Party\PublishedLanguage\PartyRelationshipId;
+use ArchIM\Party\Roles\PartyRole;
+use ArchIM\Validity;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 #[NamedEvent(self::NAME)]

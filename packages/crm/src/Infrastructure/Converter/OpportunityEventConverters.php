@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Infrastructure\Converter;
+namespace ArchIM\Crm\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Crm\Event\InteractionLinked;
-use ByDomain\ArchIM\Crm\Event\OpportunityClientRoleAdded;
-use ByDomain\ArchIM\Crm\Event\OpportunityClientRoleRefused;
-use ByDomain\ArchIM\Crm\Event\OpportunityLost;
-use ByDomain\ArchIM\Crm\Event\OpportunityMoved;
-use ByDomain\ArchIM\Crm\Event\OpportunityOpened;
-use ByDomain\ArchIM\Crm\Event\OpportunityPlanRevised;
-use ByDomain\ArchIM\Crm\Event\OpportunityWon;
-use ByDomain\ArchIM\Crm\Opportunity\LossReason;
-use ByDomain\ArchIM\Crm\Opportunity\PipelineStage;
-use ByDomain\ArchIM\Crm\Opportunity\StageName;
-use ByDomain\ArchIM\Crm\PublishedLanguage\InteractionId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\OpportunityId;
-use ByDomain\ArchIM\Crm\PublishedLanguage\PartyId;
-use ByDomain\ArchIM\PersonalData\PersonalDataKeys;
-use ByDomain\ArchIM\PersonalData\PersonalDataSeal;
-use ByDomain\ArchIM\Quantity\Money\Money;
+use ArchIM\Crm\Event\InteractionLinked;
+use ArchIM\Crm\Event\OpportunityClientRoleAdded;
+use ArchIM\Crm\Event\OpportunityClientRoleRefused;
+use ArchIM\Crm\Event\OpportunityLost;
+use ArchIM\Crm\Event\OpportunityMoved;
+use ArchIM\Crm\Event\OpportunityOpened;
+use ArchIM\Crm\Event\OpportunityPlanRevised;
+use ArchIM\Crm\Event\OpportunityWon;
+use ArchIM\Crm\Opportunity\LossReason;
+use ArchIM\Crm\Opportunity\PipelineStage;
+use ArchIM\Crm\Opportunity\StageName;
+use ArchIM\Crm\PublishedLanguage\InteractionId;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
+use ArchIM\Crm\PublishedLanguage\PartyId;
+use ArchIM\PersonalData\PersonalDataKeys;
+use ArchIM\PersonalData\PersonalDataSeal;
+use ArchIM\Quantity\Money\Money;
 use Ecotone\Messaging\Attribute\Converter;
 
 /**

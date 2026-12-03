@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party\Infrastructure\Converter;
+namespace ArchIM\Party\Infrastructure\Converter;
 
-use ByDomain\ArchIM\Party\Address\GeoAddressDetails;
-use ByDomain\ArchIM\ZipCode;
+use ArchIM\Party\Address\GeoAddressDetails;
+use ArchIM\ZipCode;
 use Ecotone\Messaging\Attribute\Converter;
 
 final class GeoAddressDetailsConverter

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Crm\Event;
+namespace ArchIM\Crm\Event;
 
-use ByDomain\ArchIM\Crm\Lead\DisqualificationReason;
-use ByDomain\ArchIM\Crm\PublishedLanguage\LeadId;
+use ArchIM\Crm\Lead\DisqualificationReason;
+use ArchIM\Crm\PublishedLanguage\LeadId;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 #[NamedEvent(self::NAME)]

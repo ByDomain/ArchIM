@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\Category;
+namespace ArchIM\Catalog\Category;
 
 use Assert\Assertion;
 

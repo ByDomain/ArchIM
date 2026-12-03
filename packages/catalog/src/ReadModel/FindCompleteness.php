@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Catalog\ReadModel;
+namespace ArchIM\Catalog\ReadModel;
 
-use ByDomain\ArchIM\Catalog\Entry\Channel;
-use ByDomain\ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
+use ArchIM\Catalog\Entry\Channel;
+use ArchIM\Catalog\PublishedLanguage\CatalogEntryId;
 
 /** Whether the entry is complete for `channel` at the moment `at`. */
 final readonly class FindCompleteness

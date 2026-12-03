@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Party;
+namespace ArchIM\Party;
 
-use ByDomain\ArchIM\Party\Event\OrganizationNameDefined;
-use ByDomain\ArchIM\Party\Event\OrganizationNameInvalidated;
-use ByDomain\ArchIM\Party\Event\OrganizationNameUpdated;
-use ByDomain\ArchIM\Party\Event\OrganizationRegistered;
-use ByDomain\ArchIM\Party\Organization\OrganizationName;
-use ByDomain\ArchIM\Party\Organization\OrganizationNameUse;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\AddRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\DefineOrganizationName;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\InvalidateOrganizationName;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RegisterCompany;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
-use ByDomain\ArchIM\Party\PublishedLanguage\Command\RemoveRole;
-use ByDomain\ArchIM\Party\PublishedLanguage\OrganizationGateway;
-use ByDomain\ArchIM\Party\PublishedLanguage\Query\GetOrganizationName;
-use ByDomain\ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy\AlwaysAllowRegisteredIdentifierDefiningPolicy;
+use ArchIM\Party\Event\OrganizationNameDefined;
+use ArchIM\Party\Event\OrganizationNameInvalidated;
+use ArchIM\Party\Event\OrganizationNameUpdated;
+use ArchIM\Party\Event\OrganizationRegistered;
+use ArchIM\Party\Organization\OrganizationName;
+use ArchIM\Party\Organization\OrganizationNameUse;
+use ArchIM\Party\PublishedLanguage\Command\AddRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\AddRole;
+use ArchIM\Party\PublishedLanguage\Command\DefineOrganizationName;
+use ArchIM\Party\PublishedLanguage\Command\InvalidateOrganizationName;
+use ArchIM\Party\PublishedLanguage\Command\RegisterCompany;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRegisteredIdentifier;
+use ArchIM\Party\PublishedLanguage\Command\RemoveRole;
+use ArchIM\Party\PublishedLanguage\OrganizationGateway;
+use ArchIM\Party\PublishedLanguage\Query\GetOrganizationName;
+use ArchIM\Party\RegisteredIdentifier\RegisteredIdentifierDefiningPolicy\AlwaysAllowRegisteredIdentifierDefiningPolicy;
 use Ecotone\EventSourcing\Attribute\AggregateType;
 use Ecotone\EventSourcing\Attribute\Stream;
 use Ecotone\Messaging\Attribute\Parameter\Payload;

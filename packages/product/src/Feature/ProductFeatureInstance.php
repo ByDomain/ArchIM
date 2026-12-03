@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Feature;
+namespace ArchIM\Product\Feature;
 
 /**
  * ProductFeatureInstance represents a specific feature (such as color) and its value (e.g., blue).

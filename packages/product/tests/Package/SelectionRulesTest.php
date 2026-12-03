@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Package;
+namespace ArchIM\Product\Package;
 
-use ByDomain\ArchIM\Product\UuidProductIdentifier;
+use ArchIM\Product\UuidProductIdentifier;
 use PHPUnit\Framework\TestCase;
 
 class SelectionRulesTest extends TestCase

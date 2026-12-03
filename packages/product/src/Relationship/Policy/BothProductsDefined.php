@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Relationship\Policy;
+namespace ArchIM\Product\Relationship\Policy;
 
-use ByDomain\ArchIM\Product\Relationship\ProductGraph;
-use ByDomain\ArchIM\Product\Relationship\ProposedRelationship;
+use ArchIM\Product\Relationship\ProductGraph;
+use ArchIM\Product\Relationship\ProposedRelationship;
 
 /**
  * Both products are published for some time within the relationship's validity: a draft is not enough, and a

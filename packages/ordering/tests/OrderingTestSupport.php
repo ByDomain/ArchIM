@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Ordering;
+namespace ArchIM\Ordering;
 
-use ByDomain\ArchIM\Ordering\Fixture\Orderer;
-use ByDomain\ArchIM\Ordering\Fixture\RecordingDistributedBus;
-use ByDomain\ArchIM\Ordering\Fulfillment\OrderServicesLocator;
-use ByDomain\ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
-use ByDomain\ArchIM\Ordering\Infrastructure\Converter\OrderReachedFinalStateConverter;
-use ByDomain\ArchIM\Ordering\Infrastructure\Distributed\FulfillmentStateReceiver;
-use ByDomain\ArchIM\Ordering\Infrastructure\PublicEvent\OrderingPublicEventTranslator;
-use ByDomain\ArchIM\Ordering\PublishedLanguage\OrderGateway;
-use ByDomain\ArchIM\Ordering\RoleValidation\RoleValidationPolicyLocator;
+use ArchIM\Ordering\Fixture\Orderer;
+use ArchIM\Ordering\Fixture\RecordingDistributedBus;
+use ArchIM\Ordering\Fulfillment\OrderServicesLocator;
+use ArchIM\Ordering\Infrastructure\Config\OrderingConfig;
+use ArchIM\Ordering\Infrastructure\Converter\OrderReachedFinalStateConverter;
+use ArchIM\Ordering\Infrastructure\Distributed\FulfillmentStateReceiver;
+use ArchIM\Ordering\Infrastructure\PublicEvent\OrderingPublicEventTranslator;
+use ArchIM\Ordering\PublishedLanguage\OrderGateway;
+use ArchIM\Ordering\RoleValidation\RoleValidationPolicyLocator;
 use Ecotone\Lite\EcotoneLite;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Config\ModulePackageList;

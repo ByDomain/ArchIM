@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product;
+namespace ArchIM\Product;
 
-use ByDomain\ArchIM\Product\Fixtures\InMemoryProductGraph;
-use ByDomain\ArchIM\Product\Fixtures\InMemoryProductPartyLinkGraph;
-use ByDomain\ArchIM\Product\Infrastructure\Config\ProductConfig;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductIdentifierConverter;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductPartyLinkIdConverter;
-use ByDomain\ArchIM\Product\Infrastructure\Converter\ProductRelationshipIdConverter;
-use ByDomain\ArchIM\Product\Infrastructure\PublicEvent\ProductPublicEventTranslator;
-use ByDomain\ArchIM\Product\PartyLink\Policy\ProductPartyLinkDefiningPolicy;
-use ByDomain\ArchIM\Product\PartyLink\Policy\ProductPartyLinkPolicies;
-use ByDomain\ArchIM\Product\PartyLink\ProductPartyLinkGraph;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductPartyLinkGateway;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
-use ByDomain\ArchIM\Product\Relationship\Policy\ProductRelationshipDefiningPolicy;
-use ByDomain\ArchIM\Product\Relationship\Policy\ProductRelationshipPolicies;
-use ByDomain\ArchIM\Product\Relationship\ProductGraph;
-use ByDomain\ArchIM\Product\Relationship\RelationshipsOfWithdrawnDefinitions;
+use ArchIM\Product\Fixtures\InMemoryProductGraph;
+use ArchIM\Product\Fixtures\InMemoryProductPartyLinkGraph;
+use ArchIM\Product\Infrastructure\Config\ProductConfig;
+use ArchIM\Product\Infrastructure\Converter\ProductIdentifierConverter;
+use ArchIM\Product\Infrastructure\Converter\ProductPartyLinkIdConverter;
+use ArchIM\Product\Infrastructure\Converter\ProductRelationshipIdConverter;
+use ArchIM\Product\Infrastructure\PublicEvent\ProductPublicEventTranslator;
+use ArchIM\Product\PartyLink\Policy\ProductPartyLinkDefiningPolicy;
+use ArchIM\Product\PartyLink\Policy\ProductPartyLinkPolicies;
+use ArchIM\Product\PartyLink\ProductPartyLinkGraph;
+use ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
+use ArchIM\Product\PublishedLanguage\ProductPartyLinkGateway;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
+use ArchIM\Product\Relationship\Policy\ProductRelationshipDefiningPolicy;
+use ArchIM\Product\Relationship\Policy\ProductRelationshipPolicies;
+use ArchIM\Product\Relationship\ProductGraph;
+use ArchIM\Product\Relationship\RelationshipsOfWithdrawnDefinitions;
 use Ecotone\Lite\EcotoneLite;
 use Ecotone\Lite\Test\FlowTestSupport;
 use Ecotone\Messaging\Config\ModulePackageList;

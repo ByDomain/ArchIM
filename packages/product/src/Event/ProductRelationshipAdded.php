@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\Event;
+namespace ArchIM\Product\Event;
 
-use ByDomain\ArchIM\Product\ProductIdentifier;
-use ByDomain\ArchIM\Product\PublishedLanguage\ProductRelationshipId;
-use ByDomain\ArchIM\Product\Relationship\ProductRelationshipType;
-use ByDomain\ArchIM\Quantity\Quantity;
-use ByDomain\ArchIM\Validity;
+use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ArchIM\Product\Relationship\ProductRelationshipType;
+use ArchIM\Quantity\Quantity;
+use ArchIM\Validity;
 use Ecotone\Modelling\Attribute\NamedEvent;
 
 /** `from TYPE to`, valid for `validity` (both ends inclusive); a composition carries the quantity of the component. */

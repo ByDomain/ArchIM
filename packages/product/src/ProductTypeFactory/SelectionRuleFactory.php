@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace ByDomain\ArchIM\Product\ProductTypeFactory;
+namespace ArchIM\Product\ProductTypeFactory;
 
-use ByDomain\ArchIM\Product\Package\ProductSet;
-use ByDomain\ArchIM\Product\Package\SelectionRule;
+use ArchIM\Product\Package\ProductSet;
+use ArchIM\Product\Package\SelectionRule;
 
 /** Creates a package's selection rule from its configuration (`SelectionRule::toConfig()`), resolving sets by name. */
 final class SelectionRuleFactory
