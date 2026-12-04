@@ -13,23 +13,22 @@ use Ecotone\Messaging\Channel\SimpleMessageChannelBuilder;
  *
  * - `product.housekeeping` carries work Product does after a change, outside the change's transaction (ending the
  *   relationships of a withdrawn definition, one message per relationship).
- * - `product.party_events` carries Party's public events Product follows (`KnownParties`), received over the
- *   Distributed Bus, so that a failure is retried without blocking other consumers.
+ *
+ * Product follows no other module's public events (ADR 0021).
  */
 final class ProductConfig
 {
     public const string HOUSEKEEPING = 'product.housekeeping';
-    public const string PARTY_EVENTS = 'product.party_events';
 
     /** @return list<object> */
     public static function extensionObjects(): array
     {
-        return [DbalBackedMessageChannelBuilder::create(self::HOUSEKEEPING), DbalBackedMessageChannelBuilder::create(self::PARTY_EVENTS)];
+        return [DbalBackedMessageChannelBuilder::create(self::HOUSEKEEPING)];
     }
 
     /** @return list<object> */
     public static function inMemory(): array
     {
-        return [SimpleMessageChannelBuilder::createQueueChannel(self::HOUSEKEEPING), SimpleMessageChannelBuilder::createQueueChannel(self::PARTY_EVENTS)];
+        return [SimpleMessageChannelBuilder::createQueueChannel(self::HOUSEKEEPING)];
     }
 }

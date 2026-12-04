@@ -10,10 +10,11 @@ use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;
 
 /**
- * The read side of Product's published definitions, the relationships between them and the parties behind them,
- * answered by `Infrastructure\ReadModel\DbalProductQueries` from the read models `DefinitionVersionsProjection`,
- * `ProductRelationshipsProjection` and `ProductPartyLinksProjection` keep in the command's transaction. Used by Product's own HTTP API; other modules
- * keep their own projections of Product's public events. Drafts are read from `ProductDefinitionGateway`.
+ * The read side of Product's published definitions and the relationships between them, answered by
+ * `Infrastructure\ReadModel\DbalProductQueries` from the read models `DefinitionVersionsProjection` and
+ * `ProductRelationshipsProjection` keep in the command's transaction. Used by Product's own HTTP API; other modules keep
+ * their own projections of Product's public events. Drafts are read from `ProductDefinitionGateway`. The parties behind
+ * a product are Product attribution's (ADR 0021).
  */
 #[DbalTransaction]
 interface ProductQueriesGateway
@@ -24,9 +25,6 @@ interface ProductQueriesGateway
     public const string COMPONENTS = 'product.read.components';
     public const string WHERE_USED = 'product.read.where-used';
     public const string RELATED_PRODUCTS = 'product.read.related-products';
-    public const string PARTIES_OF_PRODUCT = 'product.read.parties-of-product';
-    public const string PRODUCTS_OF_PARTY = 'product.read.products-of-party';
-    public const string PARTIES_OF_COMPONENTS = 'product.read.parties-of-components';
 
     #[BusinessMethod(self::VERSION_VALID_AT)]
     public function versionValidAt(#[Payload] FindVersionValidAt $query): ?PublishedVersionRecord;
@@ -50,25 +48,4 @@ interface ProductQueriesGateway
     /** @return list<ProductRelationshipRecord> */
     #[BusinessMethod(self::RELATED_PRODUCTS)]
     public function relatedProducts(#[Payload] FindRelatedProducts $query): array;
-
-    /**
-     * Links stay when a definition is withdrawn (who manufactured a product remains a fact), so the result may hold a
-     * withdrawn product; join it with `versionValidAt` for published ones only.
-     *
-     * @return list<ProductPartyLinkRecord> by role, then party
-     */
-    #[BusinessMethod(self::PARTIES_OF_PRODUCT)]
-    public function partiesOf(#[Payload] FindPartiesOfProduct $query): array;
-
-    /**
-     * Includes the links of withdrawn definitions, as `partiesOf`.
-     *
-     * @return list<ProductPartyLinkRecord> by role, then product
-     */
-    #[BusinessMethod(self::PRODUCTS_OF_PARTY)]
-    public function productsOf(#[Payload] FindProductsOfParty $query): array;
-
-    /** @return list<ComponentPartyRecord> depth first, as `components` explodes the assembly */
-    #[BusinessMethod(self::PARTIES_OF_COMPONENTS)]
-    public function partiesOfComponents(#[Payload] FindPartiesOfComponents $query): array;
 }

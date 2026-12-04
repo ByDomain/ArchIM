@@ -1,0 +1,20 @@
+{
+  "name": "archim/product-attribution-contract",
+  "description": "JSON Schemas of the messages of ArchIM's Product attribution module, for contract tests of the module and its consumers",
+  "type": "library",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/ByDomain/ArchIM",
+  "support": {
+    "issues": "https://github.com/ByDomain/ArchIM/issues",
+    "source": "https://github.com/ByDomain/ArchIM",
+    "docs": "https://github.com/ByDomain/ArchIM/tree/master/docs"
+  },
+  "require": {
+    "php": "^8.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "ArchIM\\Contract\\ProductAttribution\\": "src/"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/product-attribution/public.product_attribution.product_party_link_added.json",
+  "title": "public.product_attribution.product_party_link_added",
+  "description": "party plays role for product (manufacturer, brand-owner, importer, …) from validFrom to validTo (both inclusive; null is open). role is Product attribution's vocabulary, not a role of the party in Party; product is the identifier from Product's public events and party the party id from Party's. id is the link id.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "product",
+    "role",
+    "party",
+    "validFrom",
+    "validTo"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "product": {
+      "$ref": "product_attribution.definitions.json#/$defs/productIdentifier"
+    },
+    "role": {
+      "$ref": "product_attribution.definitions.json#/$defs/partyRole"
+    },
+    "party": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "validFrom": {
+      "$ref": "product_attribution.definitions.json#/$defs/openDateTime"
+    },
+    "validTo": {
+      "$ref": "product_attribution.definitions.json#/$defs/openDateTime"
+    }
+  },
+  "examples": [
+    {
+      "id": "2d4c6e8a-1b3f-4a5c-9e7d-0f1a2b3c4d5e",
+      "version": 1,
+      "product": {
+        "type": "TEXT",
+        "value": "refill-r7"
+      },
+      "role": "manufacturer",
+      "party": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "validFrom": "2026-12-01T00:00:00.000000+00:00",
+      "validTo": null
+    },
+    {
+      "id": "7a9b1c3d-5e7f-4a1b-8c3d-5e7f9a1b3c5d",
+      "version": 1,
+      "product": {
+        "type": "UUID",
+        "value": "0b9e6a52-3c1d-4e8f-a7b6-5d4c3b2a1f0e"
+      },
+      "role": "brand-owner",
+      "party": "6c1e8f2a-7b3d-4c9e-a1f5-2d8b4e6a0c3f",
+      "validFrom": null,
+      "validTo": "2027-12-31T23:59:59.999999+00:00"
+    }
+  ]
+}

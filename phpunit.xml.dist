@@ -36,6 +36,9 @@
         <testsuite name="Product">
             <directory>packages/product/tests</directory>
         </testsuite>
+        <testsuite name="ProductAttribution">
+            <directory>packages/product-attribution/tests</directory>
+        </testsuite>
     </testsuites>
 
     <!-- Integration tests need PostgreSQL and RabbitMQ (docker compose up -d postgres rabbitmq);
@@ -53,6 +56,7 @@
             <directory>packages/ordering/src</directory>
             <directory>packages/party/src</directory>
             <directory>packages/product/src</directory>
+            <directory>packages/product-attribution/src</directory>
         </include>
     </source>
 </phpunit>

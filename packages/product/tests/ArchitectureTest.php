@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Product;
 
-use ArchIM\Messaging\MessageHeaders;
-use Ecotone\Messaging\Attribute\Asynchronous;
-use Ecotone\Messaging\Attribute\Deduplicated;
-use Ecotone\Modelling\Attribute\Distributed;
 use Ecotone\Modelling\Attribute\EventHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,9 +15,7 @@ use PHPUnit\Framework\TestCase;
  * which `phparkitect.php` cannot see; the rules on classes another package may use are there. Product's runtime package
  * (`product-app`) is exempt.
  *
- * Inside Product: every handler of another module's public event receives it as another deployment does
- * (module-conventions.md): over the Distributed Bus, deduplicated by the public event id, on one of Product's own
- * channels. A test publishing on the local bus reaches the handler without `#[Distributed]`, so the rule is checked here.
+ * Inside Product: no handler of another module's public event, as Product has no upstream (ADR 0021).
  */
 final class ArchitectureTest extends TestCase
 {
@@ -37,11 +31,11 @@ final class ArchitectureTest extends TestCase
         self::assertSame([], $this->violations(self::PRIVATE_SUBSCRIPTION), 'Private events of Product subscribed to outside Product');
     }
 
+    /** Product is a generic upstream with no upstream of its own (ADR 0021): it follows no other module's public event. */
     #[Test]
-    public function product_receives_other_modules_public_events_over_the_distributed_bus_deduplicated_on_its_own_channel(): void
+    public function product_follows_no_other_module_s_public_events(): void
     {
-        $handlers = 0;
-        $violations = [];
+        $handlers = [];
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(__DIR__ . '/../src', \FilesystemIterator::SKIP_DOTS)) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
@@ -51,47 +45,28 @@ final class ArchitectureTest extends TestCase
                 continue;
             }
             foreach (self::foreignEventHandlers(new \ReflectionClass($class)) as $method) {
-                ++$handlers;
-                array_push($violations, ...self::receptionViolations($method));
+                $handlers[] = $class . '::' . $method->getName();
             }
         }
 
-        self::assertGreaterThan(0, $handlers, 'Product follows Party\'s registrations');
-        self::assertSame([], $violations);
+        self::assertSame([], $handlers);
     }
 
     #[Test]
-    public function the_rule_recognises_a_handler_received_otherwise(): void
+    public function the_rule_recognises_a_handler_of_another_module_s_public_event(): void
     {
         $fixture = new class {
-            #[EventHandler(listenTo: 'public.party.person_registered', endpointId: 'fixture.local')]
-            public function local(array $payload): void {}
-
-            #[Distributed]
-            #[Deduplicated(trackingName: 'fixture.by_message_id')]
-            #[Asynchronous('party.inbox')]
-            #[EventHandler(listenTo: 'public.party.person_registered', endpointId: 'fixture.foreign_channel')]
-            public function foreignChannel(array $payload): void {}
-
-            #[Distributed]
-            #[Deduplicated(MessageHeaders::PUBLIC_EVENT_ID, trackingName: 'fixture.received')]
-            #[Asynchronous('product.party_events')]
-            #[EventHandler(listenTo: 'public.party.person_registered', endpointId: 'fixture.received')]
-            public function received(array $payload): void {}
+            #[EventHandler(listenTo: 'public.party.person_registered', endpointId: 'fixture.foreign')]
+            public function foreign(array $payload): void {}
 
             #[EventHandler(listenTo: 'public.product.product_type_withdrawn', endpointId: 'fixture.own')]
             public function own(array $payload): void {}
+
+            #[EventHandler(listenTo: 'product.version_published', endpointId: 'fixture.private')]
+            public function private(array $payload): void {}
         };
 
-        $violations = [];
-        foreach (self::foreignEventHandlers(new \ReflectionObject($fixture)) as $method) {
-            $violations[$method->getName()] = self::receptionViolations($method);
-        }
-
-        self::assertSame(['local', 'foreignChannel', 'received'], array_keys($violations), 'Product\'s own public events are not received from another module');
-        self::assertCount(3, $violations['local']);
-        self::assertCount(2, $violations['foreignChannel']);
-        self::assertSame([], $violations['received']);
+        self::assertSame(['foreign'], array_map(static fn(\ReflectionMethod $method): string => $method->getName(), self::foreignEventHandlers(new \ReflectionObject($fixture))));
     }
 
     /** @return list<\ReflectionMethod> handlers subscribed to a public event of another module */
@@ -108,27 +83,6 @@ final class ArchitectureTest extends TestCase
         }
 
         return $handlers;
-    }
-
-    /** @return list<string> */
-    private static function receptionViolations(\ReflectionMethod $method): array
-    {
-        $where = $method->getDeclaringClass()->getName() . '::' . $method->getName();
-        $violations = [];
-        if ($method->getAttributes(Distributed::class) === []) {
-            $violations[] = $where . ' is not #[Distributed]';
-        }
-        $deduplicated = $method->getAttributes(Deduplicated::class)[0] ?? null;
-        if ($deduplicated?->newInstance()->getDeduplicationHeaderName() !== MessageHeaders::PUBLIC_EVENT_ID) {
-            $violations[] = $where . ' is not #[Deduplicated] by ' . MessageHeaders::PUBLIC_EVENT_ID;
-        }
-        $asynchronous = $method->getAttributes(Asynchronous::class)[0] ?? null;
-        $channels = (array) ($asynchronous?->newInstance()->getChannelName() ?? []);
-        if ($channels === [] || array_filter($channels, static fn(string $channel): bool => !str_starts_with($channel, 'product.')) !== []) {
-            $violations[] = $where . ' is not #[Asynchronous] on a channel of Product';
-        }
-
-        return $violations;
     }
 
     #[Test]

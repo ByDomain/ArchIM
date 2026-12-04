@@ -682,12 +682,6 @@
       "format": "date-time",
       "description": "A bound of a validity, inclusive; null is open (always from, forever to)."
     },
-    "partyRole": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-      "maxLength": 64,
-      "description": "The role of a party for a product (manufacturer, brand-owner, importer, …): Product's vocabulary, configured per customer; not a role of the party in Party."
-    },
     "relationshipType": {
       "enum": [
         "UPGRADABLE_TO",

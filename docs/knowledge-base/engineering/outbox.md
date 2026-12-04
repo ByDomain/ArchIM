@@ -66,15 +66,16 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
   `OutboxConfig::forwarding()`). A message that can never be forwarded is therefore retried for ever too; it is found
   by its retry number in `enqueue` (see [operations](#operations)).
 - **A failing handler ends in the dead letter.** A message of any other asynchronous channel (a module's
-  `product.party_events`, `product.housekeeping`, …) whose handler fails is retried five times, after 1 s, 4 s, 16 s,
-  64 s and 256 s, and then stored in the DBAL dead letter (`ecotone:deadletter:list`, `ecotone:deadletter:show`,
-  `ecotone:deadletter:replay`, `ecotone:deadletter:replayAll`; `Recoverability\ErrorHandlingConfig`). This takes effect
-  only when the application's default error channel is `ErrorHandlingConfig::ERROR_CHANNEL`
-  (`ecotone.defaultErrorChannel: errorChannel` in Symfony): without it Ecotone resends a failing message for ever,
-  with no delay and no dead letter. Only Ecotone's global error handling is used, since a policy per handler needs
-  the Enterprise licence. The same default error channel covers the Distributed Bus consumer of a deployment: a
-  failure there (for example the module's database down while a public event is handed to the module's own channel)
-  is retried with delays on the AMQP channel and then dead-lettered; this is assumed, not yet covered by a test.
+  `product_attribution.party_events`, `product.housekeeping`, …) whose handler fails is retried five times, after
+  1 s, 4 s, 16 s, 64 s and 256 s, and then stored in the DBAL dead letter (`ecotone:deadletter:list`,
+  `ecotone:deadletter:show`, `ecotone:deadletter:replay`, `ecotone:deadletter:replayAll`;
+  `Recoverability\ErrorHandlingConfig`). This takes effect only when the application's default error channel is
+  `ErrorHandlingConfig::ERROR_CHANNEL` (`ecotone.defaultErrorChannel: errorChannel` in Symfony): without it Ecotone
+  resends a failing message for ever, with no delay and no dead letter. Only Ecotone's global error handling is used,
+  since a policy per handler needs the Enterprise licence. The same default error channel covers the Distributed Bus
+  consumer of a deployment: a failure there (for example the module's database down while a public event is handed to
+  the module's own channel) is retried with delays on the AMQP channel and then dead-lettered; this is assumed, not yet
+  covered by a test.
 - **Retry templates in Ecotone 1.328.** A maximum delay (`exponentialBackoffWithMaxDelay()`) does not cap the delay:
   a retry whose delay would exceed it is not made at all. Without a dead letter the message then falls back to the
   channel's resend, with no delay. ArchIM therefore uses a fixed delay for forwarding and a growing one with a limit

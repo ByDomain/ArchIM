@@ -20,5 +20,5 @@ The core should be upstream of everything else, and the specific should depend o
 
 ## In ArchIM
 
-- Party has no outgoing dependencies on other ArchIM modules. Product references parties (manufacturer, brand owner); it consumes Party's public events asynchronously to check those links, an explicit decision recorded in [ADR 0005](../../adr/0005-product-references-parties.md). Party never depends on Product: product identifiers in capability scopes are plain values.
-- Catalog depends on Product (and on Party for manufacturer, brand or supplier references); CRM depends on Party (and on Catalog or Product when an opportunity names what is offered). No module depends on CRM.
+- Party and Product have no outgoing dependencies on other ArchIM modules. The parties behind a product (manufacturer, brand owner) live in Product attribution, which depends on both and consumes their public events asynchronously ([ADR 0021](../../adr/0021-product-attribution-module.md)). Party never depends on Product: product identifiers in capability scopes are plain values.
+- Catalog depends on Product (and on Party for the names of parties, and on Product attribution for the parties behind a product, where that module runs); CRM depends on Party (and on Catalog or Product when an opportunity names what is offered). No module depends on CRM.

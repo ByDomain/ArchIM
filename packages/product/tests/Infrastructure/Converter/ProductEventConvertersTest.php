@@ -10,14 +10,11 @@ use ArchIM\Product\Package\PackageStructure;
 use ArchIM\Product\Package\ProductSet;
 use ArchIM\Product\Package\SelectionRule;
 use ArchIM\Product\PackageType;
-use ArchIM\Product\PartyLink\ProductPartyRole;
 use ArchIM\Product\ProductDescription;
 use ArchIM\Product\ProductKind;
 use ArchIM\Product\ProductMetadata;
 use ArchIM\Product\ProductName;
 use ArchIM\Product\ProductTrackingStrategy;
-use ArchIM\Product\PublishedLanguage\PartyId;
-use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
 use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
 use ArchIM\Product\Relationship\ProductRelationshipType;
 use ArchIM\Product\TextualProductIdentifier;
@@ -88,9 +85,6 @@ final class ProductEventConvertersTest extends TestCase
         yield 'composition with a bounded validity' => [new Event\ProductRelationshipAdded(ProductRelationshipId::random(), $pen->id(), $bundle->id(), ProductRelationshipType::CONSISTS_OF, Quantity::of('2.5', Unit::meters()), Validity::between($at, $at->modify('+1 year')), $at)];
         yield 'compatibility always valid' => [new Event\ProductRelationshipAdded(ProductRelationshipId::random(), $pen->id(), $bundle->id(), ProductRelationshipType::COMPATIBLE_WITH, null, Validity::always(), $at)];
         yield 'relationship invalidated' => [new Event\ProductRelationshipInvalidated(ProductRelationshipId::random(), $pen->id(), $bundle->id(), ProductRelationshipType::REPLACED_BY, $at->modify('+1 month'), $at)];
-        yield 'party link from a date' => [new Event\ProductPartyLinkAdded(ProductPartyLinkId::random(), $pen->id(), ProductPartyRole::manufacturer(), PartyId::random(), Validity::from($at), $at)];
-        yield 'party link always valid' => [new Event\ProductPartyLinkAdded(ProductPartyLinkId::random(), $bundle->id(), ProductPartyRole::of('brand-owner'), PartyId::random(), Validity::always(), $at)];
-        yield 'party link invalidated' => [new Event\ProductPartyLinkInvalidated(ProductPartyLinkId::random(), $pen->id(), ProductPartyRole::of('importer'), PartyId::random(), $at->modify('+1 month'), $at)];
     }
 
     /** @return array<string, mixed> as stored: through JSON */
@@ -101,7 +95,7 @@ final class ProductEventConvertersTest extends TestCase
 
     private function converter(string $direction, string $eventClass): \Closure
     {
-        foreach ([new DefinitionEventConverters(), new ProductRelationshipEventConverters(), new ProductPartyLinkEventConverters()] as $converters) {
+        foreach ([new DefinitionEventConverters(), new ProductRelationshipEventConverters()] as $converters) {
             foreach (new \ReflectionObject($converters)->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
                 $type = $direction === 'from' ? $method->getParameters()[0]->getType() : $method->getReturnType();
                 if ($type instanceof \ReflectionNamedType && $type->getName() === $eventClass) {

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/product-attribution/product_attribution.definitions.json",
+  "title": "Definitions shared by Product attribution's public events",
+  "$defs": {
+    "productIdentifier": {
+      "type": "object",
+      "required": [
+        "type",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "TEXT",
+            "UUID"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "UUID"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    "partyRole": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64,
+      "description": "The role of a party for a product (manufacturer, brand-owner, importer, …): Product attribution's vocabulary, configured per customer; not a role of the party in Party."
+    },
+    "openDateTime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "A bound of a validity, inclusive; null is open (always from, forever to)."
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 with microseconds and offset."
+    }
+  }
+}

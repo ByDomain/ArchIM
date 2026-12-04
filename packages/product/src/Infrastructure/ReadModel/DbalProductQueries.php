@@ -6,24 +6,16 @@ namespace ArchIM\Product\Infrastructure\ReadModel;
 
 use ArchIM\Product\Infrastructure\Converter\DefinitionShape;
 use ArchIM\Product\Infrastructure\Converter\StoredValues;
-use ArchIM\Product\PartyLink\ProductPartyRole;
 use ArchIM\Product\ProductIdentifier;
 use ArchIM\Product\ProductKind;
-use ArchIM\Product\PublishedLanguage\PartyId;
-use ArchIM\Product\PublishedLanguage\ProductPartyLinkId;
 use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
-use ArchIM\Product\ReadModel\ComponentPartyRecord;
 use ArchIM\Product\ReadModel\ComponentRecord;
 use ArchIM\Product\ReadModel\DefinitionSummary;
 use ArchIM\Product\ReadModel\FindComponents;
 use ArchIM\Product\ReadModel\FindDefinitionsValidAt;
-use ArchIM\Product\ReadModel\FindPartiesOfComponents;
-use ArchIM\Product\ReadModel\FindPartiesOfProduct;
-use ArchIM\Product\ReadModel\FindProductsOfParty;
 use ArchIM\Product\ReadModel\FindRelatedProducts;
 use ArchIM\Product\ReadModel\FindVersionValidAt;
 use ArchIM\Product\ReadModel\FindWhereUsed;
-use ArchIM\Product\ReadModel\ProductPartyLinkRecord;
 use ArchIM\Product\ReadModel\ProductQueriesGateway;
 use ArchIM\Product\ReadModel\ProductRelationshipRecord;
 use ArchIM\Product\ReadModel\PublishedVersionRecord;
@@ -39,14 +31,13 @@ use Ecotone\Modelling\Attribute\QueryHandler;
 use Interop\Queue\ConnectionFactory;
 
 /**
- * Answers `ProductQueriesGateway` from the tables of `DefinitionVersionsProjection`, `ProductRelationshipsProjection` and
- * `ProductPartyLinksProjection`. A query without a moment asks about now, as told by Ecotone's clock.
+ * Answers `ProductQueriesGateway` from the tables of `DefinitionVersionsProjection` and `ProductRelationshipsProjection`.
+ * A query without a moment asks about now, as told by Ecotone's clock.
  */
 final readonly class DbalProductQueries
 {
     private const string TABLE = DefinitionVersionsProjection::TABLE;
     private const string EDGES = ProductRelationshipsProjection::TABLE;
-    private const string LINKS = ProductPartyLinksProjection::TABLE;
 
     /** Levels followed by an exploded composition or a transitive where-used; far beyond any real structure. */
     private const int MAX_DEPTH = 100;
@@ -69,9 +60,6 @@ final readonly class DbalProductQueries
                   FROM ' . self::EDGES . ' e JOIN bom b ON e.from_id = b.to_id
                  WHERE e.type = :type AND ' . self::EDGE_VALID_AT . ' AND b.level < :maxLevel AND NOT e.to_id = ANY(b.path)
             )';
-
-    /** The link `l` is valid at `:at` (both ends inclusive, null is open). */
-    private const string LINK_VALID_AT = '(l.valid_from IS NULL OR l.valid_from <= :at) AND (l.valid_to IS NULL OR l.valid_to >= :at)';
 
     /** A version valid at `:at`: from `valid_from` (inclusive) until `valid_to` (exclusive). */
     private const string VALID_AT = 'valid_from <= :at AND (valid_to IS NULL OR valid_to > :at)';
@@ -195,67 +183,6 @@ final readonly class DbalProductQueries
             ProductRelationshipType::from($row['type']),
             DefinitionShape::toIdentifier(['type' => $row['to_id_type'], 'value' => $row['to_id']]),
             $row['quantity_amount'] === null ? null : self::quantity($row['quantity_amount'], $row),
-            ReadModelConnection::toDate($row['valid_from']),
-            ReadModelConnection::toDate($row['valid_to']),
-        ), $rows);
-    }
-
-    /** @return list<ProductPartyLinkRecord> */
-    #[QueryHandler(ProductQueriesGateway::PARTIES_OF_PRODUCT)]
-    public function partiesOf(#[Payload] FindPartiesOfProduct $query, #[Reference] EcotoneClockInterface $clock): array
-    {
-        return $this->links('l.product_id = :subject', (string) $query->productId, $query->role, $query->at ?? $clock->now(), 'l.role, l.party_id');
-    }
-
-    /** @return list<ProductPartyLinkRecord> */
-    #[QueryHandler(ProductQueriesGateway::PRODUCTS_OF_PARTY)]
-    public function productsOf(#[Payload] FindProductsOfParty $query, #[Reference] EcotoneClockInterface $clock): array
-    {
-        return $this->links('l.party_id = CAST(:subject AS uuid)', (string) $query->party, $query->role, $query->at ?? $clock->now(), 'l.role, l.product_id');
-    }
-
-    /** @return list<ComponentPartyRecord> */
-    #[QueryHandler(ProductQueriesGateway::PARTIES_OF_COMPONENTS)]
-    public function partiesOfComponents(#[Payload] FindPartiesOfComponents $query, #[Reference] EcotoneClockInterface $clock): array
-    {
-        $role = $query->role === null ? '' : ' AND l.role = :role';
-        $rows = $this->connection()->fetchAllAssociative(
-            self::COMPOSITION . '
-            SELECT b.to_id, b.to_id_type, b.from_id, b.from_id_type, b.level, l.role, l.party_id
-              FROM bom b JOIN ' . self::LINKS . ' l ON l.product_id = b.to_id
-             WHERE ' . self::LINK_VALID_AT . $role . '
-             ORDER BY b.path, l.role, l.party_id',
-            [
-                'product' => (string) $query->productId,
-                'type' => ProductRelationshipType::CONSISTS_OF->value,
-                'at' => StoredValues::date($query->at ?? $clock->now()),
-                'maxLevel' => self::MAX_DEPTH,
-                ...($query->role === null ? [] : ['role' => $query->role->name]),
-            ],
-        );
-
-        return array_map(static fn(array $row): ComponentPartyRecord => new ComponentPartyRecord(
-            DefinitionShape::toIdentifier(['type' => $row['to_id_type'], 'value' => $row['to_id']]),
-            DefinitionShape::toIdentifier(['type' => $row['from_id_type'], 'value' => $row['from_id']]),
-            (int) $row['level'],
-            ProductPartyRole::of($row['role']),
-            PartyId::ofString($row['party_id']),
-        ), $rows);
-    }
-
-    /** @return list<ProductPartyLinkRecord> */
-    private function links(string $subjectCondition, string $subject, ?ProductPartyRole $role, \DateTimeImmutable $at, string $orderBy): array
-    {
-        $rows = $this->connection()->fetchAllAssociative(
-            'SELECT * FROM ' . self::LINKS . ' l WHERE ' . $subjectCondition . ($role === null ? '' : ' AND l.role = :role') . ' AND ' . self::LINK_VALID_AT . ' ORDER BY ' . $orderBy,
-            ['subject' => $subject, 'at' => StoredValues::date($at), ...($role === null ? [] : ['role' => $role->name])],
-        );
-
-        return array_map(static fn(array $row): ProductPartyLinkRecord => new ProductPartyLinkRecord(
-            ProductPartyLinkId::ofString($row['link_id']),
-            DefinitionShape::toIdentifier(['type' => $row['product_id_type'], 'value' => $row['product_id']]),
-            ProductPartyRole::of($row['role']),
-            PartyId::ofString($row['party_id']),
             ReadModelConnection::toDate($row['valid_from']),
             ReadModelConnection::toDate($row['valid_to']),
         ), $rows);

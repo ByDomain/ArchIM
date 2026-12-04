@@ -15,28 +15,17 @@ use ArchIM\Product\Fixtures\RecordingDistributedBus;
 use ArchIM\Product\Infrastructure\Config\ProductConfig;
 use ArchIM\Product\Infrastructure\Converter\DefinitionEventConverters;
 use ArchIM\Product\Infrastructure\Converter\ProductIdentifierConverter;
-use ArchIM\Product\Infrastructure\Converter\ProductPartyLinkEventConverters;
-use ArchIM\Product\Infrastructure\Converter\ProductPartyLinkIdConverter;
 use ArchIM\Product\Infrastructure\Converter\ProductRelationshipEventConverters;
 use ArchIM\Product\Infrastructure\Converter\ProductRelationshipIdConverter;
-use ArchIM\Product\Infrastructure\Party\KnownParties;
 use ArchIM\Product\Infrastructure\PublicEvent\ProductHistory;
 use ArchIM\Product\Infrastructure\PublicEvent\ProductPublicEventTranslator;
 use ArchIM\Product\Infrastructure\ReadModel\DbalProductGraph;
-use ArchIM\Product\Infrastructure\ReadModel\DbalProductPartyLinkGraph;
 use ArchIM\Product\Infrastructure\ReadModel\DbalProductQueries;
 use ArchIM\Product\Infrastructure\ReadModel\DefinitionVersionsProjection;
-use ArchIM\Product\Infrastructure\ReadModel\ProductPartyLinksProjection;
 use ArchIM\Product\Infrastructure\ReadModel\ProductRelationshipsProjection;
-use ArchIM\Product\PartyLink\Policy\ProductPartyLinkDefiningPolicy;
-use ArchIM\Product\PartyLink\Policy\ProductPartyLinkPolicies;
-use ArchIM\Product\PartyLink\ProductPartyLinkGraph;
 use ArchIM\Product\ProductDefinition;
-use ArchIM\Product\ProductPartyLink;
 use ArchIM\Product\ProductRelationship;
-use ArchIM\Product\PublishedLanguage\PartyId;
 use ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
-use ArchIM\Product\PublishedLanguage\ProductPartyLinkGateway;
 use ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
 use ArchIM\Product\ReadModel\ProductQueriesGateway;
 use ArchIM\Product\Relationship\Policy\ProductRelationshipDefiningPolicy;
@@ -56,11 +45,10 @@ use Enqueue\Dbal\DbalConnectionFactory;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Product as it runs in its deployment, for the integration tests: the definition, relationship and party link streams
- * in the PDO event store, the synchronous read models (read by the defining policies through `DbalProductGraph` and
- * `DbalProductPartyLinkGraph`), the receiver of Party's registrations, the public event outbox and the
- * `product.housekeeping` and `product.party_events` DBAL channels, all on one connection. The Distributed Bus the
- * outbox forwards to is recorded.
+ * Product as it runs in its deployment, for the integration tests: the definition and relationship streams in the PDO
+ * event store, the synchronous read models (read by the defining policies through `DbalProductGraph`), the public event
+ * outbox and the `product.housekeeping` DBAL channel, all on one connection. The Distributed Bus the outbox forwards to
+ * is recorded.
  */
 final class ProductDatabase
 {
@@ -94,16 +82,12 @@ final class ProductDatabase
         $services = [
             new DefinitionEventConverters(),
             new ProductRelationshipEventConverters(),
-            new ProductPartyLinkEventConverters(),
             new ProductIdentifierConverter(),
             new ProductRelationshipIdConverter(),
-            new ProductPartyLinkIdConverter(),
             new ProductPublicEventTranslator(),
             new DefinitionVersionsProjection($connectionFactory),
             new ProductRelationshipsProjection($connectionFactory),
-            new ProductPartyLinksProjection($connectionFactory),
             new DbalProductQueries($connectionFactory),
-            new KnownParties($connectionFactory),
             new RelationshipsOfWithdrawnDefinitions(),
             new PublicEventOutbox(),
             new PublicEventRepublication(page: 3), // a small page, so that even a fresh database reads several
@@ -119,7 +103,6 @@ final class ProductDatabase
                 ...self::eventClasses(),
                 ProductDefinition::class, ProductDefinitionGateway::class,
                 ProductRelationship::class, ProductRelationshipGateway::class,
-                ProductPartyLink::class, ProductPartyLinkGateway::class,
                 ProductQueriesGateway::class, RepublicationGateway::class,
                 ...array_map(get_class(...), $services),
             ],
@@ -127,8 +110,6 @@ final class ProductDatabase
                 ...$services,
                 ProductGraph::class => new DbalProductGraph($connectionFactory),
                 ProductRelationshipDefiningPolicy::class => ProductRelationshipPolicies::defaults(),
-                ProductPartyLinkGraph::class => new DbalProductPartyLinkGraph($connectionFactory),
-                ProductPartyLinkDefiningPolicy::class => ProductPartyLinkPolicies::defaults(),
                 DbalConnectionFactory::class => $connectionFactory,
                 DistributedBus::class => $distributedBus,
                 RepublishableHistory::class => ProductHistory::republishable(),
@@ -148,13 +129,10 @@ final class ProductDatabase
         );
     }
 
-    /**
-     * What the module's migration will do: the read models the defining policies read, and Product's record of the
-     * parties Party registered, exist before the first command or event.
-     */
+    /** What the module's migration will do: the read models the defining policies read exist before the first command. */
     public static function migrate(): void
     {
-        foreach ([...DefinitionVersionsProjection::schemaSql(), ...ProductRelationshipsProjection::schemaSql(), ...ProductPartyLinksProjection::schemaSql(), ...KnownParties::schemaSql()] as $statement) {
+        foreach ([...DefinitionVersionsProjection::schemaSql(), ...ProductRelationshipsProjection::schemaSql()] as $statement) {
             self::connection()->executeStatement($statement);
         }
     }
@@ -192,25 +170,6 @@ final class ProductDatabase
             self::connection()->executeStatement('DELETE FROM enqueue WHERE queue = ?', [ProductConfig::HOUSEKEEPING]);
         } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {
         }
-    }
-
-    /** Messages waiting on `product.party_events` (0 before the table exists). */
-    public static function partyEventMessages(): int
-    {
-        try {
-            return (int) self::connection()->fetchOne('SELECT count(*) FROM enqueue WHERE queue = ?', [ProductConfig::PARTY_EVENTS]);
-        } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {
-            return 0;
-        }
-    }
-
-    /** As if Party's registration of `party` had arrived (the receiver itself is tested in `ProductPartyLinkIntegrationTest`). */
-    public static function knowParty(PartyId $party): void
-    {
-        self::connection()->executeStatement(
-            'INSERT INTO ' . KnownParties::TABLE . " (party_id, kind, version, registered_at) VALUES (?, 'organization', 1, now()) ON CONFLICT DO NOTHING",
-            [(string) $party],
-        );
     }
 
     /**

@@ -9,14 +9,10 @@ use ArchIM\Messaging\PublicEvent as PublicEventContract;
 use ArchIM\Messaging\PublicEventPayload;
 use ArchIM\Product\Fixtures\CatalogStandIn;
 use ArchIM\Product\Fixtures\Definitions;
-use ArchIM\Product\Fixtures\InMemoryProductPartyLinkGraph;
 use ArchIM\Product\Infrastructure\Converter\DefinitionShape;
-use ArchIM\Product\PartyLink\ProductPartyRole;
 use ArchIM\Product\ProductTestSupport;
-use ArchIM\Product\PublishedLanguage\Command\AddProductPartyLink;
 use ArchIM\Product\PublishedLanguage\Command\AddProductRelationship;
 use ArchIM\Product\PublishedLanguage\Command\DefineDraft;
-use ArchIM\Product\PublishedLanguage\Command\InvalidateProductPartyLink;
 use ArchIM\Product\PublishedLanguage\Command\InvalidateProductRelationship;
 use ArchIM\Product\PublishedLanguage\Command\PublishVersion;
 use ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
@@ -97,9 +93,7 @@ final class ContractTest extends TestCase
     #[Test]
     public function the_public_events_product_publishes_match_their_schemas_and_a_consumer_follows_them(): void
     {
-        $parties = new InMemoryProductPartyLinkGraph();
-        $parties->know($inkWorks = PartyId::random(), $penCo = PartyId::random());
-        $ecotone = ProductTestSupport::bootstrap(linkGraph: $parties);
+        $ecotone = ProductTestSupport::bootstrap();
         $definitions = ProductTestSupport::definitions($ecotone);
         $pen = Definitions::pen();
         $bundle = Definitions::laptopBundle();
@@ -120,11 +114,6 @@ final class ContractTest extends TestCase
         $relationships->add(new AddProductRelationship($composition, $pen->id(), ProductRelationshipType::CONSISTS_OF, $refill->id(), new \DateTimeImmutable('2026-11-05T09:00:00+00:00'), Quantity::of(2, Unit::pieces()), Validity::from(new \DateTimeImmutable('2026-12-01T00:00:00+00:00'))));
         $relationships->add(new AddProductRelationship(ProductRelationshipId::random(), $other->id(), ProductRelationshipType::COMPATIBLE_WITH, $refill->id(), new \DateTimeImmutable('2026-11-05T09:00:00+00:00')));
         $relationships->invalidate(new InvalidateProductRelationship($composition, new \DateTimeImmutable('2027-06-30T23:59:59+00:00'), new \DateTimeImmutable('2026-11-06T09:00:00+00:00')));
-        $links = ProductTestSupport::partyLinks($ecotone);
-        $refillMaker = ProductPartyLinkId::random();
-        $links->add(new AddProductPartyLink($refillMaker, $refill->id(), ProductPartyRole::manufacturer(), $inkWorks, new \DateTimeImmutable('2026-11-05T09:00:00+00:00'), Validity::from(new \DateTimeImmutable('2026-12-01T00:00:00+00:00'))));
-        $links->add(new AddProductPartyLink(ProductPartyLinkId::random(), $pen->id(), ProductPartyRole::of(ProductPartyRole::BRAND_OWNER), $penCo, new \DateTimeImmutable('2026-11-05T09:00:00+00:00')));
-        $links->invalidate(new InvalidateProductPartyLink($refillMaker, new \DateTimeImmutable('2027-06-30T23:59:59+00:00'), new \DateTimeImmutable('2026-11-06T09:00:00+00:00')));
         $definitions->withdraw(new WithdrawDefinition($bundle->id(), new \DateTimeImmutable('2027-01-01T00:00:00+00:00'), new \DateTimeImmutable('2026-11-05T09:00:00+00:00')));
         $catalog = new CatalogStandIn();
 
@@ -143,9 +132,6 @@ final class ContractTest extends TestCase
         self::assertSame('2', $catalog->relationships[(string) $composition]['quantity']);
         self::assertNotNull($catalog->relationships[(string) $composition]['validTo'], 'invalidated');
         self::assertSame([(string) $other->id()], $catalog->related((string) $refill->id(), 'COMPATIBLE_WITH'), 'symmetric: seen from the other side');
-        self::assertSame([(string) $inkWorks], $catalog->partiesOf((string) $refill->id(), 'manufacturer', new \DateTimeImmutable('2027-06-30T00:00:00+00:00')));
-        self::assertSame([], $catalog->partiesOf((string) $refill->id(), 'manufacturer', new \DateTimeImmutable('2027-07-01T00:00:00+00:00')), 'invalidated');
-        self::assertSame([(string) $penCo], $catalog->partiesOf((string) $pen->id(), 'brand-owner', new \DateTimeImmutable('2030-01-01T00:00:00+00:00')));
     }
 
     #[Test]
@@ -158,7 +144,7 @@ final class ContractTest extends TestCase
             $catalog->receive(basename($schemaFile, '.json'), $example);
         }
 
-        self::assertNotSame([], [...$catalog->versions, ...$catalog->withdrawnFrom, ...$catalog->relationships, ...$catalog->partyLinks]);
+        self::assertNotSame([], [...$catalog->versions, ...$catalog->withdrawnFrom, ...$catalog->relationships]);
     }
 
     #[Test]
@@ -183,13 +169,6 @@ final class ContractTest extends TestCase
         JsonSchemaContract::assertRejects($relationship, ['quantity' => $composition['quantity']] + $compatibility);
         JsonSchemaContract::assertRejects($relationship, ['symmetric' => false] + $compatibility);
         JsonSchemaContract::assertRejects($relationship, ['type' => 'PART_OF'] + $composition);
-        $link = self::PUBLIC_EVENTS . 'public.product.product_party_link_added.json';
-        [$manufacturer] = JsonSchemaContract::examples($link);
-        JsonSchemaContract::assertRejects($link, ['role' => 'Brand Owner'] + $manufacturer);
-        JsonSchemaContract::assertRejects($link, ['party' => 'ink-works'] + $manufacturer);
-        $withoutParty = $manufacturer;
-        unset($withoutParty['party']);
-        JsonSchemaContract::assertRejects($link, $withoutParty);
         self::assertFileExists(self::PUBLIC_EVENTS . self::DEFINITIONS);
     }
 

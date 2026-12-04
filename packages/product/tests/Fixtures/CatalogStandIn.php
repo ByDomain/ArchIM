@@ -7,7 +7,8 @@ namespace ArchIM\Product\Fixtures;
 /**
  * A consumer of Product's public events in another deployment (as Catalog would be): it reads only the payload as it
  * arrives, decoded JSON, and keeps which version of a definition is valid when, with the name and the features it
- * needs to offer it, how products relate and which parties stand behind them. It reads only the fields it needs, so the contract it depends on is what the schemas require.
+ * needs to offer it, and how products relate. It reads only the fields it needs, so the contract it depends on is what
+ * the schemas require.
  */
 final class CatalogStandIn
 {
@@ -19,9 +20,6 @@ final class CatalogStandIn
 
     /** @var array<string, array{from: string, type: string, to: string, symmetric: bool, quantity: ?string, validTo: ?string}> */
     public array $relationships = [];
-
-    /** @var array<string, array{product: string, role: string, party: string, validTo: ?string}> manufacturer and brand on offers */
-    public array $partyLinks = [];
 
     /** @param array<string, mixed> $payload */
     public function receive(string $publicName, array $payload): void
@@ -44,18 +42,6 @@ final class CatalogStandIn
                 'validTo' => $payload['validTo'],
             ],
             'public.product.product_relationship_invalidated' => $this->relationships[$payload['id']]['validTo'] = $payload['validTo'],
-            'public.product.product_party_link_added' => $this->partyLinks[$payload['id']] = [
-                'product' => $payload['product']['value'],
-                'role' => $payload['role'],
-                'party' => $payload['party'],
-                'validTo' => $payload['validTo'],
-            ],
-            'public.product.product_party_link_invalidated' => $this->partyLinks[$payload['id']] = [
-                'product' => $payload['product']['value'],
-                'role' => $payload['role'],
-                'party' => $payload['party'],
-                'validTo' => $payload['validTo'],
-            ],
         };
     }
 
@@ -79,23 +65,6 @@ final class CatalogStandIn
         }
 
         return $related;
-    }
-
-    /**
-     * Parties in `role` of `productId` at `at`, by the links' ends as published (a link's start is not kept here).
-     *
-     * @return list<string>
-     */
-    public function partiesOf(string $productId, string $role, \DateTimeImmutable $at): array
-    {
-        $parties = [];
-        foreach ($this->partyLinks as $link) {
-            if ($link['product'] === $productId && $link['role'] === $role && ($link['validTo'] === null || new \DateTimeImmutable($link['validTo']) >= $at)) {
-                $parties[] = $link['party'];
-            }
-        }
-
-        return $parties;
     }
 
     /** The name of the version valid at `at`, or null. */

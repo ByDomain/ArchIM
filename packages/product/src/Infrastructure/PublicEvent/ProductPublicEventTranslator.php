@@ -78,35 +78,4 @@ final class ProductPublicEventTranslator
             metadata: $source->publicMetadata(),
         );
     }
-
-    #[EventHandler(listenTo: Event\ProductPartyLinkAdded::NAME, endpointId: 'product.public_event.party_link_added')]
-    public function partyLinkAdded(Event\ProductPartyLinkAdded $event, array $metadata, #[Reference] EventBus $eventBus): void
-    {
-        $source = SourceEvent::fromMetadata($metadata);
-        $always = Validity::always();
-
-        $eventBus->publish(
-            new PublicEvent\ProductPartyLinkAdded(
-                id: $source->aggregateId,
-                version: $source->version,
-                product: DefinitionShape::identifier($event->product),
-                role: $event->role->name,
-                party: (string) $event->party,
-                validFrom: $event->validity->validFrom == $always->validFrom ? null : $event->validity->validFrom,
-                validTo: $event->validity->validTo == $always->validTo ? null : $event->validity->validTo,
-            ),
-            metadata: $source->publicMetadata(),
-        );
-    }
-
-    #[EventHandler(listenTo: Event\ProductPartyLinkInvalidated::NAME, endpointId: 'product.public_event.party_link_invalidated')]
-    public function partyLinkInvalidated(Event\ProductPartyLinkInvalidated $event, array $metadata, #[Reference] EventBus $eventBus): void
-    {
-        $source = SourceEvent::fromMetadata($metadata);
-
-        $eventBus->publish(
-            new PublicEvent\ProductPartyLinkInvalidated($source->aggregateId, $source->version, DefinitionShape::identifier($event->product), $event->role->name, (string) $event->party, $event->validTo),
-            metadata: $source->publicMetadata(),
-        );
-    }
 }

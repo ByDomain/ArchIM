@@ -21,7 +21,7 @@ runtime packages, HTTP APIs, accounts and permissions, databases, deployment and
 | 0 | Foundations | a green pipeline and verified messaging between modules (outbox, AMQP, consumer) | — |
 | 1 | Party | stable library: read models, search, contracts of its public events, erasure of personal data; the base of CRM | 0 |
 | 1b | Ordering | stable library: orders coordinating fulfillment by process, with a reply to the orderer, across deployments | 0 |
-| 2 | Product | persistent, versioned product definitions with composition, relationships and product–party links; the base of PIM | 0 (1 for product–party links) |
+| 2 | Product | persistent, versioned product definitions with composition, relationships and product–party links (moved out in phase 7); the base of PIM | 0 (1 for product–party links) |
 | 3 | Catalog | minimal PIM: the Catalog library over Product's and Party's public events | 2 (Party for references) |
 | 4 | CRM | minimal CRM: the CRM library over Party (interactions, consents, then pipeline) | 1 |
 | 5 | Contracts | the schemas of every module's messages in `<module>-contract` packages, required by the tests of their consumers | 1–4 |
@@ -297,9 +297,9 @@ workflow is ready, and all gates are green.
 
 ## Phase 7 — Product attribution
 
-**Status: planned.** Decided in [ADR 0021](../../adr/0021-product-attribution-module.md), superseding
-[ADR 0005](../../adr/0005-product-references-parties.md). A model change, done before the runtime so that no API or
-permission is built for links in Product (phase 8).
+**Status: done locally (2026-12-04).** Decided in [ADR 0021](../../adr/0021-product-attribution-module.md),
+superseding [ADR 0005](../../adr/0005-product-references-parties.md). A model change, done before the runtime so that
+no API or permission is built for links in Product (phase 8).
 
 - `packages/product-attribution` (`archim/product-attribution`, `ArchIM\ProductAttribution`) with
   `archim/product-attribution-contract`: the `ProductPartyLink` aggregate, its role vocabulary, defining policies,
@@ -313,6 +313,18 @@ permission is built for links in Product (phase 8).
 - Re-publication ([ADR 0010](../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) of the new module's
   history; Product's re-publishable history loses the link events.
 - The cards of Product, Catalog and Product attribution, the package table of the README and `phparkitect.php` updated.
+
+As built:
+
+- The module keeps its own `ProductId` (`{type, value}`, the shape of Product's identifier and of the links' payload),
+  a DBAL channel per upstream (`product_attribution.product_events`, `product_attribution.party_events`) and tables
+  and names of its own (`product_attribution_*`, stream `product_attribution_link`).
+- Of Product's relationships it records only `CONSISTS_OF`, the edges the parties of components follow; a product is
+  published from the earliest `validFrom` of its versions until its withdrawal, as Product's own policy reads it.
+- Catalog receives the links on `catalog.product_attribution_events` (`ProductPartyLinks`), its table unchanged.
+- Product's `ArchitectureTest` asserts that Product follows no other module's public events.
+- Outside the repository, before the split runs: the repositories `archim-product-attribution` and
+  `archim-product-attribution-contract` and their packages on Packagist.
 
 **Exit criteria**: Product and Party are tested in isolation, with no projection of each other; Product attribution
 passes its model, database and contract tests against the contracts of Product and Party; Catalog's tests pass on the

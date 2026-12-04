@@ -18,11 +18,12 @@ Each library is published on its own ([ADR 0014](./docs/adr/0014-publishing-the-
 | Package | What it is |
 |---|---|
 | [`archim/party`](./packages/party) | Party archetype: persons and organizations, roles, relationships, addresses, identifiers, capabilities |
-| [`archim/product`](./packages/product) | Product archetype: versioned definitions of products and packages, their relationships and parties |
+| [`archim/product`](./packages/product) | Product archetype: versioned definitions of products and packages and their relationships |
+| [`archim/product-attribution`](./packages/product-attribution) | the parties behind a product (manufacturer, brand owner, importer), over Product and Party |
 | [`archim/catalog`](./packages/catalog) | Catalog (PIM): offers per channel, market and language, categories, search, completeness |
 | [`archim/crm`](./packages/crm) | CRM over Party: interactions, consents, leads and opportunities |
 | [`archim/ordering`](./packages/ordering) | Ordering archetype: orders coordinating their fulfillment, also across deployments |
-| `archim/<module>-contract` | the JSON Schemas of a module's messages, for contract tests ([party](./packages/party-contract), [product](./packages/product-contract), [catalog](./packages/catalog-contract), [crm](./packages/crm-contract), [ordering](./packages/ordering-contract)) |
+| `archim/<module>-contract` | the JSON Schemas of a module's messages, for contract tests ([party](./packages/party-contract), [product](./packages/product-contract), [product attribution](./packages/product-attribution-contract), [catalog](./packages/catalog-contract), [crm](./packages/crm-contract), [ordering](./packages/ordering-contract)) |
 | [`archim/messaging`](./packages/messaging) | messaging between deployments: public events, outbox, replies, re-publication |
 | [`archim/personal-data`](./packages/personal-data) | personal data sealed with a key per party and erased by forgetting it |
 | [`archim/common`](./packages/common) | shared kernel: generic value types and Ecotone helpers |

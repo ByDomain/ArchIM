@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/product-attribution/public.product_attribution.product_party_link_invalidated.json",
+  "title": "public.product_attribution.product_party_link_invalidated",
+  "description": "The link id (party playing role for product) holds no more after validTo (inclusive).",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "product",
+    "role",
+    "party",
+    "validTo"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "product": {
+      "$ref": "product_attribution.definitions.json#/$defs/productIdentifier"
+    },
+    "role": {
+      "$ref": "product_attribution.definitions.json#/$defs/partyRole"
+    },
+    "party": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "validTo": {
+      "$ref": "product_attribution.definitions.json#/$defs/dateTime"
+    }
+  },
+  "examples": [
+    {
+      "id": "2d4c6e8a-1b3f-4a5c-9e7d-0f1a2b3c4d5e",
+      "version": 2,
+      "product": {
+        "type": "TEXT",
+        "value": "refill-r7"
+      },
+      "role": "manufacturer",
+      "party": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b",
+      "validTo": "2027-08-31T23:59:59.999999+00:00"
+    }
+  ]
+}

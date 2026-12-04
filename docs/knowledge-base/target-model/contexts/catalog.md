@@ -73,22 +73,25 @@ and inventory are three separate worlds), [Rules and applicability](../../archet
 
 ## Dependencies
 
-Catalog knows Product and Party only through their public events and, once modules are deployed, their HTTP APIs;
-the library never uses their classes. It keeps its own identifiers of the products and parties it references, and
-receives their public events as [module conventions](../../engineering/module-conventions.md#inside-a-package)
-describe: over the Distributed Bus, deduplicated, on an internal channel of its own, mapped in its own
-anti-corruption layer and checked by a consumer-side contract test on the owner's schema examples (as Product receives
-Party's events, [ADR 0005](../../../adr/0005-product-references-parties.md#implementation)).
+Catalog knows Product, Product attribution and Party only through their public events and, once modules are deployed,
+their HTTP APIs; the library never uses their classes. It keeps its own identifiers of the products and parties it
+references, and receives their public events as
+[module conventions](../../engineering/module-conventions.md#inside-a-package) describe: over the Distributed Bus,
+deduplicated, on an internal channel of its own, mapped in its own anti-corruption layer and checked by a
+consumer-side contract test on the owner's schema examples.
 
 - Product (Customer-Supplier): consumes `public.product.*_version_published` and keeps a projection of the definitions
   it references; validates feature-based criteria through that projection. Until modules are deployed the public
   events are its only source; Product's HTTP API is added with the runtime.
-- Product relationships and product–party links (from Product's public events on `catalog.product_events`,
-  `ProductConnections`, each row versioned, so the order of delivery does not matter; a row known only by its
-  invalidation is not shown until its addition arrives): `relatedOffers` gives the offers
-  of a channel whose definitions Product relates to a product at a moment, by type and direction (cross-sell and
-  upgrade hints, replacements of a withdrawn definition, spare parts, accessories, compatible products, read from
+- Product relationships (from Product's public events on `catalog.product_events`, `ProductConnections`) and
+  product–party links (from [Product attribution](./product-attribution.md)'s public events on
+  `catalog.product_attribution_events`, `ProductPartyLinks`), each row versioned, so the order of delivery does not
+  matter; a row known only by its invalidation is not shown until its addition arrives. `relatedOffers` gives the
+  offers of a channel whose definitions Product relates to a product at a moment, by type and direction (cross-sell
+  and upgrade hints, replacements of a withdrawn definition, spare parts, accessories, compatible products, read from
   either side when symmetric); `productParties` gives the parties of a product in their roles, with their names then.
+  Product attribution is optional: where it does not run, a product has no parties in Catalog, and a channel that
+  requires a role is never complete.
 - Party (ACL, `CatalogParties` on `catalog.party_events`): names of the parties behind a product, the general name of
   an organization if valid at the moment (one name per use, as in Party: a change replaces it) and the first and last
   name of a person; erased with the person (`personal_data_erased`, ADR 0008), each row versioned. Authorised service
@@ -111,7 +114,7 @@ and Party's public events; running it is planned with the other modules in
 | Categories per channel, entries in categories | ✅ phase 3b: `CategoryTree`, `CategoryTreeGateway`, `category_tree_changed` |
 | Search (PostgreSQL full-text, filters on categories, feature values, metadata) | ✅ phase 3b: `CatalogQueriesGateway::search`, on PostgreSQL |
 | Completeness per channel | ✅ phase 3c: `Completeness`, `CompletenessRules`, `completeness`, `incompleteEntries` |
-| Relationships and product–party links; names of parties from Party, erased with the person | ✅ phase 3c: `ProductConnections`, `CatalogParties`, `relatedOffers`, `productParties`, consumer-side contract tests on Party's and Product's schemas |
+| Relationships and product–party links; names of parties from Party, erased with the person | ✅ phase 3c: `ProductConnections`, `CatalogParties`, `relatedOffers`, `productParties`, consumer-side contract tests on Party's and Product's schemas; links from Product attribution since phase 7 (`ProductPartyLinks`, `ProductAttributionEventsContractTest`) |
 | Authorised service partners from Party's capabilities | ⬜ outside the minimal scope: `ProductScope` holds product identifiers as plain strings |
 | HTTP API, deployment unit | ⬜ |
 

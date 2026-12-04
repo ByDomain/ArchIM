@@ -88,9 +88,9 @@ None on other ArchIM modules. Product identifiers appear in Party only as values
 
 Consumers: CRM (registrations of persons and organizations, for the parties of interactions, and the erasure of a
 person's personal data, since phase 4a), Catalog (names of the parties behind a product, from registrations, name
-changes and personal data, erased with the person, since phase 3c), Product (registrations of persons and
-organizations, to check that the party of a product–party link exists;
-[ADR 0005](../../../adr/0005-product-references-parties.md)), Identity and access.
+changes and personal data, erased with the person, since phase 3c), [Product attribution](./product-attribution.md)
+(registrations of persons and organizations, to check that the party of a product–party link exists;
+[ADR 0021](../../../adr/0021-product-attribution-module.md)), Identity and access.
 
 ## Status
 

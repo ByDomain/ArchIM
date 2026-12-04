@@ -18,7 +18,5 @@ final class RepublishablePublicEvents
         PublicEvent\PackageTypeWithdrawn::PUBLIC_NAME,
         PublicEvent\ProductRelationshipAdded::PUBLIC_NAME,
         PublicEvent\ProductRelationshipInvalidated::PUBLIC_NAME,
-        PublicEvent\ProductPartyLinkAdded::PUBLIC_NAME,
-        PublicEvent\ProductPartyLinkInvalidated::PUBLIC_NAME,
     ];
 }

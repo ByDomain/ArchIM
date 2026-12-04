@@ -1,6 +1,6 @@
 {
   "name": "archim/product",
-  "description": "Product archetype: versioned definitions of products and packages, with features, composition, relationships and the parties behind them",
+  "description": "Product archetype: versioned definitions of products and packages, with features, composition and relationships",
   "type": "library",
   "license": "Apache-2.0",
   "homepage": "https://github.com/ByDomain/ArchIM",
@@ -26,7 +26,6 @@
     "ramsey/uuid": "^4.9"
   },
   "require-dev": {
-    "archim/party-contract": "^0.1",
     "archim/product-contract": "^0.1",
     "archim/testing": "^0.1",
     "phpunit/phpunit": "^13.0"

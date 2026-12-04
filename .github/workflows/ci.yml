@@ -98,6 +98,12 @@ jobs:
               - *testing
               - 'packages/product/**'
               - &product-contract 'packages/product-contract/**'
+            product-attribution:
+              - *messaging
+              - *testing
+              - 'packages/product-attribution/**'
+              - &product-attribution-contract 'packages/product-attribution-contract/**'
+              - *product-contract
               - *party-contract
             catalog:
               - *messaging
@@ -105,6 +111,7 @@ jobs:
               - 'packages/catalog/**'
               - 'packages/catalog-contract/**'
               - *product-contract
+              - *product-attribution-contract
               - *party-contract
             crm:
               - *messaging

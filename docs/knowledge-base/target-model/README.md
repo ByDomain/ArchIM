@@ -28,9 +28,10 @@ and deployed is in the [roadmap](./roadmap.md). Decisions are recorded in [`docs
    nothing about CRM or catalog processes. Specific modules conform to them or translate through an ACL.
 7. **Party is the only source of parties, their roles, relationships, identifiers and addresses.** CRM delegates
    writes of party data to Party; it does not keep its own customer master data.
-8. **Product is the only source of product definitions**, of their composition and relationships, and of the
-   parties that stand behind a product (manufacturer, brand owner); offers (Catalog) and channel exports (Syndication)
-   reference definition versions, never copy their logic. What a party is able or entitled to do with a product
+8. **Product is the only source of product definitions**, of their composition and relationships; offers (Catalog)
+   and channel exports (Syndication) reference definition versions, never copy their logic. The parties that stand
+   behind a product (manufacturer, brand owner) are Product attribution's, a module over Product and Party
+   ([ADR 0021](../../adr/0021-product-attribution-module.md)). What a party is able or entitled to do with a product
    (service partner, reseller) is a capability in Party.
 9. **The Ecotone aggregate is the default form for state writes**; cards say which aggregates are consistency units
    and for which rule.
@@ -49,6 +50,7 @@ flowchart LR
         Ordering
         Pricing[Pricing - later]
     end
+    Attribution[Product attribution]
     subgraph pim [PIM]
         Catalog
         Assets[Assets - later]
@@ -60,7 +62,9 @@ flowchart LR
     IAM[Identity and Access: Access module]
     External[(Customers' systems: e-commerce, marketplaces, ERP)]
 
-    Party -- "public events: registered parties for link checks (ADR 0005)" --> Product
+    Product -- "public events: published definitions, compositions (ADR 0021)" --> Attribution
+    Party -- "public events: registered parties (ADR 0021)" --> Attribution
+    Attribution -- "public events: product-party links (CS)" --> Catalog
     Product -- "public events, HTTP (CS)" --> Catalog
     Party -- "public events (ACL)" --> Catalog
     Pricing -. "price components" .-> Catalog
@@ -86,7 +90,8 @@ Dotted arrows are planned for later releases.
 | Context | Package | Kind | Main questions | Problem class | Status |
 |---|---|---|---|---|---|
 | [Party](./contexts/party.md) | `packages/party` | generic | Who is this party? Which roles does it play, since when? How is it related to others? How can it be reached? What is it able to do (for example service or resell which products)? | resource contention (roles, identifiers), CRUD with history (names, addresses) | library done (phase 1), runtime not started |
-| [Product](./contexts/product.md) | `packages/product` | generic | What can be offered? Which features may vary and within which constraints? Which products form a package? What does a product consist of, and where is a component used? How do products relate (replaces, complements, compatible)? Which parties stand behind a product? Which definition version was valid on day X? | transformation (validation), graph (relationships, composition), contention only on publishing a version | library done (phase 2), runtime not started |
+| [Product](./contexts/product.md) | `packages/product` | generic | What can be offered? Which features may vary and within which constraints? Which products form a package? What does a product consist of, and where is a component used? How do products relate (replaces, complements, compatible)? Which definition version was valid on day X? | transformation (validation), graph (relationships, composition), contention only on publishing a version | library done (phase 2), runtime not started |
+| [Product attribution](./contexts/product-attribution.md) | `packages/product-attribution` | combination of generic modules | Which parties stand behind a product in which role, since when? Which products does a party stand behind? Who makes the components of an assembly? | rules over two projections (published products, known parties), graph (composition) | library done locally (phase 7), runtime not started |
 | [Catalog](./contexts/catalog.md) | `packages/catalog` | specific (PIM) | What do we offer, in which channel, market and language, from when to when? Which offers match these criteria? Is this offer complete for its channel? | CRUD with validation, presentation (search) | library done locally (phase 3), runtime not started |
 | [Syndication](./contexts/syndication.md) | `packages/syndication` | specific (PIM) | What has to be sent to channel X, in its format? What did the channel accept or reject? What came in from an import? | integration and transformation | not started |
 | [CRM](./contexts/crm.md) | `packages/crm` | specific (CRM) | What happened in our relationship with this party? What may we communicate (consents)? Which leads became which parties? Which opportunities are open and what is their next step? | CRUD (interactions), process (leads, pipeline), history (consents) | library done locally (phase 4), runtime not started |

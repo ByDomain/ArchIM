@@ -34,9 +34,9 @@ and other internal events stay private to the package that records them (target 
   `ArchIM\Testing\JsonSchemaContract` (`archim/testing`): the messages it sends match,
   the examples are accepted, every public event has a schema. Definitions shared by several schemas of a module live
   next to them (`party.definitions.json`, `product.definitions.json`, `issue.json`) and are referenced by a relative
-  `$ref`. Ordering, Party and Product have them; Party's and Product's contract tests also run a stand-in consumer in
-  another deployment on every example and on what the module publishes, and an integration test checks the JSON the
-  outbox actually forwards.
+  `$ref`. Ordering, Party, Product and Product attribution have them; the contract tests of Party, Product and Product
+  attribution also run a stand-in consumer in another deployment on every example and on what the module publishes,
+  and an integration test checks the JSON the outbox actually forwards.
 
 ## Publishing
 
@@ -142,8 +142,8 @@ An event no queue is bound for is dropped, so a consumer deployed later has the 
 - a gateway (`*Gateway` interface of the published language or read side) has no `#[DbalTransaction]`; the
   reflection test below checks every `#[BusinessMethod]` interface, however it is named.
 
-What a namespace rule cannot see stays in two reflection tests per publishing module (Party and Product have both,
-Ordering the first one; a new publishing module copies them):
+What a namespace rule cannot see stays in two reflection tests per publishing module (Party, Product and Product
+attribution have both, Ordering the first one; a new publishing module copies them):
 
 - `PublishedLanguageBoundaryTest` (the module's own code) fails when a stored event has a `public.` name, a public
   event is badly named (not `public.<module>.<fact_in_past>`) or not unique, an aggregate applies a public event, or

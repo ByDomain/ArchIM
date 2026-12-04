@@ -18,12 +18,14 @@
             "ArchIM\\Contract\\Crm\\": "packages/crm-contract/src/",
             "ArchIM\\Contract\\Ordering\\": "packages/ordering-contract/src/",
             "ArchIM\\Contract\\Party\\": "packages/party-contract/src/",
+            "ArchIM\\Contract\\ProductAttribution\\": "packages/product-attribution-contract/src/",
             "ArchIM\\Contract\\Product\\": "packages/product-contract/src/",
             "ArchIM\\Crm\\": "packages/crm/src/",
             "ArchIM\\Messaging\\": "packages/messaging/src/",
             "ArchIM\\Ordering\\": "packages/ordering/src/",
             "ArchIM\\Party\\": "packages/party/src/",
             "ArchIM\\PersonalData\\": "packages/personal-data/src/",
+            "ArchIM\\ProductAttribution\\": "packages/product-attribution/src/",
             "ArchIM\\Product\\": "packages/product/src/",
             "ArchIM\\Testing\\": "packages/testing/src/"
         }
@@ -37,6 +39,7 @@
             "ArchIM\\Ordering\\": "packages/ordering/tests/",
             "ArchIM\\Party\\": "packages/party/tests/",
             "ArchIM\\PersonalData\\": "packages/personal-data/tests/",
+            "ArchIM\\ProductAttribution\\": "packages/product-attribution/tests/",
             "ArchIM\\Product\\": "packages/product/tests/"
         }
     },
@@ -92,6 +95,8 @@
         "archim/party-contract": "self.version",
         "archim/personal-data": "self.version",
         "archim/product": "self.version",
+        "archim/product-attribution": "self.version",
+        "archim/product-attribution-contract": "self.version",
         "archim/product-contract": "self.version",
         "archim/testing": "self.version"
     },

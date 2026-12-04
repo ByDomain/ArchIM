@@ -125,11 +125,12 @@ packages/<module>/
   event's `#[Converter]` to JSON by itself. The integration test reads the waiting row and checks the data is not in
   it.
 - Another module's public events a module follows are received over the Distributed Bus, deduplicated by
-  `public.eventId`, and handled on an internal DBAL channel of the receiving module (Product's `product.party_events`,
-  `KnownParties`), so that a failure is retried without blocking other consumers. The receiver maps the payload in an
-  anti-corruption layer of its own (`RegisteredParty`), never with the owner's classes, and a consumer-side contract
-  test reads the owner's schema examples from its contract package, which the receiving package requires in
-  `require-dev`; the receiving package's CI filter includes that contract package.
+  `public.eventId`, and handled on an internal DBAL channel of the receiving module, one per upstream (Product
+  attribution's `product_attribution.party_events`, `KnownParties`), so that a failure is retried without blocking
+  other consumers. The receiver maps the payload in an anti-corruption layer of its own (`RegisteredParty`), never
+  with the owner's classes, and a consumer-side contract test reads the owner's schema examples from its contract
+  package, which the receiving package requires in `require-dev`; the receiving package's CI filter includes that
+  contract package.
   The runtime package registers `JsonArrayConverter` (`packages/common`), so that the JSON payload reaches the handler
   as an array, and `RepublishedPublicEventReceiver` (`packages/messaging`), so that the owner's history re-published to
   this deployment reaches the same handlers ([public events](./public-events.md#re-publication-to-a-new-consumer)).

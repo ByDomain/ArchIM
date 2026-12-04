@@ -93,8 +93,7 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
 
 CRM knows Party only through its public events and, once modules are deployed, its HTTP API; the library never uses
 Party's classes. It keeps its own party identifier and receives Party's public events as
-[module conventions](../../engineering/module-conventions.md#inside-a-package) describe (as Product does,
-[ADR 0005](../../../adr/0005-product-references-parties.md#implementation)).
+[module conventions](../../engineering/module-conventions.md#inside-a-package) describe.
 
 - Party (Customer-Supplier): CRM writes party data through Party, with commands Party accepts over the Distributed Bus
   ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)): `party.register_person` or

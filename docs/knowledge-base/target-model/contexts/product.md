@@ -1,8 +1,8 @@
 # Product
 
 Generic upstream module: the "office of definitions". It answers what can be offered, what it consists of, how
-products relate to each other and which parties stand behind a product — and knows nothing about campaigns,
-channels or customers. The base of the PIM side. Archetype: [Product](../../archetypes/product.md).
+products relate to each other — and knows nothing about campaigns, channels, customers or the parties behind a
+product. The base of the PIM side. Archetype: [Product](../../archetypes/product.md).
 
 ## Main questions
 
@@ -12,7 +12,6 @@ channels or customers. The base of the PIM side. Archetype: [Product](../../arch
 - When does a definition apply (applicability constraints)?
 - What does this product consist of (components, sub-assemblies, quantities), and where is this component used?
 - Which products complement, replace, substitute or are compatible with this one?
-- Which parties stand behind this product (manufacturer, brand owner, importer), since when?
 
 ## Model
 
@@ -40,7 +39,7 @@ channels or customers. The base of the PIM side. Archetype: [Product](../../arch
 | **Package** | what may the customer choose to get together? | laptop + one of two bags + optional antivirus | `PackageType` with `ProductSet`s and `SelectionRule`s (exists) | part of the package definition version |
 | **Composition** (structure) | what does this product physically or technically consist of? | a pen consists of a refill, a spring and a barrel; the barrel may itself be a sub-assembly | `ProductRelationship` of a structural type, with quantity and unit | eventual; cycle check by policy |
 | **Commercial relationship** | how do products relate in the offer? | model 2024 replaces model 2023; adapter compatible with a stroller | `ProductRelationship` of a commercial type | eventual (soft hints, not invariants) |
-| **Product–party link** | which party stands behind the product? | manufacturer, brand owner, importer, authorised service partner | depends on whose fact it is — see below | eventual |
+| **Product–party link** | which party stands behind the product? | manufacturer, brand owner, importer, authorised service partner | not in Product: [Product attribution](./product-attribution.md) or a capability in Party, depending on whose fact it is | eventual |
 
 A package is a choice; a composition is a fact about the product. A package can contain products that themselves
 have a composition, and a component can be sold on its own (a spare part) — it is still one product type, linked twice.
@@ -64,12 +63,11 @@ ProductType "Refill R-7" ── SPARE_PART_FOR ──▶ "Pen P-100"
 - Every component is a `ProductType` in its own right, defined in Product like any other product. A component does
   not have to be offered: whether it appears in a catalog (for example the refill as a spare part) is Catalog's
   decision, not Product's.
-- The manufacturer of each component is a product–party link of that component, not of the pen
-  ([ADR 0005](../../../adr/0005-product-references-parties.md)). The pen may have its own manufacturer link as well.
+- The manufacturer of each component is a product–party link of that component, not of the pen, kept in
+  [Product attribution](./product-attribution.md). The pen may have its own manufacturer link as well.
 - Questions this answers through the relationship read model: "what is the pen made of, down to the last level",
-  "which products use spring S-2", "which manufacturers supply components of the pen", "which of our products contain
-  parts from manufacturer X". The last two combine both graphs: composition edges in Product and product–party links
-  to Party.
+  "which products use spring S-2". "Which manufacturers supply components of the pen" combines composition edges with
+  product–party links: Product attribution answers it from its own record of Product's compositions.
 
 ### Product relationships
 
@@ -116,87 +114,40 @@ ProductType "Refill R-7" ── SPARE_PART_FOR ──▶ "Pen P-100"
 
 ### Product–party links
 
-Ask whose fact it is — what changes it and who is responsible for it:
-
-- **A fact about the product** — it changes when the product changes, and it is part of the product's identity or
-  compliance data: manufacturer (often together with the manufacturer's part number), brand owner, importer or the
-  party responsible for the product on a market. → kept in **Product** as `ProductPartyLink`: product definition,
-  `PartyId`, a role from a configurable vocabulary, validity. Product stores only the `PartyId`; names and addresses
-  are resolved by consumers from their own projection of Party.
-- **A fact about the party** — it changes when the party's status changes (an authorisation is granted or lapses, a
-  contract ends, a region is added): authorised service partner, certified installer, authorised reseller of a
-  category. → kept in **Party** as a `Capability` with a `ProductScope` (already in
-  `packages/party/src/Capability/OperatingScope/ProductScope.php`) and a validity. "Who may service product X in
-  region Y today" is a capability query in Party.
-- A commercial agreement between a party and us about a product (purchase terms, a service contract for one
-  customer's device) is neither: it belongs to a later module (purchasing, contracts), not to Product or Party.
-
-`ProductPartyLink` is an event-sourced aggregate (stream `product_party_link`), an entity of its own like a
-relationship: product definition, `PartyId` (Product's own identifier of a party, `PublishedLanguage\PartyId`), a role
-and a validity (both ends inclusive). An invalidation only shortens it. A link references the definition, not a version,
-and stays when the definition is withdrawn: who manufactured a product remains a fact of its history.
-
-- The role (`ProductPartyRole`: `manufacturer`, `brand-owner`, `importer`, …) is Product's vocabulary, a lower-case
-  name with hyphens. It is **not** a role of the party in Party: a party that manufactures a product need not be
-  described as a manufacturer anywhere else, so roles are never checked against Party.
-- A link is created only when the configured `ProductPartyLinkDefiningPolicy` allows it, against a
-  `ProductPartyLinkGraph` (in a deployment `DbalProductPartyLinkGraph`). `ProductPartyLinkPolicies::defaults()`: the
-  product is published during the link (`ProductPublished`), the party is known (`PartyKnown`), the same party is not
-  linked in the same role twice for overlapping periods (`NoDuplicateLink`). Customer rules: the role vocabulary
-  (`RoleVocabulary`) and at most n parties in a role (`LimitOfPartiesInRole`, for example one brand owner).
-- "Known" means registered in Party, as far as Product's own record (`product_known_parties`) says. `KnownParties`
-  receives `public.party.person_registered` and `public.party.organization_registered` over the Distributed Bus,
-  deduplicated by their public id, on Product's `product.party_events` DBAL channel, and keeps only the party id, its
-  kind, the version and the moment of registration (in UTC). A link to a party registered a moment ago may be rejected
-  until the event arrives; the caller retries ([ADR 0005](../../../adr/0005-product-references-parties.md)).
-- Product knows only the parties registered after its queue was bound to Party's events (the outbox drops an event
-  nobody subscribes to): Product's consumer is deployed before Party first publishes. In an installation where Party
-  already holds parties, Party re-publishes its registrations to Product as a post-deploy step
-  ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)), otherwise links to those
-  parties are rejected for good.
-- Product's own history is re-published to a consumer deployed later, Catalog first of all (`ProductHistory`, every
-  public event of Product, `RepublishablePublicEvents`).
-- Links are not flagged for review: Party publishes no event for the removal of a party. Flagging is added when it does.
-- Unlike relationships, links stay when the definition is withdrawn: relationships between products are information
-  and recommendations that end with the product, while who manufactured a product remains a fact of its history. The
-  queries of parties and products of a party may therefore return a withdrawn product (`versionValidAt` tells);
-  `partiesOfComponents` follows composition edges, which end with the withdrawal.
-- `NoDuplicateLink` and `LimitOfPartiesInRole` read the read model, so two concurrent additions of links (different
-  streams) can both pass; the risk is accepted as for cycles of relationships.
-- Queries (`ProductQueriesGateway`, on `ProductPartyLinksProjection`, valid at a moment): the parties of a product
-  (by role), the products of a party (by role), and the parties behind every component of an assembly down to the last
-  level, for example the manufacturers of the pen's refill, spring, barrel and clip.
+The parties behind a product (manufacturer, brand owner, importer) are not Product's: they live in
+[Product attribution](./product-attribution.md), a module of their own over Product and Party
+([ADR 0021](../../../adr/0021-product-attribution-module.md), superseding
+[ADR 0005](../../../adr/0005-product-references-parties.md)). Product has no upstream: it follows no other module's
+events. Product's own history is re-published to a consumer deployed later, Catalog and Product attribution first of
+all (`ProductHistory`, every public event of Product, `RepublishablePublicEvents`).
 
 ## Published language
 
 - Gateways: `ProductDefinitionGateway` (`defineDraft`, `discardDraft`, `publishVersion`, `withdraw`, `draftOf`);
   `ReadModel\ProductQueriesGateway` (`versionValidAt`, `versions`, `definitionsValidAt` by kind and part of the name),
   answered from the synchronous `DefinitionVersionsProjection`; `ProductRelationshipGateway` (`add`, `invalidate`) and
-  the graph queries of `ProductQueriesGateway` (`components`, `whereUsed`, `relatedProducts`); `ProductPartyLinkGateway`
-  (`add`, `invalidate`) and the link queries of `ProductQueriesGateway` (`partiesOf`, `productsOf`,
-  `partiesOfComponents`); `FeatureValuesValidator`.
+  the graph queries of `ProductQueriesGateway` (`components`, `whereUsed`, `relatedProducts`);
+  `FeatureValuesValidator`.
 - Public events: `public.product.product_type_version_published`, `public.product.package_type_version_published`,
   `public.product.product_type_withdrawn`, `public.product.package_type_withdrawn`, with JSON schemas and examples in
   `packages/product-contract/schema/public-event/` (shared definitions in `product.definitions.json`). Published
   versions carry the full definition (event-carried state), so consumers do not need to call back; drafts are not
   published.
-  `public.product.product_relationship_added` and `public.product.product_relationship_invalidated`;
-  `public.product.product_party_link_added` and `public.product.product_party_link_invalidated` (the party as its id,
-  the role from Product's vocabulary).
+  `public.product.product_relationship_added` and `public.product.product_relationship_invalidated`. The link events
+  `public.product.product_party_link_*` of `v0.1.0` are gone: Product attribution publishes its own
+  ([ADR 0021](../../../adr/0021-product-attribution-module.md)).
 - HTTP API (target): `/product/v1/product-types`, `/product/v1/product-types/{id}/versions`,
   `/product/v1/package-types`, `/product/v1/product-types/{id}/feature-values/validate`,
-  `/product/v1/relationships`, `/product/v1/product-types/{id}/components`, `/product/v1/product-types/{id}/where-used`,
-  `/product/v1/product-types/{id}/parties`, `/product/v1/product-types/{id}/components/parties` (manufacturers of
-  the components of an assembly).
+  `/product/v1/relationships`, `/product/v1/product-types/{id}/components`,
+  `/product/v1/product-types/{id}/where-used`.
 
 ## Dependencies
 
-- Party (asynchronous, ACL): product–party links hold Product's own `PartyId`; Product keeps a record of the parties
-  Party registered, from Party's public events, to check them
-  ([ADR 0005](../../../adr/0005-product-references-parties.md)). Only Party's event schemas are shared: Product's
-  consumer-side contract test reads their examples, and Product's suite runs in CI when they change.
-- Consumers: Catalog (published versions and withdrawals of definitions since phase 3a; manufacturer and brand on
-  offers, cross-sell and replacement hints, spare parts in phase 3c), Syndication, later Pricing and CRM.
+- None upstream: Product follows no other module's events
+  ([ADR 0021](../../../adr/0021-product-attribution-module.md)), enforced by its `ArchitectureTest`.
+- Consumers: Catalog (published versions and withdrawals of definitions since phase 3a; cross-sell and replacement
+  hints, spare parts in phase 3c), [Product attribution](./product-attribution.md) (published and withdrawn
+  definitions, compositions; phase 7), Syndication, later Pricing and CRM.
 
 ## Status
 
@@ -211,9 +162,9 @@ and stays when the definition is withdrawn: who manufactured a product remains a
 | Public events of published definitions with JSON schemas and contract tests | ✅ phase 2a, consumer side with a stand-in Catalog |
 | Architecture tests (published language, other packages use only it) | ✅ `phparkitect.php`, `PublishedLanguageBoundaryTest`, `ArchitectureTest` |
 | Product relationships: commercial and structural types, defining policies, graph read model | ✅ phase 2b: `ProductRelationship`, default and customer policies, components exploded, where-used, related products, clean-up after a withdrawal |
-| Product–party links | ✅ phase 2c: `ProductPartyLink`, Product's role vocabulary, default and customer policies, known parties from Party's registrations, parties of a product, products of a party, parties of an assembly's components; no flagging for review (no removal event in Party) |
+| Product–party links | ✅ phase 2c; moved to [Product attribution](./product-attribution.md) in phase 7 ([ADR 0021](../../../adr/0021-product-attribution-module.md)) |
 | Party capabilities scoped to products (service partner, reseller) | 🟡 `ProductScope` exists in Party; product identifiers are plain strings |
-| History re-published to a consumer deployed later | ✅ `ProductHistory`, `RepublishablePublicEvents`; Party's registrations re-published to Product reach `KnownParties` ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) |
+| History re-published to a consumer deployed later | ✅ `ProductHistory`, `RepublishablePublicEvents` ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) |
 | HTTP API, deployment unit | ⬜ |
 
 ## Open points
@@ -226,15 +177,8 @@ and stays when the definition is withdrawn: who manufactured a product remains a
   variants (a component valid only for some feature values of the assembly) and no effectivity by serial number or
   batch. Next evolution step, only when a named requirement appears: a dedicated structure model (bill of materials
   with variant conditions and effectivity) next to the relationships, introduced as a parallel model.
-- Role vocabulary of product–party links per customer (manufacturer, brand owner, importer, responsible person):
-  configured with `RoleVocabulary`; without it any well-formed role is accepted.
-- Flagging links for review when a party is removed waits for Party to publish the removal of a party; the removal
-  may arrive before the registration and then needs a tombstone with its version.
-- Deployment unit (`product-app`): its migration creates `enqueue` and `ecotone_deduplication` next to the model's
-  tables, and `ecotone:deduplication:remove-expired-messages` is scheduled for Product, the first module using
-  `#[Deduplicated]` ([outbox](../../engineering/outbox.md#operations)).
-- "Which of our products contain parts from manufacturer X" (products of a party, then where-used up to the top) is not
-  a query yet.
+- Deployment unit (`product-app`): its migration creates `enqueue` next to the model's tables, for
+  `product.housekeeping` ([outbox](../../engineering/outbox.md#operations)).
 - `ProductScope` in Party holds product identifiers as strings; align it with `ProductIdentifier` values and decide
   how a capability follows a product that is replaced (`REPLACED_BY`).
 - Import of definitions and structures from customers' systems goes through [Syndication](./syndication.md), which
