@@ -480,9 +480,9 @@ public function should_report_a_connection_issue_when_the_provider_is_unreachabl
 
 **When.** Periodically, for rule-heavy code where a missed boundary costs money or trust.
 
-**How.** Run Infection with `--only-covering-test-cases` on selected namespaces, review surviving mutants, and add tests for the meaningful ones. Requires a deterministic suite (controlled time and identifiers).
+**How.** Run Infection with `--only-covering-test-cases` on selected namespaces, review surviving mutants, and add tests for the meaningful ones. Requires a deterministic suite (controlled time and identifiers). In ArchIM: `composer mutation` for every library package, or `composer mutation -- <package>` for one, on the unit tier; the reports are in `var/infection/<package>/`, and `.github/workflows/mutation.yml` runs it nightly ([ADR 0022](../../adr/0022-mutation-testing-with-infection.md)). Infection does not remove attributes nor change SQL strings, and code reached only by integration tests is not mutated: rules held there are still proven by hand mutations, which mutation testing complements and does not replace.
 
-**Pitfalls.** Running it on every merge request (too slow, especially with database tests); a minimum score treated as a gate; chasing equivalent mutants.
+**Pitfalls.** Running it on every merge request (too slow, especially with database tests); a minimum score set before the surviving mutants are reviewed, or one that blocks merge requests; chasing equivalent mutants.
 
 ### Coverage is a signal, not a target
 

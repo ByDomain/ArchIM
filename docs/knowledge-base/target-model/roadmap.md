@@ -10,9 +10,10 @@ each other and can run in parallel or in the order the first customer needs.
 
 Phases 1–6 deliver the modules as libraries (`packages/<module>`): the model, its read models, its published
 language and the contracts of its messages, tested in CI. Phase 7 moves the product–party links out of Product into a
-module of their own ([Product attribution](#phase-7--product-attribution)). Phase 8 runs the modules: the `*-app`
-runtime packages, HTTP APIs, accounts and permissions, databases, deployment and a demo user interface
-([runtime and access](#phase-8--runtime-and-access)).
+module of their own ([Product attribution](#phase-7--product-attribution)). Phase 8 adds mutation testing of the
+libraries ([mutation testing](#phase-8--mutation-testing)). Phase 9 runs the modules: the `*-app` runtime packages,
+HTTP APIs, accounts and permissions, databases, deployment and a demo user interface
+([runtime and access](#phase-9--runtime-and-access)).
 
 ## Overview
 
@@ -27,9 +28,10 @@ runtime packages, HTTP APIs, accounts and permissions, databases, deployment and
 | 5 | Contracts | the schemas of every module's messages in `<module>-contract` packages, required by the tests of their consumers | 1–4 |
 | 6 | Publishing | every library ready for Packagist: `archim/*` names, `ArchIM` namespaces, READMEs, metadata, split repositories | 5 |
 | 7 | Product attribution | product–party links moved out of Product into a module of their own; Product with no upstream | 6 |
-| 8 | Runtime and access | `*-app` runtime packages with HTTP APIs, the Access module (accounts and permissions, any OpenID Connect provider), authorisation in every module, know-how, a demo user interface | 7 |
-| 9 | Syndication | first channel connector and first import | 2, 3, 5, 8 |
-| 10 | Later | Assets, Pricing, Ecotone Enterprise | as needed |
+| 8 | Mutation testing | Infection on the unit tier of every library package, nightly and on demand, outside the gates; surviving mutants reviewed | 6 |
+| 9 | Runtime and access | `*-app` runtime packages with HTTP APIs, the Access module (accounts and permissions, any OpenID Connect provider), authorisation in every module, know-how, a demo user interface | 7 |
+| 10 | Syndication | first channel connector and first import | 2, 3, 5, 9 |
+| 11 | Later | Assets, Pricing, Ecotone Enterprise | as needed |
 
 ## Phase 0 — Foundations
 
@@ -246,7 +248,7 @@ master data of its own.
 ## Phase 5 — Contract packages
 
 **Status: done locally (2026-12-02).** Decided in
-[ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md), so that Syndication (phase 9) and the
+[ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md), so that Syndication (phase 10) and the
 `*-app` packages start from it.
 
 - `packages/<module>-contract` (`archim/<module>-contract`) for Party, Ordering, Product, Catalog and CRM:
@@ -299,7 +301,7 @@ workflow is ready, and all gates are green.
 
 **Status: done locally (2026-12-04).** Decided in [ADR 0021](../../adr/0021-product-attribution-module.md),
 superseding [ADR 0005](../../adr/0005-product-references-parties.md). A model change, done before the runtime so that
-no API or permission is built for links in Product (phase 8).
+no API or permission is built for links in Product (phase 9).
 
 - `packages/product-attribution` (`archim/product-attribution`, `ArchIM\ProductAttribution`) with
   `archim/product-attribution-contract`: the `ProductPartyLink` aggregate, its role vocabulary, defining policies,
@@ -330,7 +332,40 @@ As built:
 passes its model, database and contract tests against the contracts of Product and Party; Catalog's tests pass on the
 new events; all gates are green.
 
-## Phase 8 — Runtime and access
+## Phase 8 — Mutation testing
+
+**Status: in progress.** Decided in [ADR 0022](../../adr/0022-mutation-testing-with-infection.md). Hand mutations prove
+the rule a change adds; mutation testing shows the assertions nobody thought were missing, across the libraries.
+
+| Item | Status |
+|---|---|
+| `mutation-testing.php` (`composer mutation`): Infection as a pinned PHAR checked by SHA-256, outside every `composer.json`; each library package on its own `phpunit.xml.dist` (integration group excluded), `--only-covering-test-cases`, reports in `var/infection/<package>/` | ✅ 2026-12-04 |
+| `.github/workflows/mutation.yml`: nightly on `master` and on demand, not a required check, no minimum score; scores in the job summary, reports in the `mutation-reports` artifact | ✅ 2026-12-04 |
+| Testing guidelines and module conventions say how mutation testing is used in ArchIM | ✅ 2026-12-04 |
+| Surviving mutants reviewed per package; tests strengthened where a mutant shows a real gap, equivalent mutants left alone | ⬜ |
+| Whether the nightly run signals a package below a minimum score (never a gate on pull requests), decided on stable numbers (a new ADR) | ⬜ |
+
+Baseline (2026-12-04, Infection 0.35.15, unit tier, covered code only):
+
+| Package | Mutants | Escaped | Covered code MSI |
+|---|---:|---:|---:|
+| `archim/catalog` | 307 | 54 | 82% |
+| `archim/common` | 234 | 39 | 83% |
+| `archim/crm` | 671 | 83 | 87% |
+| `archim/messaging` | 149 | 37 | 75% |
+| `archim/ordering` | 612 | 115 | 81% |
+| `archim/party` | 1179 | 122 | 89% |
+| `archim/personal-data` | 26 | 6 | 76% |
+| `archim/product` | 815 | 151 | 81% |
+| `archim/product-attribution` | 141 | 27 | 80% |
+
+What it does not cover stays as it is: rules held by attributes and SQL strings, and code reached only by the
+integration group, are proven by the architecture tests, the integration tests and hand mutations.
+
+**Exit criteria**: the nightly run completes for every package, the surviving mutants of every package have been
+reviewed, and the decision on a minimum score is recorded.
+
+## Phase 9 — Runtime and access
 
 **Status: planned.** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
 [Access](../../adr/0017-access-module.md), [one deployment per customer](../../adr/0018-one-deployment-per-customer.md),
@@ -341,29 +376,29 @@ end from sign-in to a public event, then the other modules by the same pattern.
 
 ### Runtime and deployment
 
-- **8a — `party-app`**: the Symfony kernel with Ecotone, configuration from the environment, `path` repositories and its
+- **9a — `party-app`**: the Symfony kernel with Ecotone, configuration from the environment, `path` repositories and its
   own lock, Doctrine Migrations (the first one creates what the test bootstrap creates), the processes (HTTP API, outbox
   forwarder, consumers) in one image on FrankenPHP; Party's HTTP API v1 with its OpenAPI definition in `party-contract`,
   problem+json errors and a health endpoint; Behat scenarios validated against the definition; the image built in CI and
-  pushed to `ghcr.io`; `compose.yaml` running it next to PostgreSQL, RabbitMQ and Keycloak. Until 8c the API has no
+  pushed to `ghcr.io`; `compose.yaml` running it next to PostgreSQL, RabbitMQ and Keycloak. Until 9c the API has no
   firewall, so it runs only locally in `compose.yaml`.
-- **8b — Access**: the module (accounts by issuer and subject linked to a `PartyId`, just-in-time registration through
+- **9b — Access**: the module (accounts by issuer and subject linked to a `PartyId`, just-in-time registration through
   `GET /access/v1/me`, machine clients registered by an administrator, roles as sets of permissions, grants everywhere
   or per resource, public events for accounts, roles and grants, the permission catalogues sent by the modules' apps),
   the provider directory port with the Keycloak adapter, `access-contract` with its schemas and API, `access-app` with
   the first administrator from configuration.
-- **8c — Authorisation in the modules**: each module's permissions and resource kinds in its published language, sent to
+- **9c — Authorisation in the modules**: each module's permissions and resource kinds in its published language, sent to
   Access by its app at deploy; the `api` firewall of ADR 0007 with a user provider reading the module's projection of
   Access's accounts, roles and grants; voters on grants and Party's data; `401` and `403` as problem+json; Behat
   scenarios for an unauthenticated, a forbidden and an allowed request, with tokens signed by a test key set; `ext-gmp`
   in the runtime image. Party first, then Product, Catalog, CRM, Ordering and Product attribution, each with its app
   and API.
-- **8d — Know-how**: guides for running ArchIM locally, the conventions of a runtime package, adding a permission and a
+- **9d — Know-how**: guides for running ArchIM locally, the conventions of a runtime package, adding a permission and a
   voter, configuring an OpenID Connect provider (Keycloak as the example), deploying a module and its post-deploy
   steps.
-- **8e — Demo**: `demo-app` (Symfony, Twig, Symfony UX) as a backend for frontend: sign-in at the provider, screens over
+- **9e — Demo**: `demo-app` (Symfony, Twig, Symfony UX) as a backend for frontend: sign-in at the provider, screens over
   the modules' APIs (parties, products, catalog, CRM), demo data loaded through the APIs, all of it in `compose.yaml`.
-- **8f — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image per
+- **9f — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image per
   runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on every
   merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the
   default modules (Party, Product, Access) always on and the others optional, end-to-end scenarios on the default
@@ -380,19 +415,19 @@ every merge to `master` publishes every app's image as `dev-master`, and a `v*` 
 and `latest`; the default selection (Party, Product and Access) installs and runs from the same chart with the optional
 modules disabled.
 
-## Phase 9 — Syndication
+## Phase 10 — Syndication
 
 Scope ([card](./contexts/syndication.md)): the first channel connector (export) and the first import, both chosen
 with the first customer. Its connectors call the modules' APIs and authenticate as machine-to-machine clients
-(phase 8).
+(phase 9).
 
-## Phase 10 — Later
+## Phase 11 — Later
 
 - **Assets** (digital assets for catalog entries) and **Pricing** (price components instead of prices on products).
 - **Ecotone Enterprise**: adopt when a named need appears — an Orchestrator for multi-step processes, Distributed Bus
   with Service Map, partitioned or streaming projections for read-model scale, multi-tenant projections. Record the
   adoption in an ADR that supersedes [ADR 0002](../../adr/0002-ecotone-open-source-first.md).
-- **Runtime after phase 8**: staging and production deployment, FrankenPHP worker mode, the first end-to-end check on
+- **Runtime after phase 9**: staging and production deployment, FrankenPHP worker mode, the first end-to-end check on
   staging (a module deployed on its own accepts an authenticated HTTP command and publishes the public event through
   the outbox, consumed exactly once in effect by a second deployment).
 

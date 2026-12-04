@@ -95,7 +95,7 @@ so that images of one version always come from one commit ([ADR
 - The schema exists twice until the test bootstraps can run the app's migrations: a changed table needs a migration
   and the same change in the bootstrap, checked by an integration test in the app (a module never depends on its app)
   that compares both.
-- Party is the first app ([roadmap](../knowledge-base/target-model/roadmap.md#phase-8--runtime-and-access)); the
+- Party is the first app ([roadmap](../knowledge-base/target-model/roadmap.md#phase-9--runtime-and-access)); the
   others follow its pattern.
 
 ## Next evolution step

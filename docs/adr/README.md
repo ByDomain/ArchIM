@@ -31,6 +31,7 @@ File names: `NNNN-short-title.md`. A superseded ADR stays, with a link to the on
 | [0019](./0019-user-interfaces-on-the-modules-apis.md) | User interfaces on the modules' HTTP APIs, starting with a demo application | Accepted |
 | [0020](./0020-deployments-composed-of-chosen-modules.md) | Deployments composed of the modules a customer chooses | Accepted |
 | [0021](./0021-product-attribution-module.md) | Product attribution: product–party links as a module of their own | Accepted |
+| [0022](./0022-mutation-testing-with-infection.md) | Mutation testing with Infection, outside the gates | Accepted |
 
 ## Open decisions
 

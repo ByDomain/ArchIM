@@ -261,3 +261,7 @@ job `ci` passes when every other job passed or was not needed: it is the one che
 since the names of the other jobs depend on what changed. The workflow's token only reads (`contents`, and
 `pull-requests` for the changed files). A container image is built and deployed only for modules whose package, or a
 package they depend on, changed.
+
+Mutation testing is not a gate: `.github/workflows/mutation.yml` runs Infection on the unit tier of every library
+package nightly on `master` and on demand (`composer mutation` locally), with the score per package in the job summary
+([ADR 0022](../../adr/0022-mutation-testing-with-infection.md)).

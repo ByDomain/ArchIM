@@ -61,7 +61,7 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
 | Assumption | Status |
 |---|---|
 | Authentication mechanism decided ([ADR 0007](../../../adr/0007-authentication-with-symfony-security.md)) | ✅ |
-| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ⬜ [phase 8](../roadmap.md#phase-8--runtime-and-access), step 8b |
-| Firewall, user provider on Access's projections, voters and problem+json errors, Party first | ⬜ [phase 8](../roadmap.md#phase-8--runtime-and-access), step 8c |
+| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ⬜ [phase 9](../roadmap.md#phase-9--runtime-and-access), step 9b |
+| Firewall, user provider on Access's projections, voters and problem+json errors, Party first | ⬜ [phase 9](../roadmap.md#phase-9--runtime-and-access), step 9c |
 | No tenant: one deployment per customer ([ADR 0018](../../../adr/0018-one-deployment-per-customer.md)) | ✅ |
 | Actor (account, party) in message metadata of asynchronous work | ⬜ |

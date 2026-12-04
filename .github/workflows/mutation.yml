@@ -1,0 +1,59 @@
+# Mutation testing of the library packages with Infection (ADR 0022, mutation-testing.php). Nightly on master and on
+# demand; not a required check and not a gate: the job fails only when Infection could not run. The score of each
+# package is in the job summary, the reports in the `mutation-reports` artifact.
+
+name: Mutation testing
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Packages to mutate, separated by spaces (empty: every library package)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # same as CI (ci.yml): the newest supported PHP version and the extensions of the local image
+  PHP_VERSION: '8.5'
+  PHP_EXTENSIONS: bcmath, intl, pdo_pgsql, sockets, amqp, sodium
+
+jobs:
+  mutation:
+    name: mutation
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: pcov
+          ini-values: pcov.directory=packages
+      - uses: ramsey/composer-install@v3
+        with:
+          dependency-versions: highest
+      - name: Mutation testing
+        env:
+          PACKAGES: ${{ inputs.packages }}
+        # word splitting of PACKAGES is wanted (one argument per package), globbing is not
+        run: |
+          set -f
+          php mutation-testing.php $PACKAGES
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-reports
+          path: |
+            var/infection/*/infection.log
+            var/infection/*/infection.html
+            var/infection/*/summary.json

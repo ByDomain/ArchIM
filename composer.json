@@ -104,12 +104,14 @@
         "phparkitect": "bin/phparkitect check",
         "test": "bin/phpunit",
         "test:coverage": "@php -d pcov.enabled=1 -d pcov.directory=packages bin/phpunit --coverage-html var/coverage/html --coverage-clover var/coverage/clover.xml --coverage-text --only-summary-for-coverage-text",
-        "dependencies": "@php composer-dependency-analyser.php"
+        "dependencies": "@php composer-dependency-analyser.php",
+        "mutation": "@php mutation-testing.php"
     },
     "scripts-descriptions": {
         "phparkitect": "Package boundaries (phparkitect.php): which package may use which, private and public events, gateways",
         "test": "Unit and model tests of every package (append e.g. -- -c packages/party/phpunit.xml.dist for one package)",
         "test:coverage": "Tests with code coverage (pcov): HTML in var/coverage/html, Clover in var/coverage/clover.xml; append -- -c packages/<package>/phpunit.xml.dist for one package",
-        "dependencies": "Check that every package declares the libraries its code and tests use (ADR 0015)"
+        "dependencies": "Check that every package declares the libraries its code and tests use (ADR 0015)",
+        "mutation": "Mutation testing with Infection (mutation-testing.php, ADR 0022): every library package, or those named after --"
     }
 }
