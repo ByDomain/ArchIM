@@ -27,4 +27,4 @@ Enterprise-only features that must not be used, verified in the installed versio
 ## Next evolution step
 
 Adopt the Enterprise licence when a named need appears (see the [roadmap](../knowledge-base/target-model/roadmap.md),
-phase 11) and record it in an ADR that supersedes this one.
+phase 13) and record it in an ADR that supersedes this one.

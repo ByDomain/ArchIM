@@ -5,15 +5,17 @@ is in the [target model](./README.md); the rules every module follows are in
 [module conventions](../engineering/module-conventions.md).
 
 The order follows the dependency direction: generic upstreams first (Party, Product), specific modules after them
-(Catalog, CRM), then running them (runtime and access), integration last (Syndication). Phases 3 and 4 do not depend on
-each other and can run in parallel or in the order the first customer needs.
+(Catalog, CRM), then access and running them (Access, the OpenID Connect provider, runtime), integration last
+(Syndication). Phases 3 and 4 do not depend on each other and can run in parallel or in the order the first customer
+needs.
 
 Phases 1–6 deliver the modules as libraries (`packages/<module>`): the model, its read models, its published
 language and the contracts of its messages, tested in CI. Phase 7 moves the product–party links out of Product into a
 module of their own ([Product attribution](#phase-7--product-attribution)). Phase 8 adds mutation testing of the
-libraries ([mutation testing](#phase-8--mutation-testing)). Phase 9 runs the modules: the `*-app` runtime packages,
-HTTP APIs, accounts and permissions, databases, deployment and a demo user interface
-([runtime and access](#phase-9--runtime-and-access)).
+libraries ([mutation testing](#phase-8--mutation-testing)). Phase 9 adds accounts and permissions as one more library
+([Access](#phase-9--access)), phase 10 its first OpenID Connect provider ([OpenID Connect
+provider](#phase-10--openid-connect-provider)). Phase 11 runs the modules: the `*-app` runtime packages, HTTP APIs,
+authorisation, databases, deployment and a demo user interface ([runtime](#phase-11--runtime)).
 
 ## Overview
 
@@ -29,9 +31,11 @@ HTTP APIs, accounts and permissions, databases, deployment and a demo user inter
 | 6 | Publishing | every library ready for Packagist: `archim/*` names, `ArchIM` namespaces, READMEs, metadata, split repositories | 5 |
 | 7 | Product attribution | product–party links moved out of Product into a module of their own; Product with no upstream | 6 |
 | 8 | Mutation testing | Infection on the unit tier of every library package, nightly and on demand, outside the gates; surviving mutants reviewed | 6 |
-| 9 | Runtime and access | `*-app` runtime packages with HTTP APIs, the Access module (accounts and permissions, any OpenID Connect provider), authorisation in every module, know-how, a demo user interface | 7 |
-| 10 | Syndication | first channel connector and first import | 2, 3, 5, 9 |
-| 11 | Later | Assets, Pricing, Ecotone Enterprise | as needed |
+| 9 | Access | stable library: accounts by issuer and subject linked to a party, roles, grants, the modules' permission catalogues, its public events and contract; the provider directory as a port | 6 |
+| 10 | OpenID Connect provider | Keycloak as the first provider: the adapter of the provider directory, Keycloak in `compose.yaml`, a test issuer of signed tokens | 9 |
+| 11 | Runtime | `*-app` runtime packages with HTTP APIs, Access's API, authorisation in every module, know-how, a demo user interface, deployment | 7, 10 |
+| 12 | Syndication | first channel connector and first import | 2, 3, 5, 11 |
+| 13 | Later | Assets, Pricing, Ecotone Enterprise | as needed |
 
 ## Phase 0 — Foundations
 
@@ -301,7 +305,7 @@ workflow is ready, and all gates are green.
 
 **Status: done locally (2026-12-04).** Decided in [ADR 0021](../../adr/0021-product-attribution-module.md),
 superseding [ADR 0005](../../adr/0005-product-references-parties.md). A model change, done before the runtime so that
-no API or permission is built for links in Product (phase 9).
+no API or permission is built for links in Product (phase 11).
 
 - `packages/product-attribution` (`archim/product-attribution`, `ArchIM\ProductAttribution`) with
   `archim/product-attribution-contract`: the `ProductPartyLink` aggregate, its role vocabulary, defining policies,
@@ -388,47 +392,88 @@ integration group, are proven by the architecture tests, the integration tests a
 **Exit criteria**: the nightly run completes for every package, the surviving mutants of every package have been
 reviewed, and the decision on a minimum score is recorded.
 
-## Phase 9 — Runtime and access
+## Phase 9 — Access
+
+**Status: planned.** Decided in [ADR 0017](../../adr/0017-access-module.md), on top of
+[authentication](../../adr/0007-authentication-with-symfony-security.md) and [one deployment per
+customer](../../adr/0018-one-deployment-per-customer.md); the model is the accounts and access archetype
+([card](./contexts/identity-and-access.md)). Access is built as the other modules were: a library first, tested in
+CI, run by its app in phase 11.
+
+| Item | Status |
+|---|---|
+| `packages/access`: accounts identified by issuer and subject, active or suspended, linked to the `PartyId` they act for; registered by an administrator or on first sign-in (a command) when the issuer is trusted, awaiting activation unless the deployment configures the issuer's accounts as active at once | ⬜ |
+| Machine clients registered by an administrator only, with their subject, grants and, when they act for an organization, their party | ⬜ |
+| Roles as named sets of permissions, the three shipped roles (`administrator`, `editor`, `viewer`), grants of a role everywhere or for one resource | ⬜ |
+| The modules' permission catalogues: a Distributed Bus command owned by Access that replaces a module's catalogue, default roles applied only to permissions new to Access, a permission no longer in a catalogue leaving every role | ⬜ |
+| Public events for accounts, roles and grants, with their translator; `access-contract` with the schemas of its public events and commands, and contract tests | ⬜ |
+| The provider directory as a port (invite or create a user, disable, enable, send a credentials reset), with an in-memory adapter for tests | ⬜ |
+| Card, module conventions and phparkitect: Access as a module (`$modules`), its tests in the root suite, mutation testing and CI like every library | ⬜ |
+
+**Exit criteria**: Access's model, database, contract and architecture tests are green in CI; its public events and
+commands have schemas in `access-contract`; no other module depends on Access yet.
+
+## Phase 10 — OpenID Connect provider
+
+**Status: planned.** Keycloak is the first provider ([ADR 0017](../../adr/0017-access-module.md)); signing in and
+validating tokens stay standard OpenID Connect ([ADR 0007](../../adr/0007-authentication-with-symfony-security.md)),
+so only the administration of users needs code per provider.
+
+| Item | Status |
+|---|---|
+| The Keycloak adapter of Access's provider directory, configured per issuer | ⬜ |
+| Keycloak in `compose.yaml` with a realm import (the machine clients a deployment needs, test users) | ⬜ |
+| Integration tests of the adapter against Keycloak, like those against PostgreSQL and RabbitMQ | ⬜ |
+| A test issuer: a key set and signed access tokens for the scenarios of every app | ⬜ |
+
+**Exit criteria**: the adapter passes its integration tests against Keycloak in CI; a token from the test issuer and
+one from Keycloak carry the issuer and subject an account is identified by.
+
+## Phase 11 — Runtime
 
 **Status: planned.** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
 [Access](../../adr/0017-access-module.md), [one deployment per customer](../../adr/0018-one-deployment-per-customer.md),
 [user interfaces on the modules' APIs](../../adr/0019-user-interfaces-on-the-modules-apis.md), [deployments of chosen
 modules](../../adr/0020-deployments-composed-of-chosen-modules.md), on top of
 [authentication](../../adr/0007-authentication-with-symfony-security.md). Built as a vertical slice: Party first, end to
-end from sign-in to a public event, then the other modules by the same pattern.
+end from sign-in to a public event, then the other modules by the same pattern. Access and its first provider come
+from phases 9 and 10; this phase gives them their app.
 
-### Runtime and deployment
+Before it starts, the phase is split into phases of their own. Its exact scope and what the apps share (kernel,
+configuration, migrations, processes, the image, the firewall and user provider, problem+json, Behat scenarios) are
+analysed first, and the implementation is planned by that split, starting with the smallest scope that settles the
+pattern of a runtime package; the other apps follow the pattern. The steps below are the scope to split, not its
+order.
 
-- **9a — `party-app`**: the Symfony kernel with Ecotone, configuration from the environment, `path` repositories and its
-  own lock, Doctrine Migrations (the first one creates what the test bootstrap creates), the processes (HTTP API, outbox
-  forwarder, consumers) in one image on FrankenPHP; Party's HTTP API v1 with its OpenAPI definition in `party-contract`,
-  problem+json errors and a health endpoint; Behat scenarios validated against the definition; the image built in CI and
-  pushed to `ghcr.io`; `compose.yaml` running it next to PostgreSQL, RabbitMQ and Keycloak. Until 9c the API has no
-  firewall, so it runs only locally in `compose.yaml`.
-- **9b — Access**: the module (accounts by issuer and subject linked to a `PartyId`, just-in-time registration through
-  `GET /access/v1/me`, machine clients registered by an administrator, roles as sets of permissions, grants everywhere
-  or per resource, public events for accounts, roles and grants, the permission catalogues sent by the modules' apps),
-  the provider directory port with the Keycloak adapter, `access-contract` with its schemas and API, `access-app` with
-  the first administrator from configuration.
-- **9c — Authorisation in the modules**: each module's permissions and resource kinds in its published language, sent to
-  Access by its app at deploy; the `api` firewall of ADR 0007 with a user provider reading the module's projection of
-  Access's accounts, roles and grants; voters on grants and Party's data; `401` and `403` as problem+json; Behat
-  scenarios for an unauthenticated, a forbidden and an allowed request, with tokens signed by a test key set; `ext-gmp`
-  in the runtime image. Party first, then Product, Catalog, CRM, Ordering and Product attribution, each with its app
-  and API.
-- **9d — Know-how**: guides for running ArchIM locally, the conventions of a runtime package, adding a permission and a
+- **11a — `party-app`**: the Symfony kernel with Ecotone, configuration from the environment, `path` repositories and
+  its own lock, Doctrine Migrations (the first one creates what the test bootstrap creates), the processes (HTTP API,
+  outbox forwarder, consumers) in one image on FrankenPHP; Party's HTTP API v1 with its OpenAPI definition in
+  `party-contract`, problem+json errors and a health endpoint; Behat scenarios validated against the definition; the
+  image built in CI and pushed to `ghcr.io`; `compose.yaml` running it next to PostgreSQL, RabbitMQ and Keycloak. Until
+  11c the API has no firewall, so it runs only locally in `compose.yaml`.
+- **11b — `access-app`**: Access's runtime: just-in-time registration through `GET /access/v1/me`, its administration
+  API with the OpenAPI definition in `access-contract`, the first administrator and the machine clients a deployment
+  needs from configuration, the Keycloak adapter wired for the issuer it serves.
+- **11c — Authorisation in the modules**: each module's permissions and resource kinds in its published language, sent
+  to Access by its app at deploy; the `api` firewall of ADR 0007 with a user provider reading the module's projection
+  of Access's accounts, roles and grants; voters on grants and Party's data; `401` and `403` as problem+json; Behat
+  scenarios for an unauthenticated, a forbidden and an allowed request, with tokens signed by the test issuer of phase
+  10; `ext-gmp` in the runtime image. Party first, then Product, Catalog, CRM, Ordering and Product attribution, each
+  with its app and API.
+- **11d — Know-how**: guides for running ArchIM locally, the conventions of a runtime package, adding a permission and a
   voter, configuring an OpenID Connect provider (Keycloak as the example), deploying a module and its post-deploy
   steps.
-- **9e — Demo**: `demo-app` (Symfony, Twig, Symfony UX) as a backend for frontend: sign-in at the provider, screens over
-  the modules' APIs (parties, products, catalog, CRM), demo data loaded through the APIs, all of it in `compose.yaml`.
-- **9f — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image per
-  runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on every
-  merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the
+- **11e — Demo**: `demo-app` (Symfony, Twig, Symfony UX) as a backend for frontend: sign-in at the provider, screens
+  over the modules' APIs (parties, products, catalog, CRM), demo data loaded through the APIs, all of it in
+  `compose.yaml`.
+- **11f — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image
+  per runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on
+  every merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the
   default modules (Party, Product, Access) always on and the others optional, end-to-end scenarios on the default
   selection and on the full system; presets as values files, migrations as Helm hooks, re-publication as a Job run by
   hand, infrastructure by address or as optional subcharts (Keycloak's realm import creating the machine clients), the
-  chart published with the images, a scheduled clean-up of untagged images. The release workflow takes over the split
-  of `v*` tags from `split.yml`; ADR 0014's trigger, phase 6's wording and the CI paragraph of module conventions change
+  chart published with the images, a scheduled clean-up of untagged images. The release workflow takes over the split of
+  `v*` tags from `split.yml`; ADR 0014's trigger, phase 6's wording and the CI paragraph of module conventions change
   with it.
 
 **Exit criteria**: from a clean checkout, `docker compose up` runs every module, Access, Keycloak and the demo; a user
@@ -438,19 +483,19 @@ every merge to `master` publishes every app's image as `dev-master`, and a `v*` 
 and `latest`; the default selection (Party, Product and Access) installs and runs from the same chart with the optional
 modules disabled.
 
-## Phase 10 — Syndication
+## Phase 12 — Syndication
 
 Scope ([card](./contexts/syndication.md)): the first channel connector (export) and the first import, both chosen
 with the first customer. Its connectors call the modules' APIs and authenticate as machine-to-machine clients
-(phase 9).
+(phase 11).
 
-## Phase 11 — Later
+## Phase 13 — Later
 
 - **Assets** (digital assets for catalog entries) and **Pricing** (price components instead of prices on products).
 - **Ecotone Enterprise**: adopt when a named need appears — an Orchestrator for multi-step processes, Distributed Bus
   with Service Map, partitioned or streaming projections for read-model scale, multi-tenant projections. Record the
   adoption in an ADR that supersedes [ADR 0002](../../adr/0002-ecotone-open-source-first.md).
-- **Runtime after phase 9**: staging and production deployment, FrankenPHP worker mode, the first end-to-end check on
+- **Runtime after phase 11**: staging and production deployment, FrankenPHP worker mode, the first end-to-end check on
   staging (a module deployed on its own accepts an authenticated HTTP command and publishes the public event through
   the outbox, consumed exactly once in effect by a second deployment).
 

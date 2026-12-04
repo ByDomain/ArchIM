@@ -115,7 +115,7 @@ may return a withdrawn product; the parties of components follow composition edg
 | Public events with JSON schemas and contract tests | ✅ phase 7, consumer side with a stand-in Catalog |
 | History re-published to a consumer deployed later; Product's and Party's history re-published to it | ✅ phase 7: `ProductAttributionHistory`, `RepublishablePublicEvents` |
 | Architecture tests (published language, subscriptions by name, foreign events over the Distributed Bus) | ✅ `phparkitect.php`, `PublishedLanguageBoundaryTest`, `ArchitectureTest` |
-| HTTP API, deployment unit | ⬜ [phase 9](../roadmap.md#phase-9--runtime-and-access) |
+| HTTP API, deployment unit | ⬜ [phase 11](../roadmap.md#phase-11--runtime) |
 
 ## Open points
 

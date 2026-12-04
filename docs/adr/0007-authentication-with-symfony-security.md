@@ -122,6 +122,6 @@ Option 1. Authentication uses Symfony Security in every `*-app`. ArchIM does not
 ## Next evolution step
 
 Implement the firewall, the user provider and the voters in the first runtime package, `packages/party-app`
-([phase 9](../knowledge-base/target-model/roadmap.md#phase-9--runtime-and-access) of the roadmap, step 9c), with
+([phase 11](../knowledge-base/target-model/roadmap.md#phase-11--runtime) of the roadmap, step 11c), with
 functional tests for 401, 403 and an allowed request. The claims, the roles and the tenant are settled by [ADR
 0017](./0017-access-module.md) and [ADR 0018](./0018-one-deployment-per-customer.md).
