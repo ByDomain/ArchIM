@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/access/public.access.role_defined.json",
+  "title": "public.access.role_defined",
+  "description": "The role (id is its name) holds the permissions; also a role defined again after it was removed.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "permissions"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "access.definitions.json#/$defs/roleName"
+    },
+    "version": {
+      "$ref": "access.definitions.json#/$defs/version"
+    },
+    "permissions": {
+      "$ref": "access.definitions.json#/$defs/permissions"
+    }
+  },
+  "examples": [
+    {
+      "id": "editor",
+      "version": 1,
+      "permissions": [
+        "party.manage",
+        "party.view"
+      ]
+    }
+  ]
+}

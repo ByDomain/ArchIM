@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/access/public.access.role_granted.json",
+  "title": "public.access.role_granted",
+  "description": "The account holds the role everywhere (resource null) or on one resource of a module. Its permissions are those the role holds, as Access publishes them.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "role",
+    "resource"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "access.definitions.json#/$defs/accountId"
+    },
+    "version": {
+      "$ref": "access.definitions.json#/$defs/version"
+    },
+    "role": {
+      "$ref": "access.definitions.json#/$defs/roleName"
+    },
+    "resource": {
+      "$ref": "access.definitions.json#/$defs/resource"
+    }
+  },
+  "examples": [
+    {
+      "id": "aa0c2f4e-6d57-5b1e-8f3a-2c4e6f8a0b13",
+      "version": 5,
+      "role": "viewer",
+      "resource": null
+    },
+    {
+      "id": "aa0c2f4e-6d57-5b1e-8f3a-2c4e6f8a0b13",
+      "version": 6,
+      "role": "editor",
+      "resource": {
+        "kind": "channel",
+        "id": "web-shop"
+      }
+    }
+  ]
+}

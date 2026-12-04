@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/access/public.access.role_removed.json",
+  "title": "public.access.role_removed",
+  "description": "The role is no longer defined; no account held a grant of it.",
+  "type": "object",
+  "required": [
+    "id",
+    "version"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "access.definitions.json#/$defs/roleName"
+    },
+    "version": {
+      "$ref": "access.definitions.json#/$defs/version"
+    }
+  },
+  "examples": [
+    {
+      "id": "auditor",
+      "version": 3
+    }
+  ]
+}

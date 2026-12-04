@@ -12,6 +12,9 @@
     </php>
 
     <testsuites>
+        <testsuite name="Access">
+            <directory>packages/access/tests</directory>
+        </testsuite>
         <testsuite name="Catalog">
             <directory>packages/catalog/tests</directory>
         </testsuite>
@@ -51,6 +54,7 @@
 
     <source ignoreIndirectDeprecations="true" restrictNotices="true" restrictWarnings="true">
         <include>
+            <directory>packages/access/src</directory>
             <directory>packages/common/src</directory>
             <directory>packages/messaging/src</directory>
             <directory>packages/ordering/src</directory>

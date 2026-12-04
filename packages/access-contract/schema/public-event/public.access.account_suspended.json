@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/access/public.access.account_suspended.json",
+  "title": "public.access.account_suspended",
+  "description": "The account is suspended: it is denied everywhere until it is activated again.",
+  "type": "object",
+  "required": [
+    "id",
+    "version"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "access.definitions.json#/$defs/accountId"
+    },
+    "version": {
+      "$ref": "access.definitions.json#/$defs/version"
+    }
+  },
+  "examples": [
+    {
+      "id": "aa0c2f4e-6d57-5b1e-8f3a-2c4e6f8a0b13",
+      "version": 4
+    }
+  ]
+}

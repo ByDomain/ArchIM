@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/access/access.definitions.json",
+  "title": "Definitions shared by Access's public events",
+  "$defs": {
+    "accountId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "An account: a UUID (version 5) derived from its issuer and subject."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "roleName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64,
+      "description": "A role, a named set of permissions: administrator, editor and viewer are shipped with Access, others are defined per deployment."
+    },
+    "permission": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*\\.[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+      "maxLength": 128,
+      "description": "A module's permission: the module's name, a dot and the action (party.view)."
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/permission"
+      },
+      "uniqueItems": true,
+      "description": "All the permissions a role holds, by name."
+    },
+    "resource": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "description": "The one resource of a module a grant is scoped to, by its kind and its id in that module; null is everywhere."
+    }
+  }
+}

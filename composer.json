@@ -13,7 +13,9 @@
     "autoload": {
         "psr-4": {
             "ArchIM\\": "packages/common/src/",
+            "ArchIM\\Access\\": "packages/access/src/",
             "ArchIM\\Catalog\\": "packages/catalog/src/",
+            "ArchIM\\Contract\\Access\\": "packages/access-contract/src/",
             "ArchIM\\Contract\\Catalog\\": "packages/catalog-contract/src/",
             "ArchIM\\Contract\\Crm\\": "packages/crm-contract/src/",
             "ArchIM\\Contract\\Ordering\\": "packages/ordering-contract/src/",
@@ -33,6 +35,7 @@
     "autoload-dev": {
         "psr-4": {
             "ArchIM\\": "packages/common/tests/",
+            "ArchIM\\Access\\": "packages/access/tests/",
             "ArchIM\\Catalog\\": "packages/catalog/tests/",
             "ArchIM\\Crm\\": "packages/crm/tests/",
             "ArchIM\\Messaging\\": "packages/messaging/tests/",
@@ -98,7 +101,9 @@
         "archim/product-attribution": "self.version",
         "archim/product-attribution-contract": "self.version",
         "archim/product-contract": "self.version",
-        "archim/testing": "self.version"
+        "archim/testing": "self.version",
+        "archim/access": "self.version",
+        "archim/access-contract": "self.version"
     },
     "scripts": {
         "phparkitect": "bin/phparkitect check",

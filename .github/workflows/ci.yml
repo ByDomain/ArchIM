@@ -120,6 +120,12 @@ jobs:
               - 'packages/crm/**'
               - 'packages/crm-contract/**'
               - *party-contract
+            access:
+              - *messaging
+              - *testing
+              - 'packages/access/**'
+              - 'packages/access-contract/**'
+              - *party-contract
 
   # One package per job, with its own phpunit.xml.dist: tests and code coverage (pcov) of that package only, on the lowest
   # and the highest dependencies, for every supported PHP version.

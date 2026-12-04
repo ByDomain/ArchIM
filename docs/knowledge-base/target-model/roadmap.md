@@ -364,6 +364,10 @@ on the same day:
 | `archim/product` | 815 | 151 | 81% | 57 | 93% |
 | `archim/product-attribution` | 141 | 27 | 80% | 3 | 98% |
 
+Access, added in phase 9 (2026-12-04): 434 mutants, 36 escaped at first, 13 after the review (97% covered code MSI),
+all equivalent: `array_values` and sorting of lists already built in order, the subject the in-memory provider
+directory derives, the in-memory channel of Party's events no model test uses, an early return before an empty query.
+
 The mutants left after the review are mostly equivalent or out of the unit tier's reach: type guards of arrays
 (`allIsInstanceOf`, `allString`), already checked by PHPStan; `array_values` on lists; the scale of BCMath comparisons,
 the spaceship operator on numeric strings and `min`/`max` of equal values; the visibility of converters Ecotone finds
@@ -394,7 +398,7 @@ reviewed, and the decision on a minimum score is recorded.
 
 ## Phase 9 — Access
 
-**Status: planned.** Decided in [ADR 0017](../../adr/0017-access-module.md), on top of
+**Status: done locally (2026-12-04).** Decided in [ADR 0017](../../adr/0017-access-module.md), on top of
 [authentication](../../adr/0007-authentication-with-symfony-security.md) and [one deployment per
 customer](../../adr/0018-one-deployment-per-customer.md); the model is the accounts and access archetype
 ([card](./contexts/identity-and-access.md)). Access is built as the other modules were: a library first, tested in
@@ -402,13 +406,31 @@ CI, run by its app in phase 11.
 
 | Item | Status |
 |---|---|
-| `packages/access`: accounts identified by issuer and subject, active or suspended, linked to the `PartyId` they act for; registered by an administrator or on first sign-in (a command) when the issuer is trusted, awaiting activation unless the deployment configures the issuer's accounts as active at once | ⬜ |
-| Machine clients registered by an administrator only, with their subject, grants and, when they act for an organization, their party | ⬜ |
-| Roles as named sets of permissions, the three shipped roles (`administrator`, `editor`, `viewer`), grants of a role everywhere or for one resource | ⬜ |
-| The modules' permission catalogues: a Distributed Bus command owned by Access that replaces a module's catalogue, default roles applied only to permissions new to Access, a permission no longer in a catalogue leaving every role | ⬜ |
-| Public events for accounts, roles and grants, with their translator; `access-contract` with the schemas of its public events and commands, and contract tests | ⬜ |
-| The provider directory as a port (invite or create a user, disable, enable, send a credentials reset), with an in-memory adapter for tests | ⬜ |
-| Card, module conventions and phparkitect: Access as a module (`$modules`), its tests in the root suite, mutation testing and CI like every library | ⬜ |
+| `packages/access`: accounts identified by issuer and subject, active or suspended, linked to the `PartyId` they act for; registered by an administrator or on first sign-in (a command) when the issuer is trusted, awaiting activation unless the deployment configures the issuer's accounts as active at once | ✅ 2026-12-04 |
+| Machine clients registered by an administrator only, with their subject, grants and, when they act for an organization, their party | ✅ 2026-12-04 |
+| Roles as named sets of permissions, the three shipped roles (`administrator`, `editor`, `viewer`), grants of a role everywhere or for one resource | ✅ 2026-12-04 |
+| The modules' permission catalogues: a Distributed Bus command owned by Access that replaces a module's catalogue, default roles applied only to permissions new to Access, a permission no longer in a catalogue leaving every role | ✅ 2026-12-04 |
+| Public events for accounts, roles and grants, with their translator; `access-contract` with the schemas of its public events and commands, and contract tests | ✅ 2026-12-04 |
+| The provider directory as a port (invite or create a user, disable, enable, send a credentials reset), with an in-memory adapter for tests | ✅ 2026-12-04 |
+| Card, module conventions and phparkitect: Access as a module (`$modules`), its tests in the root suite, mutation testing and CI like every library | ✅ 2026-12-04 |
+
+Decided while building it (the [card](./contexts/identity-and-access.md#access-packagesaccess) has the model):
+
+- An account's id is a name-based UUID (version 5) of its issuer and subject, so a sign-in never yields two accounts
+  and a registration of a known subject reaches the account itself: the same data activates an account awaiting
+  activation since its first sign-in and otherwise changes nothing, other data is refused. Grants are part of the account; a party is linked only once Access knows it from Party's public events
+  (its own record, as Product attribution's).
+- The shipped roles are defined by the first catalogue that names them as a default role, and are never removed. A
+  role some account holds is not removed either; a removed role may be defined again. A role holds only permissions
+  in a catalogue.
+- A catalogue is ordered by the moment its deploy published it: one no later than the catalogue held changes nothing,
+  so catalogues may arrive in any order. A catalogue Access cannot read fails and is kept with the failed messages;
+  the command has no reply.
+- The provider directory is asked for an invitation before the account is registered (it answers the subject), once
+  the issuer is known to be trusted; the other calls (disable on suspension, enable on activation, credentials reset)
+  follow the committed change on Access's own `access.provider_directory` channel, disabling and enabling by the
+  account's status when the call runs, so a retried call never sets a stale state. Machine clients and issuers without
+  a directory are left to the provider.
 
 **Exit criteria**: Access's model, database, contract and architecture tests are green in CI; its public events and
 commands have schemas in `access-contract`; no other module depends on Access yet.

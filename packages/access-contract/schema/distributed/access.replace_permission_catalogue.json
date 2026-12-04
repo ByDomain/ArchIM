@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/access/access.replace_permission_catalogue.json",
+  "title": "access.replace_permission_catalogue",
+  "description": "A module's catalogue of permissions, sent by its app at every deploy over the Distributed Bus, replacing the module's previous one in Access. publishedAt orders the catalogues: one published no later than the catalogue Access holds changes nothing. A permission new to the module joins its default roles (shipped roles only); a permission no longer in the catalogue leaves every role.",
+  "type": "object",
+  "required": [
+    "module",
+    "publishedAt",
+    "permissions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "module": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "publishedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 with offset; the moment of the deploy."
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "permission",
+          "description"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "permission": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*\\.[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+            "maxLength": 128,
+            "description": "The module's name, a dot and the action; the module must be the catalogue's."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S"
+          },
+          "defaultRoles": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "administrator",
+                "editor",
+                "viewer"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "resourceKinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 64
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "module": "party",
+      "publishedAt": "2026-12-04T09:00:00.000000+00:00",
+      "permissions": [
+        {
+          "permission": "party.view",
+          "description": "See parties",
+          "defaultRoles": [
+            "viewer",
+            "editor",
+            "administrator"
+          ],
+          "resourceKinds": [
+            "party"
+          ]
+        },
+        {
+          "permission": "party.manage",
+          "description": "Register parties and change them",
+          "defaultRoles": [
+            "editor",
+            "administrator"
+          ],
+          "resourceKinds": [
+            "party"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "catalog",
+      "publishedAt": "2026-12-04T10:00:00+01:00",
+      "permissions": [
+        {
+          "permission": "catalog.publish",
+          "description": "Publish a channel's catalog"
+        }
+      ]
+    }
+  ]
+}

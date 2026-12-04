@@ -34,9 +34,9 @@ and other internal events stay private to the package that records them (target 
   `ArchIM\Testing\JsonSchemaContract` (`archim/testing`): the messages it sends match,
   the examples are accepted, every public event has a schema. Definitions shared by several schemas of a module live
   next to them (`party.definitions.json`, `product.definitions.json`, `issue.json`) and are referenced by a relative
-  `$ref`. Ordering, Party, Product and Product attribution have them; the contract tests of Party, Product and Product
-  attribution also run a stand-in consumer in another deployment on every example and on what the module publishes,
-  and an integration test checks the JSON the outbox actually forwards.
+  `$ref`. Ordering, Party, Product, Product attribution and Access have them; the contract tests of Party, Product,
+  Product attribution and Access also run a stand-in consumer in another deployment on every example and on what the
+  module publishes, and an integration test checks the JSON the outbox actually forwards.
 
 ## Publishing
 

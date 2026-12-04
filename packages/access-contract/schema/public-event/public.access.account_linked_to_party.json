@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archim.bydomain/schema/access/public.access.account_linked_to_party.json",
+  "title": "public.access.account_linked_to_party",
+  "description": "The account acts for the party (a party id from Party) from now on, in place of the party it acted for, if any.",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "party"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "access.definitions.json#/$defs/accountId"
+    },
+    "version": {
+      "$ref": "access.definitions.json#/$defs/version"
+    },
+    "party": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "examples": [
+    {
+      "id": "aa0c2f4e-6d57-5b1e-8f3a-2c4e6f8a0b13",
+      "version": 2,
+      "party": "3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b"
+    }
+  ]
+}

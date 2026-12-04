@@ -49,6 +49,7 @@ use Ecotone\Modelling\Attribute\NamedEvent;
  */
 return static function (Config $config): void {
     $modules = [
+        'Access' => ['Event', 'Infrastructure'],
         'Party' => ['Event', 'Infrastructure'],
         'Ordering' => ['Event', 'Infrastructure', 'Fulfillment', 'RoleValidation'],
         'Product' => ['Event', 'Infrastructure'],

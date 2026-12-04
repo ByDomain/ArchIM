@@ -35,16 +35,46 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
 
 ## Access (`packages/access`)
 
-- **Account**: issuer and subject, active or suspended, referencing the `PartyId` it acts for once linked; a voter
-  that needs a party denies an unlinked account. Registered by an administrator or just in time through
-  `GET /access/v1/me`, awaiting activation unless its issuer is configured to activate at once.
+- **Account** (event sourced, stream `access_account`): issuer and subject, a person or a machine client, awaiting
+  activation, active or suspended, referencing the `PartyId` it acts for once linked; a voter that needs a party denies
+  an unlinked account. Its id is a name-based UUID (version 5) of the issuer and the subject, so one subject never has
+  two accounts. Registered:
+  - by an administrator, active at once, a person or a machine client, for a party when given;
+  - by invitation: the issuer's provider directory creates or finds the person by address and answers the subject,
+    which Access registers, active; the address stays at the provider;
+  - just in time through `GET /access/v1/me` (`RegisterOnSignIn`), awaiting activation unless its issuer is configured
+    to activate at once.
+
+  Only the subjects of trusted issuers (`TrustedIssuers`, from the app's configuration) are registered. A registration
+  of a known subject with the same data, by an administrator or by invitation, activates an account awaiting
+  activation since its first sign-in and otherwise changes nothing (a suspended account stays suspended); with another
+  kind or party it is refused (link the party instead). A party is linked only once Access knows it from Party's
+  public events (`access_known_parties`, fed on the `access.party_events` channel), as Product attribution does.
+  Grants are part of the account: a role everywhere or on one resource (a kind and an id of the module that owns it),
+  granted only when the role is defined.
 - **Provider directory**: one port for what ArchIM asks of a provider's administration API (invite or create a user,
-  disable, enable, credentials reset), with one adapter per provider; Keycloak first.
-- **Permissions**: each module defines its permissions and the kinds of resource they can be scoped to, and its app
-  sends the catalogue to Access at every deploy. A **role** is a named set of permissions (`administrator`, `editor`,
-  `viewer` shipped, others defined per deployment); a **grant** gives a role to an account everywhere or for one
-  resource.
-- **Published language**: public events for accounts, roles and grants, projected by every module.
+  disable, enable, credentials reset), with one adapter per provider and issuer (`ProviderDirectories`); Keycloak first
+  (phase 10), an in-memory adapter for tests. The invitation is called before the account is registered, once its
+  issuer is known to be trusted; disabling on suspension, enabling on activation and the credentials reset follow the
+  committed change on the `access.provider_directory` channel. A retry keeps no order with later changes, so disabling
+  and enabling follow the account's status when the call runs, not the event that asked for it. Machine clients and
+  issuers without a directory are left to the provider.
+- **Permissions**: each module defines its permissions (`<module>.<action>`, `party.view`) and the kinds of resource
+  they can be scoped to, and its app sends the catalogue to Access at every deploy
+  (`access.replace_permission_catalogue` over the Distributed Bus, schema in `access-contract`; Access's own catalogue,
+  `access.manage_accounts` and `access.grant`, through its gateway). A catalogue is ordered by the moment of its
+  deploy: one no later than the catalogue held changes nothing. A permission new to the module's catalogue joins its
+  default roles, which are shipped roles only; a permission no longer in it leaves every role holding it.
+- **Role** (event sourced, stream `access_role`): a named set of permissions, each in a catalogue. `administrator`,
+  `editor` and `viewer` are shipped: defined by the first catalogue that names them, changed by a deployment like any
+  role, never removed. Other roles are defined per deployment; a role some account holds is not removed, and a removed
+  role may be defined again.
+- **Published language**: public events of accounts (registered, linked to a party, activated, suspended), grants
+  (granted, revoked) and roles (defined, permissions changed, removed), projected by every module; a grant names a
+  role, and a role's event carries all its permissions. All of them may be re-published (ADR 0010). A requested
+  credentials reset and a replaced catalogue stay private.
+- **Read models**: an account with its grants (by its id, so by issuer and subject), accounts by status and party,
+  the permissions an account holds through its grants, roles and catalogues (`AccessQueriesGateway`).
 - The first administrator and the machine clients needed from the start come from the configuration of `access-app`.
 
 ## Authorisation
@@ -61,7 +91,7 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
 | Assumption | Status |
 |---|---|
 | Authentication mechanism decided ([ADR 0007](../../../adr/0007-authentication-with-symfony-security.md)) | ✅ |
-| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ⬜ [phase 9](../roadmap.md#phase-9--access), its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b |
+| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ✅ library done locally ([phase 9](../roadmap.md#phase-9--access), 2026-12-04); ⬜ its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b |
 | Keycloak as the first provider: the adapter of the provider directory, Keycloak in `compose.yaml`, a test issuer of signed tokens | ⬜ [phase 10](../roadmap.md#phase-10--openid-connect-provider) |
 | Firewall, user provider on Access's projections, voters and problem+json errors, Party first | ⬜ [phase 11](../roadmap.md#phase-11--runtime), step 11c |
 | No tenant: one deployment per customer ([ADR 0018](../../../adr/0018-one-deployment-per-customer.md)) | ✅ |

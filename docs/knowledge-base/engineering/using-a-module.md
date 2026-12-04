@@ -1,9 +1,9 @@
 # Using a module
 
 For an application that installs an ArchIM module package (`archim/party`, `archim/product`,
-`archim/product-attribution`, `archim/catalog`, `archim/crm`, `archim/ordering`) and runs it. ArchIM's own runtime
-packages (`packages/<module>-app`, [ADR 0004](../../adr/0004-deployment-unit-per-module.md)) will do this for each
-module. Until they exist, the integration test bootstrap of each module
+`archim/product-attribution`, `archim/catalog`, `archim/crm`, `archim/ordering`, `archim/access`) and runs it.
+ArchIM's own runtime packages (`packages/<module>-app`, [ADR 0004](../../adr/0004-deployment-unit-per-module.md)) will
+do this for each module. Until they exist, the integration test bootstrap of each module
 (`packages/<module>/tests/Infrastructure/<Module>Database.php`) is the complete, working example of everything below.
 
 The rules behind it are in [module conventions](./module-conventions.md); what each module does is on its card in
