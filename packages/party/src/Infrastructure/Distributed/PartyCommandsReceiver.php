@@ -169,7 +169,7 @@ final class PartyCommandsReceiver
     {
         $name = $command[$key] ?? null;
         Assertion::string($name, \sprintf('%s is required', $key));
-        Assertion::notBlank(trim($name), \sprintf('%s must not be blank', $key));
+        Assertion::notBlank($name, \sprintf('%s must not be blank', $key));
 
         return $name;
     }

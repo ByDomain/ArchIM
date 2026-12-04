@@ -25,6 +25,6 @@ final readonly class CreateOrder
     ) {
         Assertion::allIsInstanceOf($orderLines, OrderLine::class);
         Assertion::allIsInstanceOf($parties, PartyInOrder::class);
-        Assertion::notBlank(trim($processId), 'Process id must not be empty');
+        Assertion::notBlank($processId, 'Process id must not be empty');
     }
 }

@@ -105,4 +105,18 @@ class PercentageTest extends TestCase
         self::assertSame('25%', (string) Percentage::of(25));
         self::assertSame('12.5%', (string) Percentage::of(12.5));
     }
+
+    #[Test]
+    public function of_fraction_keeps_five_decimal_places_of_a_percentage(): void
+    {
+        self::assertSame('12.34567', Percentage::ofFraction(0.1234567)->value());
+    }
+
+    #[Test]
+    public function the_smallest_negative_value_is_rejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        Percentage::of('-0.00001');
+    }
 }

@@ -50,4 +50,15 @@ class RestrictedToTypeRegisteredIdentifierDefiningPolicyTest extends TestCase
         $this->assertTrue($policy->isIdentifierDefinitionAllowedFor([], new Pesel('123')));
         $this->assertFalse($policy->isIdentifierDefinitionAllowedFor([new Pesel('123')], new Pesel('456')));
     }
+
+    #[Test]
+    public function should_count_only_identifiers_of_the_restricted_type(): void
+    {
+        $policy = new RestrictedToTypeRegisteredIdentifierDefiningPolicy([
+            RegisteredIdentifierByTypeRestriction::unique(RegisteredIdentifierType::PESEL),
+            RegisteredIdentifierByTypeRestriction::infinite(RegisteredIdentifierType::VAT),
+        ]);
+
+        $this->assertTrue($policy->isIdentifierDefinitionAllowedFor([new TaxNumber('123'), new TaxNumber('456')], new Pesel('123')));
+    }
 }

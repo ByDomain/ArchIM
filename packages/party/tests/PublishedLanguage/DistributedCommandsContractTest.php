@@ -64,6 +64,32 @@ final class DistributedCommandsContractTest extends TestCase
         JsonSchemaContract::assertRejects($schema, ['reason' => 'why'] + $example);
     }
 
+    #[Test]
+    public function an_outcome_serialises_with_its_context(): void
+    {
+        self::assertSame(
+            ['command' => PartyCommands::ADD_ROLE, 'partyId' => 'p-1', 'outcome' => PartyCommandOutcome::ROLE_ADDED, 'reason' => null, 'context' => ['step' => 'conversion']],
+            new PartyCommandOutcome(PartyCommands::ADD_ROLE, 'p-1', PartyCommandOutcome::ROLE_ADDED, context: ['step' => 'conversion'])->jsonSerialize(),
+        );
+    }
+
+    /** @return iterable<string, array{string, ?string}> */
+    public static function invalid_outcome_provider(): iterable
+    {
+        yield 'an outcome Party does not give' => ['postponed', null];
+        yield 'a refusal without a reason' => [PartyCommandOutcome::REFUSED, null];
+        yield 'a reason without a refusal' => [PartyCommandOutcome::ROLE_ADDED, 'why'];
+    }
+
+    #[Test]
+    #[DataProvider('invalid_outcome_provider')]
+    public function an_outcome_party_could_not_give_is_refused(string $outcome, ?string $reason): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new PartyCommandOutcome(PartyCommands::ADD_ROLE, 'p-1', $outcome, $reason);
+    }
+
     /** Copied, as `$ref` resolves within one directory; they must not drift from the definitions of the public events. */
     #[Test]
     public function the_role_and_the_moment_are_those_of_party_s_public_events(): void

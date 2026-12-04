@@ -127,7 +127,10 @@ An event no queue is bound for is dropped, so a consumer deployed later has the 
   consumer.
 - In a 0.x release, an event whose every consumer lives in this repository and which no deployment publishes yet may
   be renamed or moved without the old name: its consumers move in the same change, and the next minor release drops
-  the old name and says so in its release notes ([ADR 0021](../../adr/0021-product-attribution-module.md)).
+  the old name and says so in its release notes ([ADR 0021](../../adr/0021-product-attribution-module.md)). On the
+  same terms a field may change its type in place, its consumers moving in the same change and the release notes
+  saying so; the owner keeps reading its own stored events of the old shape (the applicability numbers of Product's
+  definitions, integers in 0.1, decimal strings from the next minor release).
 
 ## Architecture safeguard
 

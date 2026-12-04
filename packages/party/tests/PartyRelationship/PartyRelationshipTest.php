@@ -156,6 +156,25 @@ class PartyRelationshipTest extends TestCase
     }
 
     #[Test]
+    public function should_invalidate_a_relationship_from_its_first_instant_but_not_at_the_end_it_has(): void
+    {
+        $ecotone = $this->bootstrapEcotone();
+        $id = PartyRelationshipId::random();
+        $validFrom = new \DateTimeImmutable('2026-04-01');
+        $ecotone->sendCommandWithRoutingKey(
+            PartyRelationshipGateway::ADD_PARTY_RELATIONSHIP,
+            new AddPartyRelationship($id, new PartyRole(PartyId::random(), new Role(new Subsidiary())), new PartyRole(PartyId::random(), new Role(new HeadOffice())), RelationshipName::of('subsidiary-of'), Validity::between($validFrom, new \DateTimeImmutable('2026-12-31')), new \DateTimeImmutable(self::FIXED_TIME)),
+        );
+        $ecotone->discardRecordedMessages();
+
+        $ecotone->sendCommandWithRoutingKey(PartyRelationshipGateway::INVALIDATE_PARTY_RELATIONSHIP, new InvalidatePartyRelationship(partyRelationshipId: $id, validTo: new \DateTimeImmutable('2026-12-31'), invalidatedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+        self::assertSame([], PrivateEvents::recordedBy($ecotone), 'the end it already has');
+
+        $ecotone->sendCommandWithRoutingKey(PartyRelationshipGateway::INVALIDATE_PARTY_RELATIONSHIP, new InvalidatePartyRelationship(partyRelationshipId: $id, validTo: $validFrom, invalidatedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+        self::assertCount(1, PrivateEvents::recordedBy($ecotone), 'a relationship of one instant');
+    }
+
+    #[Test]
     public function should_emit_no_event_when_invalidating_already_invalidated_relationship(): void
     {
         $ecotone = $this->bootstrapEcotone();

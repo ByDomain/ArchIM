@@ -60,6 +60,7 @@ class LocationScopeTest extends TestCase
         $expanded = LocationScope::of('Warsaw')->expandWith('Warsaw', 'Krakow');
 
         self::assertSame(['Warsaw', 'Krakow'], $expanded->locations);
+        self::assertSame(['Warsaw', 'Gdansk'], LocationScope::of('Warsaw')->expandWith('Gdansk')->locations, 'the locations it had are kept');
     }
 
     #[Test]

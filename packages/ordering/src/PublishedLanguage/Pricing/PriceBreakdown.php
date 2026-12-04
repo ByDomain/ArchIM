@@ -31,7 +31,7 @@ final readonly class PriceBreakdown
         public ?string $role = null,
         array $attributes = [],
     ) {
-        Assertion::notBlank(trim($componentName), 'Price component name must not be empty');
+        Assertion::notBlank($componentName, 'Price component name must not be empty');
         Assertion::true($role === null || trim($role) !== '', 'Price component role must not be empty');
         $this->children = array_values($children);
         $this->attributes = self::canonical($attributes);

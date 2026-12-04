@@ -22,7 +22,7 @@ final readonly class PartySnapshot
         ?Addresses $addresses = null,
         ?Identifiers $identifiers = null,
     ) {
-        Assertion::notBlank(trim($partyId), 'Party id cannot be empty');
+        Assertion::notBlank($partyId, 'Party id cannot be empty');
         Assertion::notEmpty($name, 'Party name cannot be empty');
 
         $this->addresses = $addresses ?? Addresses::empty();

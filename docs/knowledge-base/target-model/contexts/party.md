@@ -130,7 +130,9 @@ changes and personal data, erased with the person, since phase 3c), [Product att
 - Found in phase 0; they do not block a stable library and are decided with the first customer's identifier rules:
   - `PassportNumber` and `TextualRegisteredIdentifier` carry a `Validity`, `Pesel` and `TaxNumber` do not.
   - Registered identifier policies are hard-coded to `AlwaysAllowRegisteredIdentifierDefiningPolicy` in `Person` and
-    `Organization`; restrictions per role (as the archetype describes) need configuration.
+    `Organization`, so the check of the registered identifiers at registration never refuses anything. Decided
+    (2026-12-04): it stays until further policies are added, and those policies, restrictions per role among them (as
+    the archetype describes), are to be defined by the user, not only in code.
 - Whether state roles stay roles or become a separate lifecycle.
 - Multi-tenancy: one deployment per customer, or tenant-aware data in one deployment (Ecotone multi-tenant support
   for projections v2 is Enterprise).

@@ -369,4 +369,31 @@ class MoneyTest extends TestCase
         self::assertTrue(Money::fromArray($money->toArray())->equals($money));
         self::assertSame(['amount' => '12.3450000000', 'currencyCode' => 'PLN'], $money->toArray());
     }
+
+    #[Test]
+    public function arithmetic_is_exact_to_ten_decimal_places(): void
+    {
+        $tenth = Money::of('0.1', 'EUR');
+        $large = Money::of('1234567.0000000001', 'EUR');
+
+        self::assertSame('1234568.0000000001', $large->add(Money::of(1, 'EUR'))->value());
+        self::assertSame('1234566.0000000001', $large->subtract(Money::of(1, 'EUR'))->value());
+        self::assertSame('0.3', $tenth->multiply(3)->value());
+        self::assertSame('0.3333333333', Money::of(1, 'EUR')->divide(3)->value());
+        self::assertSame('0.0000000004', Money::of('0.0000000001', 'EUR')->multiply(4)->value());
+        self::assertSame('-0.0000000001', Money::of('0.0000000001', 'EUR')->negate()->value());
+        self::assertSame('152415.677625363', Money::of('1234567.89', 'EUR')->multiply(Percentage::of('12.34567'))->value());
+    }
+
+    #[Test]
+    public function amounts_beyond_float_precision_are_compared_exactly(): void
+    {
+        $smaller = Money::of('12345678901234567.01', 'EUR');
+        $bigger = Money::of('12345678901234567.02', 'EUR');
+
+        self::assertSame(1, $bigger->compareTo($smaller));
+        self::assertTrue($bigger->isGreaterThan($smaller));
+        self::assertFalse($smaller->isGreaterThanOrEqualTo($bigger));
+        self::assertFalse($smaller->equals($bigger));
+    }
 }

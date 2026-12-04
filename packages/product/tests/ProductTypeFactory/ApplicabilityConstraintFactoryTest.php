@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ArchIM\Product\ProductTypeFactory;
 
+use ArchIM\Product\Applicability\ApplicabilityConstraint;
 use ArchIM\Product\Applicability\ApplicabilityContext;
 use PHPUnit\Framework\TestCase;
 
@@ -44,7 +45,7 @@ final class ApplicabilityConstraintFactoryTest extends TestCase
 
     public function test_greater_than(): void
     {
-        $constraint = $this->factory->create(['type' => 'greaterThan', 'parameter' => 'count', 'threshold' => 5]);
+        $constraint = $this->factory->create(['type' => 'greaterThan', 'parameter' => 'count', 'threshold' => '5']);
 
         self::assertTrue($constraint->isSatisfiedBy(ApplicabilityContext::of(['count' => '6'])));
         self::assertFalse($constraint->isSatisfiedBy(ApplicabilityContext::of(['count' => '5'])));
@@ -53,7 +54,7 @@ final class ApplicabilityConstraintFactoryTest extends TestCase
 
     public function test_less_than(): void
     {
-        $constraint = $this->factory->create(['type' => 'lessThan', 'parameter' => 'count', 'threshold' => 5]);
+        $constraint = $this->factory->create(['type' => 'lessThan', 'parameter' => 'count', 'threshold' => '5']);
 
         self::assertTrue($constraint->isSatisfiedBy(ApplicabilityContext::of(['count' => '4'])));
         self::assertFalse($constraint->isSatisfiedBy(ApplicabilityContext::of(['count' => '5'])));
@@ -62,13 +63,27 @@ final class ApplicabilityConstraintFactoryTest extends TestCase
 
     public function test_between(): void
     {
-        $constraint = $this->factory->create(['type' => 'between', 'parameter' => 'year', 'min' => 2020, 'max' => 2030]);
+        $constraint = $this->factory->create(['type' => 'between', 'parameter' => 'year', 'min' => '2020', 'max' => '2030']);
 
         self::assertTrue($constraint->isSatisfiedBy(ApplicabilityContext::of(['year' => '2025'])));
         self::assertTrue($constraint->isSatisfiedBy(ApplicabilityContext::of(['year' => '2020'])));
         self::assertTrue($constraint->isSatisfiedBy(ApplicabilityContext::of(['year' => '2030'])));
         self::assertFalse($constraint->isSatisfiedBy(ApplicabilityContext::of(['year' => '2019'])));
         self::assertFalse($constraint->isSatisfiedBy(ApplicabilityContext::of(['year' => '2031'])));
+    }
+
+    public function test_whole_numbers_are_read_as_decimal_numbers(): void
+    {
+        self::assertEquals(ApplicabilityConstraint::greaterThan('count', '5'), $this->factory->create(['type' => 'greaterThan', 'parameter' => 'count', 'threshold' => 5]));
+        self::assertEquals(ApplicabilityConstraint::lessThan('count', '-5'), $this->factory->create(['type' => 'lessThan', 'parameter' => 'count', 'threshold' => -5]));
+        self::assertEquals(ApplicabilityConstraint::between('year', '2020', '2030'), $this->factory->create(['type' => 'between', 'parameter' => 'year', 'min' => 2020, 'max' => 2030]));
+    }
+
+    public function test_fractions_are_read_exactly(): void
+    {
+        $constraint = $this->factory->create(['type' => 'between', 'parameter' => 'weight', 'min' => '1.5', 'max' => '2.5']);
+
+        self::assertSame(['type' => 'between', 'parameter' => 'weight', 'min' => '1.5', 'max' => '2.5'], $constraint->toConfig());
     }
 
     public function test_not(): void

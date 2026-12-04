@@ -87,18 +87,18 @@
                 {
                   "type": "greaterThan",
                   "parameter": "age",
-                  "threshold": 6
+                  "threshold": "6"
                 },
                 {
                   "type": "lessThan",
                   "parameter": "age",
-                  "threshold": 3
+                  "threshold": "2.5"
                 },
                 {
                   "type": "between",
                   "parameter": "age",
-                  "min": 3,
-                  "max": 6
+                  "min": "3",
+                  "max": "6"
                 }
               ]
             }

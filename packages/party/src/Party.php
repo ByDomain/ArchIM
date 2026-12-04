@@ -71,11 +71,11 @@ abstract class Party
     #[EventSourcingHandler]
     public function applyRegisteredIdentifierWasRemoved(RegisteredIdentifierRemoved $event): void
     {
-        $key = $event->registeredIdentifier->type()->value . ':' . (string) $event->registeredIdentifier;
+        $key = $event->registeredIdentifier->type()->value . ':' . $event->registeredIdentifier;
         $this->registeredIdentifiers = array_values(
             array_filter(
                 $this->registeredIdentifiers,
-                static fn(RegisteredIdentifier $i) => $key !== $i->type()->value . ':' . (string) $i,
+                static fn(RegisteredIdentifier $i) => $key !== $i->type()->value . ':' . $i,
             ),
         );
     }
@@ -174,7 +174,7 @@ abstract class Party
      *
      * @return Role[]
      */
-    protected static function dedupeRoles(array $roles): array
+    private static function dedupeRoles(array $roles): array
     {
         $unique = [];
         foreach ($roles as $role) {
@@ -189,7 +189,7 @@ abstract class Party
      *
      * @return RegisteredIdentifier[]
      */
-    protected static function dedupeIdentifiers(array $identifiers): array
+    private static function dedupeIdentifiers(array $identifiers): array
     {
         $unique = [];
         foreach ($identifiers as $identifier) {

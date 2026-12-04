@@ -156,6 +156,26 @@ class CapabilitiesTest extends TestCase
     }
 
     #[Test]
+    public function should_invalidate_a_capability_from_its_first_instant(): void
+    {
+        $ecotone = $this->bootstrapEcotone();
+        $partyId = PartyId::random();
+        $capability = Capability::forParty($partyId)
+            ->type('service.coffee-machines')
+            ->withScope(ProductScope::of('grinder', 'brewer'))
+            ->validFrom(new \DateTimeImmutable('2026-05-01'))
+            ->build()
+        ;
+        $gateway = $ecotone->getGateway(CapabilitiesGateway::class);
+        $gateway->addCapability(new AddCapability($partyId, $capability, new \DateTimeImmutable(self::FIXED_TIME)));
+        $ecotone->discardRecordedMessages();
+
+        $gateway->invalidateCapability(new InvalidateCapability($partyId, $capability->id, validTo: new \DateTimeImmutable('2026-05-01'), invalidatedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+
+        self::assertCount(1, PrivateEvents::recordedBy($ecotone), 'a capability of one instant');
+    }
+
+    #[Test]
     public function should_keep_capability_valid_until_its_business_end_not_until_the_operation_date(): void
     {
         $ecotone = $this->bootstrapEcotone();

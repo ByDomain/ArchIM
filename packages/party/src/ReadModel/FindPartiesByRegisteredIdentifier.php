@@ -17,6 +17,6 @@ final readonly class FindPartiesByRegisteredIdentifier
         public string $value,
         public ?RegisteredIdentifierType $type = null,
     ) {
-        Assertion::notBlank(trim($value), 'Registered identifier cannot be blank');
+        Assertion::notBlank($value, 'Registered identifier cannot be blank');
     }
 }

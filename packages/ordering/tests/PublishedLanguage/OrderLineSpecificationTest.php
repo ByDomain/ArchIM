@@ -32,11 +32,13 @@ class OrderLineSpecificationTest extends TestCase
         $specification = OrderLineSpecification::of('feature', 'value')
             ->with('component.bar', 'bar-value')
             ->with('_baz', 'baz-value')
+            ->with('component.qux', 'qux-value')
+            ->with('_quux', 'quux-value')
         ;
 
         self::assertEquals(['feature' => 'value'], $specification->features());
-        self::assertEquals(['bar' => 'bar-value'], $specification->components());
-        self::assertEquals(['baz' => 'baz-value'], $specification->preferences());
+        self::assertEquals(['bar' => 'bar-value', 'qux' => 'qux-value'], $specification->components());
+        self::assertEquals(['baz' => 'baz-value', 'quux' => 'quux-value'], $specification->preferences());
         self::assertTrue($specification->has('component.bar'));
         self::assertFalse($specification->has('bar'));
         self::assertEquals('bar-value', $specification->get('component.bar'));

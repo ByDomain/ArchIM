@@ -25,6 +25,7 @@ class ScopeRequirementTest extends TestCase
     public function should_throw_when_scope_type_blank(): void
     {
         $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Scope type cannot be blank');
         new ScopeRequirement('   ', ProductScope::of('dairy'));
     }
 
@@ -33,5 +34,13 @@ class ScopeRequirementTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         new ScopeRequirement('LOCATION', ProductScope::of('dairy'));
+    }
+
+    #[Test]
+    public function should_throw_when_capability_type_blank(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Capability type name cannot be blank');
+        CapabilityType::of('   ');
     }
 }

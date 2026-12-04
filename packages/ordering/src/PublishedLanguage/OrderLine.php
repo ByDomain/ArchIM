@@ -32,7 +32,7 @@ final readonly class OrderLine
         array $parties = [],
         ?OrderLinePricing $pricing = null,
     ) {
-        Assertion::notBlank(trim($productId), 'Product id of an order line must not be empty');
+        Assertion::notBlank($productId, 'Product id of an order line must not be empty');
         Assertion::allIsInstanceOf($parties, PartyInOrder::class);
 
         $this->parties = array_values($parties);

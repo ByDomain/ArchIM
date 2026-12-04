@@ -342,22 +342,45 @@ the rule a change adds; mutation testing shows the assertions nobody thought wer
 | `mutation-testing.php` (`composer mutation`): Infection as a pinned PHAR checked by SHA-256, outside every `composer.json`; each library package on its own `phpunit.xml.dist` (integration group excluded), `--only-covering-test-cases`, reports in `var/infection/<package>/` | ✅ 2026-12-04 |
 | `.github/workflows/mutation.yml`: nightly on `master` and on demand, not a required check, no minimum score; scores in the job summary, reports in the `mutation-reports` artifact | ✅ 2026-12-04 |
 | Testing guidelines and module conventions say how mutation testing is used in ArchIM | ✅ 2026-12-04 |
-| Surviving mutants reviewed per package; tests strengthened where a mutant shows a real gap, equivalent mutants left alone | ⬜ |
+| Surviving mutants reviewed per package; tests strengthened where a mutant shows a real gap, equivalent mutants left alone | ✅ 2026-12-04 |
 | Whether the nightly run signals a package below a minimum score (never a gate on pull requests), decided on stable numbers (a new ADR) | ⬜ |
 
-Baseline (2026-12-04, Infection 0.35.15, unit tier, covered code only):
+Baseline (2026-12-04, Infection 0.35.15, unit tier, covered code only), and after the review of the surviving mutants
+on the same day:
 
-| Package | Mutants | Escaped | Covered code MSI |
-|---|---:|---:|---:|
-| `archim/catalog` | 307 | 54 | 82% |
-| `archim/common` | 234 | 39 | 83% |
-| `archim/crm` | 671 | 83 | 87% |
-| `archim/messaging` | 149 | 37 | 75% |
-| `archim/ordering` | 612 | 115 | 81% |
-| `archim/party` | 1179 | 122 | 89% |
-| `archim/personal-data` | 26 | 6 | 76% |
-| `archim/product` | 815 | 151 | 81% |
-| `archim/product-attribution` | 141 | 27 | 80% |
+| Package | Mutants | Escaped | Covered code MSI | After the review: escaped | Covered code MSI |
+|---|---:|---:|---:|---:|---:|
+| `archim/catalog` | 307 | 54 | 82% | 5 | 98% |
+| `archim/common` | 234 | 39 | 83% | 17 | 93% |
+| `archim/crm` | 671 | 83 | 87% | 8 | 99% |
+| `archim/messaging` | 149 | 37 | 75% | 8 | 94% |
+| `archim/ordering` | 612 | 115 | 81% | 42 | 93% |
+| `archim/party` | 1179 | 122 | 89% | 76 | 94% |
+| `archim/personal-data` | 26 | 6 | 76% | 1 | 96% |
+| `archim/product` | 815 | 151 | 81% | 57 | 93% |
+| `archim/product-attribution` | 141 | 27 | 80% | 3 | 98% |
+
+The mutants left after the review are mostly equivalent or out of the unit tier's reach: type guards of arrays
+(`allIsInstanceOf`, `allString`), already checked by PHPStan; `array_values` on lists; the scale of BCMath comparisons,
+the spaceship operator on numeric strings and `min`/`max` of equal values; the visibility of converters Ecotone finds
+by reflection; channel configuration and erasure reached only by the integration group; the wording of messages built
+from a class name in unreachable `default` arms; the JSON flags of CRM's `PartyCommandsSender`, which change only how
+a payload is escaped. By package: Party's 76 are mostly type guards of arrays in commands and scopes, `array_values`
+in its converters and translator, and the dead check below; Product's 57 are mostly `array_values` in its rules and
+shapes, BCMath scale in the decimal range, a larger scale in the exact comparison of applicability and type
+guards; Ordering's 42 are mostly type guards, `array_values` and converter visibility; Common's 17 are BCMath scale
+and `min`/`max` of equal values.
+
+Two were not equivalent; decided on 2026-12-04:
+
+- Party's registration takes its identifier policy as `AlwaysAllowRegisteredIdentifierDefiningPolicy`, fixed in
+  `Person` and `Organization`, so the check of the registered identifiers in `Party::registration` never refuses
+  anything. It stays: further policies come later, defined by the user ([Party, open points](./contexts/party.md)).
+- Product's applicability constraints (`between`, `greaterThan`, `lessThan`) cast the value of the context to `int`,
+  so `'5.5'` was not greater than 5. Fixed: their numbers are decimal strings compared exactly
+  ([Product](./contexts/product.md)). In the public events of definitions they change from integers to decimal
+  strings in place, under the 0.x terms of [public events](../engineering/public-events.md#versioning); the release
+  notes of the next minor release say so, and stored definitions with integers are still read.
 
 What it does not cover stays as it is: rules held by attributes and SQL strings, and code reached only by the
 integration group, are proven by the architecture tests, the integration tests and hand mutations.

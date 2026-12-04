@@ -12,7 +12,10 @@ use ArchIM\Party\Capability\OperatingScope\QuantityScope;
 use ArchIM\Party\Capability\OperatingScope\ResourceScope;
 use ArchIM\Party\Capability\OperatingScope\SkillLevelScope;
 use ArchIM\Party\Capability\OperatingScope\TechnologyScope;
+use ArchIM\Party\Capability\OperatingScope\TemporalProductScope;
 use ArchIM\Party\Capability\OperatingScope\TemporalScope;
+use ArchIM\Party\Capability\OperatingScope\TemporalTechnologyScope;
+use ArchIM\Validity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -67,6 +70,12 @@ class OperatingScopeConverterTest extends TestCase
         yield 'Temporal always' => [TemporalScope::always()];
 
         yield 'Temporal working hours' => [TemporalScope::workingHours()];
+
+        $validity = Validity::between(new \DateTimeImmutable('@1767225600'), new \DateTimeImmutable('@1798761600'));
+
+        yield 'Temporal product' => [TemporalProductScope::of('dairy-2026', $validity)];
+
+        yield 'Temporal technology' => [TemporalTechnologyScope::of('freezing-2026', $validity)];
     }
 
     #[Test]

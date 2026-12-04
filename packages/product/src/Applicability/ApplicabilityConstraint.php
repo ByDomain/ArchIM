@@ -35,17 +35,20 @@ abstract class ApplicabilityConstraint
         return new InConstraint($parameterName, $allowedValues);
     }
 
-    public static function greaterThan(string $parameterName, int $threshold): self
+    /** @param string $threshold a decimal number such as `-12.5` */
+    public static function greaterThan(string $parameterName, string $threshold): self
     {
         return new GreaterThanConstraint($parameterName, $threshold);
     }
 
-    public static function lessThan(string $parameterName, int $threshold): self
+    /** @param string $threshold a decimal number such as `-12.5` */
+    public static function lessThan(string $parameterName, string $threshold): self
     {
         return new LessThanConstraint($parameterName, $threshold);
     }
 
-    public static function between(string $parameterName, int $min, int $max): self
+    /** Both included, decimal numbers such as `-12.5`. */
+    public static function between(string $parameterName, string $min, string $max): self
     {
         return new BetweenConstraint($parameterName, $min, $max);
     }

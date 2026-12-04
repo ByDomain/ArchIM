@@ -149,6 +149,24 @@ final class ProductDefinitionTest extends TestCase
     }
 
     #[Test]
+    public function should_not_publish_a_withdrawn_definition_again(): void
+    {
+        [$definitions, $pen] = self::withdrawnPen();
+
+        $this->expectExceptionObject(DefinitionException::withdrawn($pen->id()));
+        $definitions->publishVersion(new PublishVersion($pen->id(), self::date('2030-01-01T00:00:00+00:00'), self::date(self::PUBLISHED_AT)));
+    }
+
+    #[Test]
+    public function should_not_withdraw_a_withdrawn_definition_again(): void
+    {
+        [$definitions, $pen] = self::withdrawnPen();
+
+        $this->expectExceptionObject(DefinitionException::withdrawn($pen->id()));
+        $definitions->withdraw(new WithdrawDefinition($pen->id(), self::date('2030-01-01T00:00:00+00:00'), self::date(self::PUBLISHED_AT)));
+    }
+
+    #[Test]
     public function should_not_withdraw_what_was_never_published_or_before_its_latest_version(): void
     {
         $ecotone = ProductTestSupport::bootstrap();
@@ -166,6 +184,18 @@ final class ProductDefinitionTest extends TestCase
 
         $this->expectException(DefinitionException::class);
         $definitions->withdraw(new WithdrawDefinition($pen->id(), self::date(self::VALID_FROM), self::date(self::PUBLISHED_AT)));
+    }
+
+    /** @return array{PublishedLanguage\ProductDefinitionGateway, ProductType} a pen published and then withdrawn */
+    private static function withdrawnPen(): array
+    {
+        $pen = Definitions::pen();
+        $definitions = ProductTestSupport::definitions(ProductTestSupport::bootstrap());
+        $definitions->defineDraft(new DefineDraft($pen, self::date(self::DRAFTED_AT)));
+        $definitions->publishVersion(new PublishVersion($pen->id(), self::date(self::VALID_FROM), self::date(self::PUBLISHED_AT)));
+        $definitions->withdraw(new WithdrawDefinition($pen->id(), self::date(self::NEXT_VALID_FROM), self::date(self::PUBLISHED_AT)));
+
+        return [$definitions, $pen];
     }
 
     /**

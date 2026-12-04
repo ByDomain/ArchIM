@@ -10,7 +10,7 @@ final readonly class ProductName implements \Stringable
 {
     public function __construct(public string $value)
     {
-        Assertion::notEmpty($value, 'ProductName cannot be empty');
+        Assertion::notSame($value, '', 'ProductName cannot be empty');
     }
 
     public function __toString(): string

@@ -18,7 +18,10 @@ product. The base of the PIM side. Archetype: [Product](../../archetypes/product
 ### Definitions
 
 - `ProductType` (leaf) and `PackageType` (composite) implement `Product`. Features are types with constraints; values
-  are validated in the model. Applicability is a composable constraint evaluated against an `ApplicabilityContext`.
+  are validated in the model. Applicability is a composable constraint evaluated against an `ApplicabilityContext`;
+  its numbers (`greaterThan`, `lessThan`, `between`) are decimal strings (`-12.5`) compared exactly, whatever the
+  number of their decimal places; a value of the context that is not such a number satisfies none of them, nor does
+  any value a `between` whose minimum is above its maximum.
 - A definition (`ProductDefinition`, event-sourced, stream `product_definition`) has a stable identity and immutable
   **versions** ([ADR 0009](../../../adr/0009-event-sourced-product-definitions-with-immutable-versions.md)). A draft is
   defined and redefined (`DefineDraft`, at most one draft), then **published** (`PublishVersion`) as version `n + 1`

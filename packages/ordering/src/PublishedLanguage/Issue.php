@@ -16,7 +16,7 @@ final readonly class Issue
         public \DateTimeImmutable $foundAt,
         public array $context = [],
     ) {
-        Assertion::notBlank(trim($code), 'Issue code must not be empty');
+        Assertion::notBlank($code, 'Issue code must not be empty');
     }
 
     /** @param array<string, mixed> $context */

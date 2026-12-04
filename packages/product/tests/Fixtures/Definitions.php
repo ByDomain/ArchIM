@@ -29,7 +29,7 @@ final class Definitions
             ->withApplicabilityConstraint(ApplicabilityConstraint::and(
                 ApplicabilityConstraint::in('channel', 'web', 'shop'),
                 ApplicabilityConstraint::not(ApplicabilityConstraint::equalsTo('region', 'XX')),
-                ApplicabilityConstraint::or(ApplicabilityConstraint::greaterThan('age', 6), ApplicabilityConstraint::lessThan('age', 3), ApplicabilityConstraint::between('age', 3, 6)),
+                ApplicabilityConstraint::or(ApplicabilityConstraint::greaterThan('age', '6'), ApplicabilityConstraint::lessThan('age', '2.5'), ApplicabilityConstraint::between('age', '3', '6')),
             ))
             ->asProductType(Unit::pieces(), ProductTrackingStrategy::BATCH_TRACKED)
             ->withMandatoryFeature(ProductFeatureType::withAllowedValues('colour', 'blue', 'black'))

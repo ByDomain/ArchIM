@@ -210,4 +210,23 @@ class ValidityTest extends TestCase
         self::assertFalse($validity->contains(Validity::from($end)));
         self::assertFalse($validity->contains(Validity::until($start)));
     }
+
+    #[Test]
+    public function a_period_open_at_one_end_is_bounded_at_the_other(): void
+    {
+        $from = Validity::between(new \DateTimeImmutable('2020-01-01T00:00:00Z'), null);
+        $until = Validity::between(null, new \DateTimeImmutable('2030-01-01T00:00:00Z'));
+
+        self::assertFalse($from->isValidAt(new \DateTimeImmutable('2019-12-31T23:59:59Z')));
+        self::assertFalse($until->isValidAt(new \DateTimeImmutable('2030-01-01T00:00:01Z')));
+    }
+
+    #[Test]
+    public function a_period_has_not_expired_at_its_last_instant(): void
+    {
+        $end = new \DateTimeImmutable('2030-01-01T00:00:00Z');
+
+        self::assertFalse(Validity::until($end)->hasExpired($end));
+        self::assertTrue(Validity::until($end)->hasExpired($end->modify('+1 second')));
+    }
 }

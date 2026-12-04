@@ -15,7 +15,7 @@ final readonly class LineSpecificationsForParty
         public RoleInOrder $role,
         public string $processId,
     ) {
-        Assertion::notBlank(trim($partyId), 'Party id must not be empty');
-        Assertion::notBlank(trim($processId), 'Process id must not be empty');
+        Assertion::notBlank($partyId, 'Party id must not be empty');
+        Assertion::notBlank($processId, 'Process id must not be empty');
     }
 }

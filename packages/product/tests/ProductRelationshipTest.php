@@ -15,6 +15,7 @@ use ArchIM\Product\PublishedLanguage\Command\PublishVersion;
 use ArchIM\Product\PublishedLanguage\Command\WithdrawDefinition;
 use ArchIM\Product\PublishedLanguage\Exception\ProductRelationshipNotAllowed;
 use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
+use ArchIM\Product\PublishedLanguage\PublicEvent;
 use ArchIM\Product\Relationship\Policy\LimitOfRelationships;
 use ArchIM\Product\Relationship\Policy\ProductRelationshipPolicies;
 use ArchIM\Product\Relationship\ProductRelationshipType;
@@ -44,22 +45,23 @@ final class ProductRelationshipTest extends TestCase
         self::assertEquals([new ProductRelationshipAdded($id, $pen, $refill, ProductRelationshipType::CONSISTS_OF, self::pieces(1), Validity::always(), self::date(self::AT))], self::recorded($ecotone, ProductRelationshipAdded::class));
     }
 
-    /** @return iterable<string, array{ProductRelationshipType, ?Quantity}> */
+    /** @return iterable<string, array{ProductRelationshipType, ?Quantity, string}> */
     public static function badly_quantified_provider(): iterable
     {
-        yield 'composition without a quantity' => [ProductRelationshipType::CONSISTS_OF, null];
-        yield 'composition with no component' => [ProductRelationshipType::CONSISTS_OF, Quantity::of(0, Unit::pieces())];
-        yield 'replacement with a quantity' => [ProductRelationshipType::REPLACED_BY, Quantity::of(1, Unit::pieces())];
+        yield 'composition without a quantity' => [ProductRelationshipType::CONSISTS_OF, null, 'CONSISTS_OF needs the quantity of the component'];
+        yield 'composition with no component' => [ProductRelationshipType::CONSISTS_OF, Quantity::of(0, Unit::pieces()), 'The quantity of a component must be positive'];
+        yield 'replacement with a quantity' => [ProductRelationshipType::REPLACED_BY, Quantity::of(1, Unit::pieces()), 'REPLACED_BY has no quantity'];
     }
 
     #[Test]
     #[DataProvider('badly_quantified_provider')]
-    public function should_require_a_positive_quantity_for_a_composition_only(ProductRelationshipType $type, ?Quantity $quantity): void
+    public function should_require_a_positive_quantity_for_a_composition_only(ProductRelationshipType $type, ?Quantity $quantity, string $reason): void
     {
         $ecotone = ProductTestSupport::bootstrap();
         [$a, $b] = self::published($ecotone, 2);
 
         $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage($reason);
         ProductTestSupport::relationships($ecotone)->add(new AddProductRelationship(ProductRelationshipId::random(), $a, $type, $b, self::date(self::AT), $quantity));
     }
 
@@ -184,6 +186,62 @@ final class ProductRelationshipTest extends TestCase
             self::recorded($ecotone, ProductRelationshipInvalidated::class),
             'before its start, not before its end and repeated: nothing changes',
         );
+    }
+
+    #[Test]
+    public function should_publish_the_period_of_a_bounded_relationship_and_no_bounds_of_an_open_one(): void
+    {
+        $ecotone = ProductTestSupport::bootstrap();
+        [$a, $b] = self::published($ecotone, 2);
+        $relationships = ProductTestSupport::relationships($ecotone);
+        $ecotone->getRecordedEvents();
+
+        $relationships->add(new AddProductRelationship(ProductRelationshipId::random(), $a, ProductRelationshipType::SUBSTITUTED_BY, $b, self::date(self::AT), validity: Validity::between(self::date('2027-01-01T00:00:00+00:00'), self::date('2027-12-31T00:00:00+00:00'))));
+        $relationships->add(new AddProductRelationship(ProductRelationshipId::random(), $a, ProductRelationshipType::ACCESSORY_FOR, $b, self::date(self::AT)));
+
+        self::assertSame(
+            [['2027-01-01T00:00:00+00:00', '2027-12-31T00:00:00+00:00'], [null, null]],
+            array_map(
+                static fn(PublicEvent\ProductRelationshipAdded $event): array => [$event->validFrom?->format(\DATE_ATOM), $event->validTo?->format(\DATE_ATOM)],
+                self::recorded($ecotone, PublicEvent\ProductRelationshipAdded::class),
+            ),
+        );
+    }
+
+    #[Test]
+    public function should_invalidate_a_relationship_from_its_first_instant(): void
+    {
+        $ecotone = ProductTestSupport::bootstrap();
+        [$a, $b] = self::published($ecotone, 2);
+        $id = ProductRelationshipId::random();
+        $relationships = ProductTestSupport::relationships($ecotone);
+        $relationships->add(new AddProductRelationship($id, $a, ProductRelationshipType::SUBSTITUTED_BY, $b, self::date(self::AT), validity: Validity::between(self::date('2027-01-01T00:00:00+00:00'), self::date('2027-12-31T00:00:00+00:00'))));
+
+        $relationships->invalidate(new InvalidateProductRelationship($id, self::date('2027-01-01T00:00:00+00:00'), self::date(self::AT)));
+
+        self::assertCount(1, self::recorded($ecotone, ProductRelationshipInvalidated::class), 'a relationship of one instant');
+    }
+
+    #[Test]
+    public function should_not_relate_a_drafted_product_to_a_published_one(): void
+    {
+        $ecotone = ProductTestSupport::bootstrap();
+        [$pen] = self::published($ecotone, 1);
+        $draft = Definitions::pen();
+        ProductTestSupport::definitions($ecotone)->defineDraft(new DefineDraft($draft, self::date(self::AT)));
+
+        $this->expectException(ProductRelationshipNotAllowed::class);
+        $this->expectExceptionMessage(\sprintf('Product %s has no definition published during the relationship', $draft->id()));
+        ProductTestSupport::relationships($ecotone)->add(new AddProductRelationship(ProductRelationshipId::random(), $draft->id(), ProductRelationshipType::ACCESSORY_FOR, $pen, self::date(self::AT)));
+    }
+
+    #[Test]
+    public function should_limit_relationships_to_at_least_one(): void
+    {
+        self::assertInstanceOf(LimitOfRelationships::class, new LimitOfRelationships(ProductRelationshipType::COMPLEMENTED_BY, 1));
+
+        $this->expectExceptionMessage('The limit must be at least 1');
+        new LimitOfRelationships(ProductRelationshipType::COMPLEMENTED_BY, 0);
     }
 
     #[Test]

@@ -21,6 +21,7 @@ use ArchIM\Party\PublishedLanguage\PartyId;
 use ArchIM\Party\PublishedLanguage\PersonGateway;
 use ArchIM\Party\RegisteredIdentifier\PassportNumber;
 use ArchIM\Party\RegisteredIdentifier\Pesel;
+use ArchIM\Party\RegisteredIdentifier\TaxNumber;
 use ArchIM\Party\Roles\Client;
 use ArchIM\Party\Roles\Role;
 use ArchIM\Testing\FlowTestSupportMother;
@@ -107,6 +108,27 @@ class PersonTest extends TestCase
         );
 
         self::assertCount(1, PrivateEvents::recordedBy($ecotone)[0]->roles);
+    }
+
+    #[Test]
+    public function should_deduplicate_registered_identifiers_by_type_and_value(): void
+    {
+        $ecotone = $this->bootstrapEcotone();
+
+        $ecotone->sendCommandWithRoutingKey(
+            PersonGateway::REGISTER_PERSON,
+            new RegisterPerson(
+                partyId: PartyId::random(),
+                personalData: PersonalData::from('John', 'Smith'),
+                registeredIdentifiers: [new Pesel('85010112345'), new Pesel('85010112345'), new Pesel('90020254321'), new TaxNumber('85010112345')],
+                registeredAt: new \DateTimeImmutable(self::FIXED_TIME),
+            ),
+        );
+
+        self::assertEquals(
+            [new Pesel('85010112345'), new Pesel('90020254321'), new TaxNumber('85010112345')],
+            PrivateEvents::recordedBy($ecotone)[0]->registeredIdentifiers,
+        );
     }
 
     #[Test]

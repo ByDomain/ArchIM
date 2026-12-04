@@ -49,4 +49,48 @@ final class PersonalDataSealTest extends TestCase
 
         self::assertNull($seal->open('6c1e8f2a-7b3d-4c9e-a1f5-2d8b4e6a0c3f', $seal->seal(self::PARTY, ['note' => 'cudza'])));
     }
+
+    #[Test]
+    public function every_value_of_a_party_is_sealed_with_the_same_key_until_it_is_forgotten(): void
+    {
+        $seal = new PersonalDataSeal(new InMemoryPersonalDataKeys());
+        $first = $seal->seal(self::PARTY, ['note' => 'pierwsza']);
+        $second = $seal->seal(self::PARTY, ['note' => 'druga']);
+
+        self::assertSame(['note' => 'pierwsza'], $seal->open(self::PARTY, $first));
+        self::assertSame(['note' => 'druga'], $seal->open(self::PARTY, $second));
+    }
+
+    #[Test]
+    public function a_party_identified_by_an_object_shares_the_key_of_its_string_form(): void
+    {
+        $keys = new InMemoryPersonalDataKeys();
+        $seal = new PersonalDataSeal($keys);
+        $party = new class (self::PARTY) implements \Stringable {
+            public function __construct(private string $id) {}
+
+            public function __toString(): string
+            {
+                return $this->id;
+            }
+        };
+
+        $sealed = $seal->seal($party, ['note' => 'obiekt']);
+        self::assertSame(['note' => 'obiekt'], $seal->open(self::PARTY, $sealed));
+        self::assertSame(['note' => 'obiekt'], $seal->open($party, $sealed));
+
+        $keys->forget($party);
+        self::assertNull($seal->open(self::PARTY, $sealed));
+    }
+
+    #[Test]
+    public function a_damaged_sealed_value_reads_as_erased(): void
+    {
+        $seal = new PersonalDataSeal(new InMemoryPersonalDataKeys());
+        $seal->seal(self::PARTY, ['note' => 'klucz istnieje']);
+
+        self::assertNull($seal->open(self::PARTY, ['sealed' => 'not base64!']));
+        self::assertNull($seal->open(self::PARTY, ['sealed' => base64_encode('shorter than a nonce')]));
+        self::assertNull($seal->open(self::PARTY, ['sealed' => base64_encode(random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES + 20))]));
+    }
 }

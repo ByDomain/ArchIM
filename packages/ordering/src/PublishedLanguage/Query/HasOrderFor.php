@@ -18,7 +18,7 @@ final readonly class HasOrderFor
         public array $processIds,
         public OrderStatuses $inStatuses,
     ) {
-        Assertion::notBlank(trim($partyId), 'Party id must not be empty');
+        Assertion::notBlank($partyId, 'Party id must not be empty');
         Assertion::true(array_is_list($processIds), 'Process ids must be a list');
         Assertion::allString($processIds, 'Process ids must be strings');
     }

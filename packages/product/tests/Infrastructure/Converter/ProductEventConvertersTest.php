@@ -18,6 +18,7 @@ use ArchIM\Product\ProductTrackingStrategy;
 use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
 use ArchIM\Product\Relationship\ProductRelationshipType;
 use ArchIM\Product\TextualProductIdentifier;
+use ArchIM\Product\UuidProductIdentifier;
 use ArchIM\Quantity\Quantity;
 use ArchIM\Quantity\Unit;
 use ArchIM\Validity;
@@ -59,6 +60,54 @@ final class ProductEventConvertersTest extends TestCase
         self::assertSame([], $stored['definition']['metadata']);
         self::assertNull($stored['definition']['selectionRules'][0]['max']);
         self::assertEquals($bundle, $this->converter('to', Event\DraftDefined::class)($stored)->definition);
+    }
+
+    #[Test]
+    public function every_metadata_entry_survives_as_json(): void
+    {
+        $id = TextualProductIdentifier::of('bundle-tagged');
+        $set = ProductSet::of('any', TextualProductIdentifier::of('a'));
+        $bundle = new PackageType($id, ProductName::of('Tagged'), ProductDescription::empty(), ProductTrackingStrategy::IDENTICAL, ProductMetadata::of(['category' => 'pens', 'season' => 'winter']), \ArchIM\Product\Applicability\ApplicabilityConstraint::alwaysTrue(), new PackageStructure([$set], [SelectionRule::single($set)]));
+
+        $stored = $this->stored(new Event\DraftDefined($id, $bundle, new \DateTimeImmutable(self::AT)));
+
+        self::assertSame([['key' => 'category', 'value' => 'pens'], ['key' => 'season', 'value' => 'winter']], $stored['definition']['metadata']);
+        self::assertEquals($bundle, $this->converter('to', Event\DraftDefined::class)($stored)->definition);
+    }
+
+    /** @return iterable<string, array{\Closure(): mixed, string}> */
+    public static function unknown_shape_provider(): iterable
+    {
+        yield 'identifier of an unknown type in a definition' => [static fn() => DefinitionShape::toIdentifier(['type' => 'ean', 'value' => '5901234123457']), 'Unknown product identifier type: ean'];
+        yield 'identifier of an unknown type in a column' => [static fn() => new ProductIdentifierConverter()->convertTo(['type' => 'ean', 'value' => '5901234123457']), 'Unable to convert product identifier type: ean'];
+        yield 'date without a time' => [static fn() => StoredValues::toDate('2026-11-26'), 'Not a stored date: 2026-11-26'];
+    }
+
+    /** @param \Closure(): mixed $read */
+    #[Test]
+    #[DataProvider('unknown_shape_provider')]
+    public function a_stored_value_of_an_unknown_shape_is_refused(\Closure $read, string $reason): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage($reason);
+
+        $read();
+    }
+
+    /** @return iterable<string, array{\ArchIM\Product\ProductIdentifier}> */
+    public static function identifier_provider(): iterable
+    {
+        yield 'uuid' => [UuidProductIdentifier::random()];
+        yield 'textual' => [TextualProductIdentifier::of('pen-p100')];
+    }
+
+    #[Test]
+    #[DataProvider('identifier_provider')]
+    public function a_product_identifier_survives_its_converter(\ArchIM\Product\ProductIdentifier $identifier): void
+    {
+        $converter = new ProductIdentifierConverter();
+
+        self::assertEquals($identifier, $converter->convertTo($converter->convertFrom($identifier)));
     }
 
     #[Test]

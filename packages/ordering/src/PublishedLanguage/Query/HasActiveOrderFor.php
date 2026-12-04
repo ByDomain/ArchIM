@@ -17,6 +17,6 @@ final readonly class HasActiveOrderFor
     ) {
         Assertion::true(array_is_list($processIds), 'Process ids must be a list');
         Assertion::allString($processIds, 'Process ids must be strings');
-        Assertion::notBlank(trim($attribute), 'Line attribute must not be empty');
+        Assertion::notBlank($attribute, 'Line attribute must not be empty');
     }
 }

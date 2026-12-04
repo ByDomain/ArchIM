@@ -104,6 +104,18 @@ final class FeatureValuesValidatorTest extends TestCase
     }
 
     #[Test]
+    public function goes_on_past_empty_and_unknown_fields(): void
+    {
+        $attributes = new FeatureValuesValidator()->validate(self::penFeatures(), [
+            'batchCode' => '',
+            'inkViscosity' => 'high',
+            'colour' => 'blue',
+        ])->attributes;
+
+        self::assertSame(['colour' => 'blue'], $attributes);
+    }
+
+    #[Test]
     public function does_not_expose_attribute_for_invalid_field(): void
     {
         $result = new FeatureValuesValidator()->validate(self::penFeatures(), ['colour' => ['blue', 'green']]);

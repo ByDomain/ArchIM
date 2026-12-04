@@ -8,6 +8,8 @@ use ArchIM\Product\Feature\Constraint\AllowedValuesConstraint;
 use ArchIM\Product\Feature\Constraint\DateRangeConstraint;
 use ArchIM\Product\Feature\Constraint\NumericRangeConstraint;
 use ArchIM\Product\Feature\Constraint\RegexConstraint;
+use ArchIM\Product\Feature\Constraint\Unconstrained;
+use ArchIM\Product\Feature\FeatureValueType;
 use ArchIM\Product\Fixtures\Resource;
 use ArchIM\Product\ProductTrackingStrategy;
 use ArchIM\Quantity\Unit;
@@ -49,5 +51,21 @@ class ConfigurableProductTypeFactoryTest extends TestCase
         $featureWithRegexConstraint = $features->get('featureWithRegexConstraint');
         self::assertTrue($featureWithRegexConstraint->isMandatory());
         self::assertInstanceOf(RegexConstraint::class, $featureWithRegexConstraint->featureType()->constraint());
+    }
+
+    public function test_a_feature_is_optional_text_unless_configured_and_metadata_is_kept(): void
+    {
+        $factory = new ConfigurableProductTypeFactory(new ApplicabilityConstraintFactory(), new FeatureValueConstraintFactory());
+
+        $productType = $factory->create(['id' => 'note', 'features' => [['name' => 'remark']], 'metadata' => ['category' => 'paper']]);
+        $remark = $productType->featureTypes()->get('remark');
+        self::assertFalse($remark->isMandatory());
+        self::assertEquals(new Unconstrained(FeatureValueType::TEXT), $remark->featureType()->constraint());
+        self::assertSame(['category' => 'paper'], $productType->metadata()->toArray());
+
+        self::assertSame([], $factory->create(['id' => 'note', 'features' => []])->metadata()->toArray());
+
+        $pages = $factory->create(['id' => 'note', 'features' => [['name' => 'pages', 'type' => 'INTEGER']]])->featureTypes()->get('pages');
+        self::assertEquals(new Unconstrained(FeatureValueType::INTEGER), $pages->featureType()->constraint());
     }
 }

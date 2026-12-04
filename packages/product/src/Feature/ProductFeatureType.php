@@ -23,7 +23,7 @@ final readonly class ProductFeatureType
         private string $name,
         private FeatureValueConstraint $constraint,
     ) {
-        Assertion::notEmpty($name, 'Feature type name cannot be empty');
+        Assertion::notSame($name, '', 'Feature type name cannot be empty');
     }
 
     public function __toString(): string
