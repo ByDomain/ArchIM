@@ -1,6 +1,6 @@
 # 0005. Product references parties
 
-- Status: Accepted
+- Status: Superseded by [0021](./0021-product-attribution-module.md)
 - Date: 2026-11-24
 
 ## Context

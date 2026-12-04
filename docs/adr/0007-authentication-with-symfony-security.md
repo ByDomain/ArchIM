@@ -1,6 +1,6 @@
 # 0007. Authentication with Symfony Security and OIDC access tokens
 
-- Status: Accepted
+- Status: Accepted; amended by [0017](./0017-access-module.md) and [0018](./0018-one-deployment-per-customer.md)
 - Date: 2026-11-24
 
 ## Context
@@ -80,8 +80,15 @@ Option 1. Authentication uses Symfony Security in every `*-app`. ArchIM does not
 
   The provider and the user class are shared by all `*-app` packages. Claim names are configuration, because providers
   name custom claims differently.
+
+  (Amended by [ADR 0017](./0017-access-module.md): the token proves only the caller, `iss` and `sub`; the user provider
+  loads the account, the party it acts for and its grants from the module's projection of Access's public events, and
+  the `party_id` and roles claims are no longer read. [ADR 0018](./0018-one-deployment-per-customer.md): one deployment
+  serves one customer, so there is no tenant.)
 - **Machine-to-machine**: customers' systems and modules calling other modules use the client credentials grant at the
-  same provider. The client is a `sub` with its own roles and, when it acts for an organization, a `party_id`.
+  same provider. The client is a `sub` with its own roles and, when it acts for an organization, a `party_id`. (Since
+  [ADR 0017](./0017-access-module.md) the client is an account in Access, registered by an administrator, with its
+  grants and party.)
 - **Authorisation**:
   - `access_control` only requires an authenticated caller for the API (`IS_AUTHENTICATED_FULLY`). Health endpoints
     are `PUBLIC_ACCESS`.
@@ -95,7 +102,9 @@ Option 1. Authentication uses Symfony Security in every `*-app`. ArchIM does not
 ## Consequences
 
 - Validating a token costs no network call. A revoked token stays valid until it expires, so access tokens are short
-  lived (minutes). Revocation that has to be immediate needs option 2 for the affected module.
+  lived (minutes). Revocation that has to be immediate needs option 2 for the affected module. (Since [ADR
+  0017](./0017-access-module.md) a suspended account or a revoked grant takes effect as soon as its public event is
+  projected, whatever the token's lifetime.)
 - Key rotation relies on the provider publishing a new key before signing with it. ArchIM caches the key set for the
   provider's announced lifetime and does not refetch on an unknown key.
 - `iat`, `nbf` and `exp` are checked with no allowed drift, so module hosts keep their clocks synchronised (NTP).
@@ -113,6 +122,6 @@ Option 1. Authentication uses Symfony Security in every `*-app`. ArchIM does not
 ## Next evolution step
 
 Implement the firewall, the user provider and the voters in the first runtime package, `packages/party-app`
-([runtime and deployment](../knowledge-base/target-model/roadmap.md#runtime-and-deployment) in the roadmap), with functional
-tests for 401, 403 and an allowed request. Decide the claim names, the role catalogue and the tenant claim together with
-multi-tenancy.
+([phase 8](../knowledge-base/target-model/roadmap.md#phase-8--runtime-and-access) of the roadmap, step 8c), with
+functional tests for 401, 403 and an allowed request. The claims, the roles and the tenant are settled by [ADR
+0017](./0017-access-module.md) and [ADR 0018](./0018-one-deployment-per-customer.md).

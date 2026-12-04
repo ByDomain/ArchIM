@@ -1,6 +1,7 @@
 # 0004. Deployment unit per module
 
-- Status: Accepted
+- Status: Accepted; amended by [0016](./0016-runtime-packages.md) and
+  [0020](./0020-deployments-composed-of-chosen-modules.md)
 - Date: 2026-11-24
 
 ## Context
@@ -46,9 +47,14 @@ packages/
 - One container image per `*-app`, built only when the app, its module package or a package they depend on changed
   (a path filter in the GitHub Actions workflow on `packages/<module>/**`, `packages/<module>-app/**` and the packages
   it depends on). The same image runs
-  the HTTP API, the outbox forwarder and the consumers as separate processes.
+  the HTTP API, the outbox forwarder and the consumers as separate processes. (Amended by [ADR
+  0016](./0016-runtime-packages.md) and [ADR 0020](./0020-deployments-composed-of-chosen-modules.md): every build
+  produces the image of every runtime package from one commit under one tag, whether its contents changed or not, and
+  each process runs in a container of its own.)
 - `*-app` packages are excluded with `MBConfig::packageDirectoriesExcludes()` if packages are ever split into separate
-  repositories.
+  repositories. (Since [ADR 0016](./0016-runtime-packages.md) they are always excluded.)
+- The demo user interface of [ADR 0019](./0019-user-interfaces-on-the-modules-apis.md) is a runtime package too
+  (`packages/demo-app`), though no module stands behind it.
 
 ## Consequences
 
@@ -57,10 +63,13 @@ packages/
 - Runtime dependencies (framework bundles, runtime, logging, drivers) stay in the app's `composer.json`, not in the
   library's.
 - monorepo-builder merges `*-app` requirements into the root `composer.json` like any other package; that is fine for
-  development.
+  development. (Amended by [ADR 0016](./0016-runtime-packages.md): the apps are excluded from monorepo-builder, add
+  nothing to the root `composer.json` and keep a lock of their own.)
 
 ## To verify with the first runtime package (`packages/party-app`)
 
 - How an app image resolves the local packages it requires: Composer `path` repositories in the app's
   `composer.json`, or an image built from the root `composer.json` with only the app's autoload and dependencies
   (see [runtime and deployment](../knowledge-base/target-model/roadmap.md#runtime-and-deployment) in the roadmap).
+  Answered by [ADR 0016](./0016-runtime-packages.md): `path` repositories with versions of their own and a lock per
+  app.

@@ -125,6 +125,9 @@ An event no queue is bound for is dropped, so a consumer deployed later has the 
   meaning, requires a new event name (`…_v2`) published next to the old one until every consumer has moved.
 - Because modules are deployed independently, the owner publishes both versions for at least one release of every
   consumer.
+- In a 0.x release, an event whose every consumer lives in this repository and which no deployment publishes yet may
+  be renamed or moved without the old name: its consumers move in the same change, and the next minor release drops
+  the old name and says so in its release notes ([ADR 0021](../../adr/0021-product-attribution-module.md)).
 
 ## Architecture safeguard
 

@@ -14,7 +14,7 @@ File names: `NNNN-short-title.md`. A superseded ADR stays, with a link to the on
 | [0002](./0002-ecotone-open-source-first.md) | Ecotone open-source features first | Accepted |
 | [0003](./0003-integration-through-public-events-over-amqp-with-outbox.md) | Integration through public events over AMQP with an outbox | Accepted |
 | [0004](./0004-deployment-unit-per-module.md) | Deployment unit per module | Accepted |
-| [0005](./0005-product-references-parties.md) | Product references parties | Accepted |
+| [0005](./0005-product-references-parties.md) | Product references parties | Superseded by [0021](./0021-product-attribution-module.md) |
 | [0006](./0006-ordering-across-deployments.md) | Ordering across deployments | Accepted |
 | [0007](./0007-authentication-with-symfony-security.md) | Authentication with Symfony Security and OIDC access tokens | Accepted |
 | [0008](./0008-erasure-of-personal-data-by-crypto-shredding.md) | Erasure of personal data by crypto-shredding | Accepted |
@@ -25,10 +25,15 @@ File names: `NNNN-short-title.md`. A superseded ADR stays, with a link to the on
 | [0013](./0013-message-contracts-in-packages-of-their-own.md) | Message contracts in packages of their own | Accepted |
 | [0014](./0014-publishing-the-packages.md) | Publishing the packages | Accepted |
 | [0015](./0015-tests-on-the-lowest-and-highest-dependencies.md) | Tests on the lowest and highest dependencies, without a lock file | Accepted |
+| [0016](./0016-runtime-packages.md) | Runtime packages | Accepted |
+| [0017](./0017-access-module.md) | Access: accounts and permissions, with any OpenID Connect provider | Accepted |
+| [0018](./0018-one-deployment-per-customer.md) | One deployment per customer | Accepted |
+| [0019](./0019-user-interfaces-on-the-modules-apis.md) | User interfaces on the modules' HTTP APIs, starting with a demo application | Accepted |
+| [0020](./0020-deployments-composed-of-chosen-modules.md) | Deployments composed of the modules a customer chooses | Accepted |
+| [0021](./0021-product-attribution-module.md) | Product attribution: product–party links as a module of their own | Accepted |
 
 ## Open decisions
 
-- Multi-tenancy: a deployment per customer or tenant-aware modules.
 - Adoption of the Ecotone Enterprise licence (planned later; supersedes 0002).
 
 ## Template

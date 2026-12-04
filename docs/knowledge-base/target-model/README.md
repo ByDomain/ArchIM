@@ -57,7 +57,7 @@ flowchart LR
     subgraph crm [CRM]
         CRM[CRM: interactions, consents, pipeline]
     end
-    IAM[Identity and Access]
+    IAM[Identity and Access: Access module]
     External[(Customers' systems: e-commerce, marketplaces, ERP)]
 
     Party -- "public events: registered parties for link checks (ADR 0005)" --> Product
@@ -72,6 +72,7 @@ flowchart LR
     Party -- "public events, HTTP: CRM delegates writes (CS)" --> CRM
     Catalog -. "offer references (ACL)" .-> CRM
     Party -- "roles, relationships for authorisation" --> IAM
+    IAM -- "public events: accounts, roles, grants" --> Modules[Every module]
     Ordering -- "public events: order confirmed / cancelled; SPI in one runtime" --> Fulfillers[Fulfillers in any module]
     Fulfillers -- "fulfillment state (Distributed Bus)" --> Ordering
     Ordering -- "OrderFinished to ReplyTo" --> Orderers[Orderers in any module]
@@ -90,7 +91,7 @@ Dotted arrows are planned for later releases.
 | [Syndication](./contexts/syndication.md) | `packages/syndication` | specific (PIM) | What has to be sent to channel X, in its format? What did the channel accept or reject? What came in from an import? | integration and transformation | not started |
 | [CRM](./contexts/crm.md) | `packages/crm` | specific (CRM) | What happened in our relationship with this party? What may we communicate (consents)? Which leads became which parties? Which opportunities are open and what is their next step? | CRUD (interactions), process (leads, pipeline), history (consents) | library done locally (phase 4), runtime not started |
 | [Ordering](./contexts/ordering.md) | `packages/ordering` | generic | What is the state of this order and of its lines? Who takes part in it, in which role? Which process fulfils it, and how did it end? | process (state machine), integration | library done (phase 1b), runtime not started |
-| [Identity and access](./contexts/identity-and-access.md) | to be decided (user provider shared by all `*-app` packages) | supporting | Who is signed in, on behalf of which party? May this party do this with this resource? | integration (external OIDC provider, Symfony Security in every module), rules | decided ([ADR 0007](../../adr/0007-authentication-with-symfony-security.md)), not implemented |
+| [Identity and access](./contexts/identity-and-access.md) | `packages/access` (Access), user provider shared by all `*-app` packages | supporting | Who is signed in, on behalf of which party? May this party do this with this resource? | integration (external OIDC provider, Symfony Security in every module), rules | decided ([ADR 0007](../../adr/0007-authentication-with-symfony-security.md), [ADR 0017](../../adr/0017-access-module.md)), not implemented |
 
 Later candidates, without cards yet: **Assets** (digital assets: images, documents, their renditions and usage
 rights), **Pricing** (price components per product type, channel and party; see [the archetype](../archetypes/pricing.md)).

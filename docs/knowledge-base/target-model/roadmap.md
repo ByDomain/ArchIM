@@ -5,12 +5,14 @@ is in the [target model](./README.md); the rules every module follows are in
 [module conventions](../engineering/module-conventions.md).
 
 The order follows the dependency direction: generic upstreams first (Party, Product), specific modules after them
-(Catalog, CRM), integration last (Syndication). Phases 3 and 4 do not depend on each other and can run in parallel
-or in the order the first customer needs.
+(Catalog, CRM), then running them (runtime and access), integration last (Syndication). Phases 3 and 4 do not depend on
+each other and can run in parallel or in the order the first customer needs.
 
 Phases 1–6 deliver the modules as libraries (`packages/<module>`): the model, its read models, its published
-language and the contracts of its messages, tested in CI. Running them (the `*-app` runtime packages, HTTP APIs,
-authentication, databases and deployment) is planned later, in [runtime and deployment](#runtime-and-deployment).
+language and the contracts of its messages, tested in CI. Phase 7 moves the product–party links out of Product into a
+module of their own ([Product attribution](#phase-7--product-attribution)). Phase 8 runs the modules: the `*-app`
+runtime packages, HTTP APIs, accounts and permissions, databases, deployment and a demo user interface
+([runtime and access](#phase-8--runtime-and-access)).
 
 ## Overview
 
@@ -24,8 +26,10 @@ authentication, databases and deployment) is planned later, in [runtime and depl
 | 4 | CRM | minimal CRM: the CRM library over Party (interactions, consents, then pipeline) | 1 |
 | 5 | Contracts | the schemas of every module's messages in `<module>-contract` packages, required by the tests of their consumers | 1–4 |
 | 6 | Publishing | every library ready for Packagist: `archim/*` names, `ArchIM` namespaces, READMEs, metadata, split repositories | 5 |
-| 7 | Syndication | first channel connector and first import | 2, 3, 5 |
-| 8 | Later | runtime and deployment (`*-app`), Assets, Pricing, Ecotone Enterprise | as needed |
+| 7 | Product attribution | product–party links moved out of Product into a module of their own; Product with no upstream | 6 |
+| 8 | Runtime and access | `*-app` runtime packages with HTTP APIs, the Access module (accounts and permissions, any OpenID Connect provider), authorisation in every module, know-how, a demo user interface | 7 |
+| 9 | Syndication | first channel connector and first import | 2, 3, 5, 8 |
+| 10 | Later | Assets, Pricing, Ecotone Enterprise | as needed |
 
 ## Phase 0 — Foundations
 
@@ -242,7 +246,7 @@ master data of its own.
 ## Phase 5 — Contract packages
 
 **Status: done locally (2026-12-02).** Decided in
-[ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md), so that Syndication (phase 7) and the
+[ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md), so that Syndication (phase 9) and the
 `*-app` packages start from it.
 
 - `packages/<module>-contract` (`archim/<module>-contract`) for Party, Ordering, Product, Catalog and CRM:
@@ -291,35 +295,94 @@ PHP classes of the published language stay in their modules. Consumers keep mapp
 **Exit criteria**: every library has a README and complete metadata, `composer validate` passes for each, the split
 workflow is ready, and all gates are green.
 
-## Phase 7 — Syndication
+## Phase 7 — Product attribution
+
+**Status: planned.** Decided in [ADR 0021](../../adr/0021-product-attribution-module.md), superseding
+[ADR 0005](../../adr/0005-product-references-parties.md). A model change, done before the runtime so that no API or
+permission is built for links in Product (phase 8).
+
+- `packages/product-attribution` (`archim/product-attribution`, `ArchIM\ProductAttribution`) with
+  `archim/product-attribution-contract`: the `ProductPartyLink` aggregate, its role vocabulary, defining policies,
+  commands, gateway and link queries, moved out of Product unchanged.
+- Its own projections of Product's public events (published and withdrawn product and package types, relationships,
+  with the `CONSISTS_OF` traversal) and of Party's (known parties); it never reads Product's tables.
+- Its public events `public.product_attribution.product_party_link_added` and `…_invalidated` with schemas and contract
+  tests; Product stops publishing `public.product.product_party_link_*`, and `archim/product-contract` drops them.
+- Catalog consumes the new events, and its contract tests require `archim/product-attribution-contract`.
+- Product loses `archim/party-contract`, the `product.party_events` channel and the record of known parties.
+- Re-publication ([ADR 0010](../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) of the new module's
+  history; Product's re-publishable history loses the link events.
+- The cards of Product, Catalog and Product attribution, the package table of the README and `phparkitect.php` updated.
+
+**Exit criteria**: Product and Party are tested in isolation, with no projection of each other; Product attribution
+passes its model, database and contract tests against the contracts of Product and Party; Catalog's tests pass on the
+new events; all gates are green.
+
+## Phase 8 — Runtime and access
+
+**Status: planned.** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
+[Access](../../adr/0017-access-module.md), [one deployment per customer](../../adr/0018-one-deployment-per-customer.md),
+[user interfaces on the modules' APIs](../../adr/0019-user-interfaces-on-the-modules-apis.md), [deployments of chosen
+modules](../../adr/0020-deployments-composed-of-chosen-modules.md), on top of
+[authentication](../../adr/0007-authentication-with-symfony-security.md). Built as a vertical slice: Party first, end to
+end from sign-in to a public event, then the other modules by the same pattern.
+
+### Runtime and deployment
+
+- **8a — `party-app`**: the Symfony kernel with Ecotone, configuration from the environment, `path` repositories and its
+  own lock, Doctrine Migrations (the first one creates what the test bootstrap creates), the processes (HTTP API, outbox
+  forwarder, consumers) in one image on FrankenPHP; Party's HTTP API v1 with its OpenAPI definition in `party-contract`,
+  problem+json errors and a health endpoint; Behat scenarios validated against the definition; the image built in CI and
+  pushed to `ghcr.io`; `compose.yaml` running it next to PostgreSQL, RabbitMQ and Keycloak. Until 8c the API has no
+  firewall, so it runs only locally in `compose.yaml`.
+- **8b — Access**: the module (accounts by issuer and subject linked to a `PartyId`, just-in-time registration through
+  `GET /access/v1/me`, machine clients registered by an administrator, roles as sets of permissions, grants everywhere
+  or per resource, public events for accounts, roles and grants, the permission catalogues sent by the modules' apps),
+  the provider directory port with the Keycloak adapter, `access-contract` with its schemas and API, `access-app` with
+  the first administrator from configuration.
+- **8c — Authorisation in the modules**: each module's permissions and resource kinds in its published language, sent to
+  Access by its app at deploy; the `api` firewall of ADR 0007 with a user provider reading the module's projection of
+  Access's accounts, roles and grants; voters on grants and Party's data; `401` and `403` as problem+json; Behat
+  scenarios for an unauthenticated, a forbidden and an allowed request, with tokens signed by a test key set; `ext-gmp`
+  in the runtime image. Party first, then Product, Catalog, CRM, Ordering and Product attribution, each with its app
+  and API.
+- **8d — Know-how**: guides for running ArchIM locally, the conventions of a runtime package, adding a permission and a
+  voter, configuring an OpenID Connect provider (Keycloak as the example), deploying a module and its post-deploy
+  steps.
+- **8e — Demo**: `demo-app` (Symfony, Twig, Symfony UX) as a backend for frontend: sign-in at the provider, screens over
+  the modules' APIs (parties, products, catalog, CRM), demo data loaded through the APIs, all of it in `compose.yaml`.
+- **8f — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image per
+  runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on every
+  merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the
+  default modules (Party, Product, Access) always on and the others optional, end-to-end scenarios on the default
+  selection and on the full system; presets as values files, migrations as Helm hooks, re-publication as a Job run by
+  hand, infrastructure by address or as optional subcharts (Keycloak's realm import creating the machine clients), the
+  chart published with the images, a scheduled clean-up of untagged images. The release workflow takes over the split
+  of `v*` tags from `split.yml`; ADR 0014's trigger, phase 6's wording and the CI paragraph of module conventions change
+  with it.
+
+**Exit criteria**: from a clean checkout, `docker compose up` runs every module, Access, Keycloak and the demo; a user
+signs in, sees and changes data allowed by their grants and is refused the rest; a change made through one module's API
+reaches another module through the outbox; every app's Behat scenarios, Access's tests and the gates are green in CI;
+every merge to `master` publishes every app's image as `dev-master`, and a `v*` tag publishes them all under its version
+and `latest`; the default selection (Party, Product and Access) installs and runs from the same chart with the optional
+modules disabled.
+
+## Phase 9 — Syndication
 
 Scope ([card](./contexts/syndication.md)): the first channel connector (export) and the first import, both chosen
-with the first customer.
+with the first customer. Its connectors call the modules' APIs and authenticate as machine-to-machine clients
+(phase 8).
 
-## Phase 8 — Later
+## Phase 10 — Later
 
-- **Runtime and deployment** (`*-app`): to be planned; see [below](#runtime-and-deployment).
 - **Assets** (digital assets for catalog entries) and **Pricing** (price components instead of prices on products).
 - **Ecotone Enterprise**: adopt when a named need appears — an Orchestrator for multi-step processes, Distributed Bus
   with Service Map, partitioned or streaming projections for read-model scale, multi-tenant projections. Record the
   adoption in an ADR that supersedes [ADR 0002](../../adr/0002-ecotone-open-source-first.md).
-
-### Runtime and deployment
-
-Not planned yet; collected here so that nothing decided so far is lost:
-
-- Runtime packages `packages/<module>-app` ([ADR 0004](../../adr/0004-deployment-unit-per-module.md)), `party-app` as
-  the first candidate: Symfony kernel, configuration per environment, own database and migrations (today the schema
-  comes from Ecotone and the libraries, for example the `OrdersProjection` initialization), processes (HTTP API, outbox forwarder,
-  consumers); how an image resolves local packages (Composer `path` repositories or the root `composer.json`).
-- HTTP API v1 of every module with its OpenAPI definition ([HTTP API changes](../engineering/http-api-changes.md)).
-- Authentication and authorisation as in [ADR 0007](../../adr/0007-authentication-with-symfony-security.md): the
-  `api` firewall, the claims-based user provider shared by all `*-app` packages, voters, problem+json for 401 and 403,
-  functional tests in Behat with tokens signed by a test key set; `ext-gmp` in the runtime image.
-- Container images built in CI and pushed to the GitHub Container Registry (`ghcr.io`) only when a module or a package
-  it depends on changed; deployment per module.
-- First end-to-end check: a module deployed on its own to a staging environment accepts an authenticated HTTP command
-  and publishes the public event through the outbox, consumed exactly once in effect by a second deployment.
+- **Runtime after phase 8**: staging and production deployment, FrankenPHP worker mode, the first end-to-end check on
+  staging (a module deployed on its own accepts an authenticated HTTP command and publishes the public event through
+  the outbox, consumed exactly once in effect by a second deployment).
 
 ## Definition of done for a module
 
