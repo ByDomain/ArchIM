@@ -1,0 +1,142 @@
+{
+  "realm": "archim",
+  "displayName": "ArchIM (local and tests)",
+  "enabled": true,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "verifyEmail": false,
+  "accessTokenLifespan": 300,
+  "actionTokenGeneratedByAdminLifespan": 604800,
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "noreply@archim.example",
+    "fromDisplayName": "ArchIM"
+  },
+  "clients": [
+    {
+      "clientId": "archim-access-directory",
+      "name": "Access: provider directory",
+      "description": "Access's adapter of the provider directory: invites, disables and enables people, sends credentials resets",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "archim-access-directory-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "basic",
+        "acr",
+        "roles",
+        "profile",
+        "email",
+        "web-origins",
+        "kc-admin-api"
+      ]
+    },
+    {
+      "clientId": "archim-test",
+      "name": "Tests and local tools",
+      "description": "Signs in the test users with their password; its tokens are meant for ArchIM's modules",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "protocolMappers": [
+        {
+          "name": "audience archim-party",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "archim-party",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ],
+      "fullScopeAllowed": false
+    },
+    {
+      "clientId": "archim-erp-example",
+      "name": "Example machine client",
+      "description": "A customer's system calling ArchIM with the client credentials grant; registered in Access as a machine client",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "archim-erp-example-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "audience archim-party",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "archim-party",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ],
+      "fullScopeAllowed": false
+    }
+  ],
+  "clientScopeMappings": {
+    "realm-management": [
+      {
+        "client": "archim-access-directory",
+        "roles": [
+          "manage-users",
+          "view-users"
+        ]
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "service-account-archim-access-directory",
+      "enabled": true,
+      "serviceAccountClientId": "archim-access-directory",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users"
+        ]
+      }
+    },
+    {
+      "username": "service-account-archim-erp-example",
+      "enabled": true,
+      "serviceAccountClientId": "archim-erp-example"
+    },
+    {
+      "username": "anna@example.com",
+      "email": "anna@example.com",
+      "emailVerified": true,
+      "firstName": "Anna",
+      "lastName": "Example",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "anna-password",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

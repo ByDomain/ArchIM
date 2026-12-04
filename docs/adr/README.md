@@ -32,6 +32,7 @@ File names: `NNNN-short-title.md`. A superseded ADR stays, with a link to the on
 | [0020](./0020-deployments-composed-of-chosen-modules.md) | Deployments composed of the modules a customer chooses | Accepted |
 | [0021](./0021-product-attribution-module.md) | Product attribution: product–party links as a module of their own | Accepted |
 | [0022](./0022-mutation-testing-with-infection.md) | Mutation testing with Infection, outside the gates | Accepted |
+| [0023](./0023-provider-adapters-in-packages-of-their-own.md) | Provider adapters in packages of their own, tested against the provider | Accepted |
 
 ## Open decisions
 

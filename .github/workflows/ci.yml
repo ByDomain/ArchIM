@@ -123,9 +123,14 @@ jobs:
             access:
               - *messaging
               - *testing
-              - 'packages/access/**'
+              - &access 'packages/access/**'
               - 'packages/access-contract/**'
               - *party-contract
+            access-keycloak:
+              - *messaging
+              - *testing
+              - *access
+              - 'packages/access-keycloak/**'
 
   # One package per job, with its own phpunit.xml.dist: tests and code coverage (pcov) of that package only, on the lowest
   # and the highest dependencies, for every supported PHP version.
@@ -172,7 +177,8 @@ jobs:
             var/junit/${{ env.RUN }}.xml
             var/coverage/${{ env.RUN }}/
 
-  # Real PostgreSQL and RabbitMQ: outbox, event store, Distributed Bus (slow by nature, kept apart from unit suites).
+  # Real PostgreSQL and RabbitMQ: outbox, event store, Distributed Bus; Keycloak and Mailpit from compose.yaml for the
+  # provider directory (slow by nature, kept apart from unit suites).
   integration:
     name: integration (${{ matrix.dependencies }}, PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
@@ -202,6 +208,8 @@ jobs:
     env:
       DATABASE_DSN: pgsql://archim:archim@localhost:5432/archim_test
       AMQP_DSN: amqp://archim:archim@localhost:5672/%2f
+      KEYCLOAK_URL: http://localhost:55480
+      MAILPIT_URL: http://localhost:55025
       RUN: integration-${{ matrix.dependencies }}-php${{ matrix.php }}
     steps:
       - uses: actions/checkout@v4
@@ -214,6 +222,9 @@ jobs:
       - uses: ramsey/composer-install@v3
         with:
           dependency-versions: ${{ matrix.dependencies }}
+      # Keycloak imports its realm at start, which a service container cannot be told to do
+      - name: Keycloak and Mailpit
+        run: docker compose up --detach --wait keycloak mailpit
       - name: Integration tests with code coverage
         run: >-
           bin/phpunit --group integration --colors=never

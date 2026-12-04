@@ -1,6 +1,6 @@
 {
   "name": "archim/testing",
-  "description": "Test support for ArchIM modules: Ecotone Lite set up for a module, and contract tests against JSON Schemas",
+  "description": "Test support for ArchIM modules: Ecotone Lite set up for a module, contract tests against JSON Schemas, and an OpenID Connect issuer of signed access tokens",
   "type": "library",
   "license": "Apache-2.0",
   "homepage": "https://github.com/ByDomain/ArchIM",
@@ -11,10 +11,13 @@
   },
   "require": {
     "php": "^8.5",
+    "ext-openssl": "*",
     "archim/common": "^0.1",
     "ecotone/ecotone": "^1.328.3",
     "opis/json-schema": "^2.6",
-    "phpunit/phpunit": "^13.0"
+    "phpunit/phpunit": "^13.0",
+    "psr/clock": "^1.0",
+    "web-token/jwt-library": "^4.3"
   },
   "autoload": {
     "psr-4": {

@@ -24,11 +24,12 @@ Each library is published on its own ([ADR 0014](./docs/adr/0014-publishing-the-
 | [`archim/crm`](./packages/crm) | CRM over Party: interactions, consents, leads and opportunities |
 | [`archim/ordering`](./packages/ordering) | Ordering archetype: orders coordinating their fulfillment, also across deployments |
 | [`archim/access`](./packages/access) | accounts of any OpenID Connect provider, the parties they act for, roles of the modules' permissions and grants |
+| [`archim/access-keycloak`](./packages/access-keycloak) | Keycloak as Access's provider directory: invitations, disabling and enabling people, credentials resets |
 | `archim/<module>-contract` | the JSON Schemas of a module's messages, for contract tests ([party](./packages/party-contract), [product](./packages/product-contract), [product attribution](./packages/product-attribution-contract), [catalog](./packages/catalog-contract), [crm](./packages/crm-contract), [ordering](./packages/ordering-contract), [access](./packages/access-contract)) |
 | [`archim/messaging`](./packages/messaging) | messaging between deployments: public events, outbox, replies, re-publication |
 | [`archim/personal-data`](./packages/personal-data) | personal data sealed with a key per party and erased by forgetting it |
 | [`archim/common`](./packages/common) | shared kernel: generic value types and Ecotone helpers |
-| [`archim/testing`](./packages/testing) | test helpers of the modules: Ecotone Lite set up for a module, contract tests against JSON Schemas |
+| [`archim/testing`](./packages/testing) | test helpers of the modules: Ecotone Lite set up for a module, contract tests against JSON Schemas, a test issuer of access tokens |
 
 ## Documentation
 

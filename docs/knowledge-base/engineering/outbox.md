@@ -164,4 +164,5 @@ Notes:
 - The distributed consumer channel uses Enqueue's default receive timeout (10 s per empty poll), which is not
   configurable through `AmqpDistributedBusConfiguration`; integration tests are therefore slow (about a minute) and run
   in a separate CI job.
-- Run them locally with `docker compose up -d postgres rabbitmq` and `bin/phpunit --group integration`.
+- Run them locally with `docker compose up -d postgres rabbitmq keycloak mailpit` and
+  `bin/phpunit --group integration` (Keycloak and Mailpit serve the provider directory's tests, ADR 0023).

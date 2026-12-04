@@ -418,8 +418,9 @@ Decided while building it (the [card](./contexts/identity-and-access.md#access-p
 
 - An account's id is a name-based UUID (version 5) of its issuer and subject, so a sign-in never yields two accounts
   and a registration of a known subject reaches the account itself: the same data activates an account awaiting
-  activation since its first sign-in and otherwise changes nothing, other data is refused. Grants are part of the account; a party is linked only once Access knows it from Party's public events
-  (its own record, as Product attribution's).
+  activation since its first sign-in and otherwise changes nothing, other data is refused. Grants are part of the
+  account; a party is linked only once Access knows it from Party's public events (its own record, as Product
+  attribution's).
 - The shipped roles are defined by the first catalogue that names them as a default role, and are never removed. A
   role some account holds is not removed either; a removed role may be defined again. A role holds only permissions
   in a catalogue.
@@ -437,16 +438,35 @@ commands have schemas in `access-contract`; no other module depends on Access ye
 
 ## Phase 10 — OpenID Connect provider
 
-**Status: planned.** Keycloak is the first provider ([ADR 0017](../../adr/0017-access-module.md)); signing in and
-validating tokens stay standard OpenID Connect ([ADR 0007](../../adr/0007-authentication-with-symfony-security.md)),
-so only the administration of users needs code per provider.
+**Status: done locally (2026-12-04).** Keycloak is the first provider ([ADR 0017](../../adr/0017-access-module.md));
+signing in and validating tokens stay standard OpenID Connect
+([ADR 0007](../../adr/0007-authentication-with-symfony-security.md)), so only the administration of users needs code
+per provider. Its adapter is a package of its own, tested against Keycloak
+([ADR 0023](../../adr/0023-provider-adapters-in-packages-of-their-own.md)).
 
 | Item | Status |
 |---|---|
-| The Keycloak adapter of Access's provider directory, configured per issuer | ⬜ |
-| Keycloak in `compose.yaml` with a realm import (the machine clients a deployment needs, test users) | ⬜ |
-| Integration tests of the adapter against Keycloak, like those against PostgreSQL and RabbitMQ | ⬜ |
-| A test issuer: a key set and signed access tokens for the scenarios of every app | ⬜ |
+| The Keycloak adapter of Access's provider directory, configured per issuer | ✅ 2026-12-04 |
+| Keycloak in `compose.yaml` with a realm import (the machine clients a deployment needs, test users) | ✅ 2026-12-04 |
+| Integration tests of the adapter against Keycloak, like those against PostgreSQL and RabbitMQ | ✅ 2026-12-04 |
+| A test issuer: a key set and signed access tokens for the scenarios of every app | ✅ 2026-12-04 |
+
+Decided while building it:
+
+- `packages/access-keycloak` (`archim/access-keycloak`, `ArchIM\AccessKeycloak`): `KeycloakDirectory` over Keycloak's
+  administration API through Symfony HttpClient's contracts, for one `KeycloakRealm` (server URL, realm, the client
+  Access signs in with, invitation lifespan, and the public URL of the tokens' issuer when it differs). It signs in
+  with the client credentials grant and takes the token again once when Keycloak refuses it.
+- An invitation finds the user by address or creates them with `UPDATE_PASSWORD` and `VERIFY_EMAIL`, and mails them
+  the actions they still have to take; a person who can already sign in gets no mail. Disabling a user Keycloak no
+  longer has changes nothing; enabling one, or sending them a credentials reset, fails. Failures name the operation
+  and Keycloak's status, never the address.
+- Keycloak 26.8 accepts a token on its administration API only with the `kc-admin-api` client scope: the adapter's
+  client has it as a default scope, with `manage-users` and `view-users` of `realm-management`.
+- `compose.yaml` runs Keycloak (port 55480, realm `archim` from `docker/keycloak`) and Mailpit (port 55025), its SMTP
+  server; CI starts both for the integration group.
+- `ArchIM\Testing\Token\TestIssuer` in `archim/testing`: RS256 access tokens of a key made once per run, its key set,
+  and forged tokens; a token of it and one of Keycloak carry the issuer and subject an account is identified by.
 
 **Exit criteria**: the adapter passes its integration tests against Keycloak in CI; a token from the test issuer and
 one from Keycloak carry the issuer and subject an account is identified by.

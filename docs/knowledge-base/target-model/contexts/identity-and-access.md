@@ -53,8 +53,10 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
   Grants are part of the account: a role everywhere or on one resource (a kind and an id of the module that owns it),
   granted only when the role is defined.
 - **Provider directory**: one port for what ArchIM asks of a provider's administration API (invite or create a user,
-  disable, enable, credentials reset), with one adapter per provider and issuer (`ProviderDirectories`); Keycloak first
-  (phase 10), an in-memory adapter for tests. The invitation is called before the account is registered, once its
+  disable, enable, credentials reset), with one adapter per provider and issuer (`ProviderDirectories`), each in a
+  package of its own (ADR 0023): Keycloak first (`archim/access-keycloak`: a new person gets the actions of setting a
+  password and verifying the address by mail, a person who can already sign in gets no mail), an in-memory adapter
+  for tests. The invitation is called before the account is registered, once its
   issuer is known to be trusted; disabling on suspension, enabling on activation and the credentials reset follow the
   committed change on the `access.provider_directory` channel. A retry keeps no order with later changes, so disabling
   and enabling follow the account's status when the call runs, not the event that asked for it. Machine clients and
@@ -92,7 +94,7 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
 |---|---|
 | Authentication mechanism decided ([ADR 0007](../../../adr/0007-authentication-with-symfony-security.md)) | ✅ |
 | Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ✅ library done locally ([phase 9](../roadmap.md#phase-9--access), 2026-12-04); ⬜ its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b |
-| Keycloak as the first provider: the adapter of the provider directory, Keycloak in `compose.yaml`, a test issuer of signed tokens | ⬜ [phase 10](../roadmap.md#phase-10--openid-connect-provider) |
+| Keycloak as the first provider: the adapter of the provider directory, Keycloak in `compose.yaml`, a test issuer of signed tokens ([ADR 0023](../../../adr/0023-provider-adapters-in-packages-of-their-own.md)) | ✅ done locally ([phase 10](../roadmap.md#phase-10--openid-connect-provider), 2026-12-04) |
 | Firewall, user provider on Access's projections, voters and problem+json errors, Party first | ⬜ [phase 11](../roadmap.md#phase-11--runtime), step 11c |
 | No tenant: one deployment per customer ([ADR 0018](../../../adr/0018-one-deployment-per-customer.md)) | ✅ |
 | Actor (account, party) in message metadata of asynchronous work | ⬜ |

@@ -9,6 +9,9 @@ Test helpers shared by the modules of [ArchIM](https://github.com/ByDomain/ArchI
   and infrastructure, in memory unless a test asks for the database or asynchronous endpoints.
 - `ArchIM\Testing\JsonSchemaContract`: contract tests against the JSON Schemas of a module's messages, which carry
   their own `examples`. Relative `$ref`s resolve against the schema's directory.
+- `ArchIM\Testing\Token\TestIssuer`: an OpenID Connect issuer for the scenarios of the apps, without a provider
+  running: RS256 access tokens of a subject for an audience, valid from a clock's now, its key set, and forged tokens
+  signed with a key it never published.
 
 ## Documentation
 

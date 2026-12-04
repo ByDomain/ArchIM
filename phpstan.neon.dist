@@ -4,6 +4,7 @@ parameters:
     paths:
         - packages/access/src
         - packages/access-contract/src
+        - packages/access-keycloak/src
         - packages/catalog/src
         - packages/catalog-contract/src
         - packages/common/src

@@ -61,4 +61,10 @@ $archim = array_values(array_filter(
 $config = new Configuration();
 $config->enableAnalysisOfUnusedDevDependencies();
 
+// The test issuer of archim/testing makes its keys with web-token, which calls OpenSSL but only suggests the
+// extension: archim/testing declares it, so that a consumer without it fails at install, not at the first token.
+if ($composer['name'] === 'archim/testing') {
+    $config->ignoreErrorsOnExtension('ext-openssl', [ErrorType::UNUSED_DEPENDENCY]);
+}
+
 return $archim === [] ? $config : $config->ignoreErrorsOnPackages($archim, [ErrorType::UNUSED_DEPENDENCY]);

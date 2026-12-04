@@ -30,6 +30,8 @@ use Ecotone\Modelling\Attribute\NamedEvent;
  * - No library code uses a contract package: only tests read the schemas. A contract package uses nothing.
  * - A module's runtime package (`<Module>App`, packages/<module>-app) wires its own module and Messaging; it never
  *   uses another module.
+ * - A provider adapter of Access (`AccessKeycloak`, packages/access-keycloak) implements Access's provider directory:
+ *   it uses Access and no other module, and no module uses it; an app picks it by configuration (ADR 0017).
  * - Messaging uses no module, and the shared kernel (packages/common, selected by directory) uses neither a module nor
  *   Messaging; nor do their tests.
  * - The test helpers (packages/testing) use only the shared kernel, and no library code uses them.
@@ -57,6 +59,7 @@ return static function (Config $config): void {
         'Catalog' => ['Event', 'Infrastructure'],
         'Crm' => ['Event', 'Infrastructure'],
     ];
+    $providerAdapters = ['AccessKeycloak'];
     $namespace = static fn(string $name): string => 'ArchIM\\' . $name;
     $moduleNamespaces = array_map($namespace, array_keys($modules));
 
@@ -98,6 +101,16 @@ return static function (Config $config): void {
             ->should(new NotDependsOnTheseNamespaces(array_map(static fn(string $part): string => $namespace($module . '\\' . $part), $private)))
             ->because('the published language and the read side never reach into private events or infrastructure');
     }
+
+    $adapterNamespaces = array_map($namespace, $providerAdapters);
+    $libraryRules[] = Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces(...$adapterNamespaces))
+        ->should(new NotDependsOnTheseNamespaces([...array_values(array_diff($moduleNamespaces, [$namespace('Access')])), $contract, $testing]))
+        ->because('a provider adapter implements Access\'s provider directory and knows no other module (ADR 0017)');
+    $libraryRules[] = Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces(...$moduleNamespaces))
+        ->should(new NotDependsOnTheseNamespaces($adapterNamespaces))
+        ->because('Access knows its provider directory as a port; an app picks the adapter by configuration (ADR 0017)');
 
     $messagingRule = Rule::allClasses()
         ->that(new ResideInOneOfTheseNamespaces('ArchIM'))

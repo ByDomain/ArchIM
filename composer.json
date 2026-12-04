@@ -13,6 +13,7 @@
     "autoload": {
         "psr-4": {
             "ArchIM\\": "packages/common/src/",
+            "ArchIM\\AccessKeycloak\\": "packages/access-keycloak/src/",
             "ArchIM\\Access\\": "packages/access/src/",
             "ArchIM\\Catalog\\": "packages/catalog/src/",
             "ArchIM\\Contract\\Access\\": "packages/access-contract/src/",
@@ -35,6 +36,7 @@
     "autoload-dev": {
         "psr-4": {
             "ArchIM\\": "packages/common/tests/",
+            "ArchIM\\AccessKeycloak\\": "packages/access-keycloak/tests/",
             "ArchIM\\Access\\": "packages/access/tests/",
             "ArchIM\\Catalog\\": "packages/catalog/tests/",
             "ArchIM\\Crm\\": "packages/crm/tests/",
@@ -60,6 +62,7 @@
         "ext-bcmath": "*",
         "ext-filter": "*",
         "ext-mbstring": "*",
+        "ext-openssl": "*",
         "ext-sodium": "*",
         "beberlei/assert": "^3.3.2",
         "doctrine/dbal": "^4.0",
@@ -71,8 +74,11 @@
         "munusphp/munus": "^0.17.0",
         "opis/json-schema": "^2.6",
         "phpunit/phpunit": "^13.0",
+        "psr/clock": "^1.0",
         "queue-interop/queue-interop": "^0.8.1",
-        "ramsey/uuid": "^4.9"
+        "ramsey/uuid": "^4.9",
+        "symfony/http-client-contracts": "^3.7",
+        "web-token/jwt-library": "^4.3"
     },
     "minimum-stability": "stable",
     "require-dev": {
@@ -83,9 +89,13 @@
         "phpstan/phpstan": "^2.2",
         "queue-interop/amqp-interop": "^0.8.2",
         "shipmonk/composer-dependency-analyser": "^1.8",
+        "symfony/http-client": "^8.0",
         "symplify/monorepo-builder": "12.7.*"
     },
     "replace": {
+        "archim/access": "self.version",
+        "archim/access-contract": "self.version",
+        "archim/access-keycloak": "self.version",
         "archim/catalog": "self.version",
         "archim/catalog-contract": "self.version",
         "archim/common": "self.version",
@@ -101,9 +111,7 @@
         "archim/product-attribution": "self.version",
         "archim/product-attribution-contract": "self.version",
         "archim/product-contract": "self.version",
-        "archim/testing": "self.version",
-        "archim/access": "self.version",
-        "archim/access-contract": "self.version"
+        "archim/testing": "self.version"
     },
     "scripts": {
         "phparkitect": "bin/phparkitect check",

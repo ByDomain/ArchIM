@@ -18,9 +18,15 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
   no tests of its own: the owner's contract tests check it. The owner and every consumer require it in `require-dev`,
   since only tests read it: a package requires every contract its tests read, so that its tests need nothing it does
   not declare.
+- An adapter of a port one module defines for an external service lives in a package of its own when it brings
+  dependencies the module does not need: Access's provider directory has `packages/access-keycloak`
+  (`archim/access-keycloak`, `ArchIM\AccessKeycloak`, [ADR
+  0023](../../adr/0023-provider-adapters-in-packages-of-their-own.md)). It requires the module and no other; no module
+  requires it; an app picks it by configuration.
 - `packages/testing` (`archim/testing`, namespace `ArchIM\Testing`) holds the test helpers modules share:
-  `FlowTestSupportMother` (Ecotone Lite with the shared kernel's converters) and `JsonSchemaContract` (contract tests
-  against JSON Schemas). A package whose tests use them requires it in `require-dev`; no library code uses it. A test
+  `FlowTestSupportMother` (Ecotone Lite with the shared kernel's converters), `JsonSchemaContract` (contract tests
+  against JSON Schemas) and `Token\TestIssuer` (access tokens signed as an OpenID Connect provider signs them, and its
+  key set). A package whose tests use them requires it in `require-dev`; no library code uses it. A test
   helper used by one package only stays in that package's `tests/`, since Composer never installs another package's
   `autoload-dev`.
 - Every library is published on Packagist from a read-only repository, `github.com/ByDomain/archim-<package>`, split
@@ -237,7 +243,7 @@ review, it does not prove a module is well tested.
 | Unit | `PHPUnit\Framework\TestCase` | value objects, policies, validators, calculators |
 | Model, in memory | Ecotone Lite through `ArchIM\Testing\FlowTestSupportMother` (`packages/testing`) | aggregates, command and query handlers, sagas; assert on recorded events |
 | Model, database | Ecotone Lite with DBAL on PostgreSQL in a container | projections, repositories, outbox, deduplication |
-| Functional HTTP | Behat scenarios in the runtime package (`packages/<module>-app/features/`, run with `--strict`), sending requests through the module's kernel (Symfony extension for Behat), responses validated against the module's `api/openapi.yaml` in its contract package; requests carry `Authorization: Bearer` tokens signed by a test key set (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
+| Functional HTTP | Behat scenarios in the runtime package (`packages/<module>-app/features/`, run with `--strict`), sending requests through the module's kernel (Symfony extension for Behat), responses validated against the module's `api/openapi.yaml` in its contract package; requests carry `Authorization: Bearer` tokens signed by `ArchIM\Testing\Token\TestIssuer` (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
 | Contract | JSON schemas of public events and the OpenAPI definition | provider side in the owner, consumer stubs validated in consumers |
 | Architecture | `phparkitect.php` (phparkitect, whole repository) and reflection tests per package | dependencies between packages (runtime packages included) and inside a module, private and public events; reflection tests keep what a namespace rule cannot see (public names, aggregates applying public events, every `#[BusinessMethod]` interface in a transaction, subscriptions by name) |
 
@@ -256,11 +262,11 @@ highest dependencies: `monorepo-builder validate`, `phpstan`, `php-cs-fixer` (dr
 own `phpunit.xml.dist`, including its architecture tests, with code coverage (pcov) of that package; the coverage
 summary goes to the job summary, the HTML and Clover reports and the JUnit log to the
 `test-<module>-<dependencies>-php<version>` artifact. The integration group runs against PostgreSQL and RabbitMQ service
-containers, on both sets of dependencies, with coverage as well (`test-integration-<dependencies>-php<version>`). The
-job `ci` passes when every other job passed or was not needed: it is the one check the branch rules of `master` require,
-since the names of the other jobs depend on what changed. The workflow's token only reads (`contents`, and
-`pull-requests` for the changed files). A container image is built and deployed only for modules whose package, or a
-package they depend on, changed.
+containers, and Keycloak and Mailpit started from `compose.yaml`, on both sets of dependencies, with coverage as well
+(`test-integration-<dependencies>-php<version>`). The job `ci` passes when every other job passed or was not needed:
+it is the one check the branch rules of `master` require, since the names of the other jobs depend on what changed.
+The workflow's token only reads (`contents`, and `pull-requests` for the changed files). A container image is built and
+deployed only for modules whose package, or a package they depend on, changed.
 
 Mutation testing is not a gate: `.github/workflows/mutation.yml` runs Infection on the unit tier of every library
 package nightly on `master` and on demand (`composer mutation` locally), with the score per package in the job summary
