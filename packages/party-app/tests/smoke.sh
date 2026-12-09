@@ -46,8 +46,9 @@ curl -fsS -u archim:archim -X POST -H 'Content-Type: application/json' -d '{"rou
 trap 'curl -fsS -u archim:archim -X DELETE "$broker/queues/%2f/$queue" >/dev/null || true' EXIT
 
 step "register and read a person"
-location=$(curl -fsS -D - -o /dev/null -X POST -H 'Content-Type: application/json' -d '{"firstName":"Ewa","lastName":"Nowak"}' "$api/party/v1/persons" | tr -d '\r' | awk 'tolower($1) == "location:" {print $2}')
-[ -n "$location" ] || fail "no Location for the registered person"
+party=$(cat /proc/sys/kernel/random/uuid)
+location=$(curl -fsS -D - -o /dev/null -X PUT -H 'Content-Type: application/json' -d '{"kind":"person","firstName":"Ewa","lastName":"Nowak"}' "$api/party/v1/parties/$party" | tr -d '\r' | awk 'tolower($1) == "location:" {print $2}')
+[ "$location" = "/party/v1/parties/$party" ] || fail "no Location for the registered person"
 curl -fsS "$api$location" | grep -q '"Ewa Nowak"' || fail "the registered person cannot be read"
 
 step "the public event reaches the broker"

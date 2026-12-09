@@ -14,8 +14,8 @@ From the root of the repository:
 ```sh
 docker compose --profile apps up -d --build
 curl http://localhost:55081/ready
-curl -X POST http://localhost:55081/party/v1/persons -H 'Content-Type: application/json' \
-     -d '{"firstName":"Ewa","lastName":"Nowak"}'
+curl -X PUT http://localhost:55081/party/v1/parties/$(cat /proc/sys/kernel/random/uuid) \
+     -H 'Content-Type: application/json' -d '{"kind":"person","firstName":"Ewa","lastName":"Nowak"}'
 ```
 
 `ARCHIM_PARTY_PORT` changes the port. `docker compose --profile apps down` stops Party.

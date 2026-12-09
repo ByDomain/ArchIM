@@ -46,6 +46,7 @@ under its prefix that the router cannot serve (`ArchIM\RuntimeSymfonyBundle\Http
 |---|---|---|
 | `400` | `https://archim.bydomain/problem/malformed-request` | the request cannot be read: not a JSON object, a required field missing, a field or a query parameter of the wrong type, an unknown value of a closed list (an enum of the definition) |
 | `404` | `https://archim.bydomain/problem/not-found` | the path names nothing, also when it does not hold an identifier at all |
+| `409` | `https://archim.bydomain/problem/conflict` | the request is at odds with what the module already holds, such as a registration under an identifier taken by something else (`Conflict`); nothing is changed |
 | `422` | `https://archim.bydomain/problem/invalid-value` | a value the module does not accept (`\InvalidArgumentException` from the module, such as an assertion) |
 | `422` | `https://archim.bydomain/problem/refused` | the change breaks one of the module's rules (`\DomainException`) |
 | `503` | `https://archim.bydomain/problem/not-ready` | `/ready`: a dependency cannot be reached |

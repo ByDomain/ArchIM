@@ -52,8 +52,10 @@ moment.
 - Gateways: `PersonGateway`, `OrganizationGateway`, `PartyRelationshipGateway`, `AddressesGateway`,
   `CapabilitiesGateway`; the read side in `ReadModel/` ([above](#read-side)).
 - HTTP API `/party/v1` (`packages/party-symfony-bundle`, definition in `packages/party-contract/api/openapi.yaml`):
-  `POST /persons` and `POST /organizations` (Party chooses the id; `201` with `Location` and the party), `GET
-  /parties/{partyId}`, `GET /parties?name=…` or `?registeredIdentifier=…`, `PUT`/`DELETE
+  `PUT /parties/{partyId}` registers a person or an organization (`kind`) under the id the client chose (`201` with
+  `Location` and the party; the same registration again `200`, other data `409`, as the Distributed Bus commands, also
+  comparing registered identifiers),
+  `GET /parties/{partyId}`, `GET /parties?name=…` or `?registeredIdentifier=…`, `PUT`/`DELETE
   /parties/{partyId}/roles/{role}`, `POST /parties/{partyId}/registered-identifiers` and `DELETE
   …/registered-identifiers/{type}/{value}`. Adding and taking away are safe to repeat. Errors as
   `application/problem+json`.
@@ -83,7 +85,7 @@ moment.
   `id` is the recording aggregate: the party for the party, addresses and capabilities streams (address and
   capability events also carry `partyId`), the relationship for relationship events; `version` is per that stream.
   Target: `public.party.parties_merged` with the merge of duplicates.
-- HTTP API (target): `/party/v1/persons`, `/party/v1/organizations`, `/party/v1/parties/{id}/roles`,
+- HTTP API (target): `/party/v1/parties/{id}` (registration and reading), `/party/v1/parties/{id}/roles`,
   `/party/v1/parties/{id}/addresses`, `/party/v1/parties/{id}/capabilities`, `/party/v1/relationships`, plus search
   by name and registered identifier.
 
