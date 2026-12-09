@@ -57,7 +57,10 @@ moment.
   comparing registered identifiers),
   `GET /parties/{partyId}`, `GET /parties?name=…` or `?registeredIdentifier=…`, `PUT`/`DELETE
   /parties/{partyId}/roles/{role}`, `POST /parties/{partyId}/registered-identifiers` and `DELETE
-  …/registered-identifiers/{type}/{value}`. Adding and taking away are safe to repeat. Errors as
+  …/registered-identifiers/{type}/{value}`, `PUT`/`DELETE /parties/{partyId}/personal-data` (a person only: its name
+  changed, or erased with its registered identifiers), `PUT`/`DELETE /parties/{partyId}/names/{use}` (an
+  organization only: its `general` or `legalForm` name set with an optional validity, or ended from now on). Adding
+  and taking away are safe to repeat; a path of the other kind of party names nothing (`404`). Errors as
   `application/problem+json`.
 - Commands from other deployments over the Distributed Bus (`PublishedLanguage/Distributed/`, JSON schemas in
   `packages/party-contract/schema/distributed/`,
@@ -86,6 +89,7 @@ moment.
   capability events also carry `partyId`), the relationship for relationship events; `version` is per that stream.
   Target: `public.party.parties_merged` with the merge of duplicates.
 - HTTP API (target): `/party/v1/parties/{id}` (registration and reading), `/party/v1/parties/{id}/roles`,
+  `/party/v1/parties/{id}/personal-data`, `/party/v1/parties/{id}/names`,
   `/party/v1/parties/{id}/addresses`, `/party/v1/parties/{id}/capabilities`, `/party/v1/relationships`, plus search
   by name and registered identifier.
 

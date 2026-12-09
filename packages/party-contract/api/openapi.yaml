@@ -3,7 +3,7 @@ info:
   title: ArchIM Party API
   version: 1.0.0
   description: |
-    The HTTP API of ArchIM's Party module: people and organizations, their roles and registered identifiers.
+    The HTTP API of ArchIM's Party module: people and organizations, their names, roles and registered identifiers.
 
     - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
       another offset is converted to UTC.
@@ -165,6 +165,92 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+  /party/v1/parties/{partyId}/personal-data:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+    put:
+      operationId: updatePersonalData
+      summary: Change a person's first and last name
+      description: >-
+        Only a person has personal data; for an organization the path names nothing (`404`). Sending the name the
+        person already has changes nothing. After an erasure, the person's name can be given again: that collects it
+        anew, and the client is responsible for the basis to do so.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonalData'
+            example:
+              firstName: Ewa
+              lastName: Kowalska
+      responses:
+        '204':
+          description: The person has the name.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: erasePersonalData
+      summary: Erase a person's personal data
+      description: >-
+        The person stays registered, with its roles, but without its name and registered identifiers, also in its
+        history and its public events, which can no longer be read. Erasing again forgets the person's key again.
+        Only a person has personal data; for an organization the path names nothing (`404`).
+      responses:
+        '204':
+          description: The person's personal data is erased.
+        '404':
+          $ref: '#/components/responses/Problem'
+  /party/v1/parties/{partyId}/names/{use}:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+      - name: use
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/OrganizationNameUse'
+    put:
+      operationId: defineOrganizationName
+      summary: Set an organization's name of one use
+      description: >-
+        The organization's name of the use afterwards, valid in the period given (always, when none is). Sending the
+        name it already has changes nothing. Only an organization has names of a use; for a person the path names
+        nothing (`404`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationNameDefinition'
+            example:
+              name: Nowak i Synowie sp. j.
+      responses:
+        '204':
+          description: The organization has the name.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: invalidateOrganizationName
+      summary: End an organization's name of one use
+      description: >-
+        The name is no longer valid from now on; it stays among the party's names with its `validTo`. Without a valid
+        name of the use, nothing changes: a name that starts later is not ended, but replaced by setting another. Only an organization has names of a use; for a person the path names nothing
+        (`404`).
+      responses:
+        '204':
+          description: The organization has no valid name of the use.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
   /party/v1/parties/{partyId}/registered-identifiers:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -319,6 +405,31 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RegisteredIdentifier'
+    PersonalData:
+      type: object
+      required: [firstName, lastName]
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+        lastName:
+          type: string
+          minLength: 1
+    OrganizationNameUse:
+      type: string
+      enum: [general, legalForm]
+      description: An organization's name for general use or its legal form; another use is a malformed request (`400`).
+    OrganizationNameDefinition:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        validFrom:
+          $ref: '#/components/schemas/Moment'
+        validTo:
+          $ref: '#/components/schemas/Moment'
     Roles:
       type: array
       items:

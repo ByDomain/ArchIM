@@ -30,6 +30,7 @@ use ArchIM\Testing\FlowTestSupportMother;
 use ArchIM\Validity;
 use Assert\InvalidArgumentException;
 use Ecotone\Lite\Test\FlowTestSupport;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -232,6 +233,50 @@ class OrganizationTest extends TestCase
         );
 
         self::assertCount(0, PrivateEvents::recordedBy($ecotone));
+    }
+
+    /**
+     * The name the use holds is compared whatever its validity, so that setting it again records nothing also when it
+     * is not valid when the command is carried out: one that starts later, or one that already ended.
+     *
+     * @return iterable<string, array{Validity}>
+     */
+    public static function namesNotValidNow(): iterable
+    {
+        yield 'starting later' => [Validity::from(new \DateTimeImmutable('2027-01-01T00:00:00+00:00'))];
+        yield 'already ended' => [Validity::between(new \DateTimeImmutable('2020-01-01T00:00:00+00:00'), new \DateTimeImmutable('2021-01-01T00:00:00+00:00'))];
+    }
+
+    #[Test]
+    #[DataProvider('namesNotValidNow')]
+    public function should_emit_nothing_when_a_name_not_valid_now_is_set_again(Validity $validity): void
+    {
+        $ecotone = $this->bootstrapEcotone();
+        $partyId = PartyId::random();
+        $this->seedOrganization($ecotone, $partyId, [OrganizationName::of('Acme', OrganizationNameUse::general)]);
+        $legal = new OrganizationName('Acme Ltd', OrganizationNameUse::legalForm, $validity);
+        $set = new DefineOrganizationName($partyId, $legal, new \DateTimeImmutable(self::FIXED_TIME));
+
+        $ecotone->sendCommandWithRoutingKey(OrganizationGateway::SET_ORGANIZATION_NAME, $set);
+        self::assertEquals([new OrganizationNameDefined($partyId, $legal, new \DateTimeImmutable(self::FIXED_TIME))], PrivateEvents::recordedBy($ecotone));
+
+        $ecotone->sendCommandWithRoutingKey(OrganizationGateway::SET_ORGANIZATION_NAME, $set);
+        self::assertSame([], PrivateEvents::recordedBy($ecotone));
+    }
+
+    /** Whether the use has a name to update is decided at the command's moment, not at the wall clock's. */
+    #[Test]
+    public function should_update_a_name_valid_when_the_command_is_carried_out(): void
+    {
+        $ecotone = $this->bootstrapEcotone();
+        $partyId = PartyId::random();
+        $endsBeforeTheWallClock = new OrganizationName('Acme', OrganizationNameUse::general, Validity::until(new \DateTimeImmutable('2026-06-01T00:00:00+00:00')));
+        $this->seedOrganization($ecotone, $partyId, [$endsBeforeTheWallClock]);
+        $renamed = OrganizationName::of('Acme Corp', OrganizationNameUse::general);
+
+        $ecotone->sendCommandWithRoutingKey(OrganizationGateway::SET_ORGANIZATION_NAME, new DefineOrganizationName($partyId, $renamed, new \DateTimeImmutable(self::FIXED_TIME)));
+
+        self::assertEquals([new OrganizationNameUpdated($partyId, $renamed, new \DateTimeImmutable(self::FIXED_TIME))], PrivateEvents::recordedBy($ecotone));
     }
 
     #[Test]

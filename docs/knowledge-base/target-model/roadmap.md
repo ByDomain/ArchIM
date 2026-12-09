@@ -505,10 +505,14 @@ reviewed on its own; 11a settles the pattern the others follow.
   environment, `path` repositories and its own lock, the processes in one FrankenPHP image with PHP 8.5 and the
   extensions the packages declare, `compose.yaml` running it next to PostgreSQL, RabbitMQ and Keycloak). Until 11c the
   API has no firewall, so it runs only locally. Done so far: the assembly, the addresses, both bundles, Party's API
-  part 1 (registering, reading and finding parties, roles, registered identifiers) and `party-app` with its image
+  part 1 (registering under the ids clients choose, reading and finding parties, roles, registered identifiers), part
+  2a (a person's personal data, changed and erased; an organization's names by use) and `party-app` with its image
   (FrankenPHP 1.14 on PHP 8.5, so nginx with PHP-FPM is not needed), its processes in `compose.yaml` (profile `apps`)
-  and its smoke test in CI; the image is built, not pushed, until 11g. Left: Party's API part 2 (addresses, names,
-  capabilities, relationships, personal data).
+  and its smoke test in CI; the image is built, not pushed, until 11g. Left: Party's API part 2b–2d (addresses,
+  relationships, capabilities). Before 2b and 2d expose them, `Address`, `Capability` and `RegisteredIdentifier`
+  (and `Organization::getOrganizationName()`/`getOtherOrganizationNames()`) still decide validity with
+  `isCurrentlyValid()`, the wall clock: they take the command's moment instead, as setting an organization's name
+  does since 2a.
 - **11b — Access**: `access-symfony-bundle` and `access-app`: just-in-time registration through `GET /access/v1/me`,
   its administration API with the OpenAPI definition in `access-contract`, the first administrator and the machine
   clients a deployment needs from configuration, the Keycloak adapter wired for the issuer it serves.

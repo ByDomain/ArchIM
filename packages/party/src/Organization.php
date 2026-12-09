@@ -56,7 +56,13 @@ final class Organization extends Party
     #[CommandHandler(routingKey: OrganizationGateway::SET_ORGANIZATION_NAME)]
     public function setOrganizationName(#[Payload] DefineOrganizationName $command): array
     {
-        $existing = $this->validNameByUse($command->organizationName->use);
+        $held = $this->organizationNames[$command->organizationName->use->value] ?? null;
+        if ($held !== null && $held->equals($command->organizationName)) {
+            return [];
+        }
+
+        // replacing a name valid when the command is carried out updates it; otherwise the use gets a name again
+        $existing = $this->validNameByUse($command->organizationName->use, $command->definedAt);
 
         if ($existing === null) {
             return [new OrganizationNameDefined(
@@ -64,10 +70,6 @@ final class Organization extends Party
                 organizationName: $command->organizationName,
                 definedAt: $command->definedAt,
             )];
-        }
-
-        if ($existing->equals($command->organizationName)) {
-            return [];
         }
 
         return [new OrganizationNameUpdated(
