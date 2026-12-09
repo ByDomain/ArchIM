@@ -172,6 +172,17 @@ packages/<module>/
   the HTTP API, voters, the permission catalogue and post-deploy commands. It may use its module, `common`, `messaging`
   and the shared bundles (`runtime-symfony-bundle`, `security-symfony-bundle`), never another module. The address of a
   module it sends commands to comes from its configuration. Bundles support Symfony `^7.4 || ^8.0`.
+- Inside a module's bundle: `ArchIM<Module>Bundle` (an `AbstractBundle`, configuration key `archim_<module>`)
+  prepends the module's namespaces to `ecotone.namespaces`, registers the module's classes as autowired services
+  (binding `ConnectionFactory` to the kernel's `DbalConnectionFactory` and `PersonalDataKeys` to the module's own
+  keys), each port of the assembly under its id with the module's default or the application's alias
+  (`archim_<module>.ports`), and the module's history tagged `archim.republishable_history`; `Ecotone\<Module>Context`
+  gives Ecotone the module's channels (`#[ServiceContext]`), and `Migrations\` the module's Doctrine migrations. The
+  shared `runtime-symfony-bundle` holds what a kernel has once.
+- A bundle's tests boot a test kernel of their own (`tests/App/`) whose project root is
+  `ArchIM\Testing\Kernel\InstalledPackagesRoot`: Ecotone resolves the namespaces it scans through the root's
+  Composer map, which in the monorepo also maps every package's `tests/`; the root maps them as an installing
+  application sees them, plus the test kernel's own namespace. Tests on PostgreSQL are in the `integration` group.
 - The runtime of a module (Symfony kernel, configuration per environment, firewall, routes it imports, Dockerfile,
   process definitions) lives in a separate runtime package `packages/<module>-app` (`"type": "project"`), which requires
   the module's bundle and holds no other PHP code than its kernel
@@ -261,6 +272,7 @@ review, it does not prove a module is well tested.
 | Unit | `PHPUnit\Framework\TestCase` | value objects, policies, validators, calculators |
 | Model, in memory | Ecotone Lite through `ArchIM\Testing\FlowTestSupportMother` (`packages/testing`) | aggregates, command and query handlers, sagas; assert on recorded events |
 | Model, database | Ecotone Lite with DBAL on PostgreSQL in a container | projections, repositories, outbox, deduplication |
+| Bundle | a test kernel of the bundle (`tests/App/`), booted per configuration; the console for migrations and Ecotone's commands | configuration, services and ports in the container, Ecotone's channels and service name, migrations and a command through a gateway on PostgreSQL |
 | Functional HTTP | Behat scenarios in the module's bundle (`packages/<module>-symfony-bundle/features/`, run with `--strict`), sending requests through a test kernel of the bundle (Symfony extension for Behat), responses validated against the module's `api/openapi.yaml` in its contract package; requests carry `Authorization: Bearer` tokens signed by `ArchIM\Testing\Token\TestIssuer` (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
 | Contract | JSON schemas of public events and the OpenAPI definition | provider side in the owner, consumer stubs validated in consumers |
 | Architecture | `phparkitect.php` (phparkitect, whole repository) and reflection tests per package | dependencies between packages (bundles and runtime packages included) and inside a module, private and public events; reflection tests keep what a namespace rule cannot see (public names, aggregates applying public events, every `#[BusinessMethod]` interface in a transaction, subscriptions by name) |

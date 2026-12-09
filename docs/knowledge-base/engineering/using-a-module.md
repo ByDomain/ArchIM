@@ -2,9 +2,10 @@
 
 For an application that installs an ArchIM module package (`archim/party`, `archim/product`,
 `archim/product-attribution`, `archim/catalog`, `archim/crm`, `archim/ordering`, `archim/access`) and runs it.
-A Symfony application will do it by installing the module's bundle (`archim/<module>-symfony-bundle`, [ADR
+A Symfony application installs the module's bundle (`archim/<module>-symfony-bundle`, [ADR
 0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)), which wires everything below, as
-ArchIM's own runtime packages (`packages/<module>-app`) do. Until the bundles exist, the integration test bootstrap of
+ArchIM's own runtime packages (`packages/<module>-app`) do ([with Symfony](#with-symfony)); Party's bundle exists, the
+others follow in phase 11. Without Symfony, or for a module without a bundle yet, the integration test bootstrap of
 each module (`packages/<module>/tests/Infrastructure/<Module>Database.php`) is the complete, working example of
 everything below.
 
@@ -34,7 +35,42 @@ the [target model](../target-model/README.md#contexts).
 - Ecotone 1.328 (from 1.328.3), free features only ([ADR 0002](../../adr/0002-ecotone-open-source-first.md)), with
   its Symfony bundle (`ecotone/symfony-bundle`, required by the application) or Ecotone Lite.
 
+## With Symfony
+
+Symfony 7.4 or 8. Enable, in this order, `FrameworkBundle`, `DoctrineBundle`, `DoctrineMigrationsBundle` (to run the
+modules' migrations), `EcotoneSymfonyBundle`, `ArchIM\RuntimeSymfonyBundle\ArchIMRuntimeBundle` (once per kernel) and
+the bundle of each module the kernel runs, for example `ArchIM\PartySymfonyBundle\ArchIMPartyBundle`.
+
+```yaml
+doctrine:
+    dbal:
+        url: '%env(DATABASE_URL)%'        # the kernel's connection: event store, outbox, read models
+archim_runtime:
+    service_name: party                  # the kernel's address on the Distributed Bus
+    connection: default                  # the Doctrine connection of the event store and the outbox
+    amqp_dsn: '%env(AMQP_DSN)%'
+    module_addresses:                    # modules this kernel sends to, when not reached at their own name
+        party: master_data
+archim_party:
+    ports:                               # service id of a port => the application's service implementing it
+        ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy: App\Party\OneAddressPerType
+```
+
+- The runtime bundle configures the kernel's Ecotone (service name, `DbalConfiguration` with a transaction on the
+  command bus, `EventSourcingConfiguration`, the Distributed Bus over AMQP, the default error channel), Messaging and
+  the shared converters, and offers `archim:republish <consumer> <public names…>`.
+- A module's bundle registers the module's classes as services, each of its ports with the module's default unless
+  `ports` names the application's own, its channels, its Doctrine migrations and its history to re-publish. Its keys
+  of personal data are its own service (`party.personal_data_keys`).
+- The application's own Ecotone code is scanned from the namespaces it adds to `ecotone.namespaces`; it shares the
+  kernel's service name, connection and outbox with the modules.
+- On every deployment, before the kernel handles anything: `doctrine:migrations:migrate` (the modules' tables) and
+  `ecotone:migration:database:setup --initialize` (the kernel's Ecotone tables). Then run the consumers
+  (`ecotone:run <channel>`), as below.
+
 ## Wiring Ecotone
+
+Without Symfony (Ecotone Lite), or to see what the bundles do:
 
 1. **Service name** (`ServiceConfiguration::withServiceName()`): by default the module's name (`party`, `product`,
    `product_attribution`, `catalog`, `crm`, `ordering`), its `<Module>Assembly::name()`. Other deployments send their
@@ -68,15 +104,16 @@ the [target model](../target-model/README.md#contexts).
 ## Database
 
 - Ecotone defines the tables of the event store, of the DBAL channels (`enqueue`), of deduplication and of the dead
-  letter. They belong to the kernel, not to a module: create them in the kernel's migration (the runtime bundle's,
-  [ADR 0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)) rather than lazily in a first
-  transaction ([outbox](./outbox.md), "Tables").
+  letter. They belong to the kernel, not to a module: create them on every deployment with
+  `ecotone:migration:database:setup --initialize` rather than lazily in a first transaction ([outbox](./outbox.md),
+  "Tables"; [ADR 0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)).
 - A projection creates its tables when it is initialised. Tables read before any projection ran, and tables that
   belong to no projection (keys of personal data, records of another module's events) are created by the module's
   migration: the statements of the `schemaSql()` methods that the test bootstrap's `migrate()` runs (the assembly's
-  `schemaSql()` where the module has one). They are
-  idempotent, and a change of such a table is one more idempotent statement (`ALTER TABLE … ADD COLUMN IF NOT EXISTS`)
-  in the same list, so running them on every deployment is safe.
+  `schemaSql()` where the module has one; its bundle's first Doctrine migration runs them). They are idempotent, and a
+  change of such a table is one more idempotent statement (`ALTER TABLE … ADD COLUMN IF NOT EXISTS`) in the same list,
+  so running them on every deployment is safe. In a bundle the change also gets a Doctrine migration of its own,
+  since the first one has already run where the module is deployed.
 
 ## Processes
 

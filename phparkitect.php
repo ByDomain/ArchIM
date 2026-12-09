@@ -30,6 +30,9 @@ use Ecotone\Modelling\Attribute\NamedEvent;
  * - No library code uses a contract package: only tests read the schemas. A contract package uses nothing.
  * - A module's runtime package (`<Module>App`, packages/<module>-app) wires its own module and Messaging; it never
  *   uses another module.
+ * - A module's bundle (`<Module>SymfonyBundle`, packages/<module>-symfony-bundle) wires its own module, Messaging and
+ *   the shared bundles, never another module; a shared bundle (`RuntimeSymfonyBundle`) uses no module and no module's
+ *   bundle (ADR 0024). A new shared bundle is added to $sharedBundles.
  * - A provider adapter of Access (`AccessKeycloak`, packages/access-keycloak) implements Access's provider directory:
  *   it uses Access and no other module, and no module uses it; an app picks it by configuration (ADR 0017).
  * - Messaging uses no module, and the shared kernel (packages/common, selected by directory) uses neither a module nor
@@ -60,6 +63,7 @@ return static function (Config $config): void {
         'Crm' => ['Event', 'Infrastructure'],
     ];
     $providerAdapters = ['AccessKeycloak'];
+    $sharedBundles = ['RuntimeSymfonyBundle'];
     $namespace = static fn(string $name): string => 'ArchIM\\' . $name;
     $moduleNamespaces = array_map($namespace, array_keys($modules));
 
@@ -97,10 +101,20 @@ return static function (Config $config): void {
             ->because('a runtime package wires its own module and Messaging only (ADR 0004)');
 
         $libraryRules[] = Rule::allClasses()
+            ->that(new ResideInOneOfTheseNamespaces($namespace($module . 'SymfonyBundle')))
+            ->should(new NotDependsOnTheseNamespaces([...$others, ...array_map(static fn(string $other): string => $other . 'SymfonyBundle', $others), $contract, $testing]))
+            ->because('a module\'s bundle wires its own module, Messaging and the shared bundles, never another module (ADR 0024)');
+
+        $libraryRules[] = Rule::allClasses()
             ->that(new ResideInOneOfTheseNamespaces($namespace($module . '\PublishedLanguage'), $namespace($module . '\ReadModel')))
             ->should(new NotDependsOnTheseNamespaces(array_map(static fn(string $part): string => $namespace($module . '\\' . $part), $private)))
             ->because('the published language and the read side never reach into private events or infrastructure');
     }
+
+    $libraryRules[] = Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces(...array_map($namespace, $sharedBundles)))
+        ->should(new NotDependsOnTheseNamespaces([...$moduleNamespaces, ...array_map(static fn(string $module): string => $namespace($module . 'SymfonyBundle'), array_keys($modules)), $contract, $testing]))
+        ->because('a shared bundle is what every module needs in a kernel; it knows none of them (ADR 0024)');
 
     $adapterNamespaces = array_map($namespace, $providerAdapters);
     $libraryRules[] = Rule::allClasses()

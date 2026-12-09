@@ -12,6 +12,8 @@ Test helpers shared by the modules of [ArchIM](https://github.com/ByDomain/ArchI
 - `ArchIM\Testing\Token\TestIssuer`: an OpenID Connect issuer for the scenarios of the apps, without a provider
   running: RS256 access tokens of a subject for an audience, valid from a clock's now, its key set, and forged tokens
   signed with a key it never published.
+- `ArchIM\Testing\Kernel\InstalledPackagesRoot`: the project root of a bundle's test kernel in the monorepo, where
+  Ecotone sees the packages as an installing application does, without their `tests/`.
 
 ## Documentation
 

@@ -82,12 +82,21 @@ jobs:
               - 'packages/personal-data/**'
             # a module's tests run on every change of a contract package its composer.json requires (ADR 0013)
             # and of the test helpers (packages/testing); neither has tests of its own
-            party:
+            party: &party
               - *messaging
               - *personal-data
               - &testing 'packages/testing/**'
               - 'packages/party/**'
               - &party-contract 'packages/party-contract/**'
+            # a module's bundle runs on every change of its module and of the shared bundles (ADR 0024)
+            runtime-symfony-bundle: &runtime-symfony-bundle
+              - *messaging
+              - *testing
+              - 'packages/runtime-symfony-bundle/**'
+            party-symfony-bundle:
+              - *party
+              - *runtime-symfony-bundle
+              - 'packages/party-symfony-bundle/**'
             ordering:
               - *messaging
               - *testing

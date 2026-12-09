@@ -36,6 +36,9 @@
         <testsuite name="Party">
             <directory>packages/party/tests</directory>
         </testsuite>
+        <testsuite name="PartySymfonyBundle">
+            <directory>packages/party-symfony-bundle/tests</directory>
+        </testsuite>
         <testsuite name="PersonalData">
             <directory>packages/personal-data/tests</directory>
         </testsuite>
@@ -44,6 +47,9 @@
         </testsuite>
         <testsuite name="ProductAttribution">
             <directory>packages/product-attribution/tests</directory>
+        </testsuite>
+        <testsuite name="RuntimeSymfonyBundle">
+            <directory>packages/runtime-symfony-bundle/tests</directory>
         </testsuite>
     </testsuites>
 
@@ -63,8 +69,10 @@
             <directory>packages/messaging/src</directory>
             <directory>packages/ordering/src</directory>
             <directory>packages/party/src</directory>
+            <directory>packages/party-symfony-bundle/src</directory>
             <directory>packages/product/src</directory>
             <directory>packages/product-attribution/src</directory>
+            <directory>packages/runtime-symfony-bundle/src</directory>
         </include>
     </source>
 </phpunit>
