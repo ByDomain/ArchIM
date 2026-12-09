@@ -36,8 +36,10 @@ the [target model](../target-model/README.md#contexts).
 
 ## Wiring Ecotone
 
-1. **Service name** (`ServiceConfiguration::withServiceName()`): the module's name (`party`, `product`,
-   `product_attribution`, `catalog`, `crm`, `ordering`). Other deployments send their commands to it under that name.
+1. **Service name** (`ServiceConfiguration::withServiceName()`): by default the module's name (`party`, `product`,
+   `product_attribution`, `catalog`, `crm`, `ordering`), its `<Module>Assembly::name()`. Other deployments send their
+   commands to it under that name. A kernel running several modules has one service name; the modules that send
+   commands or reply addresses then take each module's address from `ModuleAddresses` (`archim/messaging`).
 2. **Ecotone packages**: DBAL, event sourcing and asynchronous messaging. `DbalConfiguration` with
    `withTransactionOnCommandBus(true)`, and `EventSourcingConfiguration`.
 3. **Messaging** (`archim/messaging`):
@@ -57,16 +59,22 @@ the [target model](../target-model/README.md#contexts).
    - `RepublishedPublicEventReceiver` (`archim/messaging`) in a module that follows another module's public events,
      so that the owner's history re-published to it reaches the same handlers
      ([ADR 0010](../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)).
-7. **What the module asks of the application**: the `DbalConnectionFactory`, the `DistributedBus`, and the module's
-   own ports, for example its policies or its pipeline. The services and the `containerOrAvailableServices` of the
-   module's test bootstrap list them.
+7. **What the module asks of the application**: the `DbalConnectionFactory`, the `DistributedBus`, the
+   `RepublishableHistories` of the owners in the kernel, and the module's own ports, for example its policies or its
+   pipeline. The module's assembly (`Infrastructure\<Module>Assembly`, a `ModuleAssembly`) lists its ports with their
+   defaults, its channels, its migration and its history; where a module has none yet, the services and the
+   `containerOrAvailableServices` of its test bootstrap list them.
 
 ## Database
 
-- Ecotone creates the tables of the event store, of the DBAL channels (`enqueue`) and of the dead letter.
+- Ecotone defines the tables of the event store, of the DBAL channels (`enqueue`), of deduplication and of the dead
+  letter. They belong to the kernel, not to a module: create them in the kernel's migration (the runtime bundle's,
+  [ADR 0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)) rather than lazily in a first
+  transaction ([outbox](./outbox.md), "Tables").
 - A projection creates its tables when it is initialised. Tables read before any projection ran, and tables that
   belong to no projection (keys of personal data, records of another module's events) are created by the module's
-  migration: the statements of the `schemaSql()` methods that the test bootstrap's `migrate()` runs. They are
+  migration: the statements of the `schemaSql()` methods that the test bootstrap's `migrate()` runs (the assembly's
+  `schemaSql()` where the module has one). They are
   idempotent, and a change of such a table is one more idempotent statement (`ALTER TABLE … ADD COLUMN IF NOT EXISTS`)
   in the same list, so running them on every deployment is safe.
 

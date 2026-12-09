@@ -19,7 +19,7 @@ use Ecotone\Modelling\CommandBus;
 final class PersonalDataEraser
 {
     #[EventHandler(endpointId: 'party.personal_data.eraser')]
-    public function erase(PersonalDataErased $event, #[Reference] CommandBus $commandBus, #[Reference] PersonalDataKeys $keys): void
+    public function erase(PersonalDataErased $event, #[Reference] CommandBus $commandBus, #[Reference(PartyPersonalDataKeys::SERVICE)] PersonalDataKeys $keys): void
     {
         $commandBus->sendWithRouting(EraseAddresses::ROUTING_KEY, new EraseAddresses($event->partyId, $event->erasedAt));
         $keys->forget($event->partyId);

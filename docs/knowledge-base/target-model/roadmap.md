@@ -507,7 +507,9 @@ reviewed on its own; 11a settles the pattern the others follow.
   phase 10; `ext-gmp` in the runtime image.
 - **11d — The other modules**: a bundle and an app for Product, Product attribution, Catalog, CRM and Ordering, each
   with its API, authorisation and scenarios from the start; scenarios on one kernel running several modules (Party,
-  Product and Product attribution, with a command over the Distributed Bus and a re-publication).
+  Product and Product attribution, with a command over the Distributed Bus and a re-publication). CRM's keys of
+  personal data move to its own service id (`crm.personal_data_keys`, as Party's `party.personal_data_keys`), so that
+  CRM and Party in one kernel do not share one `PersonalDataKeys` service.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),

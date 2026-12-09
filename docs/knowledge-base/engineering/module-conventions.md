@@ -58,7 +58,9 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
   erases it by forgetting a key ([ADR 0008](../../adr/0008-erasure-of-personal-data-by-crypto-shredding.md),
   [ADR 0011](../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)): `PersonalDataSeal`, `PersonalDataKeys`,
   `DbalPersonalDataKeys` (a keys table each module names in its own database) and `InMemoryPersonalDataKeys` for
-  model tests. It knows no module.
+  model tests. It knows no module. A module refers to its keys by a service id of its own
+  (`<module>.personal_data_keys`, `#[Reference]` with the id), not by the interface, so that modules in one kernel
+  keep their own keys ([ADR 0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)).
 
 ## Inside a package
 

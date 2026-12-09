@@ -118,6 +118,13 @@ An event no queue is bound for is dropped, so a consumer deployed later has the 
 - The translator's handlers are matched by the class of the private event: one handler per class, typed with the
   concrete class, taking exactly the event, its metadata and the `EventBus` (`HistoryTranslation` refuses anything
   else).
+- A kernel provides the histories of the owners it runs as `RepublishableHistories` (one per owner, usually one; [ADR
+  0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)). A public name belongs to one owner,
+  so a request is served from the history of the owner of each requested event, in the order of the histories, and
+  the histories of other owners are not read.
+- The consumer is addressed by the service name of its kernel. In a kernel running several consumers of the owner,
+  all of them receive the re-published events; those that already have them drop them by `public.eventId` and
+  version, as they do for live events.
 
 ## Versioning
 

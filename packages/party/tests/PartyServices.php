@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ArchIM\Party;
 
+use ArchIM\Party\Infrastructure\PersonalData\PartyPersonalDataKeys;
 use ArchIM\Party\Infrastructure\PersonalData\PersonalDataEraser;
 use ArchIM\Party\Infrastructure\PublicEvent\PartyPublicEventTranslator;
 use ArchIM\PersonalData\InMemoryPersonalDataKeys;
@@ -24,7 +25,7 @@ final class PartyServices
      */
     public static function all(PersonalDataKeys $keys = new InMemoryPersonalDataKeys()): array
     {
-        return [...PartyConverters::all($keys), new PartyPublicEventTranslator(), new PersonalDataEraser(), PersonalDataKeys::class => $keys];
+        return [...PartyConverters::all($keys), new PartyPublicEventTranslator(), new PersonalDataEraser(), PartyPersonalDataKeys::SERVICE => $keys];
     }
 
     /** @return list<class-string> */

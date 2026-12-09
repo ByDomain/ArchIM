@@ -13,8 +13,8 @@ use ArchIM\Party\PublishedLanguage\RepublishablePublicEvents;
 
 /**
  * Party's history for a consumer deployed after Party published (ADR 0010): parties first, then what refers to them;
- * erased personal data is read as erased (ADR 0008). The runtime registers `republishable()` as the
- * `RepublishableHistory` service.
+ * erased personal data is read as erased (ADR 0008). The runtime registers `republishable()` among the
+ * `RepublishableHistories` of its kernel.
  */
 final class PartyHistory
 {

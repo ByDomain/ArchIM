@@ -124,8 +124,9 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
 - **Dead letter.** Messages in the dead letter are checked after every deployment and on alert
   (`ecotone:deadletter:list`), and replayed once their cause is fixed.
 - **Tables.** `enqueue`, `ecotone_deduplication` and the dead letter's `ecotone_error_messages` are created by
-  Ecotone. Create them in a migration of the module, so that a first transaction does not create them lazily
-  (PostgreSQL would roll the `CREATE TABLE` back together with a rolled-back transaction).
+  Ecotone. Create them in the kernel's migration (the runtime bundle's, shared by the modules of the kernel, [ADR
+  0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)), so that a first transaction does not
+  create them lazily (PostgreSQL would roll the `CREATE TABLE` back together with a rolled-back transaction).
 - **Deduplication cleanup.** Expired entries of `ecotone_deduplication` are removed periodically
   (`ecotone:deduplication:remove-expired-messages`), scheduled per module.
 

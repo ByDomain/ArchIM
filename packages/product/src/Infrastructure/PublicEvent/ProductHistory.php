@@ -11,8 +11,8 @@ use ArchIM\Product\PublishedLanguage\RepublishablePublicEvents;
 
 /**
  * Product's history for a consumer deployed after Product published, Catalog and Product attribution first of all
- * (ADR 0010): definitions first, then the relationships that refer to them. The runtime registers `republishable()` as the
- * `RepublishableHistory` service.
+ * (ADR 0010): definitions first, then the relationships that refer to them. The runtime registers `republishable()` among the
+ * `RepublishableHistories` of its kernel.
  */
 final class ProductHistory
 {

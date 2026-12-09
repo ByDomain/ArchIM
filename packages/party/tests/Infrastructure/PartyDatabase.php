@@ -9,22 +9,15 @@ use ArchIM\Messaging\Outbox\OutboxConfig;
 use ArchIM\Messaging\Outbox\PublicEventOutbox;
 use ArchIM\Messaging\Republication\PublicEventRepublication;
 use ArchIM\Messaging\Republication\RepublicationGateway;
-use ArchIM\Messaging\Republication\RepublishableHistory;
-use ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy;
-use ArchIM\Party\Address\AddressDefiningPolicy\NoDuplicateAddressesPolicy;
-use ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
-use ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
+use ArchIM\Messaging\Republication\RepublishableHistories;
 use ArchIM\Party\Fixture\RecordingDistributedBus;
 use ArchIM\Party\Infrastructure\Config\PartyConfig;
 use ArchIM\Party\Infrastructure\Distributed\PartyCommandsReceiver;
 use ArchIM\Party\Infrastructure\PersonalData\PartyPersonalDataKeys;
-use ArchIM\Party\Infrastructure\PublicEvent\PartyHistory;
 use ArchIM\Party\Infrastructure\ReadModel\AddressesProjection;
 use ArchIM\Party\Infrastructure\ReadModel\DbalPartyQueries;
 use ArchIM\Party\Infrastructure\ReadModel\PartiesProjection;
 use ArchIM\Party\Infrastructure\ReadModel\RelationshipsProjection;
-use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\AlwaysAllowPartyRelationshipDefiningPolicy;
-use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
 use ArchIM\Party\PartyServices;
 use Doctrine\DBAL\Connection;
 use Ecotone\Dbal\Configuration\DbalConfiguration;
@@ -72,8 +65,13 @@ final class PartyDatabase
         self::$previous?->createContext()->getDbalConnection()->close();
         $connectionFactory = self::$previous = new DbalConnectionFactory(self::databaseDsn());
         self::migrate();
+        $assembly = new PartyAssembly();
+        $ports = [];
+        foreach (array_keys($assembly->ports()) as $id) {
+            $ports[$id] = $assembly->port($id, $connectionFactory);
+        }
         $services = [
-            ...PartyServices::all(PartyPersonalDataKeys::in($connectionFactory)),
+            ...PartyServices::all($ports[PartyPersonalDataKeys::SERVICE]),
             new PartiesProjection($connectionFactory),
             new AddressesProjection($connectionFactory),
             new RelationshipsProjection($connectionFactory),
@@ -93,16 +91,14 @@ final class PartyDatabase
             classesToResolve: array_values(array_unique($classes)),
             containerOrAvailableServices: [
                 ...$services,
-                AddressDefiningPolicy::class => new NoDuplicateAddressesPolicy(),
-                CapabilityDefiningPolicy::class => new AlwaysAllowCapabilityDefiningPolicy(),
-                PartyRelationshipDefiningPolicy::class => new AlwaysAllowPartyRelationshipDefiningPolicy(),
+                ...$ports,
                 DbalConnectionFactory::class => $connectionFactory,
                 DistributedBus::class => $distributedBus,
-                RepublishableHistory::class => PartyHistory::republishable(),
+                RepublishableHistories::class => new RepublishableHistories($assembly->republishableHistory()),
             ],
             configuration: ServiceConfiguration::createWithDefaults()
                 ->withEnvironment('test')
-                ->withServiceName('party')
+                ->withServiceName($assembly->name())
                 ->withSkippedModulePackageNames(ModulePackageList::allPackagesExcept([ModulePackageList::DBAL_PACKAGE, ModulePackageList::EVENT_SOURCING_PACKAGE, ModulePackageList::ASYNCHRONOUS_PACKAGE]))
                 ->withExtensionObjects([
                     DbalConfiguration::createWithDefaults()->withTransactionOnCommandBus(true),
@@ -115,13 +111,10 @@ final class PartyDatabase
         );
     }
 
-    /**
-     * What the module's migration will do: the tables Ecotone does not create, and those read before their projection
-     * ran (the parties, read by `PartyCommandsReceiver`).
-     */
+    /** What the module's migration does (`PartyAssembly::schemaSql()`). */
     public static function migrate(): void
     {
-        foreach ([...PartyPersonalDataKeys::schemaSql(), ...PartiesProjection::schemaSql()] as $statement) {
+        foreach (new PartyAssembly()->schemaSql() as $statement) {
             self::connection()->executeStatement($statement);
         }
     }
