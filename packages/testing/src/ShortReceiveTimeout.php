@@ -14,8 +14,7 @@ use Ecotone\Enqueue\EnqueueMessageChannelBuilder;
  * objects through `of()`: the channels among them wait `MILLISECONDS` instead, the rest is returned as it is.
  *
  * The channel of the Distributed Bus consumer (`distributed_<service>`) is declared by Ecotone itself, not by an
- * extension object, so it keeps Ecotone's ten seconds; `withExecutionTimeLimitInMilliseconds()` does not shorten that
- * wait either. Shortening it is a known gap, tracked as a follow-up (module-conventions, Tests).
+ * extension object, so it keeps Ecotone's ten seconds: a test consumes it with `DistributedBusConsumer::drain()`.
  */
 final class ShortReceiveTimeout
 {

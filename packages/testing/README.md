@@ -14,6 +14,15 @@ Test helpers shared by the modules of [ArchIM](https://github.com/ByDomain/ArchI
   signed with a key it never published.
 - `ArchIM\Testing\Kernel\InstalledPackagesRoot`: the project root of a bundle's test kernel in the monorepo, where
   Ecotone sees the packages as an installing application does, without their `tests/`.
+- `ArchIM\Testing\ShortReceiveTimeout`: an integration bootstrap passes its extension objects through `of()`, so that
+  the DBAL and AMQP channels among them wait half a second for a message instead of Ecotone's ten seconds, and a run
+  ending when no message is left does not wait for nothing on an empty channel.
+- `ArchIM\Testing\DistributedBusConsumer`: `drain()` consumes the messages waiting for a service on the Distributed
+  Bus, in runs of half a second until RabbitMQ reports its queue empty. Ecotone declares that channel itself, with its
+  ten seconds, and a run ending when no message is left cannot be limited in time.
+
+It brings Ecotone's AMQP support (`ecotone/amqp`, `enqueue/amqp-ext`), so a package requiring it needs the `amqp`
+extension.
 
 ## Documentation
 

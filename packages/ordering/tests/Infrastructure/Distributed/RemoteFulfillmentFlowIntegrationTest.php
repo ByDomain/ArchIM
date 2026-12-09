@@ -20,6 +20,7 @@ use ArchIM\Ordering\PublishedLanguage\OrderLineSpecification;
 use ArchIM\Ordering\PublishedLanguage\OrderStatus;
 use ArchIM\Quantity\Quantity;
 use ArchIM\Quantity\Unit;
+use ArchIM\Testing\DistributedBusConsumer;
 use ArchIM\Testing\ShortReceiveTimeout;
 use Ecotone\Amqp\Distribution\AmqpDistributedBusConfiguration;
 use Ecotone\Lite\EcotoneLite;
@@ -150,7 +151,7 @@ final class RemoteFulfillmentFlowIntegrationTest extends TestCase
 
     private function consume(FlowTestSupport $service, string $serviceName): void
     {
-        $service->run($serviceName, ExecutionPollingMetadata::createWithFinishWhenNoMessages()->withExecutionTimeLimitInMilliseconds(3000)->withStopOnError(true));
+        DistributedBusConsumer::drain($service, $serviceName, self::$amqpDsn);
     }
 
 }

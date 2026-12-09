@@ -276,10 +276,11 @@ An integration bootstrap passes its extension objects through `ArchIM\Testing\Sh
 tests through their own copy, `ArchIM\Messaging\Fixture\ShortReceiveTimeout`): Ecotone's DBAL and AMQP channels wait
 up to ten seconds for a message, so every run ending when no message is left
 (`ExecutionPollingMetadata::createWithFinishWhenNoMessages()`) would otherwise wait ten seconds on an empty channel.
-The channel of the Distributed Bus consumer is declared by Ecotone, not by an extension object, and keeps the ten
-seconds: `withExecutionTimeLimitInMilliseconds()` does not shorten its wait. That is a known gap, tracked as a
-follow-up: the tests consuming that channel (re-publication, the outbox's delivery, replies, remote fulfilment) take
-about three minutes of the integration suite's four and a half.
+The channel of the Distributed Bus consumer (`distributed_<service>`) is declared by Ecotone, not by an extension
+object, and keeps the ten seconds; nor can a run ending when no message is left be limited in time, since
+`PollingMetadata::setFinishWhenNoMessages()` sets the execution time limit to zero. A test consumes that channel with
+`ArchIM\Testing\DistributedBusConsumer::drain()` (Messaging's tests with their copy in `ArchIM\Messaging\Fixture`):
+runs of half a second until RabbitMQ reports the queue empty. The integration suite takes about two minutes.
 
 Code coverage uses pcov, switched on per run, not in `phpunit.xml.dist` (a run without a coverage driver would warn,
 and warnings fail the build):
