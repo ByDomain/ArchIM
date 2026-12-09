@@ -28,6 +28,26 @@ deployed together with it.
   per domain error.
 - **Identifiers** in the API are the module's published identifiers (`PartyId`, `ProductIdentifier`), never database
   keys.
+- **Moments** are answered in UTC with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`); a moment
+  sent with another offset is converted to UTC ([timestamps](./timestamps.md)).
+
+## Errors
+
+Every error of a module's API is a problem details object (RFC 9457) with `type`, `title`, `status` and, when the
+client can act on it, `detail`. The runtime bundle answers them for every route of a module's API and for every path
+under its prefix that the router cannot serve (`ArchIM\RuntimeSymfonyBundle\Http`). The types every module shares:
+
+| Status | `type` | When |
+|---|---|---|
+| `400` | `https://archim.bydomain/problem/malformed-request` | the request cannot be read: not a JSON object, a required field missing, a field or a query parameter of the wrong type, an unknown value of a closed list (an enum of the definition) |
+| `404` | `https://archim.bydomain/problem/not-found` | the path names nothing, also when it does not hold an identifier at all |
+| `422` | `https://archim.bydomain/problem/invalid-value` | a value the module does not accept (`\InvalidArgumentException` from the module, such as an assertion) |
+| `422` | `https://archim.bydomain/problem/refused` | the change breaks one of the module's rules (`\DomainException`) |
+| `503` | `https://archim.bydomain/problem/not-ready` | `/ready`: a dependency cannot be reached |
+| other | `about:blank` | any other HTTP error, such as `405` (with `Allow`); a `500` carries no detail, and is logged |
+
+A client's error (`4xx`) is not logged as an incident. A module adds its own types for its own domain errors when a
+client needs to tell them apart; the `type` of a problem, once published, does not change.
 
 ## Exception: aligning the documentation
 

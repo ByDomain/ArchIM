@@ -63,6 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.filter.outputs.changes }}
+      behat: ${{ steps.behat.outputs.bundles }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -140,6 +141,16 @@ jobs:
               - *testing
               - *access
               - 'packages/access-keycloak/**'
+      # the changed packages with Behat scenarios: the bundles with an HTTP API
+      - name: Bundles with Behat scenarios
+        id: behat
+        env:
+          CHANGED: ${{ steps.filter.outputs.changes }}
+        run: |
+          bundles=$(jq -r '.[]' <<< "$CHANGED" | while read -r package; do
+            if [ -f "packages/$package/behat.dist.php" ]; then echo "$package"; fi
+          done | jq -R . | jq -sc .)
+          echo "bundles=$bundles" >> "$GITHUB_OUTPUT"
 
   # One package per job, with its own phpunit.xml.dist: tests and code coverage (pcov) of that package only, on the lowest
   # and the highest dependencies, for every supported PHP version.
@@ -185,6 +196,44 @@ jobs:
           path: |
             var/junit/${{ env.RUN }}.xml
             var/coverage/${{ env.RUN }}/
+
+  # A bundle's HTTP API: its Behat scenarios through its test kernel, on PostgreSQL, with every response checked against
+  # the module's OpenAPI definition; run with --strict, so that an undefined step fails.
+  behat:
+    name: behat (${{ matrix.bundle }}, ${{ matrix.dependencies }}, PHP ${{ matrix.php }})
+    needs: changes
+    if: needs.changes.outputs.behat != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        bundle: ${{ fromJSON(needs.changes.outputs.behat) }}
+        php: ['8.5']
+        dependencies: [lowest, highest]
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: archim
+          POSTGRES_PASSWORD: archim
+          POSTGRES_DB: archim_behat
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U archim" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      BEHAT_DATABASE_DSN: pgsql://archim:archim@localhost:5432/archim_behat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - uses: ramsey/composer-install@v3
+        with:
+          dependency-versions: ${{ matrix.dependencies }}
+      - name: Scenarios
+        run: bin/behat -c "packages/${{ matrix.bundle }}/behat.dist.php" --strict --no-colors
 
   # Real PostgreSQL and RabbitMQ: outbox, event store, Distributed Bus; Keycloak and Mailpit from compose.yaml for the
   # provider directory (slow by nature, kept apart from unit suites).
@@ -258,7 +307,7 @@ jobs:
   ci:
     # always(), not !cancelled(): a skipped required check counts as passing, so a cancelled run must still end here
     if: always()
-    needs: [validate, changes, test, integration]
+    needs: [validate, changes, test, behat, integration]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed or was not needed

@@ -82,6 +82,9 @@ foreach ($packages as $package) {
         'tmpDir' => "{$reports}/tmp",
         'logs' => ['text' => "{$reports}/infection.log", 'html' => "{$reports}/infection.html", 'summaryJson' => "{$reports}/summary.json"],
         'mutators' => ['@default' => true],
+        // a bundle's test boots a kernel compiling its own container: its covering tests run longer than Infection's
+        // default of 10 seconds, after which a mutant is skipped instead of tested
+        ...(str_ends_with($package, '-symfony-bundle') ? ['timeout' => 60] : []),
     ], \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES));
 
     echo "\narchim/{$package}\n";

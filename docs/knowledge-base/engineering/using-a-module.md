@@ -56,6 +56,14 @@ archim_party:
         ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy: App\Party\OneAddressPerType
 ```
 
+```yaml
+# config/routes.yaml
+archim_runtime:
+    resource: '@ArchIMRuntimeBundle/config/routes.php'   # GET /health, GET /ready
+archim_party:
+    resource: '@ArchIMPartyBundle/config/routes.php'     # Party's HTTP API, /party/v1
+```
+
 - The runtime bundle configures the kernel's Ecotone (service name, `DbalConfiguration` with a transaction on the
   command bus, `EventSourcingConfiguration`, the Distributed Bus over AMQP, the default error channel), Messaging and
   the shared converters, and offers `archim:republish <consumer> <public names…>`.
@@ -64,6 +72,12 @@ archim_party:
   of personal data are its own service (`party.personal_data_keys`).
 - The application's own Ecotone code is scanned from the namespaces it adds to `ecotone.namespaces`; it shares the
   kernel's service name, connection and outbox with the modules.
+- A module's HTTP API (`/<module>/v1`, described by `api/openapi.yaml` in its contract package) answers its errors as
+  `application/problem+json`, also when no route under its prefix matched or not with that method; the application's
+  own routes and paths keep the kernel's error handling. A module's bundle registers its prefix
+  (`archim_runtime.api_prefixes`); one the application adds there is answered the same way. `/health` answers while
+  the kernel serves requests, `/ready` only while its database and broker can be reached. Until the application puts
+  the `api` firewall over a module's prefix (phase 11c), the API runs only locally.
 - On every deployment, before the kernel handles anything: `doctrine:migrations:migrate` (the modules' tables) and
   `ecotone:migration:database:setup --initialize` (the kernel's Ecotone tables). Then run the consumers
   (`ecotone:run <channel>`), as below.

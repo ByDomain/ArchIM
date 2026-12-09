@@ -61,6 +61,11 @@ $archim = array_values(array_filter(
 $config = new Configuration();
 $config->enableAnalysisOfUnusedDevDependencies();
 
+// A bundle's configuration (its routes) is code the application loads, outside the package's autoload.
+if (is_dir(getenv('ARCHIM_PACKAGE') . '/config')) {
+    $config->addPathToScan(getenv('ARCHIM_PACKAGE') . '/config', isDev: false);
+}
+
 // The test issuer of archim/testing makes its keys with web-token, which calls OpenSSL but only suggests the
 // extension: archim/testing declares it, so that a consumer without it fails at install, not at the first token.
 if ($composer['name'] === 'archim/testing') {

@@ -1,0 +1,406 @@
+openapi: 3.0.3
+info:
+  title: ArchIM Party API
+  version: 1.0.0
+  description: |
+    The HTTP API of ArchIM's Party module: people and organizations, their roles and registered identifiers.
+
+    - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
+      another offset is converted to UTC.
+    - A party is identified by its `partyId`, chosen by Party when it is registered.
+    - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
+      - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read;
+      - `https://archim.bydomain/problem/not-found` (`404`): the party does not exist;
+      - `https://archim.bydomain/problem/invalid-value` (`422`): a value Party does not accept, such as an unknown role;
+      - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of Party's rules.
+    - A client ignores response fields it does not know: new ones are added without a new version.
+servers:
+  - url: /
+paths:
+  /party/v1/persons:
+    post:
+      operationId: registerPerson
+      summary: Register a person
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonRegistration'
+            example:
+              firstName: Ewa
+              lastName: Nowak
+              roles: [client]
+              registeredIdentifiers:
+                - type: PESEL
+                  value: '44051401359'
+      responses:
+        '201':
+          $ref: '#/components/responses/Registered'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /party/v1/organizations:
+    post:
+      operationId: registerOrganization
+      summary: Register an organization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationRegistration'
+            example:
+              name: Nowak i Synowie
+              roles: [client]
+              registeredIdentifiers:
+                - type: VAT
+                  value: PL5260250995
+      responses:
+        '201':
+          $ref: '#/components/responses/Registered'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /party/v1/parties:
+    get:
+      operationId: searchParties
+      summary: Find parties by name or by a registered identifier
+      description: |
+        Exactly one of `name` and `registeredIdentifier`. By name: parties with a current name (a person's full name, any
+        name of an organization) containing the text, case ignored. By registered identifier: parties with an
+        identifier of that value, and of that type when given.
+      parameters:
+        - name: name
+          in: query
+          schema:
+            type: string
+            minLength: 1
+        - name: kind
+          in: query
+          description: Only with `name`.
+          schema:
+            $ref: '#/components/schemas/PartyKind'
+        - name: limit
+          in: query
+          description: Only with `name`.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: registeredIdentifier
+          in: query
+          schema:
+            type: string
+            minLength: 1
+        - name: registeredIdentifierType
+          in: query
+          description: Only with `registeredIdentifier`.
+          schema:
+            $ref: '#/components/schemas/RegisteredIdentifierType'
+      responses:
+        '200':
+          description: The parties found, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartyList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /party/v1/parties/{partyId}:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+    get:
+      operationId: getParty
+      summary: A party as it is now
+      responses:
+        '200':
+          description: The party.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Party'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /party/v1/parties/{partyId}/roles/{role}:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+      - name: role
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Role'
+    put:
+      operationId: addRole
+      summary: Give the party a role
+      description: The party holds the role afterwards; giving a role it already holds changes nothing.
+      responses:
+        '204':
+          description: The party holds the role.
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: removeRole
+      summary: Take a role from the party
+      description: The party does not hold the role afterwards; taking a role it does not hold changes nothing.
+      responses:
+        '204':
+          description: The party does not hold the role.
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /party/v1/parties/{partyId}/registered-identifiers:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+    post:
+      operationId: addRegisteredIdentifier
+      summary: Give the party a registered identifier
+      description: Adding an identifier the party already holds (the same type and value) changes nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisteredIdentifier'
+            example:
+              type: PASSPORT
+              value: ZS0123456
+              validTo: '2031-05-31T00:00:00.000000+00:00'
+      responses:
+        '204':
+          description: The party holds the identifier.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /party/v1/parties/{partyId}/registered-identifiers/{type}/{value}:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+      - name: type
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/RegisteredIdentifierType'
+      - name: value
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+    delete:
+      operationId: removeRegisteredIdentifier
+      summary: Take a registered identifier from the party
+      description: Taking an identifier the party does not hold changes nothing.
+      responses:
+        '204':
+          description: The party does not hold the identifier.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+components:
+  parameters:
+    PartyId:
+      name: partyId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/PartyId'
+  responses:
+    Registered:
+      description: The party is registered.
+      headers:
+        Location:
+          description: The party's address, `/party/v1/parties/{partyId}`.
+          required: true
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Party'
+    Problem:
+      description: The request was not carried out.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    PartyId:
+      type: string
+      format: uuid
+    PartyKind:
+      type: string
+      enum: [person, organization]
+    Role:
+      type: string
+      minLength: 1
+      description: A role name, for example `client`, `head-office`, `subsidiary`.
+    RegisteredIdentifierType:
+      type: string
+      enum: [PASSPORT, PESEL, TEXT, VAT]
+    Moment:
+      type: string
+      format: date-time
+      description: ISO 8601 with its offset; Party answers in UTC with microseconds.
+    PersonRegistration:
+      type: object
+      required: [firstName, lastName]
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+        lastName:
+          type: string
+          minLength: 1
+        roles:
+          $ref: '#/components/schemas/Roles'
+        registeredIdentifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegisteredIdentifier'
+    OrganizationRegistration:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        roles:
+          $ref: '#/components/schemas/Roles'
+        registeredIdentifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegisteredIdentifier'
+    Roles:
+      type: array
+      items:
+        $ref: '#/components/schemas/Role'
+      uniqueItems: true
+    RegisteredIdentifier:
+      type: object
+      required: [type, value]
+      description: |
+        `validFrom` and `validTo` are kept only for a passport and a textual identifier; a PESEL and a VAT number are
+        valid always.
+      properties:
+        type:
+          $ref: '#/components/schemas/RegisteredIdentifierType'
+        value:
+          type: string
+          minLength: 1
+        validFrom:
+          $ref: '#/components/schemas/Moment'
+        validTo:
+          $ref: '#/components/schemas/Moment'
+    HeldRegisteredIdentifier:
+      type: object
+      required: [type, value, validFrom, validTo]
+      properties:
+        type:
+          $ref: '#/components/schemas/RegisteredIdentifierType'
+        value:
+          type: string
+        validFrom:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+        validTo:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+    PartyName:
+      type: object
+      required: [name, use, validFrom, validTo]
+      properties:
+        name:
+          type: string
+        use:
+          type: string
+          description: '`person` for a person''s name; `general` or `legalForm` for an organization''s.'
+        validFrom:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+        validTo:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+    Party:
+      type: object
+      required: [partyId, kind, firstName, lastName, names, roles, registeredIdentifiers, registeredAt]
+      properties:
+        partyId:
+          $ref: '#/components/schemas/PartyId'
+        kind:
+          $ref: '#/components/schemas/PartyKind'
+        firstName:
+          type: string
+          nullable: true
+          description: A person's; `null` for an organization and once a person's personal data is erased.
+        lastName:
+          type: string
+          nullable: true
+          description: A person's; `null` for an organization and once a person's personal data is erased.
+        names:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartyName'
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        registeredIdentifiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/HeldRegisteredIdentifier'
+        registeredAt:
+          $ref: '#/components/schemas/Moment'
+    PartySummary:
+      type: object
+      required: [partyId, kind, name, roles]
+      properties:
+        partyId:
+          $ref: '#/components/schemas/PartyId'
+        kind:
+          $ref: '#/components/schemas/PartyKind'
+        name:
+          type: string
+          nullable: true
+          description: The current name; `null` once a person's personal data is erased.
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+    PartyList:
+      type: object
+      required: [parties]
+      properties:
+        parties:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartySummary'
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

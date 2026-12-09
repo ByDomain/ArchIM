@@ -321,7 +321,7 @@ public function should_emit_personal_data_updated_event_when_data_changes(): voi
 
 **When.** For every endpoint: status codes, permission checks, validation errors, response shape.
 
-**How.** Send requests through the application kernel (no real port is needed), stub or mock the application side (command bus, gateway), and assert status and body. A few black-box tests may go through the whole stack for critical paths. In ArchIM these tests are Behat scenarios of the runtime package, run through the kernel with the Symfony extension for Behat and with `--strict`, so that an undefined step fails the run ([module conventions](./module-conventions.md#tests)).
+**How.** Send requests through the application kernel (no real port is needed) and assert status and body. Where the application side is expensive or slow to run, stub or mock it (command bus, gateway); a few black-box tests may go through the whole stack for critical paths. In ArchIM these tests are Behat scenarios of the module's bundle, run through the kernel with the Symfony extension for Behat and with `--strict`, so that an undefined step fails the run ([module conventions](./module-conventions.md#tests)). They do not stub the gateways: a gateway is the module itself, cheap to run on a database of the scenarios' own, emptied before each one, and the response is built from the module's read model.
 
 **Pitfalls.** Calling the controller as a plain object, which skips routing, deserialisation and security; duplicating all domain rules in controller tests; a controller that is hard to test without the whole backend usually does too much.
 

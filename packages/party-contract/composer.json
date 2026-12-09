@@ -1,6 +1,6 @@
 {
   "name": "archim/party-contract",
-  "description": "JSON Schemas of the messages of ArchIM's Party module, for contract tests of the module and its consumers",
+  "description": "JSON Schemas of the messages of ArchIM's Party module and the OpenAPI definition of its HTTP API, for contract tests of the module and its consumers",
   "type": "library",
   "license": "Apache-2.0",
   "homepage": "https://github.com/ByDomain/ArchIM",

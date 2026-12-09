@@ -369,6 +369,14 @@ Access, added in phase 9 (2026-12-04): 434 mutants, 36 escaped at first, 13 afte
 all equivalent: `array_values` and sorting of lists already built in order, the subject the in-memory provider
 directory derives, the in-memory channel of Party's events no model test uses, an early return before an empty query.
 
+The Symfony bundles, added in phase 11a (2026-12-09): `runtime-symfony-bundle` 169 mutants, 11 escaped (93% covered
+code MSI), `party-symfony-bundle` 47 mutants, 13 escaped (72%). Every test kernel compiles its own container, so that
+the coverage of a bundle's wiring belongs to each test that boots one; their covering tests then run longer than
+Infection's default timeout, which `mutation-testing.php` raises to 60 seconds for bundles. What escapes is equivalent
+(Ecotone's defaults behind a `#[ServiceContext]` it skips when not public, an event Symfony infers from the listener's
+argument, `normalizeKeys` on keys without dashes) or reached only by the integration group and the Behat scenarios (the
+outbox, Party's migrations, the controllers other than the one a unit test calls).
+
 The mutants left after the review are mostly equivalent or out of the unit tier's reach: type guards of arrays
 (`allIsInstanceOf`, `allString`), already checked by PHPStan; `array_values` on lists; the scale of BCMath comparisons,
 the spaceship operator on numeric strings and `min`/`max` of equal values; the visibility of converters Ecotone finds

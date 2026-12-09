@@ -51,6 +51,12 @@ moment.
   `RemoveAddress`, `AddCapability`, `InvalidateCapability`, `ErasePersonalData`.
 - Gateways: `PersonGateway`, `OrganizationGateway`, `PartyRelationshipGateway`, `AddressesGateway`,
   `CapabilitiesGateway`; the read side in `ReadModel/` ([above](#read-side)).
+- HTTP API `/party/v1` (`packages/party-symfony-bundle`, definition in `packages/party-contract/api/openapi.yaml`):
+  `POST /persons` and `POST /organizations` (Party chooses the id; `201` with `Location` and the party), `GET
+  /parties/{partyId}`, `GET /parties?name=…` or `?registeredIdentifier=…`, `PUT`/`DELETE
+  /parties/{partyId}/roles/{role}`, `POST /parties/{partyId}/registered-identifiers` and `DELETE
+  …/registered-identifiers/{type}/{value}`. Adding and taking away are safe to repeat. Errors as
+  `application/problem+json`.
 - Commands from other deployments over the Distributed Bus (`PublishedLanguage/Distributed/`, JSON schemas in
   `packages/party-contract/schema/distributed/`,
   [ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)):
@@ -105,7 +111,7 @@ changes and personal data, erased with the person, since phase 3c), [Product att
 | Other packages use only Party's published language | ✅ `phparkitect.php` (other modules' library code uses no Party class, their tests only `PublishedLanguage\`); `ArchitectureTest` (subscriptions to private event names) |
 | Outbox and public events over AMQP | 🟡 translator and outbox (`packages/messaging`) done and tested; the forwarder runs once the runtime package exists |
 | JSON schemas of public events | ✅ phase 1, with contract tests on both sides |
-| HTTP API with OpenAPI definition | ⬜ |
+| HTTP API with OpenAPI definition | 🟡 phase 11a: `/party/v1` in `party-symfony-bundle` (registering people and organizations, reading and finding parties, roles, registered identifiers), `api/openapi.yaml` in `party-contract`, Behat scenarios; addresses, names, capabilities, relationships and personal data follow |
 | Own database, migrations, deployment unit | ⬜ |
 | Search by name and identifier | ✅ phase 1 (`searchByName`, `findByRegisteredIdentifier`) |
 | Merge of duplicate parties | ⬜ |
