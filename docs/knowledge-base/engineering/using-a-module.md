@@ -2,9 +2,11 @@
 
 For an application that installs an ArchIM module package (`archim/party`, `archim/product`,
 `archim/product-attribution`, `archim/catalog`, `archim/crm`, `archim/ordering`, `archim/access`) and runs it.
-ArchIM's own runtime packages (`packages/<module>-app`, [ADR 0004](../../adr/0004-deployment-unit-per-module.md)) will
-do this for each module. Until they exist, the integration test bootstrap of each module
-(`packages/<module>/tests/Infrastructure/<Module>Database.php`) is the complete, working example of everything below.
+A Symfony application will do it by installing the module's bundle (`archim/<module>-symfony-bundle`, [ADR
+0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)), which wires everything below, as
+ArchIM's own runtime packages (`packages/<module>-app`) do. Until the bundles exist, the integration test bootstrap of
+each module (`packages/<module>/tests/Infrastructure/<Module>Database.php`) is the complete, working example of
+everything below.
 
 The rules behind it are in [module conventions](./module-conventions.md); what each module does is on its card in
 the [target model](../target-model/README.md#contexts).

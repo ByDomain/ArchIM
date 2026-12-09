@@ -14,8 +14,9 @@ language and the contracts of its messages, tested in CI. Phase 7 moves the prod
 module of their own ([Product attribution](#phase-7--product-attribution)). Phase 8 adds mutation testing of the
 libraries ([mutation testing](#phase-8--mutation-testing)). Phase 9 adds accounts and permissions as one more library
 ([Access](#phase-9--access)), phase 10 its first OpenID Connect provider ([OpenID Connect
-provider](#phase-10--openid-connect-provider)). Phase 11 runs the modules: the `*-app` runtime packages, HTTP APIs,
-authorisation, databases, deployment and a demo user interface ([runtime](#phase-11--runtime)).
+provider](#phase-10--openid-connect-provider)). Phase 11 runs the modules: a Symfony bundle per module with its HTTP
+API, the `*-app` runtime packages, authorisation, databases, deployment and a demo user interface
+([runtime](#phase-11--runtime)).
 
 ## Overview
 
@@ -33,7 +34,7 @@ authorisation, databases, deployment and a demo user interface ([runtime](#phase
 | 8 | Mutation testing | Infection on the unit tier of every library package, nightly and on demand, outside the gates; surviving mutants reviewed | 6 |
 | 9 | Access | stable library: accounts by issuer and subject linked to a party, roles, grants, the modules' permission catalogues, its public events and contract; the provider directory as a port | 6 |
 | 10 | OpenID Connect provider | Keycloak as the first provider: the adapter of the provider directory, Keycloak in `compose.yaml`, a test issuer of signed tokens | 9 |
-| 11 | Runtime | `*-app` runtime packages with HTTP APIs, Access's API, authorisation in every module, know-how, a demo user interface, deployment | 7, 10 |
+| 11 | Runtime | a Symfony bundle per module with its HTTP API, `*-app` runtime packages, Access's API, authorisation in every module, know-how, a demo user interface, deployment | 7, 10 |
 | 12 | Syndication | first channel connector and first import | 2, 3, 5, 11 |
 | 13 | Later | Assets, Pricing, Ecotone Enterprise | as needed |
 
@@ -476,39 +477,45 @@ one from Keycloak carry the issuer and subject an account is identified by.
 **Status: planned.** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
 [Access](../../adr/0017-access-module.md), [one deployment per customer](../../adr/0018-one-deployment-per-customer.md),
 [user interfaces on the modules' APIs](../../adr/0019-user-interfaces-on-the-modules-apis.md), [deployments of chosen
-modules](../../adr/0020-deployments-composed-of-chosen-modules.md), on top of
+modules](../../adr/0020-deployments-composed-of-chosen-modules.md), [Symfony bundles between the modules and their
+runtime packages](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md), on top of
 [authentication](../../adr/0007-authentication-with-symfony-security.md). Built as a vertical slice: Party first, end to
 end from sign-in to a public event, then the other modules by the same pattern. Access and its first provider come
-from phases 9 and 10; this phase gives them their app.
+from phases 9 and 10; this phase gives them their bundle and app.
 
-Before it starts, the phase is split into phases of their own. Its exact scope and what the apps share (kernel,
-configuration, migrations, processes, the image, the firewall and user provider, problem+json, Behat scenarios) are
-analysed first, and the implementation is planned by that split, starting with the smallest scope that settles the
-pattern of a runtime package; the other apps follow the pattern. The steps below are the scope to split, not its
-order.
+Each module gets three layers (ADR 0024): the module describes its own assembly, its Symfony bundle wires it into any
+kernel and carries its HTTP API and migrations, and its runtime package runs the bundle. Whether modules run in kernels
+of their own or together in one is configuration. The phase is split into the phases below, each implemented and
+reviewed on its own; 11a settles the pattern the others follow.
 
-- **11a — `party-app`**: the Symfony kernel with Ecotone, configuration from the environment, `path` repositories and
-  its own lock, Doctrine Migrations (the first one creates what the test bootstrap creates), the processes (HTTP API,
-  outbox forwarder, consumers) in one image on FrankenPHP; Party's HTTP API v1 with its OpenAPI definition in
-  `party-contract`, problem+json errors and a health endpoint; Behat scenarios validated against the definition; the
-  image built in CI and pushed to `ghcr.io`; `compose.yaml` running it next to PostgreSQL, RabbitMQ and Keycloak. Until
-  11c the API has no firewall, so it runs only locally in `compose.yaml`.
-- **11b — `access-app`**: Access's runtime: just-in-time registration through `GET /access/v1/me`, its administration
-  API with the OpenAPI definition in `access-contract`, the first administrator and the machine clients a deployment
-  needs from configuration, the Keycloak adapter wired for the issuer it serves.
-- **11c — Authorisation in the modules**: each module's permissions and resource kinds in its published language, sent
-  to Access by its app at deploy; the `api` firewall of ADR 0007 with a user provider reading the module's projection
-  of Access's accounts, roles and grants; voters on grants and Party's data; `401` and `403` as problem+json; Behat
-  scenarios for an unauthenticated, a forbidden and an allowed request, with tokens signed by the test issuer of phase
-  10; `ext-gmp` in the runtime image. Party first, then Product, Catalog, CRM, Ordering and Product attribution, each
-  with its app and API.
-- **11d — Know-how**: guides for running ArchIM locally, the conventions of a runtime package, adding a permission and a
-  voter, configuring an OpenID Connect provider (Keycloak as the example), deploying a module and its post-deploy
-  steps.
-- **11e — Demo**: `demo-app` (Symfony, Twig, Symfony UX) as a backend for frontend: sign-in at the provider, screens
+- **11a — Foundation and Party**: the assembly of Party in the module, used by its test bootstrap; the configured
+  addresses of modules over the Distributed Bus and the module's identity in re-publication and replies
+  (`messaging`, and the senders of every module); `runtime-symfony-bundle` (the kernel's Ecotone configuration and
+  connection, Messaging, problem+json errors, health and readiness); `party-symfony-bundle` (configuration, services,
+  Doctrine Migrations, Party's HTTP API v1 with its OpenAPI definition in `party-contract`, Behat scenarios on a test
+  kernel, an application with its own Ecotone code next to the bundle); `party-app` (kernel, configuration from the
+  environment, `path` repositories and its own lock, the processes in one FrankenPHP image with PHP 8.5 and the
+  extensions the packages declare, `compose.yaml` running it next to PostgreSQL, RabbitMQ and Keycloak). Until 11c the
+  API has no firewall, so it runs only locally.
+- **11b — Access**: `access-symfony-bundle` and `access-app`: just-in-time registration through `GET /access/v1/me`,
+  its administration API with the OpenAPI definition in `access-contract`, the first administrator and the machine
+  clients a deployment needs from configuration, the Keycloak adapter wired for the issuer it serves.
+- **11c — Authorisation, on Party**: `security-symfony-bundle`: the module's projection of Access's public events, the
+  user provider reading it, `401` and `403` as problem+json, the base of the voters, the permission catalogue sent to
+  Access at deploy; Party's permissions, resource kinds and voters; the `api` firewall of ADR 0007 in `party-app`;
+  Behat scenarios for an unauthenticated, a forbidden and an allowed request, with tokens signed by the test issuer of
+  phase 10; `ext-gmp` in the runtime image.
+- **11d — The other modules**: a bundle and an app for Product, Product attribution, Catalog, CRM and Ordering, each
+  with its API, authorisation and scenarios from the start; scenarios on one kernel running several modules (Party,
+  Product and Product attribution, with a command over the Distributed Bus and a re-publication).
+- **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
+  application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
+  a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),
+  deploying a module and its post-deploy steps.
+- **11f — Demo**: `demo-app` (Symfony, Twig, Symfony UX) as a backend for frontend: sign-in at the provider, screens
   over the modules' APIs (parties, products, catalog, CRM), demo data loaded through the APIs, all of it in
   `compose.yaml`.
-- **11f — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image
+- **11g — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image
   per runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on
   every merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the
   default modules (Party, Product, Access) always on and the others optional, end-to-end scenarios on the default
@@ -520,10 +527,10 @@ order.
 
 **Exit criteria**: from a clean checkout, `docker compose up` runs every module, Access, Keycloak and the demo; a user
 signs in, sees and changes data allowed by their grants and is refused the rest; a change made through one module's API
-reaches another module through the outbox; every app's Behat scenarios, Access's tests and the gates are green in CI;
-every merge to `master` publishes every app's image as `dev-master`, and a `v*` tag publishes them all under its version
-and `latest`; the default selection (Party, Product and Access) installs and runs from the same chart with the optional
-modules disabled.
+reaches another module through the outbox; several modules run in one kernel by configuration alone; every bundle's
+Behat scenarios, every app's smoke tests, Access's tests and the gates are green in CI; every merge to `master`
+publishes every app's image as `dev-master`, and a `v*` tag publishes them all under its version and `latest`; the
+default selection (Party, Product and Access) installs and runs from the same chart with the optional modules disabled.
 
 ## Phase 12 — Syndication
 

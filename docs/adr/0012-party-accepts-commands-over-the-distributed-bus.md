@@ -8,7 +8,7 @@
 CRM delegates writes of party data to Party (principle 7 of the [target model](../knowledge-base/target-model/README.md)):
 converting a lead registers a person or an organization, or gives an existing party the role of a client. The CRM
 library may not use Party's classes (`phparkitect.php`), and Party has no HTTP API until the runtime is built
-([roadmap](../knowledge-base/target-model/roadmap.md#runtime-and-deployment)). Ordering already accepts a command from
+([roadmap](../knowledge-base/target-model/roadmap.md#phase-11--runtime)). Ordering already accepts a command from
 another deployment over the Distributed Bus and answers to a reply address
 ([ADR 0006](./0006-ordering-across-deployments.md), `ReplyTo`).
 

@@ -116,7 +116,7 @@ Party's classes. It keeps its own party identifier and receives Party's public e
 
 Phase 4 of the [roadmap](../roadmap.md#phase-4--crm-minimal-crm), built first as a library (`packages/crm`) over
 Party's public events; running it is planned with the other modules in
-[runtime and deployment](../roadmap.md#runtime-and-deployment). It may be split into separate packages (interactions,
+[runtime and deployment](../roadmap.md#phase-11--runtime). It may be split into separate packages (interactions,
 consents, pipeline) if their pace of change or their buyers differ — apply the capability test
 ([06](../../modeling/06-generics-mapping-models-capability-vs-product.md)).
 

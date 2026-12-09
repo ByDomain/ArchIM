@@ -81,7 +81,7 @@ Distributed Bus commands across deployments.
 | History of changes after placement, with reasons; a removed line of a confirmed order published (`order_line_removed`) | ✅ |
 | Moment of pricing (`pricedAt`) in the price snapshot | ✅ |
 | Queries across orders (has an order for a party / role / process, active order for a line attribute, line specifications for a party) | ✅ `OrderQueriesGateway`, answered by `Infrastructure/ReadModel/DbalOrderQueries` from `OrdersProjection` (GIN indexes); verified on PostgreSQL |
-| HTTP API with OpenAPI definition, migrations (the event store and the projection table, today created by Ecotone and `OrdersProjection`), runtime package, deployment unit | ⬜ [runtime and deployment](../roadmap.md#runtime-and-deployment) |
+| HTTP API with OpenAPI definition, migrations (the event store and the projection table, today created by Ecotone and `OrdersProjection`), runtime package, deployment unit | ⬜ [runtime and deployment](../roadmap.md#phase-11--runtime) |
 | JSON schemas of public events (`packages/ordering-contract/schema/public-event/`) and of `OrderFinished` / `ordering.update_fulfillment_state` (`schema/distributed/`) | ✅ contract tests from both sides (`ContractTest`) |
 | Remote flow (confirm, fulfil, fail, reply) tested end to end on RabbitMQ | ✅ `RemoteFulfillmentFlowIntegrationTest` |
 

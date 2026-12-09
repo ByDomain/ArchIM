@@ -41,6 +41,11 @@ merging and its rule that an image is built only when something it contains chan
 so that images of one version always come from one commit ([ADR
 0020](./0020-deployments-composed-of-chosen-modules.md)).
 
+(Amended by [ADR 0024](./0024-symfony-bundles-between-modules-and-runtime-packages.md): the HTTP API, the
+migrations and the Behat scenarios move to the module's Symfony bundle (`packages/<module>-symfony-bundle`), which a
+runtime package enables; the runtime package keeps the kernel, the configuration, the firewall, the image, the
+processes and the lock described below.)
+
 - A **runtime package** is `packages/<name>-app` (`archim/<name>-app`, `"type": "project"`): one per module, and the
   demo of [ADR 0019](./0019-user-interfaces-on-the-modules-apis.md). It holds no domain logic. A module's app requires
   its module, `archim/messaging` and what the runtime needs (Symfony, `ecotone/symfony-bundle`, the AMQP transport,
@@ -94,7 +99,8 @@ so that images of one version always come from one commit ([ADR
 - An app's lock pins the third-party versions; the `archim/*` packages it records always come from the working tree.
 - The schema exists twice until the test bootstraps can run the app's migrations: a changed table needs a migration
   and the same change in the bootstrap, checked by an integration test in the app (a module never depends on its app)
-  that compares both.
+  that compares both. (Resolved by [ADR 0024](./0024-symfony-bundles-between-modules-and-runtime-packages.md): the
+  first migration runs the statements of the module's assembly, which the test bootstrap runs too.)
 - Party is the first app ([roadmap](../knowledge-base/target-model/roadmap.md#phase-11--runtime)); the
   others follow its pattern.
 

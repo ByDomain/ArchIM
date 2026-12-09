@@ -43,7 +43,10 @@ packages/
   …
 ```
 
-- A `*-app` package requires its module package (and `common`) and contains no domain logic.
+- A `*-app` package requires its module package (and `common`) and contains no domain logic. (Amended by [ADR
+  0024](./0024-symfony-bundles-between-modules-and-runtime-packages.md): the module's Symfony bundle,
+  `packages/<module>-symfony-bundle`, sits between them; the app requires the bundle and holds the kernel, the
+  configuration, the image and the processes.)
 - One container image per `*-app`, built only when the app, its module package or a package they depend on changed
   (a path filter in the GitHub Actions workflow on `packages/<module>/**`, `packages/<module>-app/**` and the packages
   it depends on). The same image runs
@@ -70,6 +73,6 @@ packages/
 
 - How an app image resolves the local packages it requires: Composer `path` repositories in the app's
   `composer.json`, or an image built from the root `composer.json` with only the app's autoload and dependencies
-  (see [runtime and deployment](../knowledge-base/target-model/roadmap.md#runtime-and-deployment) in the roadmap).
+  (see [runtime and deployment](../knowledge-base/target-model/roadmap.md#phase-11--runtime) in the roadmap).
   Answered by [ADR 0016](./0016-runtime-packages.md): `path` repositories with versions of their own and a lock per
   app.

@@ -61,7 +61,10 @@ know yet does not trigger a refresh.
 
 ## Decision
 
-Option 1. Authentication uses Symfony Security in every `*-app`. ArchIM does not build its own login.
+Option 1. Authentication uses Symfony Security in every `*-app`. ArchIM does not build its own login. (Amended by
+[ADR 0024](./0024-symfony-bundles-between-modules-and-runtime-packages.md): the user provider, the handlers and the
+voters' base come from `archim/security-symfony-bundle`, the voters from the module's bundle; the application that
+runs the bundle configures the firewall.)
 
 - **Firewall**: one `api` firewall per module, `stateless: true`, `access_token` with the `header` extractor and the
   `oidc` token handler. Discovery is on (`discovery.base_uri` per issuer, `cache.id: cache.app`). The handler's

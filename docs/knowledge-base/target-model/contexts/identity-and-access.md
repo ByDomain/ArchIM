@@ -23,10 +23,11 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
 - Every module validates the bearer access token itself, with Symfony Security: a stateless `api` firewall, the
   `access_token` authenticator with the `oidc` handler (signature, `iss`, `aud`, `iat`, `nbf`, `exp`; keys from OIDC
   discovery, cached). One audience per module (`archim-<module>`).
-- The token proves only the caller (`iss`, `sub`). The user provider shared by all `*-app` packages loads the account,
-  the party it acts for and its grants from the module's projection of Access's public events; the `party_id` and
-  roles claims are not read. A suspended account is denied; an account the module does not know yet is denied with
-  the problem type `account-not-known`.
+- The token proves only the caller (`iss`, `sub`). The user provider of `security-symfony-bundle`, shared by every
+  module's bundle ([ADR 0024](../../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)), loads the
+  account, the party it acts for and its grants from the module's projection of Access's public events; the
+  `party_id` and roles claims are not read. A suspended account is denied; an account the module does not know yet
+  is denied with the problem type `account-not-known`.
 - Machine-to-machine access (customers' systems, Syndication's connectors) uses the client credentials grant at the
   same provider; the client is an account in Access, registered by an administrator, with its grants and, if it acts
   for an organization, its party.

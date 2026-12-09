@@ -8,8 +8,10 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
 
 - One GitHub repository, managed as a monorepo with `symplify/monorepo-builder` (`monorepo-builder.php`). Every module
   is a library package in `packages/<module>` with its own `composer.json` (`archim/<module>`) and namespace
-  `ArchIM\<Module>`, plus a runtime package `packages/<module>-app` (`archim/<module>-app`) once it is deployed. The
-  root `composer.json` (`bydomain/archim`) is the monorepo's own and is not published.
+  `ArchIM\<Module>`, plus, once it is deployed, a Symfony bundle `packages/<module>-symfony-bundle`
+  (`archim/<module>-symfony-bundle`) and a runtime package `packages/<module>-app` (`archim/<module>-app`, [ADR
+  0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)). The root `composer.json`
+  (`bydomain/archim`) is the monorepo's own and is not published.
 - The contract of a module's messages lives in a package of its own, `packages/<module>-contract`
   (`archim/<module>-contract`, [ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md)):
   the JSON Schemas of its public events (`schema/public-event/`) and of its Distributed Bus messages
@@ -40,8 +42,8 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
   `replace`. `bin/monorepo-builder validate` runs in CI and fails on diverging dependency versions.
 - A package declares every library its code and its tests use directly, and nothing else: in `require` what its code
   uses (never only in `require-dev`), in `require-dev` what only its tests use, PHP extensions included. A module's
-  runtime dependencies are not declared for it: Ecotone's Symfony bundle and the AMQP transport belong to the
-  application that wires the module. `composer dependencies` checks third-party libraries and extensions,
+  runtime dependencies are not declared for it: Ecotone's Symfony bundle and the AMQP transport belong to the bundles
+  and the application that wire the module. `composer dependencies` checks third-party libraries and extensions,
   `phparkitect.php` the `archim/*` packages
   ([ADR 0015](../../adr/0015-tests-on-the-lowest-and-highest-dependencies.md)).
 - Packages are developed together and tagged together (`bin/monorepo-builder release <version>`): one version number
@@ -109,7 +111,7 @@ packages/<module>/
   command's transaction, together with the events and the outbox rows. They and the query handlers build their DBAL
   connection from the very `DbalConnectionFactory` service Ecotone uses; another factory instance writes outside the
   transaction. Tables are created by `#[ProjectionInitialization]` from a static `schemaSql()` (idempotent), until the
-  runtime packages bring migrations.
+  module's bundle brings migrations.
 - A table that is not a projection's (for example Party's personal data keys) is never created lazily in a command's
   transaction: PostgreSQL rolls the `CREATE TABLE` back with a rolled-back transaction. Its static `schemaSql()` runs in
   the module's migration; the integration tests run it before bootstrapping (`PartyDatabase::migrate()`). The same holds
@@ -121,9 +123,9 @@ packages/<module>/
 - Work a module does after a change, outside the change's transaction (Product's clean-up of the relationships of a
   withdrawn definition), runs on an internal asynchronous DBAL channel of the module (`product.housekeeping`). The
   library only describes its channels (`ProductConfig::extensionObjects()`, the DBAL channel, and `inMemory()`); which
-  one is used is configuration: the runtime package loads the DBAL channel and runs its consumer, the model tests use
-  the in-memory queue, and the integration tests the DBAL channel, so that the messages are serialised as in a
-  deployment.
+  one is used is configuration: the module's bundle loads the DBAL channel and its runtime package runs the consumer,
+  the model tests use the in-memory queue, and the integration tests the DBAL channel, so that the messages are
+  serialised as in a deployment.
 - A message waiting on an internal channel that carries personal data keeps it sealed (ADR 0011): the channel stores
   it as JSON (`withDefaultConversionMediaType(MediaType::APPLICATION_JSON)`) through a media-type converter of the
   module that uses the events' own sealing converters (CRM's `PartyCommandsChannelConverter` on `crm.party_commands`).
@@ -137,14 +139,14 @@ packages/<module>/
   with the owner's classes, and a consumer-side contract test reads the owner's schema examples from its contract
   package, which the receiving package requires in `require-dev`; the receiving package's CI filter includes that
   contract package.
-  The runtime package registers `JsonArrayConverter` (`packages/common`), so that the JSON payload reaches the handler
+  The runtime bundle registers `JsonArrayConverter` (`packages/common`), so that the JSON payload reaches the handler
   as an array, and `RepublishedPublicEventReceiver` (`packages/messaging`), so that the owner's history re-published to
   this deployment reaches the same handlers ([public events](./public-events.md#re-publication-to-a-new-consumer)).
 - An owner of public events lists those it re-publishes to a consumer deployed later in
   `PublishedLanguage/RepublishablePublicEvents` and describes its history in `Infrastructure/PublicEvent/<Module>History`
-  (streams in order, translator); its runtime registers the history as the `RepublishableHistory` service and offers
-  the re-publication as a post-deploy console command (ADR 0010).
-- The runtime package loads `ArchIM\Messaging\Recoverability` and sets the default error channel
+  (streams in order, translator); its bundle registers the history for the module's re-publication and offers it as a
+  post-deploy console command (ADR 0010).
+- The runtime bundle loads `ArchIM\Messaging\Recoverability` and sets the default error channel
   (`ecotone.defaultErrorChannel: errorChannel`); without it a failing asynchronous message is resent for ever, with no
   delay and no dead letter ([outbox](./outbox.md#guarantees)).
 - In-memory model tests resolve the module's classes without the read side (`PartyServices::modelClasses()`), since
@@ -152,28 +154,42 @@ packages/<module>/
 
 ## Deployment unit
 
-- Each module is deployed on its own: its HTTP API, its outbox forwarder, its consumers and its projections run from
-  one container image built for that module. Several modules may share a runtime in a small installation, but the
-  code never assumes it.
-- Each module has its own database (or at least its own PostgreSQL schema and credentials) with its own event store,
-  `enqueue` and `ecotone_deduplication` tables. No module reads another module's tables or streams.
-- The runtime of a module (Symfony kernel, configuration per environment, routing, migrations, Dockerfile, process
-  definitions) lives in a separate runtime package `packages/<module>-app` (`"type": "project"`), which requires
-  `packages/<module>` and holds no domain logic ([ADR 0004](../../adr/0004-deployment-unit-per-module.md)). Its
-  namespace is `ArchIM\<Module>App`; it may use its own module (infrastructure included) and Messaging, never
-  another module (`phparkitect.php`).
+- Each module can be deployed on its own: its HTTP API, its outbox forwarder, its consumers and its projections run from
+  one container image built for that module. A deployment may also run several modules in one kernel; which modules
+  share a kernel is configuration, never code ([ADR
+  0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)).
+- The database connection belongs to the kernel. Modules in kernels of their own have databases of their own (or at
+  least their own PostgreSQL schema and credentials), each with its event store, `enqueue` and `ecotone_deduplication`
+  tables; modules in one kernel share its database. No module reads another module's tables or streams, whichever
+  database they are in: table and projection names carry the module's prefix, and stream names are unique across
+  modules.
+- A module's assembly (its services, ports, channels, service name and migration statements) is described by a
+  framework-neutral class in its `Infrastructure/`, used by its integration test bootstrap and by its bundle.
+- The module's Symfony bundle (`packages/<module>-symfony-bundle`, namespace `ArchIM\<Module>SymfonyBundle`, a library
+  split and published like the others) wires the module into any kernel: configuration, services, Doctrine Migrations,
+  the HTTP API, voters, the permission catalogue and post-deploy commands. It may use its module, `common`, `messaging`
+  and the shared bundles (`runtime-symfony-bundle`, `security-symfony-bundle`), never another module. The address of a
+  module it sends commands to comes from its configuration. Bundles support Symfony `^7.4 || ^8.0`.
+- The runtime of a module (Symfony kernel, configuration per environment, firewall, routes it imports, Dockerfile,
+  process definitions) lives in a separate runtime package `packages/<module>-app` (`"type": "project"`), which requires
+  the module's bundle and holds no other PHP code than its kernel
+  ([ADR 0004](../../adr/0004-deployment-unit-per-module.md), [ADR 0016](../../adr/0016-runtime-packages.md)). Its
+  namespace is `ArchIM\<Module>App`; it may use its bundle, its module and Messaging, never another module
+  (`phparkitect.php`).
 
 ## Security
 
-Every `*-app` authenticates with Symfony Security as decided in
-[ADR 0007](../../adr/0007-authentication-with-symfony-security.md):
+Authentication uses Symfony Security as decided in [ADR 0007](../../adr/0007-authentication-with-symfony-security.md)
+and [ADR 0017](../../adr/0017-access-module.md):
 
-- a stateless `api` firewall with the `access_token` authenticator and the `oidc` handler (discovery, issuers, the
-  module's audience `archim-<module>`, asymmetric algorithms only);
-- the shared claims-based user provider (account `sub`, `party_id`, roles);
-- `access_control` requires authentication; rights are checked with `#[IsGranted(attribute, subject)]` on controllers
-  and decided by the module's voters, strategy `unanimous`;
-- `401` / `403` as `application/problem+json`.
+- the application that runs a module's bundle configures a stateless `api` firewall over the module's prefix with the
+  `access_token` authenticator and the `oidc` handler (discovery, issuers, the module's audience `archim-<module>`,
+  asymmetric algorithms only); a bundle never prepends Security's configuration;
+- `security-symfony-bundle` gives the user provider, which loads the account and its grants from the module's
+  projection of Access's public events (`iss`, `sub`), and the handlers of `401` / `403` as
+  `application/problem+json`;
+- `access_control` requires authentication; rights are checked with `#[IsGranted(attribute, subject)]` on the bundle's
+  controllers and decided by the module's voters, strategy `unanimous`.
 
 ## Integration
 
@@ -243,9 +259,9 @@ review, it does not prove a module is well tested.
 | Unit | `PHPUnit\Framework\TestCase` | value objects, policies, validators, calculators |
 | Model, in memory | Ecotone Lite through `ArchIM\Testing\FlowTestSupportMother` (`packages/testing`) | aggregates, command and query handlers, sagas; assert on recorded events |
 | Model, database | Ecotone Lite with DBAL on PostgreSQL in a container | projections, repositories, outbox, deduplication |
-| Functional HTTP | Behat scenarios in the runtime package (`packages/<module>-app/features/`, run with `--strict`), sending requests through the module's kernel (Symfony extension for Behat), responses validated against the module's `api/openapi.yaml` in its contract package; requests carry `Authorization: Bearer` tokens signed by `ArchIM\Testing\Token\TestIssuer` (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
+| Functional HTTP | Behat scenarios in the module's bundle (`packages/<module>-symfony-bundle/features/`, run with `--strict`), sending requests through a test kernel of the bundle (Symfony extension for Behat), responses validated against the module's `api/openapi.yaml` in its contract package; requests carry `Authorization: Bearer` tokens signed by `ArchIM\Testing\Token\TestIssuer` (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
 | Contract | JSON schemas of public events and the OpenAPI definition | provider side in the owner, consumer stubs validated in consumers |
-| Architecture | `phparkitect.php` (phparkitect, whole repository) and reflection tests per package | dependencies between packages (runtime packages included) and inside a module, private and public events; reflection tests keep what a namespace rule cannot see (public names, aggregates applying public events, every `#[BusinessMethod]` interface in a transaction, subscriptions by name) |
+| Architecture | `phparkitect.php` (phparkitect, whole repository) and reflection tests per package | dependencies between packages (bundles and runtime packages included) and inside a module, private and public events; reflection tests keep what a namespace rule cannot see (public names, aggregates applying public events, every `#[BusinessMethod]` interface in a transaction, subscriptions by name) |
 
 Practices behind the tiers are in [testing guidelines](./testing-guidelines.md); the choice per problem class in
 [testing strategy](../modeling/16-testing-strategy.md).

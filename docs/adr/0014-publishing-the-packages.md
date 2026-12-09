@@ -63,4 +63,4 @@ Option 1.
 ## Next evolution step
 
 - Runtime packages (`*-app`) are published as container images, not on Packagist
-  ([roadmap](../knowledge-base/target-model/roadmap.md#runtime-and-deployment)).
+  ([roadmap](../knowledge-base/target-model/roadmap.md#phase-11--runtime)).

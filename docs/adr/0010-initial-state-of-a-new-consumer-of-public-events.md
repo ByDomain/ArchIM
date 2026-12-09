@@ -21,7 +21,8 @@ an installation that already holds data:
 - CRM (phase 4) needs every party.
 
 The outbox documentation says that a consumer deployed later builds its initial state from the owner's HTTP API. No
-module has an HTTP API until the runtime is built ([roadmap](../knowledge-base/target-model/roadmap.md#runtime-and-deployment)),
+module has an HTTP API until the runtime is built
+([roadmap](../knowledge-base/target-model/roadmap.md#phase-11--runtime)),
 and an API answers with current state in shapes of its own, not with the events a consumer already handles.
 
 Constraints:

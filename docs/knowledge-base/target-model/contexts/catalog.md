@@ -102,7 +102,7 @@ consumer-side contract test on the owner's schema examples.
 
 Phase 3 of the [roadmap](../roadmap.md#phase-3--catalog-minimal-pim), built first as a library fed only by Product's
 and Party's public events; running it is planned with the other modules in
-[runtime and deployment](../roadmap.md#runtime-and-deployment).
+[runtime and deployment](../roadmap.md#phase-11--runtime).
 
 | Assumption | Status |
 |---|---|
