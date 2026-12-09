@@ -1,0 +1,60 @@
+{
+  "name": "archim/party-app",
+  "description": "ArchIM's runtime package of Party: the kernel enabling Party's bundle, its configuration from the environment, and the image running Party's HTTP API and consumers",
+  "type": "project",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/ByDomain/ArchIM",
+  "support": {
+    "issues": "https://github.com/ByDomain/ArchIM/issues",
+    "source": "https://github.com/ByDomain/ArchIM",
+    "docs": "https://github.com/ByDomain/ArchIM/tree/master/docs"
+  },
+  "require": {
+    "php": "^8.5",
+    "archim/party-symfony-bundle": "^0.1",
+    "archim/runtime-symfony-bundle": "^0.1",
+    "doctrine/doctrine-bundle": "^3.1",
+    "doctrine/doctrine-migrations-bundle": "^3.7 || ^4.0",
+    "ecotone/symfony-bundle": "^1.328.3",
+    "symfony/dependency-injection": "^7.4 || ^8.0",
+    "symfony/framework-bundle": "^7.4 || ^8.0",
+    "symfony/http-kernel": "^7.4 || ^8.0",
+    "symfony/routing": "^7.4 || ^8.0",
+    "symfony/runtime": "^7.4 || ^8.0"
+  },
+  "repositories": [
+    {
+      "type": "path",
+      "url": "../*",
+      "options": {
+        "symlink": false,
+        "versions": {
+          "archim/common": "0.1.x-dev",
+          "archim/messaging": "0.1.x-dev",
+          "archim/party": "0.1.x-dev",
+          "archim/party-symfony-bundle": "0.1.x-dev",
+          "archim/personal-data": "0.1.x-dev",
+          "archim/runtime-symfony-bundle": "0.1.x-dev"
+        }
+      }
+    }
+  ],
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "autoload": {
+    "psr-4": {
+      "ArchIM\\PartyApp\\": "src/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "symfony/runtime": true
+    },
+    "sort-packages": true
+  },
+  "extra": {
+    "runtime": {
+      "disable_dotenv": true
+    }
+  }
+}

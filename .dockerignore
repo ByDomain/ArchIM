@@ -1,0 +1,7 @@
+# The context of the runtime packages' images is the repository, of which they copy only packages/, without what an
+# install or a run leaves behind.
+*
+!packages
+packages/*/vendor
+packages/*/var
+packages/*/.composer-dependency-analyser.json

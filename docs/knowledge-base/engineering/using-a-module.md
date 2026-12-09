@@ -79,7 +79,8 @@ archim_party:
   the kernel serves requests, `/ready` only while its database and broker can be reached. Until the application puts
   the `api` firewall over a module's prefix (phase 11c), the API runs only locally.
 - On every deployment, before the kernel handles anything: `doctrine:migrations:migrate` (the modules' tables) and
-  `ecotone:migration:database:setup --initialize` (the kernel's Ecotone tables). Then run the consumers
+  `ecotone:migration:database:setup --initialize=true` (the kernel's Ecotone tables; the option needs its value: a
+  bare `--initialize` creates nothing). Then run the consumers
   (`ecotone:run <channel>`), as below.
 
 ## Wiring Ecotone
@@ -119,7 +120,7 @@ Without Symfony (Ecotone Lite), or to see what the bundles do:
 
 - Ecotone defines the tables of the event store, of the DBAL channels (`enqueue`), of deduplication and of the dead
   letter. They belong to the kernel, not to a module: create them on every deployment with
-  `ecotone:migration:database:setup --initialize` rather than lazily in a first transaction ([outbox](./outbox.md),
+  `ecotone:migration:database:setup --initialize=true` rather than lazily in a first transaction ([outbox](./outbox.md),
   "Tables"; [ADR 0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)).
 - A projection creates its tables when it is initialised. Tables read before any projection ran, and tables that
   belong to no projection (keys of personal data, records of another module's events) are created by the module's

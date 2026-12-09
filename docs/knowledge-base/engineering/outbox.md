@@ -126,7 +126,7 @@ PublicEventOutbox::store ── JSON + public.* headers ──▶ archim.public_
 - **Tables.** `enqueue`, `ecotone_deduplication` and the dead letter's `ecotone_error_messages` are created by
   Ecotone. They belong to the kernel, shared by its modules ([ADR
   0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)): create them on every deployment with
-  `ecotone:migration:database:setup --initialize` (idempotent), so that a first transaction does not create them
+  `ecotone:migration:database:setup --initialize=true` (idempotent), so that a first transaction does not create them
   lazily (PostgreSQL would roll the `CREATE TABLE` back together with a rolled-back transaction).
 - **Deduplication cleanup.** Expired entries of `ecotone_deduplication` are removed periodically
   (`ecotone:deduplication:remove-expired-messages`), scheduled per module.

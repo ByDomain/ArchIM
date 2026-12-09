@@ -15,6 +15,9 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * In the monorepo the root composer.json replaces the archim/* packages, so they are not in vendor/ and the analyser
  * sees none of their uses: their declarations are not reported as unused, and phparkitect.php checks that a package
  * declares every archim/* package it uses.
+ *
+ * A runtime package (packages/*-app, `"type": "project"`) is checked on its own vendor/, installed from its lock with
+ * `composer install -d packages/<name>-app` (ADR 0016).
  */
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     $failed = [];
@@ -24,8 +27,17 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
         if (array_diff(array_keys([...$composer['require'] ?? [], ...$composer['require-dev'] ?? []]), ['php']) === []) {
             continue; // a contract package: no dependencies, nothing to check
         }
-        // the package's own composer.json, with the root vendor/
-        $composer['config']['vendor-dir'] = '../../vendor';
+        if (($composer['type'] ?? 'library') === 'project') {
+            if (!is_file($package . '/vendor/autoload.php')) {
+                fwrite(\STDERR, \sprintf("\n%s is not installed: composer install -d %s\n", $composer['name'], $package));
+                $failed[] = $composer['name'];
+
+                continue;
+            }
+        } else {
+            // the package's own composer.json, with the root vendor/
+            $composer['config']['vendor-dir'] = '../../vendor';
+        }
         $analysed = $package . '/.composer-dependency-analyser.json';
         file_put_contents($analysed, json_encode($composer, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES));
 
@@ -61,9 +73,17 @@ $archim = array_values(array_filter(
 $config = new Configuration();
 $config->enableAnalysisOfUnusedDevDependencies();
 
-// A bundle's configuration (its routes) is code the application loads, outside the package's autoload.
-if (is_dir(getenv('ARCHIM_PACKAGE') . '/config')) {
-    $config->addPathToScan(getenv('ARCHIM_PACKAGE') . '/config', isDev: false);
+// A bundle's or an application's configuration and an application's front controller are code the kernel or the web
+// server loads, outside the package's autoload.
+foreach (['config', 'public'] as $directory) {
+    if (is_dir(getenv('ARCHIM_PACKAGE') . '/' . $directory)) {
+        $config->addPathToScan(getenv('ARCHIM_PACKAGE') . '/' . $directory, isDev: false);
+    }
+}
+
+// A runtime package's front controllers load Symfony Runtime's autoloader, which its Composer plugin generates.
+if (($composer['type'] ?? 'library') === 'project') {
+    $config->ignoreErrorsOnPackage('symfony/runtime', [ErrorType::UNUSED_DEPENDENCY]);
 }
 
 // The test issuer of archim/testing makes its keys with web-token, which calls OpenSSL but only suggests the
@@ -72,4 +92,5 @@ if ($composer['name'] === 'archim/testing') {
     $config->ignoreErrorsOnExtension('ext-openssl', [ErrorType::UNUSED_DEPENDENCY]);
 }
 
-return $archim === [] ? $config : $config->ignoreErrorsOnPackages($archim, [ErrorType::UNUSED_DEPENDENCY]);
+// A runtime package's vendor/ holds the archim/* packages it requires, so their uses are seen like any other.
+return $archim === [] || ($composer['type'] ?? 'library') === 'project' ? $config : $config->ignoreErrorsOnPackages($archim, [ErrorType::UNUSED_DEPENDENCY]);

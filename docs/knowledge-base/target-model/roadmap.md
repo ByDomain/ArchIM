@@ -482,7 +482,7 @@ one from Keycloak carry the issuer and subject an account is identified by.
 
 ## Phase 11 — Runtime
 
-**Status: planned.** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
+**Status: in progress (11a).** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
 [Access](../../adr/0017-access-module.md), [one deployment per customer](../../adr/0018-one-deployment-per-customer.md),
 [user interfaces on the modules' APIs](../../adr/0019-user-interfaces-on-the-modules-apis.md), [deployments of chosen
 modules](../../adr/0020-deployments-composed-of-chosen-modules.md), [Symfony bundles between the modules and their
@@ -504,7 +504,11 @@ reviewed on its own; 11a settles the pattern the others follow.
   kernel, an application with its own Ecotone code next to the bundle); `party-app` (kernel, configuration from the
   environment, `path` repositories and its own lock, the processes in one FrankenPHP image with PHP 8.5 and the
   extensions the packages declare, `compose.yaml` running it next to PostgreSQL, RabbitMQ and Keycloak). Until 11c the
-  API has no firewall, so it runs only locally.
+  API has no firewall, so it runs only locally. Done so far: the assembly, the addresses, both bundles, Party's API
+  part 1 (registering, reading and finding parties, roles, registered identifiers) and `party-app` with its image
+  (FrankenPHP 1.14 on PHP 8.5, so nginx with PHP-FPM is not needed), its processes in `compose.yaml` (profile `apps`)
+  and its smoke test in CI; the image is built, not pushed, until 11g. Left: Party's API part 2 (addresses, names,
+  capabilities, relationships, personal data).
 - **11b — Access**: `access-symfony-bundle` and `access-app`: just-in-time registration through `GET /access/v1/me`,
   its administration API with the OpenAPI definition in `access-contract`, the first administrator and the machine
   clients a deployment needs from configuration, the Keycloak adapter wired for the issuer it serves.

@@ -1,7 +1,25 @@
 # Local development environment of ArchIM.
 # Host ports are shifted from the defaults so they do not collide with other projects;
-# override them with ARCHIM_DB_PORT, ARCHIM_AMQP_PORT, ARCHIM_AMQP_UI_PORT, ARCHIM_KEYCLOAK_PORT, ARCHIM_MAIL_UI_PORT.
+# override them with ARCHIM_DB_PORT, ARCHIM_AMQP_PORT, ARCHIM_AMQP_UI_PORT, ARCHIM_KEYCLOAK_PORT, ARCHIM_MAIL_UI_PORT,
+# ARCHIM_PARTY_PORT.
 name: archim
+
+# What every process of Party shares: its image, its configuration, and the migrations having run.
+x-party-app: &party-app
+  profiles: ["apps"]
+  image: archim-party-app
+  build:
+    context: .
+    dockerfile: packages/party-app/Dockerfile
+  environment:
+    APP_SECRET: local-only
+    DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_party
+    AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+    party-migrate: { condition: service_completed_successfully }
 
 services:
   postgres:
@@ -72,6 +90,49 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  # Party (packages/party-app), behind the `apps` profile: `docker compose --profile apps up -d --build`.
+  # Its API: http://localhost:55081/party/v1 (no firewall until phase 11c: local use only), /health, /ready.
+  # Every process runs from the one image; the migrations run once, before the others start.
+  party-migrate:
+    <<: *party-app
+    command: ["sh", "-c", "bin/console doctrine:migrations:migrate --no-interaction && bin/console ecotone:migration:database:setup --initialize=true"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  party-api:
+    <<: *party-app
+    ports:
+      - "${ARCHIM_PARTY_PORT:-55081}:8080"
+
+  # The Distributed Bus consumer of the service `party`: commands from other deployments.
+  party-commands:
+    <<: *party-app
+    command: ["bin/console", "ecotone:run", "party"]
+    healthcheck: { disable: true }
+
+  # Forwarding the outbox to the broker: public events, re-publication, and Party's replies.
+  party-public-events:
+    <<: *party-app
+    command: ["bin/console", "ecotone:run", "archim.public_events"]
+    healthcheck: { disable: true }
+
+  party-republication:
+    <<: *party-app
+    command: ["bin/console", "ecotone:run", "archim.republication"]
+    healthcheck: { disable: true }
+
+  party-replies-outbox:
+    <<: *party-app
+    command: ["bin/console", "ecotone:run", "party.replies_dbal"]
+    healthcheck: { disable: true }
+
+  # Sends Party's replies to the deployments that asked.
+  party-replies:
+    <<: *party-app
+    command: ["bin/console", "ecotone:run", "party.replies"]
+    healthcheck: { disable: true }
 
   # Optional: run tooling in a container with the same PHP setup as CI
   # (docker compose --profile php run --rm php bin/phpunit).

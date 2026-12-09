@@ -198,7 +198,13 @@ packages/<module>/
   the module's bundle and holds no other PHP code than its kernel
   ([ADR 0004](../../adr/0004-deployment-unit-per-module.md), [ADR 0016](../../adr/0016-runtime-packages.md)). Its
   namespace is `ArchIM\<Module>App`; it may use its bundle, its module and Messaging, never another module
-  (`phparkitect.php`).
+  (`phparkitect.php`). It requires the `archim/*` packages through `path` repositories (`../*`, copied, each mapped to
+  `0.1.x-dev`) and keeps its own `composer.lock`, whose references of those packages change only with their
+  `composer.json`; it is left out of `monorepo-builder` and checked by `composer dependencies` on its own `vendor/`.
+  Its configuration is read from the environment (`config/packages/`), its `Dockerfile` (built from the repository's
+  root) gives one FrankenPHP image for every process: the HTTP API by default, the migrations and each consumer
+  (`ecotone:run <consumer>`) by command; `compose.yaml` runs them, one container per process, behind the profile
+  `apps`. Party's runtime package is the example (`packages/party-app`).
 
 ## Security
 
@@ -284,6 +290,7 @@ review, it does not prove a module is well tested.
 | Model, database | Ecotone Lite with DBAL on PostgreSQL in a container | projections, repositories, outbox, deduplication |
 | Bundle | a test kernel of the bundle (`tests/App/`), each compiling its own container; the console for migrations and Ecotone's commands | configuration, services and ports in the container, Ecotone's channels and service name, migrations and a command through a gateway on PostgreSQL |
 | Functional HTTP | Behat scenarios in the module's bundle (`packages/<module>-symfony-bundle/features/`, `behat.dist.php`, run with `--strict`), sending requests through a test kernel of the bundle (Symfony extension for Behat) to the module on a PostgreSQL database of their own, emptied before every scenario, with a fixed clock; every response, and every request the module accepted, validated against the module's `api/openapi.yaml` in its contract package; a CI job per bundle with scenarios; from phase 11c requests carry `Authorization: Bearer` tokens signed by `ArchIM\Testing\Token\TestIssuer` (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
+| Runtime package | `packages/<module>-app/tests/smoke.sh`: the image built and every process started with Docker Compose | the migrations run to the end and again and create Ecotone's tables, `/health` and `/ready`, a command and a query through the API, a public event reaching the broker through the outbox, every consumer running |
 | Contract | JSON schemas of public events and the OpenAPI definition | provider side in the owner, consumer stubs validated in consumers |
 | Architecture | `phparkitect.php` (phparkitect, whole repository) and reflection tests per package | dependencies between packages (bundles and runtime packages included) and inside a module, private and public events; reflection tests keep what a namespace rule cannot see (public names, aggregates applying public events, every `#[BusinessMethod]` interface in a transaction, subscriptions by name) |
 
@@ -305,8 +312,11 @@ summary goes to the job summary, the HTML and Clover reports and the JUnit log t
 containers, and Keycloak and Mailpit started from `compose.yaml`, on both sets of dependencies, with coverage as well
 (`test-integration-<dependencies>-php<version>`). The job `ci` passes when every other job passed or was not needed:
 it is the one check the branch rules of `master` require, since the names of the other jobs depend on what changed.
-The workflow's token only reads (`contents`, and `pull-requests` for the changed files). A container image is built and
-deployed only for modules whose package, or a package they depend on, changed.
+The workflow's token only reads (`contents`, and `pull-requests` for the changed files). A runtime package runs when it,
+its bundle or what its image is built from changed (`app` job): its lock must stay as `composer update 'archim/*'`
+leaves it, and its image is built and smoke-tested; images are not pushed until the deployment descriptions of phase
+11g, when every build builds and publishes every image
+([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)).
 
 Mutation testing is not a gate: `.github/workflows/mutation.yml` runs Infection on the unit tier of every library
 package nightly on `master` and on demand (`composer mutation` locally), with the score per package in the job summary

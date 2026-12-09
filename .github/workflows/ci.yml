@@ -1,7 +1,8 @@
 # ArchIM pipeline (docs/knowledge-base/engineering/module-conventions.md, roadmap phase 0).
 # Packages are tested on their own; a package's suite runs when the package or a package it depends on changed.
 # There is no lock file (ADR 0015): tests run on the lowest and the highest dependencies the composer.json files allow,
-# for every supported PHP version; the static checks run on the highest dependencies.
+# for every supported PHP version; the static checks run on the highest dependencies. A runtime package (packages/*-app)
+# is an application with its own lock (ADR 0016): its image is built and smoke-tested on the versions of that lock.
 
 name: CI
 
@@ -56,13 +57,17 @@ jobs:
       - uses: ramsey/composer-install@v3
         with:
           dependency-versions: highest
+      # a runtime package's dependencies are checked on its own vendor/, from its lock
+      - if: matrix.check == 'dependencies'
+        run: for app in packages/*-app; do composer install -d "$app" --no-interaction --no-progress; done
       - run: ${{ matrix.run }}
 
   # Which packages to test: a package is tested when it or a package it depends on changed.
   changes:
     runs-on: ubuntu-latest
     outputs:
-      packages: ${{ steps.filter.outputs.changes }}
+      packages: ${{ steps.split.outputs.libraries }}
+      apps: ${{ steps.split.outputs.apps }}
       behat: ${{ steps.behat.outputs.bundles }}
     steps:
       - uses: actions/checkout@v4
@@ -94,10 +99,16 @@ jobs:
               - *messaging
               - *testing
               - 'packages/runtime-symfony-bundle/**'
-            party-symfony-bundle:
+            party-symfony-bundle: &party-symfony-bundle
               - *party
               - *runtime-symfony-bundle
               - 'packages/party-symfony-bundle/**'
+            # a runtime package runs on every change of its bundle and of what builds and runs its image
+            party-app:
+              - *party-symfony-bundle
+              - 'packages/party-app/**'
+              - 'compose.yaml'
+              - '.dockerignore'
             ordering:
               - *messaging
               - *testing
@@ -141,6 +152,14 @@ jobs:
               - *testing
               - *access
               - 'packages/access-keycloak/**'
+      # the changed libraries, tested with PHPUnit, and the changed runtime packages, whose images are smoke-tested
+      - name: Libraries and runtime packages
+        id: split
+        env:
+          CHANGED: ${{ steps.filter.outputs.changes }}
+        run: |
+          echo "libraries=$(jq -c 'map(select(endswith("-app") | not))' <<< "$CHANGED")" >> "$GITHUB_OUTPUT"
+          echo "apps=$(jq -c 'map(select(endswith("-app")))' <<< "$CHANGED")" >> "$GITHUB_OUTPUT"
       # the changed packages with Behat scenarios: the bundles with an HTTP API
       - name: Bundles with Behat scenarios
         id: behat
@@ -302,12 +321,42 @@ jobs:
             var/junit/${{ env.RUN }}.xml
             var/coverage/${{ env.RUN }}/
 
+  # A runtime package: its lock is up to date with the composer.json files of the packages it requires (ADR 0016), and
+  # its image builds and runs every process of the module next to PostgreSQL and RabbitMQ (compose.yaml, profile apps).
+  # The image is not pushed: publishing comes with the deployment descriptions (roadmap, phase 11g).
+  app:
+    name: app (${{ matrix.app }})
+    needs: changes
+    if: needs.changes.outputs.apps != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.changes.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: The lock records the packages as they are
+        working-directory: packages/${{ matrix.app }}
+        run: |
+          composer validate --no-check-publish
+          composer update 'archim/*' --no-install --no-interaction --no-progress
+          git diff --exit-code composer.lock
+      - name: Smoke test of the image
+        run: packages/${{ matrix.app }}/tests/smoke.sh
+      - if: always()
+        run: docker compose --profile apps down --volumes
+
   # The one check the branch rules of master require: the jobs above depend on what changed, so their names vary.
   # Green only when every job passed or was not needed (no package changed).
   ci:
     # always(), not !cancelled(): a skipped required check counts as passing, so a cancelled run must still end here
     if: always()
-    needs: [validate, changes, test, behat, integration]
+    needs: [validate, changes, test, behat, integration, app]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed or was not needed

@@ -15,6 +15,9 @@ parameters:
         - packages/ordering-contract/src
         - packages/party/src
         - packages/party-contract/src
+        - packages/party-app/config
+        - packages/party-app/public
+        - packages/party-app/src
         - packages/party-symfony-bundle/config
         - packages/party-symfony-bundle/src
         - packages/personal-data/src

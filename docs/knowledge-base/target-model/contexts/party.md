@@ -109,10 +109,10 @@ changes and personal data, erased with the person, since phase 3c), [Product att
 | Converters for event-sourcing events (needed by the PDO event store) | ✅ phase 1: hand-written, every private event round-trips through JSON; all four streams stored and read back on PostgreSQL |
 | Private events separated from public events in the published language | ✅ private in `Event/`, public in `PublishedLanguage/PublicEvent/`; `PublishedLanguageBoundaryTest` |
 | Other packages use only Party's published language | ✅ `phparkitect.php` (other modules' library code uses no Party class, their tests only `PublishedLanguage\`); `ArchitectureTest` (subscriptions to private event names) |
-| Outbox and public events over AMQP | 🟡 translator and outbox (`packages/messaging`) done and tested; the forwarder runs once the runtime package exists |
+| Outbox and public events over AMQP | ✅ translator and outbox (`packages/messaging`); the forwarders run in `party-app`, whose smoke test sees a public event reach the broker |
 | JSON schemas of public events | ✅ phase 1, with contract tests on both sides |
 | HTTP API with OpenAPI definition | 🟡 phase 11a: `/party/v1` in `party-symfony-bundle` (registering people and organizations, reading and finding parties, roles, registered identifiers), `api/openapi.yaml` in `party-contract`, Behat scenarios; addresses, names, capabilities, relationships and personal data follow |
-| Own database, migrations, deployment unit | ⬜ |
+| Own database, migrations, deployment unit | 🟡 phase 11a: `archim_party`, Doctrine Migrations in `party-symfony-bundle`, `party-app` (kernel, FrankenPHP image, processes in `compose.yaml`); published images come with phase 11g |
 | Search by name and identifier | ✅ phase 1 (`searchByName`, `findByRegisteredIdentifier`) |
 | Merge of duplicate parties | ⬜ |
 | Registrations and roles asked for by other deployments | ✅ phase 4c: `PartyCommandsReceiver`, `party.replies` ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)) |

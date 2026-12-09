@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 $finder = PhpCsFixer\Finder::create()
     ->in(__DIR__ . '/packages')
+    // what a runtime package's kernel writes when it runs
+    ->exclude('var')
     ->name('*.php')
     ->append([__DIR__ . '/phparkitect.php', __DIR__ . '/composer-dependency-analyser.php', __DIR__ . '/mutation-testing.php']);
 

@@ -7,6 +7,8 @@ use Symplify\MonorepoBuilder\Config\MBConfig;
 
 return static function (MBConfig $mbConfig): void {
     $mbConfig->packageDirectories([__DIR__ . '/packages']);
+    // runtime packages are applications with locks of their own, outside the libraries' tooling (ADR 0016)
+    $mbConfig->packageDirectoriesExcludes(array_map(basename(...), glob(__DIR__ . '/packages/*-app', \GLOB_ONLYDIR) ?: []));
     $mbConfig->defaultBranch('master');
     $mbConfig->dataToAppend([
         ComposerJsonSection::REQUIRE => [
