@@ -109,6 +109,7 @@ jobs:
               - 'packages/party-app/**'
               - 'compose.yaml'
               - '.dockerignore'
+              - 'app-locks.sh'
             ordering:
               - *messaging
               - *testing
@@ -341,11 +342,10 @@ jobs:
           extensions: ${{ env.PHP_EXTENSIONS }}
           coverage: none
       - name: The lock records the packages as they are
-        working-directory: packages/${{ matrix.app }}
         run: |
-          composer validate --no-check-publish
-          composer update 'archim/*' --no-install --no-interaction --no-progress
-          git diff --exit-code composer.lock
+          composer validate --no-check-publish -d "packages/${{ matrix.app }}"
+          ./app-locks.sh "packages/${{ matrix.app }}" \
+            || { echo "::error::the lock of ${{ matrix.app }} is stale: run composer app-locks and commit it"; exit 1; }
       - name: Smoke test of the image
         run: packages/${{ matrix.app }}/tests/smoke.sh
       - if: always()

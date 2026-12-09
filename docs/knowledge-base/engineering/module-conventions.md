@@ -324,9 +324,9 @@ containers, and Keycloak and Mailpit started from `compose.yaml`, on both sets o
 it is the one check the branch rules of `master` require, since the names of the other jobs depend on what changed.
 The workflow's token only reads (`contents`, and `pull-requests` for the changed files). A runtime package runs when it,
 its bundle or what its image is built from changed (`app` job): its lock must stay as `composer update 'archim/*'`
-leaves it, and its image is built and smoke-tested; images are not pushed until the deployment descriptions of phase
-11g, when every build builds and publishes every image
-([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)).
+leaves it (`composer app-locks`, also run locally after changing any package's `composer.json`), and its image is
+built and smoke-tested; images are not pushed until the deployment descriptions of phase 11g, when every build builds
+and publishes every image ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)).
 
 Mutation testing is not a gate: `.github/workflows/mutation.yml` runs Infection on the unit tier of every library
 package nightly on `master` and on demand (`composer mutation` locally), with the score per package in the job summary

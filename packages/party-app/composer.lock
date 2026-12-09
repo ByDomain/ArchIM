@@ -55,7 +55,7 @@
             "dist": {
                 "type": "path",
                 "url": "../messaging",
-                "reference": "ed23fdab49066f202d79d6135ad0a7747c9ad9cb"
+                "reference": "703da1c7450db53349878cab80ae6e06247d1242"
             },
             "require": {
                 "beberlei/assert": "^3.3.2",
@@ -68,6 +68,7 @@
                 "archim/common": "^0.1",
                 "doctrine/dbal": "^4.0",
                 "ecotone/amqp": "^1.328.3",
+                "ecotone/enqueue": "^1.328.3",
                 "ecotone/pdo-event-sourcing": "^1.328.3",
                 "enqueue/amqp-ext": "^0.10.20",
                 "phpunit/phpunit": "^13.0",

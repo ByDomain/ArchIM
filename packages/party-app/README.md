@@ -58,7 +58,8 @@ package's own. After changing the `composer.json` of a package Party requires, r
 composer update 'archim/*' -d packages/party-app
 ```
 
-CI fails when that command would change the lock.
+`composer app-locks` at the root checks every app's lock that way, refreshing a stale one; CI fails when the lock is
+stale.
 
 ## Tests
 
