@@ -272,6 +272,15 @@ A module's database bootstrap (`tests/Infrastructure/<Module>Database.php`) give
 finds by scanning its namespace, its private events included: an event class Ecotone has not resolved is stored under
 its class name instead of its `#[NamedEvent]` name. Its integration tests check the names in the event store.
 
+An integration bootstrap passes its extension objects through `ArchIM\Testing\ShortReceiveTimeout::of()` (Messaging's
+tests through their own copy, `ArchIM\Messaging\Fixture\ShortReceiveTimeout`): Ecotone's DBAL and AMQP channels wait
+up to ten seconds for a message, so every run ending when no message is left
+(`ExecutionPollingMetadata::createWithFinishWhenNoMessages()`) would otherwise wait ten seconds on an empty channel.
+The channel of the Distributed Bus consumer is declared by Ecotone, not by an extension object, and keeps the ten
+seconds: `withExecutionTimeLimitInMilliseconds()` does not shorten its wait. That is a known gap, tracked as a
+follow-up: the tests consuming that channel (re-publication, the outbox's delivery, replies, remote fulfilment) take
+about three minutes of the integration suite's four and a half.
+
 Code coverage uses pcov, switched on per run, not in `phpunit.xml.dist` (a run without a coverage driver would warn,
 and warnings fail the build):
 

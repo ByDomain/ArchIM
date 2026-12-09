@@ -19,6 +19,7 @@ use ArchIM\Party\Infrastructure\ReadModel\DbalPartyQueries;
 use ArchIM\Party\Infrastructure\ReadModel\PartiesProjection;
 use ArchIM\Party\Infrastructure\ReadModel\RelationshipsProjection;
 use ArchIM\Party\PartyServices;
+use ArchIM\Testing\ShortReceiveTimeout;
 use Doctrine\DBAL\Connection;
 use Ecotone\Dbal\Configuration\DbalConfiguration;
 use Ecotone\Dbal\DbalConnection;
@@ -100,12 +101,12 @@ final class PartyDatabase
                 ->withEnvironment('test')
                 ->withServiceName($assembly->name())
                 ->withSkippedModulePackageNames(ModulePackageList::allPackagesExcept([ModulePackageList::DBAL_PACKAGE, ModulePackageList::EVENT_SOURCING_PACKAGE, ModulePackageList::ASYNCHRONOUS_PACKAGE]))
-                ->withExtensionObjects([
+                ->withExtensionObjects(ShortReceiveTimeout::of([
                     DbalConfiguration::createWithDefaults()->withTransactionOnCommandBus(true),
                     EventSourcingConfiguration::createWithDefaults(),
                     ...OutboxConfig::extensionObjects(),
                     ...PartyConfig::durableInMemory(),
-                ]),
+                ])),
             addInMemoryStateStoredRepository: false,
             addInMemoryEventSourcedRepository: false,
         );

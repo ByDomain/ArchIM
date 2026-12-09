@@ -20,6 +20,7 @@ use ArchIM\Ordering\PublishedLanguage\OrderLineSpecification;
 use ArchIM\Ordering\PublishedLanguage\OrderStatus;
 use ArchIM\Quantity\Quantity;
 use ArchIM\Quantity\Unit;
+use ArchIM\Testing\ShortReceiveTimeout;
 use Ecotone\Amqp\Distribution\AmqpDistributedBusConfiguration;
 use Ecotone\Lite\EcotoneLite;
 use Ecotone\Lite\Test\FlowTestSupport;
@@ -142,7 +143,7 @@ final class RemoteFulfillmentFlowIntegrationTest extends TestCase
             configuration: ServiceConfiguration::createWithDefaults()
                 ->withServiceName(self::CRM)
                 ->withSkippedModulePackageNames(ModulePackageList::allPackagesExcept([ModulePackageList::AMQP_PACKAGE, ModulePackageList::ASYNCHRONOUS_PACKAGE]))
-                ->withExtensionObjects([AmqpDistributedBusConfiguration::createPublisher(), AmqpDistributedBusConfiguration::createConsumer()]),
+                ->withExtensionObjects(ShortReceiveTimeout::of([AmqpDistributedBusConfiguration::createPublisher(), AmqpDistributedBusConfiguration::createConsumer()])),
             addInMemoryStateStoredRepository: true,
         );
     }

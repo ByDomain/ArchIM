@@ -11,9 +11,10 @@
   },
   "require": {
     "php": "^8.5",
-    "ext-openssl": "*",
     "archim/common": "^0.1",
     "ecotone/ecotone": "^1.328.3",
+    "ecotone/enqueue": "^1.328.3",
+    "ext-openssl": "*",
     "opis/json-schema": "^2.6",
     "phpunit/phpunit": "^13.0",
     "psr/clock": "^1.0",

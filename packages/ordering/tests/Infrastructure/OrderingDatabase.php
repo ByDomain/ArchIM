@@ -22,6 +22,7 @@ use ArchIM\Ordering\OrderFinishedReplier;
 use ArchIM\Ordering\PublishedLanguage\OrderGateway;
 use ArchIM\Ordering\PublishedLanguage\OrderQueriesGateway;
 use ArchIM\Ordering\RoleValidation\RoleValidationPolicyLocator;
+use ArchIM\Testing\ShortReceiveTimeout;
 use Doctrine\DBAL\Connection;
 use Ecotone\Amqp\Distribution\AmqpDistributedBusConfiguration;
 use Ecotone\Dbal\Configuration\DbalConfiguration;
@@ -120,7 +121,7 @@ final class OrderingDatabase
                 ->withEnvironment('test')
                 ->withServiceName(OrderingConfig::SERVICE_NAME)
                 ->withSkippedModulePackageNames(ModulePackageList::allPackagesExcept($packages))
-                ->withExtensionObjects($extensions),
+                ->withExtensionObjects(ShortReceiveTimeout::of($extensions)),
             addInMemoryStateStoredRepository: false,
             addInMemoryEventSourcedRepository: false,
         );

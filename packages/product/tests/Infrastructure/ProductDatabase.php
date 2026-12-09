@@ -32,6 +32,7 @@ use ArchIM\Product\Relationship\Policy\ProductRelationshipDefiningPolicy;
 use ArchIM\Product\Relationship\Policy\ProductRelationshipPolicies;
 use ArchIM\Product\Relationship\ProductGraph;
 use ArchIM\Product\Relationship\RelationshipsOfWithdrawnDefinitions;
+use ArchIM\Testing\ShortReceiveTimeout;
 use Doctrine\DBAL\Connection;
 use Ecotone\Dbal\Configuration\DbalConfiguration;
 use Ecotone\Dbal\DbalConnection;
@@ -118,12 +119,12 @@ final class ProductDatabase
                 ->withEnvironment('test')
                 ->withServiceName('product')
                 ->withSkippedModulePackageNames(ModulePackageList::allPackagesExcept([ModulePackageList::DBAL_PACKAGE, ModulePackageList::EVENT_SOURCING_PACKAGE, ModulePackageList::ASYNCHRONOUS_PACKAGE]))
-                ->withExtensionObjects([
+                ->withExtensionObjects(ShortReceiveTimeout::of([
                     DbalConfiguration::createWithDefaults()->withTransactionOnCommandBus(true),
                     EventSourcingConfiguration::createWithDefaults(),
                     ...OutboxConfig::extensionObjects(),
                     ...ProductConfig::extensionObjects(),
-                ]),
+                ])),
             addInMemoryStateStoredRepository: false,
             addInMemoryEventSourcedRepository: false,
         );
