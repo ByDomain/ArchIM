@@ -17,6 +17,11 @@ deployed together with it.
 
 - **Adding** a new endpoint, a new optional request field or a new response field is compatible and needs no new
   version. Clients must ignore unknown response fields.
+- **Closed lists** (an `enum` of the definition) close what a request may send: another value is a malformed request
+  (`400`). A list may grow without a new version, so a response field carrying its values is a plain string that
+  names the list, and clients accept a value they do not know (Party's `HeldRole` next to its `Role`), unless the
+  model closes the list for good, such as a party's kind (`person`, `organization`), which a response gives as its
+  enum.
 - **Changing** an existing endpoint — its address, a required field, the meaning or type of a field, its status codes
   or its error format — is a breaking change. It is planned and recorded first, and released as a new version of the
   endpoint (`/v2/...`) next to the old one. The old version is deprecated (a `Deprecation` header and a note in the

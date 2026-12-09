@@ -17,6 +17,12 @@ final class RoleNameRegistry
         TestCompany::NAME => TestCompany::class,
     ];
 
+    /** @return list<string> the names of the roles Party knows */
+    public static function names(): array
+    {
+        return array_keys(self::MAP);
+    }
+
     public static function from(string $value): RoleName
     {
         if (!isset(self::MAP[$value])) {

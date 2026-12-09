@@ -45,6 +45,12 @@ class RoleNameRegistryTest extends TestCase
     }
 
     #[Test]
+    public function knows_the_names_of_its_roles(): void
+    {
+        self::assertSame(array_keys(iterator_to_array(self::knownRoles())), RoleNameRegistry::names());
+    }
+
+    #[Test]
     public function should_throw_for_unknown_role_name(): void
     {
         $this->expectException(\InvalidArgumentException::class);

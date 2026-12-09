@@ -9,9 +9,11 @@ info:
       another offset is converted to UTC.
     - A party is identified by its `partyId`, chosen by Party when it is registered.
     - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
-      - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read;
+      - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a value
+        outside a closed list (a role, a kind, a type of registered identifier);
       - `https://archim.bydomain/problem/not-found` (`404`): the party does not exist;
-      - `https://archim.bydomain/problem/invalid-value` (`422`): a value Party does not accept, such as an unknown role;
+      - `https://archim.bydomain/problem/invalid-value` (`422`): a value Party does not accept, such as a blank name or an
+        invalid PESEL;
       - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of Party's rules.
     - A client ignores response fields it does not know: new ones are added without a new version.
 servers:
@@ -142,6 +144,8 @@ paths:
       responses:
         '204':
           description: The party holds the role.
+        '400':
+          $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
         '422':
@@ -153,6 +157,8 @@ paths:
       responses:
         '204':
           description: The party does not hold the role.
+        '400':
+          $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
         '422':
@@ -246,11 +252,23 @@ components:
       enum: [person, organization]
     Role:
       type: string
+      enum: [active, client, head-office, removed, subsidiary, suspended, test-company]
+      description: A role Party knows; another name is a malformed request (`400`).
+    HeldRole:
+      type: string
       minLength: 1
-      description: A role name, for example `client`, `head-office`, `subsidiary`.
+      description: >-
+        A role the party holds: one of the roles Party knows (`Role`). Party may come to know more roles without a new
+        version, so a client accepts a name it does not know.
     RegisteredIdentifierType:
       type: string
       enum: [PASSPORT, PESEL, TEXT, VAT]
+    HeldRegisteredIdentifierType:
+      type: string
+      minLength: 1
+      description: >-
+        The type of a registered identifier a party holds: one of the types Party knows (`RegisteredIdentifierType`).
+        Party may come to know more types without a new version, so a client accepts a type it does not know.
     Moment:
       type: string
       format: date-time
@@ -310,7 +328,7 @@ components:
       required: [type, value, validFrom, validTo]
       properties:
         type:
-          $ref: '#/components/schemas/RegisteredIdentifierType'
+          $ref: '#/components/schemas/HeldRegisteredIdentifierType'
         value:
           type: string
         validFrom:
@@ -361,7 +379,7 @@ components:
         roles:
           type: array
           items:
-            $ref: '#/components/schemas/Role'
+            $ref: '#/components/schemas/HeldRole'
         registeredIdentifiers:
           type: array
           items:
@@ -383,7 +401,7 @@ components:
         roles:
           type: array
           items:
-            $ref: '#/components/schemas/Role'
+            $ref: '#/components/schemas/HeldRole'
     PartyList:
       type: object
       required: [parties]
