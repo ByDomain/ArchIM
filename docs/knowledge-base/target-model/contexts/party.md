@@ -24,8 +24,8 @@ identifiers, addresses and capabilities. The base of the CRM side and of authori
   a deployment that relates parties it does not hold). The policy reads the read model, so it is not serialized
   against a concurrent removal of a role: a relationship can be added while one of its roles is being removed. A
   refusal is a `\DomainException`. An invalidation before the relationship started ends it at its start, so it is
-  valid at no moment after its start (validity ends inclusively, so it is valid at that one instant; see [open
-  questions](../../modeling/open-questions.md)).
+  valid at no moment after its start (the end of a validity is inclusive, so it is valid at that one instant; see
+  [timestamps](../../engineering/timestamps.md)).
 - `Addresses` and `Capabilities` are separate aggregates per party, each guarded by a defining policy
   (`AddressDefiningPolicy`, `CapabilityDefiningPolicy`). An address is identified by the `AddressId` its client
   chooses, so a party has as many addresses of each kind as it needs; defining it again changes its details, uses or
@@ -149,7 +149,8 @@ changes and personal data, erased with the person, since phase 3c), [Product att
   (`RegisteredPartiesInTheirRolesPolicy`, Party's default instead of allowing any), and a refusal of the policy is a
   `\DomainException` instead of nothing recorded. Invalidating a relationship before it started ends it at its start
   instead of recording nothing, so that ending one announced in advance takes effect: it is valid only at the instant
-  it starts.
+  it starts. The end of a validity is inclusive everywhere: an organization's name ended at a moment is still its name
+  at it, also when the organization is registered again (`PUT /parties/{partyId}`).
 - 2026-11-24: every invalidation (relationship, capability, organization name) distinguishes `validTo`, the business
   date until which the fact held, from `invalidatedAt`, the date of the operation. State and decisions use `validTo`;
   an invalidation can only shorten the validity and never ends it before it started. `PartyRelationshipInvalidated`
