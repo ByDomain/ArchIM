@@ -28,11 +28,6 @@ final readonly class Capability
         return new CapabilityBuilder($partyId);
     }
 
-    public function isCurrentlyValid(): bool
-    {
-        return $this->validity->isCurrentlyValid();
-    }
-
     public function isValidAt(\DateTimeImmutable $instant): bool
     {
         return $this->validity->isValidAt($instant);
@@ -52,18 +47,6 @@ final readonly class Capability
     public function hasScope(string $scopeClass): bool
     {
         return $this->scope($scopeClass) !== null;
-    }
-
-    public function satisfies(CapabilityRequirement $requirement): bool
-    {
-        if (!$this->isCurrentlyValid()) {
-            return false;
-        }
-        if (!$this->type->equals($requirement->requiredType)) {
-            return false;
-        }
-
-        return $this->satisfiesScopeRequirements($requirement->scopeRequirements);
     }
 
     public function satisfiesAt(CapabilityRequirement $requirement, \DateTimeImmutable $at): bool

@@ -97,7 +97,7 @@ final class PartyEventStoreIntegrationTest extends TestCase
         self::assertEquals([Client::asRole()], $storedPerson->roles());
         self::assertEquals([$passport], $storedPerson->registeredIdentifiers());
         $storedCompany = $ecotone->getAggregate(Organization::class, $company);
-        self::assertSame('ACME', $storedCompany->getOrganizationName()?->value);
+        self::assertSame('ACME', $storedCompany->getOrganizationName($at)?->value);
         self::assertEquals([HeadOffice::asRole()], $storedCompany->roles());
         self::assertEquals([$address], $ecotone->getAggregate(Addresses::class, $person)->asArray());
         self::assertEquals([$capability], $ecotone->getGateway(CapabilitiesGateway::class)->capabilitiesOf($company));

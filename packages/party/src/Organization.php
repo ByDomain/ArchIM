@@ -155,26 +155,26 @@ final class Organization extends Party
         $this->organizationNames[$event->organizationName->use->value] = $event->organizationName;
     }
 
-    public function getOrganizationName(): ?OrganizationName
+    public function getOrganizationName(\DateTimeImmutable $at): ?OrganizationName
     {
-        return $this->validNameByUse(OrganizationNameUse::general);
+        return $this->validNameByUse(OrganizationNameUse::general, $at);
     }
 
     /** @return OrganizationName[] */
-    public function getOtherOrganizationNames(): array
+    public function getOtherOrganizationNames(\DateTimeImmutable $at): array
     {
         return array_values(
             array_filter(
                 $this->organizationNames,
-                static fn(OrganizationName $name): bool => $name->use !== OrganizationNameUse::general && $name->isValid(),
+                static fn(OrganizationName $name): bool => $name->use !== OrganizationNameUse::general && $name->isValidAt($at),
             ),
         );
     }
 
-    private function validNameByUse(OrganizationNameUse $use, ?\DateTimeImmutable $validAt = null): ?OrganizationName
+    private function validNameByUse(OrganizationNameUse $use, \DateTimeImmutable $validAt): ?OrganizationName
     {
         $name = $this->organizationNames[$use->value] ?? null;
-        if ($name === null || !$name->isValid($validAt)) {
+        if ($name === null || !$name->isValidAt($validAt)) {
             return null;
         }
 

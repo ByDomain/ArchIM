@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: |
     The HTTP API of ArchIM's Party module: people and organizations, their names, roles, registered identifiers and
-    addresses, and the relationships between them.
+    addresses, capabilities, and the relationships between them.
 
     - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
       another offset is converted to UTC.
@@ -13,9 +13,11 @@ info:
     - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
       - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a value
         outside a closed list (a role, a kind, a type of registered identifier);
-      - `https://archim.bydomain/problem/not-found` (`404`): the party or the relationship does not exist;
-      - `https://archim.bydomain/problem/conflict` (`409`): the party is already registered, or the relationship
-        added, with other data;
+      - `https://archim.bydomain/problem/not-found` (`404`): the party, its capability or the relationship does not
+        exist;
+      - `https://archim.bydomain/problem/conflict` (`409`): the party is already registered, or the capability or the
+        relationship added, with other data; or the party was changed by other requests at once so often that the change
+        could not be made, and the request is to be repeated (every change is safe to repeat);
       - `https://archim.bydomain/problem/invalid-value` (`422`): a value Party does not accept, such as a blank name or an
         invalid PESEL;
       - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of Party's rules.
@@ -401,6 +403,124 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+  /party/v1/parties/{partyId}/capabilities:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+    get:
+      operationId: listCapabilities
+      summary: A party's capabilities
+      description: >-
+        Every capability the party has, whatever its validity, or only those valid at `validAt`; of a type, when given.
+        Ordered by the start of their validity.
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            minLength: 1
+        - name: validAt
+          in: query
+          description: A moment with its offset; `+` in the offset is sent encoded (`%2B`).
+          schema:
+            $ref: '#/components/schemas/Moment'
+      responses:
+        '200':
+          description: The capabilities found, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CapabilityList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /party/v1/parties/{partyId}/capabilities/{capabilityId}:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+      - name: capabilityId
+        in: path
+        required: true
+        description: Chosen by the client, a UUID.
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getCapability
+      summary: A party's capability
+      responses:
+        '200':
+          description: The capability.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capability'
+        '404':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: addCapability
+      summary: Add a capability of a party under an id the client chose
+      description: |
+        A capability does not change once added. Adding it again with the same content (type, scopes in any order,
+        the items of a scope's list as a set, validity) is answered with it as it is, `200`; other content under its id
+        is a conflict (`409`). The party has no two capabilities of the same content, and Party's policy may refuse one
+        (`422 refused`). It is valid always, when no validity is given.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CapabilityDefinition'
+            example:
+              type: SERVICE
+              scopes:
+                - scopeType: LOCATION
+                  data:
+                    locations: [PL-MA]
+                - scopeType: QUANTITY
+                  data:
+                    maxQuantity: 5
+                    period: PER_DAY
+              validFrom: '2027-01-01T00:00:00+00:00'
+      responses:
+        '200':
+          description: The capability was already added with the same content; nothing was changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capability'
+        '201':
+          description: The capability is added.
+          headers:
+            Location:
+              description: The capability's address, `/party/v1/parties/{partyId}/capabilities/{capabilityId}`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Capability'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: endCapability
+      summary: End a party's capability from now on
+      description: >-
+        The capability is valid until now and stays among the party's capabilities; one that has not started yet ends
+        at its start. Ending one that has ended already changes nothing.
+      responses:
+        '204':
+          description: The capability is not valid after now.
+        '404':
+          $ref: '#/components/responses/Problem'
   /party/v1/relationships:
     get:
       operationId: findRelationships
@@ -738,6 +858,265 @@ components:
         country:
           type: string
           minLength: 1
+    CapabilityDefinition:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          minLength: 1
+          description: What the party is able or entitled to do, such as `SERVICE`; not blank.
+        scopes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OperatingScopeDefinition'
+        validFrom:
+          $ref: '#/components/schemas/Moment'
+        validTo:
+          $ref: '#/components/schemas/Moment'
+    ScopeType:
+      type: string
+      enum: [LOCATION, PRODUCT, PROTOCOL, QUANTITY, RESOURCE, SKILL_LEVEL, TECHNOLOGY, TEMPORAL, TEMPORAL_PRODUCT, TEMPORAL_TECHNOLOGY]
+      description: A type of operating scope Party knows; another is a malformed request (`400`).
+    OperatingScopeDefinition:
+      oneOf:
+        - $ref: '#/components/schemas/LocationScope'
+        - $ref: '#/components/schemas/ProductScope'
+        - $ref: '#/components/schemas/ProtocolScope'
+        - $ref: '#/components/schemas/QuantityScope'
+        - $ref: '#/components/schemas/ResourceScope'
+        - $ref: '#/components/schemas/SkillLevelScope'
+        - $ref: '#/components/schemas/TechnologyScope'
+        - $ref: '#/components/schemas/TemporalScope'
+        - $ref: '#/components/schemas/TemporalProductScope'
+        - $ref: '#/components/schemas/TemporalTechnologyScope'
+      discriminator:
+        propertyName: scopeType
+        mapping:
+          LOCATION: '#/components/schemas/LocationScope'
+          PRODUCT: '#/components/schemas/ProductScope'
+          PROTOCOL: '#/components/schemas/ProtocolScope'
+          QUANTITY: '#/components/schemas/QuantityScope'
+          RESOURCE: '#/components/schemas/ResourceScope'
+          SKILL_LEVEL: '#/components/schemas/SkillLevelScope'
+          TECHNOLOGY: '#/components/schemas/TechnologyScope'
+          TEMPORAL: '#/components/schemas/TemporalScope'
+          TEMPORAL_PRODUCT: '#/components/schemas/TemporalProductScope'
+          TEMPORAL_TECHNOLOGY: '#/components/schemas/TemporalTechnologyScope'
+    LocationScope:
+      type: object
+      required: [scopeType, data]
+      properties:
+        scopeType:
+          type: string
+        data:
+          type: object
+          required: [locations]
+          properties:
+            locations:
+              type: array
+              minItems: 1
+              items:
+                type: string
+    ProductScope:
+      type: object
+      required: [scopeType, data]
+      properties:
+        scopeType:
+          type: string
+        data:
+          type: object
+          required: [products]
+          properties:
+            products:
+              type: array
+              minItems: 1
+              items:
+                type: string
+    ProtocolScope:
+      type: object
+      required: [scopeType, data]
+      properties:
+        scopeType:
+          type: string
+        data:
+          type: object
+          required: [protocols]
+          properties:
+            protocols:
+              type: array
+              minItems: 1
+              items:
+                type: string
+    ResourceScope:
+      type: object
+      required: [scopeType, data]
+      properties:
+        scopeType:
+          type: string
+        data:
+          type: object
+          required: [resources]
+          properties:
+            resources:
+              type: array
+              minItems: 1
+              items:
+                type: string
+    TechnologyScope:
+      type: object
+      required: [scopeType, data]
+      properties:
+        scopeType:
+          type: string
+        data:
+          type: object
+          required: [technologies]
+          properties:
+            technologies:
+              type: array
+              minItems: 1
+              items:
+                type: string
+    QuantityScope:
+      type: object
+      required: [scopeType, data]
+      properties:
+        scopeType:
+          type: string
+        data:
+          type: object
+          required: [maxQuantity, period]
+          properties:
+            maxQuantity:
+              type: integer
+              minimum: 0
+              description: Positive, unless the period is `UNLIMITED`.
+            period:
+              $ref: '#/components/schemas/QuantityPeriod'
+    QuantityPeriod:
+      type: string
+      enum: [PER_DAY, PER_WEEK, PER_MONTH, PER_YEAR, UNLIMITED]
+    SkillLevelScope:
+      type: object
+      required: [scopeType, data]
+      properties:
+        scopeType:
+          type: string
+        data:
+          type: object
+          required: [level, rank]
+          properties:
+            level:
+              type: string
+              minLength: 1
+            rank:
+              type: integer
+              minimum: 1
+    TemporalScope:
+      type: object
+      required: [scopeType, data]
+      properties:
+        scopeType:
+          type: string
+        data:
+          type: object
+          required: [days, startTime, endTime]
+          properties:
+            days:
+              type: array
+              minItems: 1
+              items:
+                type: integer
+                minimum: 1
+                maximum: 7
+              description: Days of the week, 1 (Monday) to 7 (Sunday).
+            startTime:
+              type: string
+              example: '08:00'
+            endTime:
+              type: string
+              example: '16:00'
+    TemporalProductScope:
+      type: object
+      required: [scopeType, data]
+      properties:
+        scopeType:
+          type: string
+        data:
+          type: object
+          required: [scopeId]
+          properties:
+            scopeId:
+              type: string
+              minLength: 1
+            validFrom:
+              $ref: '#/components/schemas/WholeSecond'
+            validTo:
+              $ref: '#/components/schemas/WholeSecond'
+    TemporalTechnologyScope:
+      type: object
+      required: [scopeType, data]
+      properties:
+        scopeType:
+          type: string
+        data:
+          type: object
+          required: [techScopeId]
+          properties:
+            techScopeId:
+              type: string
+              minLength: 1
+            validFrom:
+              $ref: '#/components/schemas/WholeSecond'
+            validTo:
+              $ref: '#/components/schemas/WholeSecond'
+    WholeSecond:
+      allOf:
+        - $ref: '#/components/schemas/Moment'
+      description: A moment in whole seconds, without a fraction; open when missing.
+    Capability:
+      type: object
+      required: [capabilityId, type, scopes, validFrom, validTo]
+      properties:
+        capabilityId:
+          type: string
+          format: uuid
+        type:
+          type: string
+        scopes:
+          type: array
+          items:
+            $ref: '#/components/schemas/HeldOperatingScope'
+        validFrom:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+        validTo:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+    HeldOperatingScope:
+      type: object
+      required: [scopeType, data]
+      properties:
+        scopeType:
+          type: string
+          minLength: 1
+          description: >-
+            One of the scope types Party knows (`ScopeType`); Party may come to know more without a new version, so a
+            client accepts a type it does not know. The data of a known type is as in its definition, a temporal
+            scope's moments `null` for an open end.
+        data:
+          type: object
+    CapabilityList:
+      type: object
+      required: [capabilities]
+      properties:
+        capabilities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Capability'
     RelationshipDefinition:
       type: object
       required: [name, from, to]

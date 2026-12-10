@@ -482,7 +482,7 @@ one from Keycloak carry the issuer and subject an account is identified by.
 
 ## Phase 11 — Runtime
 
-**Status: in progress (11a).** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
+**Status: in progress (11a done; 11b next).** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
 [Access](../../adr/0017-access-module.md), [one deployment per customer](../../adr/0018-one-deployment-per-customer.md),
 [user interfaces on the modules' APIs](../../adr/0019-user-interfaces-on-the-modules-apis.md), [deployments of chosen
 modules](../../adr/0020-deployments-composed-of-chosen-modules.md), [Symfony bundles between the modules and their
@@ -508,12 +508,10 @@ reviewed on its own; 11a settles the pattern the others follow.
   part 1 (registering under the ids clients choose, reading and finding parties, roles, registered identifiers), part
   2a (a person's personal data, changed and erased; an organization's names by use), part 2b (addresses under the
   ids clients choose, many of each kind), part 2c (relationships under the ids clients choose, between registered
-  parties in the roles they hold) and `party-app` with its image
+  parties in the roles they hold), part 2d (capabilities with their operating scopes under the ids clients choose;
+  validity decided at a given moment everywhere in the model) and `party-app` with its image
   (FrankenPHP 1.14 on PHP 8.5, so nginx with PHP-FPM is not needed), its processes in `compose.yaml` (profile `apps`)
-  and its smoke test in CI; the image is built, not pushed, until 11g. Left: Party's API part 2d (capabilities).
-  Before 2d exposes them, `Capability` and `RegisteredIdentifier` (and
-  `Organization::getOrganizationName()`/`getOtherOrganizationNames()`) still decide validity with `isCurrentlyValid()`,
-  the wall clock: they take the command's moment instead, as setting an organization's name does since 2a.
+  and its smoke test in CI; the image is built, not pushed, until 11g. 11a is done.
 - **11b — Access**: `access-symfony-bundle` and `access-app`: just-in-time registration through `GET /access/v1/me`,
   its administration API with the OpenAPI definition in `access-contract`, the first administrator and the machine
   clients a deployment needs from configuration, the Keycloak adapter wired for the issuer it serves.

@@ -30,7 +30,11 @@ identifiers, addresses and capabilities. The base of the CRM side and of authori
   (`AddressDefiningPolicy`, `CapabilityDefiningPolicy`). An address is identified by the `AddressId` its client
   chooses, so a party has as many addresses of each kind as it needs; defining it again changes its details, uses or
   validity (as it is: nothing), it keeps its kind, and the default policy refuses the same details under two ids.
-  `RemoveAddress` names the address by its id. A refusal is a `\DomainException`.
+  `RemoveAddress` names the address by its id. A refusal is a `\DomainException`. A capability is identified by the
+  `CapabilityId` its client chooses and does not change once added: added again as it is, nothing; other content under
+  its id, the content of another capability of the party, or one the policy does not allow is refused. An invalidation
+  before a capability started ends it at its start. Validity is always decided at a moment the caller gives (the
+  command's, or a query's `validAt`), never by the wall clock.
 - State roles (`Active`, `Suspended`, `Removed`) are kept as roles for now ([open questions](../../modeling/open-questions.md)).
 - Streams in the PDO event store: `party` (persons and organizations), `party_relationship`, `addresses`,
   `capabilities`. Events are stored through hand-written converters (`Infrastructure/Converter/*EventConverters`,
@@ -75,8 +79,12 @@ moment.
   the id the client chose; the same details twice or another kind under one id `422 refused`), `PUT
   /relationships/{relationshipId}` (two parties related, each in a role it holds, else `422 refused`; the same again
   `200`, other data `409`), `GET /relationships/{relationshipId}`, `GET /relationships?partyId=&role=&validAt=` and
-  `DELETE /relationships/{relationshipId}` (ended from now on, kept in its history). Adding and taking away are safe
-  to repeat; a path of the other kind of party names nothing (`404`). Errors as
+  `DELETE /relationships/{relationshipId}` (ended from now on, kept in its history), `GET
+  /parties/{partyId}/capabilities?type=&validAt=`, `GET …/capabilities/{capabilityId}`, `PUT …/{capabilityId}` (a
+  capability with its operating scopes under the id the client chose; the same again `200`, other content `409`, the
+  content of another capability `422 refused`) and `DELETE …/{capabilityId}` (ended from now on). Adding and taking
+  away are safe to repeat, so a change the event store refuses because the party changed meanwhile is carried out
+  again (up to three attempts, then `409`); a path of the other kind of party names nothing (`404`). Errors as
   `application/problem+json`.
 - Commands from other deployments over the Distributed Bus (`PublishedLanguage/Distributed/`, JSON schemas in
   `packages/party-contract/schema/distributed/`,
@@ -133,7 +141,7 @@ changes and personal data, erased with the person, since phase 3c), [Product att
 | Other packages use only Party's published language | ✅ `phparkitect.php` (other modules' library code uses no Party class, their tests only `PublishedLanguage\`); `ArchitectureTest` (subscriptions to private event names) |
 | Outbox and public events over AMQP | ✅ translator and outbox (`packages/messaging`); the forwarders run in `party-app`, whose smoke test sees a public event reach the broker |
 | JSON schemas of public events | ✅ phase 1, with contract tests on both sides |
-| HTTP API with OpenAPI definition | 🟡 phase 11a: `/party/v1` in `party-symfony-bundle` (registering people and organizations, reading and finding parties, roles, registered identifiers, personal data, organization names, addresses, relationships), `api/openapi.yaml` in `party-contract`, Behat scenarios; capabilities follow |
+| HTTP API with OpenAPI definition | 🟡 phase 11a: `/party/v1` in `party-symfony-bundle` (registering people and organizations, reading and finding parties, roles, registered identifiers, personal data, organization names, addresses, relationships, capabilities), `api/openapi.yaml` in `party-contract`, Behat scenarios |
 | Own database, migrations, deployment unit | 🟡 phase 11a: `archim_party`, Doctrine Migrations in `party-symfony-bundle`, `party-app` (kernel, FrankenPHP image, processes in `compose.yaml`); published images come with phase 11g |
 | Search by name and identifier | ✅ phase 1 (`searchByName`, `findByRegisteredIdentifier`) |
 | Merge of duplicate parties | ⬜ |
@@ -145,6 +153,14 @@ changes and personal data, erased with the person, since phase 3c), [Product att
 
 ## Changes
 
+- 2026-12-10: the lists of an operating scope (locations, products, protocols, resources, technologies, days of the
+  week) are sets: each item is held once, and the same items in another order are the same scope.
+- 2026-12-10: a capability added again under its id with other content, or with the content of another capability
+  of the party, and one the policy does not allow, are refused with a `\DomainException` instead of nothing recorded
+  (other content under its id used to replace the capability). Invalidating a capability before it started ends it at
+  its start. Nothing in the model decides validity by the wall clock any more: `Capability::satisfies()`,
+  `isCurrentlyValid()` (also of `RegisteredIdentifier` and `Validity`) are gone, `Organization::getOrganizationName()`
+  and `getOtherOrganizationNames()` take a moment, and `GetOrganizationName::$validAt` is required.
 - 2026-12-10: a relationship is added only between registered parties holding their roles
   (`RegisteredPartiesInTheirRolesPolicy`, Party's default instead of allowing any), and a refusal of the policy is a
   `\DomainException` instead of nothing recorded. Invalidating a relationship before it started ends it at its start

@@ -8,11 +8,15 @@ use Assert\Assertion;
 
 final readonly class TechnologyScope implements OperatingScope
 {
-    /** @param string[] $technologies */
-    public function __construct(public array $technologies)
+    /** @var list<string> each once, in the order first given: a set */
+    public array $technologies;
+
+    /** @param array<string> $technologies */
+    public function __construct(array $technologies)
     {
         Assertion::notEmpty($technologies, 'Technologies cannot be empty');
         Assertion::allString($technologies, 'Technologies must all be strings');
+        $this->technologies = array_values(array_unique($technologies));
     }
 
     public static function of(string ...$technologies): self
@@ -36,7 +40,7 @@ final readonly class TechnologyScope implements OperatingScope
 
     public function equals(OperatingScope $other): bool
     {
-        return $other instanceof self && $this->technologies === $other->technologies;
+        return $other instanceof self && SetOf::same($this->technologies, $other->technologies);
     }
 
     public function covers(string $technology): bool

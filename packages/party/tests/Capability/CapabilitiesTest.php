@@ -7,6 +7,7 @@ namespace ArchIM\Party\Capability;
 use ArchIM\Party\Capabilities;
 use ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
 use ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
+use ArchIM\Party\Capability\OperatingScope\LocationScope;
 use ArchIM\Party\Capability\OperatingScope\ProductScope;
 use ArchIM\Party\Capability\OperatingScope\ProtocolScope;
 use ArchIM\Party\Capability\OperatingScope\TechnologyScope;
@@ -136,7 +137,7 @@ class CapabilitiesTest extends TestCase
     }
 
     #[Test]
-    public function should_emit_no_event_when_business_end_is_before_validity_start(): void
+    public function should_end_a_capability_at_its_start_when_invalidating_before_it(): void
     {
         $ecotone = $this->bootstrapEcotone();
         $partyId = PartyId::random();
@@ -152,7 +153,49 @@ class CapabilitiesTest extends TestCase
 
         $gateway->invalidateCapability(new InvalidateCapability($partyId, $capability->id, validTo: new \DateTimeImmutable('2026-04-01'), invalidatedAt: new \DateTimeImmutable(self::FIXED_TIME)));
 
+        self::assertEquals(
+            [new CapabilityInvalidated($partyId, $capability->id, new \DateTimeImmutable('2026-05-01'), new \DateTimeImmutable(self::FIXED_TIME))],
+            PrivateEvents::recordedBy($ecotone),
+            'valid at no moment after its start',
+        );
+
+        $gateway->invalidateCapability(new InvalidateCapability($partyId, $capability->id, validTo: new \DateTimeImmutable('2026-04-01'), invalidatedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+        self::assertSame([], PrivateEvents::recordedBy($ecotone), 'ended at its start already');
+    }
+
+    #[Test]
+    public function should_refuse_other_content_under_the_id_of_a_capability(): void
+    {
+        $ecotone = $this->bootstrapEcotone();
+        $partyId = PartyId::random();
+        $id = CapabilityId::random();
+        $gateway = $ecotone->getGateway(CapabilitiesGateway::class);
+        $gateway->addCapability(new AddCapability($partyId, Capability::forParty($partyId)->withCapabilityId($id)->type('service')->withScope(LocationScope::of('PL-MA'))->build(), new \DateTimeImmutable(self::FIXED_TIME)));
+        PrivateEvents::recordedBy($ecotone);
+
+        try {
+            $gateway->addCapability(new AddCapability($partyId, Capability::forParty($partyId)->withCapabilityId($id)->type('service')->withScope(LocationScope::of('PL-SL'))->build(), new \DateTimeImmutable(self::FIXED_TIME)));
+            self::fail('Other content under the id of a capability is refused');
+        } catch (\DomainException $refused) {
+            self::assertSame(\sprintf('Capability %s is already added with other content', $id), $refused->getMessage());
+        }
+
         self::assertSame([], PrivateEvents::recordedBy($ecotone));
+        self::assertSame(['PL-MA'], $gateway->capabilitiesOf($partyId)[0]->scope(LocationScope::class)?->locations);
+    }
+
+    #[Test]
+    public function should_refuse_the_content_of_another_capability_under_another_id(): void
+    {
+        $ecotone = $this->bootstrapEcotone();
+        $partyId = PartyId::random();
+        $gateway = $ecotone->getGateway(CapabilitiesGateway::class);
+        $gateway->addCapability(new AddCapability($partyId, Capability::forParty($partyId)->type('service')->withScope(LocationScope::of('PL-MA'))->build(), new \DateTimeImmutable(self::FIXED_TIME)));
+        PrivateEvents::recordedBy($ecotone);
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('has the content of another capability of party');
+        $gateway->addCapability(new AddCapability($partyId, Capability::forParty($partyId)->type('service')->withScope(LocationScope::of('PL-MA'))->build(), new \DateTimeImmutable(self::FIXED_TIME)));
     }
 
     #[Test]
@@ -242,7 +285,7 @@ class CapabilitiesTest extends TestCase
     }
 
     #[Test]
-    public function should_emit_no_event_when_policy_rejects_first_add(): void
+    public function should_refuse_a_first_capability_the_policy_does_not_allow(): void
     {
         $policy = new class implements CapabilityDefiningPolicy {
             public function isCapabilityAdditionAllowedFor(array $capabilities, Capability $capability): bool
@@ -255,16 +298,21 @@ class CapabilitiesTest extends TestCase
 
         $capability = Capability::forParty($partyId)->type('service.coffee-machines')->build();
 
-        $ecotone
+        try {
+            $ecotone
             ->getGateway(CapabilitiesGateway::class)
-            ->addCapability(new AddCapability($partyId, $capability, new \DateTimeImmutable()))
-        ;
+            ->addCapability(new AddCapability($partyId, $capability, new \DateTimeImmutable(self::FIXED_TIME)))
+            ;
+            self::fail('A capability the policy does not allow is refused');
+        } catch (\DomainException $refused) {
+            self::assertSame(\sprintf("Capability %s is not allowed alongside the party's other capabilities", $capability->id), $refused->getMessage());
+        }
 
         self::assertEquals([], PrivateEvents::recordedBy($ecotone));
     }
 
     #[Test]
-    public function should_emit_no_event_when_policy_rejects_subsequent_add(): void
+    public function should_refuse_a_later_capability_the_policy_does_not_allow(): void
     {
         $policy = new class implements CapabilityDefiningPolicy {
             public function isCapabilityAdditionAllowedFor(array $capabilities, Capability $capability): bool
@@ -290,14 +338,18 @@ class CapabilitiesTest extends TestCase
 
         $capabilityB = Capability::forParty($partyId)
             ->type('test')
-            ->withScope(ProtocolScope::of('test'))
+            ->withScope(ProtocolScope::of('other'))
             ->build()
         ;
 
-        $ecotone
-            ->getGateway(CapabilitiesGateway::class)
-            ->addCapability(new AddCapability($partyId, $capabilityB, new \DateTimeImmutable()))
-        ;
+        try {
+            $ecotone
+                ->getGateway(CapabilitiesGateway::class)
+                ->addCapability(new AddCapability($partyId, $capabilityB, new \DateTimeImmutable()))
+            ;
+            self::fail('A capability the policy does not allow is refused');
+        } catch (\DomainException) {
+        }
 
         self::assertEquals([], PrivateEvents::recordedBy($ecotone));
     }

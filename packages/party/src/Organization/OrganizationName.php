@@ -39,9 +39,9 @@ final readonly class OrganizationName
             && $this->validity->equals($other->validity);
     }
 
-    public function isValid(?\DateTimeImmutable $at = null): bool
+    public function isValidAt(\DateTimeImmutable $at): bool
     {
-        return $at !== null ? $this->validity->isValidAt($at) : $this->validity->isCurrentlyValid();
+        return $this->validity->isValidAt($at);
     }
 
     public function expire(\DateTimeImmutable $at): self

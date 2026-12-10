@@ -8,11 +8,15 @@ use Assert\Assertion;
 
 final readonly class ProductScope implements OperatingScope
 {
-    /** @param string[] $products */
-    public function __construct(public array $products)
+    /** @var list<string> each once, in the order first given: a set */
+    public array $products;
+
+    /** @param array<string> $products */
+    public function __construct(array $products)
     {
         Assertion::notEmpty($products, 'Products cannot be empty');
         Assertion::allString($products, 'Products must all be strings');
+        $this->products = array_values(array_unique($products));
     }
 
     public static function of(string ...$products): self
@@ -42,7 +46,7 @@ final readonly class ProductScope implements OperatingScope
 
     public function equals(OperatingScope $other): bool
     {
-        return $other instanceof self && $this->products === $other->products;
+        return $other instanceof self && SetOf::same($this->products, $other->products);
     }
 
     public function covers(string $product): bool

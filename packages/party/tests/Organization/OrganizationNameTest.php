@@ -124,7 +124,7 @@ class OrganizationNameTest extends TestCase
     }
 
     #[Test]
-    public function is_currently_valid_reflects_underlying_validity_window(): void
+    public function is_valid_at_a_moment_within_its_validity(): void
     {
         $current = OrganizationName::of('Acme Ltd', OrganizationNameUse::general);
         $past = OrganizationName::of(
@@ -133,7 +133,9 @@ class OrganizationNameTest extends TestCase
             new Validity(new \DateTimeImmutable('2020-01-01'), new \DateTimeImmutable('2021-01-01')),
         );
 
-        $this->assertTrue($current->isValid());
-        $this->assertFalse($past->isValid());
+        $at = new \DateTimeImmutable('2026-12-01T10:00:00+00:00');
+        $this->assertTrue($current->isValidAt($at));
+        $this->assertFalse($past->isValidAt($at));
+        $this->assertTrue($past->isValidAt(new \DateTimeImmutable('2021-01-01')), 'an end is inclusive');
     }
 }
