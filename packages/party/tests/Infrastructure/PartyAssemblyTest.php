@@ -9,7 +9,7 @@ use ArchIM\Party\Address\AddressDefiningPolicy\NoDuplicateAddressesPolicy;
 use ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
 use ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
 use ArchIM\Party\Infrastructure\PersonalData\PartyPersonalDataKeys;
-use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\AlwaysAllowPartyRelationshipDefiningPolicy;
+use ArchIM\Party\Infrastructure\ReadModel\RegisteredPartiesInTheirRolesPolicy;
 use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
 use ArchIM\PersonalData\DbalPersonalDataKeys;
 use ArchIM\PersonalData\PersonalDataKeys;
@@ -26,7 +26,7 @@ final class PartyAssemblyTest extends TestCase
     {
         yield 'address policy' => [AddressDefiningPolicy::class, AddressDefiningPolicy::class, NoDuplicateAddressesPolicy::class];
         yield 'capability policy' => [CapabilityDefiningPolicy::class, CapabilityDefiningPolicy::class, AlwaysAllowCapabilityDefiningPolicy::class];
-        yield 'relationship policy' => [PartyRelationshipDefiningPolicy::class, PartyRelationshipDefiningPolicy::class, AlwaysAllowPartyRelationshipDefiningPolicy::class];
+        yield 'relationship policy' => [PartyRelationshipDefiningPolicy::class, PartyRelationshipDefiningPolicy::class, RegisteredPartiesInTheirRolesPolicy::class];
         yield 'personal data keys, under party\'s own id' => ['party.personal_data_keys', PersonalDataKeys::class, DbalPersonalDataKeys::class];
     }
 

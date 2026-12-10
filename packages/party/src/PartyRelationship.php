@@ -49,7 +49,14 @@ final class PartyRelationship
         PartyRelationshipDefiningPolicy $policy,
     ): array {
         if (!$policy->canDefineFor($command->from, $command->to, $command->name)) {
-            return [];
+            throw new \DomainException(\sprintf(
+                'Relationship %s is not allowed between party %s as %s and party %s as %s',
+                $command->name,
+                $command->from->partyId,
+                $command->from->role,
+                $command->to->partyId,
+                $command->to->role,
+            ));
         }
 
         return [new PartyRelationshipAdded(
@@ -66,8 +73,10 @@ final class PartyRelationship
     public function invalidatePartyRelationship(InvalidatePartyRelationship $command): array
     {
         // validTo is the business end of the relationship, invalidatedAt only the date of the operation.
-        // An invalidation can only shorten the validity, and never before it started.
-        if ($command->validTo < $this->validity->validFrom || $command->validTo >= $this->validity->validTo) {
+        // An invalidation can only shorten the validity; one before the relationship started ends it at its start, so
+        // that it is valid at no moment after it.
+        $validTo = $command->validTo < $this->validity->validFrom ? $this->validity->validFrom : $command->validTo;
+        if ($validTo >= $this->validity->validTo) {
             return [];
         }
 
@@ -76,7 +85,7 @@ final class PartyRelationship
             name: $this->name,
             from: $this->from,
             to: $this->to,
-            validTo: $command->validTo,
+            validTo: $validTo,
             invalidatedAt: $command->invalidatedAt,
         )];
     }

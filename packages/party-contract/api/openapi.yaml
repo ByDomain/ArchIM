@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: |
     The HTTP API of ArchIM's Party module: people and organizations, their names, roles, registered identifiers and
-    addresses.
+    addresses, and the relationships between them.
 
     - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
       another offset is converted to UTC.
@@ -12,8 +12,9 @@ info:
     - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
       - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a value
         outside a closed list (a role, a kind, a type of registered identifier);
-      - `https://archim.bydomain/problem/not-found` (`404`): the party does not exist;
-      - `https://archim.bydomain/problem/conflict` (`409`): the party is already registered with other data;
+      - `https://archim.bydomain/problem/not-found` (`404`): the party or the relationship does not exist;
+      - `https://archim.bydomain/problem/conflict` (`409`): the party is already registered, or the relationship
+        added, with other data;
       - `https://archim.bydomain/problem/invalid-value` (`422`): a value Party does not accept, such as a blank name or an
         invalid PESEL;
       - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of Party's rules.
@@ -399,6 +400,119 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+  /party/v1/relationships:
+    get:
+      operationId: findRelationships
+      summary: A party's relationships
+      description: >-
+        Every relationship the party is at either end of, whatever its validity, or only those valid at `validAt`; with
+        the party in a role, when given. Ordered by the moment they were added, then by id. A party that is not
+        registered has none.
+      parameters:
+        - name: partyId
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/PartyId'
+        - name: role
+          in: query
+          schema:
+            $ref: '#/components/schemas/Role'
+        - name: validAt
+          in: query
+          description: A moment with its offset; `+` in the offset is sent encoded (`%2B`).
+          schema:
+            $ref: '#/components/schemas/Moment'
+      responses:
+        '200':
+          description: The relationships found, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RelationshipList'
+        '400':
+          $ref: '#/components/responses/Problem'
+  /party/v1/relationships/{relationshipId}:
+    parameters:
+      - name: relationshipId
+        in: path
+        required: true
+        description: Chosen by the client, a UUID.
+        schema:
+          type: string
+          format: uuid
+    get:
+      operationId: getRelationship
+      summary: A relationship as it is now
+      responses:
+        '200':
+          description: The relationship.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relationship'
+        '404':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: addRelationship
+      summary: Relate two parties, each in a role it holds, under an id the client chose
+      description: |
+        Both parties are registered and hold the roles they have in the relationship; otherwise it is refused
+        (`422 refused`). The relationship is valid always, when no validity is given. Adding it again with the same
+        data is answered with it as it is, `200`; with other data (also after it was ended) the request is a conflict
+        (`409`) and the relationship is not changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RelationshipDefinition'
+            example:
+              name: subsidiary of
+              from:
+                partyId: 0b8e3c1e-2222-4a6b-9c1d-000000000001
+                role: subsidiary
+              to:
+                partyId: 0b8e3c1e-2222-4a6b-9c1d-000000000002
+                role: head-office
+              validFrom: '2027-01-01T00:00:00+00:00'
+      responses:
+        '200':
+          description: The relationship was already added with the same data; nothing was changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relationship'
+        '201':
+          description: The relationship is added.
+          headers:
+            Location:
+              description: The relationship's address, `/party/v1/relationships/{relationshipId}`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relationship'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: endRelationship
+      summary: End a relationship from now on
+      description: >-
+        The relationship is valid until now and stays in its history; one that has not started yet ends at its start,
+        and is valid at no moment after it (an end is inclusive: it is still valid at that instant).
+        Ending one that has ended already changes nothing.
+      responses:
+        '204':
+          description: The relationship is not valid from now on.
+        '404':
+          $ref: '#/components/responses/Problem'
 components:
   parameters:
     PartyId:
@@ -623,6 +737,67 @@ components:
         country:
           type: string
           minLength: 1
+    RelationshipDefinition:
+      type: object
+      required: [name, from, to]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: What the relationship is, such as `subsidiary of`; not blank.
+        from:
+          $ref: '#/components/schemas/RelationshipEnd'
+        to:
+          $ref: '#/components/schemas/RelationshipEnd'
+        validFrom:
+          $ref: '#/components/schemas/Moment'
+        validTo:
+          $ref: '#/components/schemas/Moment'
+    RelationshipEnd:
+      type: object
+      required: [partyId, role]
+      properties:
+        partyId:
+          $ref: '#/components/schemas/PartyId'
+        role:
+          $ref: '#/components/schemas/Role'
+    Relationship:
+      type: object
+      required: [relationshipId, name, from, to, validFrom, validTo]
+      properties:
+        relationshipId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        from:
+          $ref: '#/components/schemas/HeldRelationshipEnd'
+        to:
+          $ref: '#/components/schemas/HeldRelationshipEnd'
+        validFrom:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+        validTo:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+    HeldRelationshipEnd:
+      type: object
+      required: [partyId, role]
+      properties:
+        partyId:
+          $ref: '#/components/schemas/PartyId'
+        role:
+          $ref: '#/components/schemas/HeldRole'
+    RelationshipList:
+      type: object
+      required: [relationships]
+      properties:
+        relationships:
+          type: array
+          items:
+            $ref: '#/components/schemas/Relationship'
     AddressUseTypes:
       type: array
       items:

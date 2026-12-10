@@ -15,14 +15,15 @@ use ArchIM\Party\Infrastructure\PersonalData\PartyPersonalDataKeys;
 use ArchIM\Party\Infrastructure\PublicEvent\PartyHistory;
 use ArchIM\Party\Infrastructure\ReadModel\AddressesProjection;
 use ArchIM\Party\Infrastructure\ReadModel\PartiesProjection;
-use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\AlwaysAllowPartyRelationshipDefiningPolicy;
+use ArchIM\Party\Infrastructure\ReadModel\RegisteredPartiesInTheirRolesPolicy;
+use ArchIM\Party\Infrastructure\ReadModel\RelationshipsProjection;
 use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
 use ArchIM\PersonalData\PersonalDataKeys;
 use Interop\Queue\ConnectionFactory;
 
 /**
  * Party in a deployment (ADR 0024): its namespace, its policies with their defaults (no duplicate addresses; any
- * capability and relationship), its keys of personal data in its own table under its own service id (ADR 0008), the AMQP channel of its
+ * capability; relationships between registered parties in the roles they hold), its keys of personal data in its own table under its own service id (ADR 0008), the AMQP channel of its
  * replies (ADR 0012), its migration and its history (ADR 0010).
  */
 final class PartyAssembly implements ModuleAssembly
@@ -54,7 +55,7 @@ final class PartyAssembly implements ModuleAssembly
         return match ($id) {
             AddressDefiningPolicy::class => new NoDuplicateAddressesPolicy(),
             CapabilityDefiningPolicy::class => new AlwaysAllowCapabilityDefiningPolicy(),
-            PartyRelationshipDefiningPolicy::class => new AlwaysAllowPartyRelationshipDefiningPolicy(),
+            PartyRelationshipDefiningPolicy::class => new RegisteredPartiesInTheirRolesPolicy($connectionFactory),
             PartyPersonalDataKeys::SERVICE => PartyPersonalDataKeys::in($connectionFactory),
             default => throw new \InvalidArgumentException(\sprintf('Party has no port %s', $id)),
         };
@@ -67,17 +68,28 @@ final class PartyAssembly implements ModuleAssembly
 
     /**
      * The tables read before their projection may have run: the keys of personal data, the parties (read by
-     * `PartyCommandsReceiver`) and the addresses (listed by the HTTP API for a party that has none yet).
+     * `PartyCommandsReceiver` and the relationship policy), the addresses and the relationships (listed by the HTTP API
+     * before there are any).
      */
     public function schemaSql(): array
     {
-        return [...PartyPersonalDataKeys::schemaSql(), ...PartiesProjection::schemaSql(), ...$this->addressesSchemaSql()];
+        return [...PartyPersonalDataKeys::schemaSql(), ...PartiesProjection::schemaSql(), ...$this->addressesSchemaSql(), ...$this->relationshipsSchemaSql()];
     }
 
     /** The addresses' table, part of `schemaSql()`, for deployments that ran its earlier list. */
     public function addressesSchemaSql(): array
     {
         return AddressesProjection::schemaSql();
+    }
+
+    /**
+     * The relationships' table, part of `schemaSql()`, for deployments that ran its earlier lists.
+     *
+     * @return list<string>
+     */
+    public function relationshipsSchemaSql(): array
+    {
+        return RelationshipsProjection::schemaSql();
     }
 
     public function republishableHistory(): RepublishableHistory
