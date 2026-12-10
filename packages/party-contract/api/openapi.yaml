@@ -9,6 +9,7 @@ info:
     - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
       another offset is converted to UTC.
     - A party is identified by its `partyId`, a UUID the client chooses when it registers the party.
+    - A validity includes both its ends: a fact valid until a moment (`validTo`) is still valid at it.
     - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
       - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a value
         outside a closed list (a role, a kind, a type of registered identifier);

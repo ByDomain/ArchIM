@@ -70,9 +70,10 @@ final class Validity
         return $this->isValidAt(new \DateTimeImmutable());
     }
 
+    /** Whether both are valid at some instant; both ends are inclusive, so periods touching at an instant overlap. */
     public function overlaps(Validity $other): bool
     {
-        return $this->validFrom < $other->validTo && $other->validFrom < $this->validTo;
+        return $this->validFrom <= $other->validTo && $other->validFrom <= $this->validTo;
     }
 
     public function contains(Validity $other): bool

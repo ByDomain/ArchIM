@@ -135,12 +135,25 @@ class ValidityTest extends TestCase
     }
 
     #[Test]
-    public function should_not_overlap_when_periods_only_touch(): void
+    public function should_overlap_when_periods_touch_at_an_instant(): void
     {
-        // given — validTo of first equals validFrom of second (exclusive boundary)
+        // given — validTo of first equals validFrom of second; both ends are inclusive, so both are valid at it
         $boundary = new \DateTimeImmutable('2025-01-01T00:00:00Z');
         $first = Validity::until($boundary);
         $second = Validity::from($boundary);
+
+        // expect
+        $this->assertTrue($first->overlaps($second));
+        $this->assertTrue($second->overlaps($first));
+        $this->assertTrue($first->isValidAt($boundary) && $second->isValidAt($boundary));
+    }
+
+    #[Test]
+    public function should_not_overlap_when_one_ends_an_instant_before_the_other_starts(): void
+    {
+        // given
+        $first = Validity::until(new \DateTimeImmutable('2024-12-31T23:59:59.999999Z'));
+        $second = Validity::from(new \DateTimeImmutable('2025-01-01T00:00:00Z'));
 
         // expect
         $this->assertFalse($first->overlaps($second));

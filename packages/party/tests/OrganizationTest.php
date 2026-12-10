@@ -585,6 +585,21 @@ class OrganizationTest extends TestCase
     }
 
     #[Test]
+    public function should_emit_no_event_when_ending_a_name_again_at_its_end(): void
+    {
+        $ecotone = $this->bootstrapEcotone();
+        $partyId = PartyId::random();
+        $this->seedOrganization($ecotone, $partyId, [OrganizationName::of('Acme', OrganizationNameUse::general)]);
+        $validTo = new \DateTimeImmutable(self::FIXED_TIME);
+        $ecotone->sendCommandWithRoutingKey(OrganizationGateway::INVALIDATE_ORGANIZATION_NAME, new InvalidateOrganizationName($partyId, OrganizationNameUse::general, $validTo, $validTo));
+        PrivateEvents::recordedBy($ecotone);
+
+        $ecotone->sendCommandWithRoutingKey(OrganizationGateway::INVALIDATE_ORGANIZATION_NAME, new InvalidateOrganizationName($partyId, OrganizationNameUse::general, $validTo, $validTo));
+
+        self::assertSame([], PrivateEvents::recordedBy($ecotone), 'the name is still valid at its end, which it already has');
+    }
+
+    #[Test]
     public function should_emit_no_event_when_business_end_is_before_name_validity_start(): void
     {
         $ecotone = $this->bootstrapEcotone();

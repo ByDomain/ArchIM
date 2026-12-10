@@ -84,7 +84,8 @@ final class Organization extends Party
     {
         $existing = $this->validNameByUse($command->use, $command->validTo);
 
-        if ($existing !== null) {
+        // an end is inclusive, so a name ended at validTo is still valid at it: ending it there again changes nothing
+        if ($existing !== null && $command->validTo < $existing->validity->validTo) {
             return [new OrganizationNameInvalidated(
                 partyId: $this->partyId,
                 organizationName: $existing->expire($command->validTo),
