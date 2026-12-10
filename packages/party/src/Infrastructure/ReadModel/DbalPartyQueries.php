@@ -17,6 +17,7 @@ use ArchIM\Party\ReadModel\FindAddressesByUseType;
 use ArchIM\Party\ReadModel\FindPartiesByRegisteredIdentifier;
 use ArchIM\Party\ReadModel\FindPartiesRelationships;
 use ArchIM\Party\ReadModel\FindPartyRelationships;
+use ArchIM\Party\ReadModel\FindRelationships;
 use ArchIM\Party\ReadModel\PartyKind;
 use ArchIM\Party\ReadModel\PartyName;
 use ArchIM\Party\ReadModel\PartyQueriesGateway;
@@ -135,6 +136,27 @@ final readonly class DbalPartyQueries
         return $this->addresses('jsonb_exists(use_types, :useType)', ['useType' => $query->addressUseType->value], $query->partyId, $query->validAt ?? $clock->now());
     }
 
+    #[QueryHandler(PartyQueriesGateway::RELATIONSHIP)]
+    public function relationship(#[Payload] PartyRelationshipId $relationshipId): ?PartyRelationshipRecord
+    {
+        return $this->relationships('relationship_id = :relationshipId', ['relationshipId' => (string) $relationshipId], null)[0] ?? null;
+    }
+
+    /** @return list<PartyRelationshipRecord> */
+    #[QueryHandler(PartyQueriesGateway::RELATIONSHIPS)]
+    public function allRelationships(#[Payload] FindRelationships $query): array
+    {
+        if ($query->role === null) {
+            return $this->relationships('(from_party_id = :partyId OR to_party_id = :partyId)', ['partyId' => (string) $query->partyId], $query->validAt);
+        }
+
+        return $this->relationships(
+            '((from_party_id = :partyId AND from_role = :role) OR (to_party_id = :partyId AND to_role = :role))',
+            ['partyId' => (string) $query->partyId, 'role' => (string) $query->role],
+            $query->validAt,
+        );
+    }
+
     /** @return list<PartyRelationshipRecord> */
     #[QueryHandler(PartyQueriesGateway::RELATIONSHIPS_OF_PARTY)]
     public function relationshipsOf(#[Payload] FindPartyRelationships $query, #[Reference] EcotoneClockInterface $clock): array
@@ -214,13 +236,17 @@ final readonly class DbalPartyQueries
      *
      * @return list<PartyRelationshipRecord>
      */
-    private function relationships(string $condition, array $parameters, \DateTimeImmutable $validAt): array
+    private function relationships(string $condition, array $parameters, ?\DateTimeImmutable $validAt): array
     {
+        if ($validAt !== null) {
+            $condition .= ' AND ' . ReadModelConnection::validAt();
+            $parameters['validAt'] = ReadModelConnection::at($validAt);
+        }
         $rows = $this->connection()->fetchAllAssociative(
             'SELECT * FROM ' . RelationshipsProjection::TABLE . '
-              WHERE ' . $condition . ' AND ' . ReadModelConnection::validAt() . '
+              WHERE ' . $condition . '
               ORDER BY added_at, relationship_id',
-            [...$parameters, 'validAt' => ReadModelConnection::at($validAt)],
+            $parameters,
         );
 
         return array_map(

@@ -43,9 +43,11 @@ use ArchIM\Party\ReadModel\FindAddressesByUseType;
 use ArchIM\Party\ReadModel\FindPartiesByRegisteredIdentifier;
 use ArchIM\Party\ReadModel\FindPartiesRelationships;
 use ArchIM\Party\ReadModel\FindPartyRelationships;
+use ArchIM\Party\ReadModel\FindRelationships;
 use ArchIM\Party\ReadModel\PartyKind;
 use ArchIM\Party\ReadModel\PartyName;
 use ArchIM\Party\ReadModel\PartyQueriesGateway;
+use ArchIM\Party\ReadModel\PartyRelationshipRecord;
 use ArchIM\Party\ReadModel\PartySummary;
 use ArchIM\Party\ReadModel\RegisteredIdentifierRecord;
 use ArchIM\Party\ReadModel\SearchPartiesByName;
@@ -55,6 +57,7 @@ use ArchIM\Party\RegisteredIdentifier\TaxNumber;
 use ArchIM\Party\Roles\Client;
 use ArchIM\Party\Roles\HeadOffice;
 use ArchIM\Party\Roles\PartyRole;
+use ArchIM\Party\Roles\Role;
 use ArchIM\Party\Roles\Subsidiary;
 use ArchIM\Validity;
 use Ecotone\Lite\Test\FlowTestSupport;
@@ -91,6 +94,17 @@ final class DbalPartyQueriesIntegrationTest extends TestCase
         PartyDatabase::migrate();
 
         self::assertSame([], $this->queries()->addresses(new FindAddresses(PartyId::random())));
+    }
+
+    /** The HTTP API lists the relationships of a party that has none yet, before their projection ever ran. */
+    #[Test]
+    public function the_module_s_migration_creates_the_relationships_table(): void
+    {
+        PartyDatabase::connection()->executeStatement('DROP TABLE IF EXISTS ' . RelationshipsProjection::TABLE);
+
+        PartyDatabase::migrate();
+
+        self::assertSame([], $this->queries()->relationships(new FindRelationships(PartyId::random())));
     }
 
     #[Test]
@@ -214,9 +228,9 @@ final class DbalPartyQueriesIntegrationTest extends TestCase
     #[Test]
     public function relationships_are_found_for_a_party_and_between_two_parties_while_valid(): void
     {
-        $subsidiary = PartyId::random();
-        $headOffice = PartyId::random();
-        $client = PartyId::random();
+        $subsidiary = $this->company(Subsidiary::asRole());
+        $headOffice = $this->company(HeadOffice::asRole());
+        $client = $this->company(Client::asRole());
         $owns = PartyRelationshipId::random();
         $serves = PartyRelationshipId::random();
         $this->relationshipsGateway()->addPartyRelationship(new AddPartyRelationship($owns, PartyRole::of($subsidiary, Subsidiary::asRole()), PartyRole::of($headOffice, HeadOffice::asRole()), RelationshipName::of('subsidiary of'), Validity::from($this->now->modify('-1 year')), $this->now));
@@ -234,6 +248,64 @@ final class DbalPartyQueriesIntegrationTest extends TestCase
 
         self::assertSame([], $this->queries()->relationshipsBetween(new FindPartiesRelationships($subsidiary, $headOffice)), 'ended yesterday');
         self::assertCount(1, $this->queries()->relationshipsBetween(new FindPartiesRelationships($subsidiary, $headOffice, $this->now->modify('-1 month'))), 'valid a month ago');
+    }
+
+    #[Test]
+    public function a_relationship_reads_back_by_its_id_and_a_party_s_relationships_whatever_their_validity(): void
+    {
+        $subsidiary = $this->company(Subsidiary::asRole());
+        $headOffice = $this->company(HeadOffice::asRole(), Client::asRole());
+        $owns = PartyRelationshipId::random();
+        $serves = PartyRelationshipId::random();
+        $this->relationshipsGateway()->addPartyRelationship(new AddPartyRelationship($owns, PartyRole::of($subsidiary, Subsidiary::asRole()), PartyRole::of($headOffice, HeadOffice::asRole()), RelationshipName::of('subsidiary of'), Validity::between($this->now->modify('-1 year'), $this->now->modify('+1 year')), $this->now));
+        $this->relationshipsGateway()->addPartyRelationship(new AddPartyRelationship($serves, PartyRole::of($headOffice, Client::asRole()), PartyRole::of($subsidiary, Subsidiary::asRole()), RelationshipName::of('customer of'), Validity::from($this->now->modify('+1 month')), $this->now));
+        $this->relationshipsGateway()->invalidatePartyRelationship(new InvalidatePartyRelationship($owns, $this->now->modify('-1 day'), $this->now));
+
+        self::assertEquals(
+            new PartyRelationshipRecord($owns, 'subsidiary of', $subsidiary, (string) Subsidiary::asRole(), $headOffice, (string) HeadOffice::asRole(), $this->now->modify('-1 year'), $this->now->modify('-1 day'), $this->now),
+            $this->queries()->relationship($owns),
+        );
+        self::assertNull($this->queries()->relationship(PartyRelationshipId::random()));
+
+        $found = fn(FindRelationships $query): array => array_map(static fn(PartyRelationshipRecord $record): string => (string) $record->relationshipId, $this->queries()->relationships($query));
+        self::assertEqualsCanonicalizing([(string) $owns, (string) $serves], $found(new FindRelationships($headOffice)), 'ended or not started yet');
+        self::assertSame([(string) $owns], $found(new FindRelationships($headOffice, HeadOffice::asRole())), 'in a role, at the "to" end');
+        self::assertSame([(string) $serves], $found(new FindRelationships($headOffice, Client::asRole())), 'in a role, at the "from" end');
+        self::assertSame([(string) $owns], $found(new FindRelationships($subsidiary, Subsidiary::asRole(), $this->now->modify('-1 month'))), 'valid at a moment');
+        self::assertSame([(string) $serves], $found(new FindRelationships($subsidiary, validAt: $this->now->modify('+2 months'))));
+        self::assertSame([], $found(new FindRelationships($subsidiary, Client::asRole())), 'a role the party does not have in them');
+    }
+
+    #[Test]
+    public function a_relationship_is_refused_unless_both_parties_are_registered_in_their_roles(): void
+    {
+        $subsidiary = $this->company(Subsidiary::asRole());
+        $headOffice = $this->company(HeadOffice::asRole());
+        $add = fn(PartyRole $from, PartyRole $to) => $this->relationshipsGateway()->addPartyRelationship(new AddPartyRelationship(PartyRelationshipId::random(), $from, $to, RelationshipName::of('subsidiary of'), Validity::always(), $this->now));
+
+        foreach ([
+            'an unregistered party' => [PartyRole::of(PartyId::random(), Subsidiary::asRole()), PartyRole::of($headOffice, HeadOffice::asRole())],
+            'a role the "from" party does not hold' => [PartyRole::of($subsidiary, Client::asRole()), PartyRole::of($headOffice, HeadOffice::asRole())],
+            'a role the "to" party does not hold' => [PartyRole::of($subsidiary, Subsidiary::asRole()), PartyRole::of($headOffice, Client::asRole())],
+        ] as $case => [$from, $to]) {
+            try {
+                $add($from, $to);
+                self::fail($case . ' is refused');
+            } catch (\DomainException $refused) {
+                self::assertStringContainsString('is not allowed between', $refused->getMessage(), $case);
+            }
+        }
+
+        $add(PartyRole::of($subsidiary, Subsidiary::asRole()), PartyRole::of($headOffice, HeadOffice::asRole()));
+        self::assertCount(1, $this->queries()->relationships(new FindRelationships($headOffice)));
+    }
+
+    private function company(Role ...$roles): PartyId
+    {
+        $company = PartyId::random();
+        $this->organizations()->registerCompany(new RegisterCompany($company, [OrganizationName::of('Spółka ' . $this->unique, OrganizationNameUse::general)], $this->now, array_values($roles)));
+
+        return $company;
     }
 
     /** @return list<PartySummary> */

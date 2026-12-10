@@ -17,7 +17,15 @@ identifiers, addresses and capabilities. The base of the CRM side and of authori
 
 - `Person` and `Organization` are event-sourced aggregates sharing the abstract `Party` (stream `party`). A party is a
   consistency unit for its roles and registered identifiers: both are checked by policies at the moment of change.
-- `PartyRelationship` is a separate aggregate (name, validity, two ends of party + role).
+- `PartyRelationship` is a separate aggregate (name, validity, two ends of party + role), under the
+  `PartyRelationshipId` its client chooses. `PartyRelationshipDefiningPolicy` decides which may be added; Party's
+  default, `RegisteredPartiesInTheirRolesPolicy`, allows one between registered parties, each holding its role, as the
+  parties' read model has them in the command's transaction (`AlwaysAllowPartyRelationshipDefiningPolicy` remains for
+  a deployment that relates parties it does not hold). The policy reads the read model, so it is not serialized
+  against a concurrent removal of a role: a relationship can be added while one of its roles is being removed. A
+  refusal is a `\DomainException`. An invalidation before the relationship started ends it at its start, so it is
+  valid at no moment after its start (validity ends inclusively, so it is valid at that one instant; see [open
+  questions](../../modeling/open-questions.md)).
 - `Addresses` and `Capabilities` are separate aggregates per party, each guarded by a defining policy
   (`AddressDefiningPolicy`, `CapabilityDefiningPolicy`). An address is identified by the `AddressId` its client
   chooses, so a party has as many addresses of each kind as it needs; defining it again changes its details, uses or
@@ -41,7 +49,7 @@ written in the command's transaction:
 |---|---|---|
 | `PartiesProjection` (stream `party`) | `party_parties`, `party_names` (every name with its validity), `party_registered_identifiers` | `party(PartyId)` → `PartyRecord`; `searchByName(SearchPartiesByName)`: part of any name valid at a moment, case-insensitive, by kind; `findByRegisteredIdentifier(FindPartiesByRegisteredIdentifier)`: exact value, by type, regardless of the identifier's validity |
 | `AddressesProjection` (stream `addresses`) | `party_addresses` | `addresses(FindAddresses)`: every address, or valid at a moment, of a type, for a use; `addressesByType(FindAddressesByType)`, `addressesByUseType(FindAddressesByUseType)`, valid at a moment (now by default) |
-| `RelationshipsProjection` (stream `party_relationship`) | `party_relationships` | `relationshipsOf(FindPartyRelationships)` (either end), `relationshipsBetween(FindPartiesRelationships)` (directed), valid at a moment |
+| `RelationshipsProjection` (stream `party_relationship`) | `party_relationships` | `relationship(PartyRelationshipId)`; `relationships(FindRelationships)`: every relationship of a party (either end), or valid at a moment, with the party in a role; `relationshipsOf(FindPartyRelationships)` (either end), `relationshipsBetween(FindPartiesRelationships)` (directed), valid at a moment (now by default) |
 
 Search results (`PartySummary`) carry the person's full name or the organization's general name valid at the searched
 moment.
@@ -64,8 +72,11 @@ moment.
   changed, or erased with its registered identifiers), `PUT`/`DELETE /parties/{partyId}/names/{use}` (an
   organization only: its `general` or `legalForm` name set with an optional validity, or ended from now on), `GET
   /parties/{partyId}/addresses?type=&useType=&validAt=` and `PUT`/`DELETE …/addresses/{addressId}` (an address under
-  the id the client chose; the same details twice or another kind under one id `422 refused`). Adding and taking
-  away are safe to repeat; a path of the other kind of party names nothing (`404`). Errors as
+  the id the client chose; the same details twice or another kind under one id `422 refused`), `PUT
+  /relationships/{relationshipId}` (two parties related, each in a role it holds, else `422 refused`; the same again
+  `200`, other data `409`), `GET /relationships/{relationshipId}`, `GET /relationships?partyId=&role=&validAt=` and
+  `DELETE /relationships/{relationshipId}` (ended from now on, kept in its history). Adding and taking away are safe
+  to repeat; a path of the other kind of party names nothing (`404`). Errors as
   `application/problem+json`.
 - Commands from other deployments over the Distributed Bus (`PublishedLanguage/Distributed/`, JSON schemas in
   `packages/party-contract/schema/distributed/`,
@@ -122,7 +133,7 @@ changes and personal data, erased with the person, since phase 3c), [Product att
 | Other packages use only Party's published language | ✅ `phparkitect.php` (other modules' library code uses no Party class, their tests only `PublishedLanguage\`); `ArchitectureTest` (subscriptions to private event names) |
 | Outbox and public events over AMQP | ✅ translator and outbox (`packages/messaging`); the forwarders run in `party-app`, whose smoke test sees a public event reach the broker |
 | JSON schemas of public events | ✅ phase 1, with contract tests on both sides |
-| HTTP API with OpenAPI definition | 🟡 phase 11a: `/party/v1` in `party-symfony-bundle` (registering people and organizations, reading and finding parties, roles, registered identifiers, personal data, organization names, addresses), `api/openapi.yaml` in `party-contract`, Behat scenarios; capabilities and relationships follow |
+| HTTP API with OpenAPI definition | 🟡 phase 11a: `/party/v1` in `party-symfony-bundle` (registering people and organizations, reading and finding parties, roles, registered identifiers, personal data, organization names, addresses, relationships), `api/openapi.yaml` in `party-contract`, Behat scenarios; capabilities follow |
 | Own database, migrations, deployment unit | 🟡 phase 11a: `archim_party`, Doctrine Migrations in `party-symfony-bundle`, `party-app` (kernel, FrankenPHP image, processes in `compose.yaml`); published images come with phase 11g |
 | Search by name and identifier | ✅ phase 1 (`searchByName`, `findByRegisteredIdentifier`) |
 | Merge of duplicate parties | ⬜ |
@@ -134,6 +145,11 @@ changes and personal data, erased with the person, since phase 3c), [Product att
 
 ## Changes
 
+- 2026-12-10: a relationship is added only between registered parties holding their roles
+  (`RegisteredPartiesInTheirRolesPolicy`, Party's default instead of allowing any), and a refusal of the policy is a
+  `\DomainException` instead of nothing recorded. Invalidating a relationship before it started ends it at its start
+  instead of recording nothing, so that ending one announced in advance takes effect: it is valid only at the instant
+  it starts.
 - 2026-11-24: every invalidation (relationship, capability, organization name) distinguishes `validTo`, the business
   date until which the fact held, from `invalidatedAt`, the date of the operation. State and decisions use `validTo`;
   an invalidation can only shorten the validity and never ends it before it started. `PartyRelationshipInvalidated`

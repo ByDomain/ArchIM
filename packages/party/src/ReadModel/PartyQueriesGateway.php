@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ArchIM\Party\ReadModel;
 
 use ArchIM\Party\PublishedLanguage\PartyId;
+use ArchIM\Party\PublishedLanguage\PartyRelationshipId;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;
@@ -23,6 +24,8 @@ interface PartyQueriesGateway
     public const string ADDRESSES = 'party.read.addresses';
     public const string ADDRESSES_BY_TYPE = 'party.read.addresses-by-type';
     public const string ADDRESSES_BY_USE_TYPE = 'party.read.addresses-by-use-type';
+    public const string RELATIONSHIP = 'party.read.relationship';
+    public const string RELATIONSHIPS = 'party.read.relationships';
     public const string RELATIONSHIPS_OF_PARTY = 'party.read.relationships-of-party';
     public const string RELATIONSHIPS_BETWEEN_PARTIES = 'party.read.relationships-between-parties';
 
@@ -48,6 +51,13 @@ interface PartyQueriesGateway
     /** @return list<AddressRecord> */
     #[BusinessMethod(self::ADDRESSES_BY_USE_TYPE)]
     public function addressesByUseType(#[Payload] FindAddressesByUseType $query): array;
+
+    #[BusinessMethod(self::RELATIONSHIP)]
+    public function relationship(#[Payload] PartyRelationshipId $relationshipId): ?PartyRelationshipRecord;
+
+    /** @return list<PartyRelationshipRecord> */
+    #[BusinessMethod(self::RELATIONSHIPS)]
+    public function relationships(#[Payload] FindRelationships $query): array;
 
     /** @return list<PartyRelationshipRecord> */
     #[BusinessMethod(self::RELATIONSHIPS_OF_PARTY)]

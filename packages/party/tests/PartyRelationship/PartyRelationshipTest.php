@@ -84,7 +84,7 @@ class PartyRelationshipTest extends TestCase
     }
 
     #[Test]
-    public function should_emit_no_event_when_policy_rejects_definition(): void
+    public function should_refuse_a_relationship_the_policy_does_not_allow(): void
     {
         $ecotone = $this->bootstrapEcotone(new class implements PartyRelationshipDefiningPolicy {
             public function canDefineFor(PartyRole $from, PartyRole $to, RelationshipName $name): bool
@@ -92,18 +92,25 @@ class PartyRelationshipTest extends TestCase
                 return false;
             }
         });
+        $from = PartyId::random();
+        $to = PartyId::random();
 
-        $ecotone->sendCommandWithRoutingKey(
-            PartyRelationshipGateway::ADD_PARTY_RELATIONSHIP,
-            new AddPartyRelationship(
-                partyRelationshipId: PartyRelationshipId::random(),
-                from: new PartyRole(PartyId::random(), new Role(new Subsidiary())),
-                to: new PartyRole(PartyId::random(), new Role(new HeadOffice())),
-                name: RelationshipName::of('subsidiary-of'),
-                validity: Validity::always(),
-                addedAt: new \DateTimeImmutable(self::FIXED_TIME),
-            ),
-        );
+        try {
+            $ecotone->sendCommandWithRoutingKey(
+                PartyRelationshipGateway::ADD_PARTY_RELATIONSHIP,
+                new AddPartyRelationship(
+                    partyRelationshipId: PartyRelationshipId::random(),
+                    from: new PartyRole($from, new Role(new Subsidiary())),
+                    to: new PartyRole($to, new Role(new HeadOffice())),
+                    name: RelationshipName::of('subsidiary-of'),
+                    validity: Validity::always(),
+                    addedAt: new \DateTimeImmutable(self::FIXED_TIME),
+                ),
+            );
+            self::fail('A relationship the policy does not allow is refused');
+        } catch (\DomainException $refused) {
+            self::assertSame(\sprintf('Relationship subsidiary-of is not allowed between party %s as subsidiary and party %s as head-office', $from, $to), $refused->getMessage());
+        }
 
         self::assertCount(0, PrivateEvents::recordedBy($ecotone));
     }
@@ -292,7 +299,7 @@ class PartyRelationshipTest extends TestCase
     }
 
     #[Test]
-    public function should_emit_no_event_when_invalidating_before_validity_start(): void
+    public function should_end_a_relationship_at_its_start_when_invalidating_before_it(): void
     {
         $ecotone = $this->bootstrapEcotone();
         $id = PartyRelationshipId::random();
@@ -317,12 +324,18 @@ class PartyRelationshipTest extends TestCase
             new InvalidatePartyRelationship(partyRelationshipId: $id, validTo: $beforeStart, invalidatedAt: new \DateTimeImmutable(self::FIXED_TIME)),
         );
 
-        self::assertCount(0, PrivateEvents::recordedBy($ecotone));
+        self::assertEquals([$validFrom], array_map(static fn(PartyRelationshipInvalidated $event): \DateTimeImmutable => $event->validTo, PrivateEvents::recordedBy($ecotone)), 'it was never valid');
         self::assertTrue(
             $ecotone->getAggregate(PartyRelationship::class, $id)
                 ->validity()
-                ->equals(Validity::from($validFrom)),
+                ->equals(new Validity($validFrom, $validFrom)),
         );
+
+        $ecotone->sendCommandWithRoutingKey(
+            PartyRelationshipGateway::INVALIDATE_PARTY_RELATIONSHIP,
+            new InvalidatePartyRelationship(partyRelationshipId: $id, validTo: $beforeStart, invalidatedAt: new \DateTimeImmutable(self::FIXED_TIME)),
+        );
+        self::assertSame([], PrivateEvents::recordedBy($ecotone), 'ended at its start already');
     }
 
     private function bootstrapEcotone(?PartyRelationshipDefiningPolicy $policy = null): FlowTestSupport
