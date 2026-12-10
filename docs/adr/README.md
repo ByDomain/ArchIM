@@ -34,6 +34,7 @@ File names: `NNNN-short-title.md`. A superseded ADR stays, with a link to the on
 | [0022](./0022-mutation-testing-with-infection.md) | Mutation testing with Infection, outside the gates | Accepted |
 | [0023](./0023-provider-adapters-in-packages-of-their-own.md) | Provider adapters in packages of their own, tested against the provider | Accepted |
 | [0024](./0024-symfony-bundles-between-modules-and-runtime-packages.md) | Symfony bundles between the modules and their runtime packages | Accepted |
+| [0025](./0025-asynchronous-changes-through-the-http-api.md) | Asynchronous changes through the HTTP API | Proposed |
 
 ## Open decisions
 

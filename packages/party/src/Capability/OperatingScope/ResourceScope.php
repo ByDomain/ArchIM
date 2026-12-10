@@ -8,11 +8,15 @@ use Assert\Assertion;
 
 final readonly class ResourceScope implements OperatingScope
 {
-    /** @param string[] $resources */
-    public function __construct(public array $resources)
+    /** @var list<string> each once, in the order first given: a set */
+    public array $resources;
+
+    /** @param array<string> $resources */
+    public function __construct(array $resources)
     {
         Assertion::notEmpty($resources, 'Resources cannot be empty');
         Assertion::allString($resources, 'Resources must all be strings');
+        $this->resources = array_values(array_unique($resources));
     }
 
     public static function of(string ...$resources): self
@@ -47,7 +51,7 @@ final readonly class ResourceScope implements OperatingScope
 
     public function equals(OperatingScope $other): bool
     {
-        return $other instanceof self && $this->resources === $other->resources;
+        return $other instanceof self && SetOf::same($this->resources, $other->resources);
     }
 
     public function hasResource(string $resource): bool

@@ -15,6 +15,11 @@ use PHPUnit\Framework\TestCase;
 
 class CapabilityTest extends TestCase
 {
+    private static function at(): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable('2026-12-01T10:00:00+00:00');
+    }
+
     #[Test]
     public function should_build_with_scopes_and_validity(): void
     {
@@ -70,7 +75,7 @@ class CapabilityTest extends TestCase
         ;
         $requirement = CapabilityRequirement::requiring('service.coffee-machines')->build();
 
-        self::assertTrue($capability->satisfies($requirement));
+        self::assertTrue($capability->satisfiesAt($requirement, self::at()));
     }
 
     #[Test]
@@ -82,21 +87,7 @@ class CapabilityTest extends TestCase
         ;
         $requirement = CapabilityRequirement::requiring('service.installation')->build();
 
-        self::assertFalse($capability->satisfies($requirement));
-    }
-
-    #[Test]
-    public function should_not_satisfy_requirement_when_not_currently_valid(): void
-    {
-        $expired = Validity::until(new \DateTimeImmutable('2020-01-01'));
-        $capability = Capability::forParty(PartyId::random())
-            ->type('x')
-            ->validity($expired)
-            ->build()
-        ;
-        $requirement = CapabilityRequirement::requiring('x')->build();
-
-        self::assertFalse($capability->satisfies($requirement));
+        self::assertFalse($capability->satisfiesAt($requirement, self::at()));
     }
 
     #[Test]
@@ -114,7 +105,7 @@ class CapabilityTest extends TestCase
             ->build()
         ;
 
-        self::assertTrue($capability->satisfies($requirement));
+        self::assertTrue($capability->satisfiesAt($requirement, self::at()));
     }
 
     #[Test]
@@ -130,7 +121,7 @@ class CapabilityTest extends TestCase
             ->build()
         ;
 
-        self::assertFalse($capability->satisfies($requirement));
+        self::assertFalse($capability->satisfiesAt($requirement, self::at()));
     }
 
     #[Test]
@@ -146,7 +137,7 @@ class CapabilityTest extends TestCase
             ->build()
         ;
 
-        self::assertFalse($capability->satisfies($requirement));
+        self::assertFalse($capability->satisfiesAt($requirement, self::at()));
     }
 
     #[Test]

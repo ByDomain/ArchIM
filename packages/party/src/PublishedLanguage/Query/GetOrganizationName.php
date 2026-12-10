@@ -14,6 +14,6 @@ final readonly class GetOrganizationName
         #[TargetIdentifier]
         public PartyId $partyId,
         public OrganizationNameUse $use,
-        public ?\DateTimeImmutable $validAt = null,
+        public \DateTimeImmutable $validAt,
     ) {}
 }

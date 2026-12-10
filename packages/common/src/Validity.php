@@ -65,11 +65,6 @@ final class Validity
         return $instant > $this->validTo;
     }
 
-    public function isCurrentlyValid(): bool
-    {
-        return $this->isValidAt(new \DateTimeImmutable());
-    }
-
     /** Whether both are valid at some instant; both ends are inclusive, so periods touching at an instant overlap. */
     public function overlaps(Validity $other): bool
     {

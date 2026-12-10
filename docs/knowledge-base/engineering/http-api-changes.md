@@ -47,10 +47,17 @@ under its prefix that the router cannot serve (`ArchIM\RuntimeSymfonyBundle\Http
 | `400` | `https://archim.bydomain/problem/malformed-request` | the request cannot be read: not a JSON object, a required field missing, a field or a query parameter of the wrong type, an unknown value of a closed list (an enum of the definition) |
 | `404` | `https://archim.bydomain/problem/not-found` | the path names nothing, also when it does not hold an identifier at all |
 | `409` | `https://archim.bydomain/problem/conflict` | the request is at odds with what the module already holds, such as a registration under an identifier taken by something else (`Conflict`); nothing is changed |
+| `409` | `https://archim.bydomain/problem/conflict` | the resource was changed concurrently and the change was refused at every attempt (`ConcurrencyException`); nothing is changed, and the request is to be repeated |
 | `422` | `https://archim.bydomain/problem/invalid-value` | a value the module does not accept (`\InvalidArgumentException` from the module, such as an assertion) |
 | `422` | `https://archim.bydomain/problem/refused` | the change breaks one of the module's rules (`\DomainException`) |
 | `503` | `https://archim.bydomain/problem/not-ready` | `/ready`: a dependency cannot be reached |
 | other | `about:blank` | any other HTTP error, such as `405` (with `Allow`); a `500` carries no detail, and is logged |
+
+A change the event store refuses because its aggregate changed meanwhile (another request of the same party, say) is
+carried out again by the API, up to three attempts, each in a transaction of its own
+(`ArchIM\RuntimeSymfonyBundle\Http\ConcurrentChange`); every change of a module's API is safe to repeat, so the next
+attempt only sees what the other request did. A controller passes each change through it. Asynchronous changes are
+[ADR 0025](../../adr/0025-asynchronous-changes-through-the-http-api.md), not decided yet.
 
 A client's error (`4xx`) is not logged as an incident. A module adds its own types for its own domain errors when a
 client needs to tell them apart; the `type` of a problem, once published, does not change.

@@ -50,9 +50,7 @@ final class Capabilities
         #[Reference]
         CapabilityDefiningPolicy $policy,
     ): array {
-        if (!$policy->isCapabilityAdditionAllowedFor([], $command->capability)) {
-            return [];
-        }
+        self::assertAllowed($policy, [], $command->capability);
 
         return [self::capabilityAddedEvent($command->capability, $command->addedAt)];
     }
@@ -64,16 +62,22 @@ final class Capabilities
         #[Reference]
         CapabilityDefiningPolicy $policy,
     ): array {
-        $existingCapability = array_find($this->capabilities, static fn(Capability $capability): bool => $capability->hasSameContentAs($command->capability));
-        if ($existingCapability !== null) {
-            return [];
-        }
+        $capability = $command->capability;
+        $existing = $this->capabilities[(string) $capability->id] ?? null;
+        if ($existing !== null) {
+            // a capability does not change: added again as it is, nothing; other content under its id is refused
+            if ($existing->hasSameContentAs($capability)) {
+                return [];
+            }
 
-        if (!$policy->isCapabilityAdditionAllowedFor(array_values($this->capabilities), $command->capability)) {
-            return [];
+            throw new \DomainException(\sprintf('Capability %s is already added with other content', $capability->id));
         }
+        if (array_any($this->capabilities, static fn(Capability $held): bool => $held->hasSameContentAs($capability))) {
+            throw new \DomainException(\sprintf('Capability %s has the content of another capability of party %s', $capability->id, $this->partyId));
+        }
+        self::assertAllowed($policy, array_values($this->capabilities), $capability);
 
-        return [self::capabilityAddedEvent($command->capability, $command->addedAt)];
+        return [self::capabilityAddedEvent($capability, $command->addedAt)];
     }
 
     #[CommandHandler(routingKey: CapabilitiesGateway::INVALIDATE_CAPABILITY)]
@@ -85,15 +89,17 @@ final class Capabilities
             return [];
         }
         // validTo is the business end of the capability, invalidatedAt only the date of the operation.
-        // An invalidation can only shorten the validity, and never before it started.
-        if ($command->validTo < $existing->validity->validFrom || $existing->validity->validTo <= $command->validTo) {
+        // An invalidation can only shorten the validity; one before the capability started ends it at its start, so
+        // that it is valid at no moment after it.
+        $validTo = $command->validTo < $existing->validity->validFrom ? $existing->validity->validFrom : $command->validTo;
+        if ($existing->validity->validTo <= $validTo) {
             return [];
         }
 
         return [new CapabilityInvalidated(
             partyId: $this->partyId,
             capabilityId: $command->capabilityId,
-            validTo: $command->validTo,
+            validTo: $validTo,
             invalidatedAt: $command->invalidatedAt,
         )];
     }
@@ -146,6 +152,14 @@ final class Capabilities
             return;
         }
         $this->capabilities[$id] = $this->capabilities[$id]->invalidateAt($event->validTo);
+    }
+
+    /** @param Capability[] $capabilities */
+    private static function assertAllowed(CapabilityDefiningPolicy $policy, array $capabilities, Capability $capability): void
+    {
+        if (!$policy->isCapabilityAdditionAllowedFor($capabilities, $capability)) {
+            throw new \DomainException(\sprintf("Capability %s is not allowed alongside the party's other capabilities", $capability->id));
+        }
     }
 
     private static function capabilityAddedEvent(Capability $capability, \DateTimeImmutable $addedAt): CapabilityAdded

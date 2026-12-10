@@ -65,9 +65,9 @@ class OrganizationTest extends TestCase
         );
 
         $org = $ecotone->getAggregate(Organization::class, $partyId);
-        self::assertTrue($org->getOrganizationName()->equals($name));
-        self::assertCount(1, $org->getOtherOrganizationNames());
-        self::assertTrue($org->getOtherOrganizationNames()[0]->equals($legal));
+        self::assertTrue($org->getOrganizationName(new \DateTimeImmutable(self::FIXED_TIME))->equals($name));
+        self::assertCount(1, $org->getOtherOrganizationNames(new \DateTimeImmutable(self::FIXED_TIME)));
+        self::assertTrue($org->getOtherOrganizationNames(new \DateTimeImmutable(self::FIXED_TIME))[0]->equals($legal));
     }
 
     #[Test]
@@ -83,8 +83,8 @@ class OrganizationTest extends TestCase
         );
 
         $org = $ecotone->getAggregate(Organization::class, $partyId);
-        self::assertTrue($org->getOrganizationName()->equals($name));
-        self::assertEmpty($org->getOtherOrganizationNames());
+        self::assertTrue($org->getOrganizationName(new \DateTimeImmutable(self::FIXED_TIME))->equals($name));
+        self::assertEmpty($org->getOtherOrganizationNames(new \DateTimeImmutable(self::FIXED_TIME)));
     }
 
     #[Test]
@@ -146,8 +146,8 @@ class OrganizationTest extends TestCase
         );
 
         $org = $ecotone->getAggregate(Organization::class, $partyId);
-        self::assertCount(1, $org->getOtherOrganizationNames());
-        self::assertTrue($org->getOtherOrganizationNames()[0]->equals($newLegal));
+        self::assertCount(1, $org->getOtherOrganizationNames(new \DateTimeImmutable(self::FIXED_TIME)));
+        self::assertTrue($org->getOtherOrganizationNames(new \DateTimeImmutable(self::FIXED_TIME))[0]->equals($newLegal));
     }
 
     #[Test]
@@ -181,7 +181,7 @@ class OrganizationTest extends TestCase
         );
 
         self::assertTrue(
-            $ecotone->getAggregate(Organization::class, $partyId)->getOrganizationName()->equals($updated),
+            $ecotone->getAggregate(Organization::class, $partyId)->getOrganizationName(new \DateTimeImmutable(self::FIXED_TIME))->equals($updated),
         );
     }
 
@@ -201,7 +201,7 @@ class OrganizationTest extends TestCase
 
         $this->seedOrganization($ecotone, $partyId, [$expired]);
 
-        self::assertNull($ecotone->getAggregate(Organization::class, $partyId)->getOrganizationName());
+        self::assertNull($ecotone->getAggregate(Organization::class, $partyId)->getOrganizationName(new \DateTimeImmutable(self::FIXED_TIME)));
     }
 
     #[Test]
@@ -214,7 +214,7 @@ class OrganizationTest extends TestCase
 
         $this->seedOrganization($ecotone, $partyId, [$general, $currentLegal]);
 
-        $result = $ecotone->getAggregate(Organization::class, $partyId)->getOtherOrganizationNames();
+        $result = $ecotone->getAggregate(Organization::class, $partyId)->getOtherOrganizationNames(new \DateTimeImmutable(self::FIXED_TIME));
         self::assertCount(1, $result);
         self::assertTrue($result[0]->equals($currentLegal));
     }
@@ -564,7 +564,7 @@ class OrganizationTest extends TestCase
             [new OrganizationNameInvalidated(partyId: $partyId, organizationName: $general->expire($validTo), invalidatedAt: new \DateTimeImmutable(self::FIXED_TIME))],
             PrivateEvents::recordedBy($ecotone),
         );
-        $current = $ecotone->getAggregate(Organization::class, $partyId)->getOrganizationName();
+        $current = $ecotone->getAggregate(Organization::class, $partyId)->getOrganizationName(new \DateTimeImmutable(self::FIXED_TIME));
         self::assertNotNull($current, 'the name is still valid after the operation date');
         self::assertEquals($validTo, $current->validity->validTo);
     }
@@ -581,7 +581,7 @@ class OrganizationTest extends TestCase
             new InvalidateOrganizationName($partyId, OrganizationNameUse::general, new \DateTimeImmutable('2020-01-01'), new \DateTimeImmutable(self::FIXED_TIME)),
         );
 
-        self::assertNull($ecotone->getAggregate(Organization::class, $partyId)->getOrganizationName());
+        self::assertNull($ecotone->getAggregate(Organization::class, $partyId)->getOrganizationName(new \DateTimeImmutable(self::FIXED_TIME)));
     }
 
     #[Test]

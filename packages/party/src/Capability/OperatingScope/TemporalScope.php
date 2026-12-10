@@ -26,9 +26,12 @@ final readonly class TemporalScope implements OperatingScope
         self::SUNDAY,
     ];
 
-    /** @param int[] $days Day of week (1=Monday..7=Sunday) */
+    /** @var list<int> each day once, in the order first given: a set */
+    public array $days;
+
+    /** @param array<int> $days */
     public function __construct(
-        public array $days,
+        array $days,
         public string $startTime,
         public string $endTime,
     ) {
@@ -37,6 +40,7 @@ final readonly class TemporalScope implements OperatingScope
         foreach ($days as $day) {
             Assertion::between($day, self::MONDAY, self::SUNDAY, 'Day must be between 1 (Monday) and 7 (Sunday)');
         }
+        $this->days = array_values(array_unique($days));
     }
 
     public static function always(): self
@@ -75,7 +79,7 @@ final readonly class TemporalScope implements OperatingScope
 
     public function equals(OperatingScope $other): bool
     {
-        return $other instanceof self && $this->days === $other->days && $this->startTime === $other->startTime && $this->endTime === $other->endTime;
+        return $other instanceof self && SetOf::same($this->days, $other->days) && $this->startTime === $other->startTime && $this->endTime === $other->endTime;
     }
 
     public function isAvailable(int $dayOfWeek, string $time): bool

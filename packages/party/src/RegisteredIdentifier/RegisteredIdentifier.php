@@ -16,11 +16,6 @@ abstract readonly class RegisteredIdentifier implements \Stringable
 
     abstract public function validity(): Validity;
 
-    public function isCurrentlyValid(): bool
-    {
-        return $this->validity()->isCurrentlyValid();
-    }
-
     public function isValidAt(\DateTimeImmutable $instant): bool
     {
         return $this->validity()->isValidAt($instant);
