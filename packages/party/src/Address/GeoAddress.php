@@ -112,14 +112,4 @@ final class GeoAddress extends Address
     {
         return $this->geoAddressDetails;
     }
-
-    public function isSameIdentityAs(Address $other): bool
-    {
-        return $other instanceof self;
-    }
-
-    public function withId(AddressId $id): static
-    {
-        return new self($id, $this->partyId(), $this->geoAddressDetails, $this->useTypes(), $this->validity());
-    }
 }

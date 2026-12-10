@@ -10,7 +10,6 @@ use ArchIM\Party\Address\AddressDefiningPolicy\AlwaysAllowAddressDefiningPolicy;
 use ArchIM\Party\Address\AddressDefiningPolicy\NoDuplicateAddressesPolicy;
 use ArchIM\Party\Addresses;
 use ArchIM\Party\Event\EmailAddressDefined;
-use ArchIM\Party\Event\EmailAddressRemoved;
 use ArchIM\Party\Event\GeoAddressDefined;
 use ArchIM\Party\Event\GeoAddressUpdated;
 use ArchIM\Party\Event\GLNAddressDefined;
@@ -26,497 +25,266 @@ use ArchIM\Testing\FlowTestSupportMother;
 use ArchIM\Validity;
 use ArchIM\ZipCode;
 use Ecotone\Lite\Test\FlowTestSupport;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-class AddressesTest extends TestCase
+/** A party's addresses, each identified by the id its client chose. */
+final class AddressesTest extends TestCase
 {
-    private const string FIXED_TIME = '2026-04-19 10:00:00';
-    private const string GLN_A = '1111111111111';
-    private const string GLN_B = '2222222222222';
-    private const string EMAIL_A = 'john.doe@example.com';
-    private const string EMAIL_B = 'jane.doe@example.com';
+    private const string FIXED_TIME = '2026-04-19T10:00:00+00:00';
 
     #[Test]
-    public function should_define_gln_on_first_define(): void
+    public function an_address_is_defined_under_its_id(): void
     {
         $ecotone = $this->bootstrapEcotone();
         $partyId = PartyId::random();
-        $address = $this->gln($partyId, self::GLN_A);
+        $gln = self::gln($partyId, AddressId::random(), '1111111111111');
 
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $address, definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+        $this->define($ecotone, $gln);
 
         self::assertEquals(
-            [new GLNAddressDefined(
-                addressId: $address->id(),
-                partyId: $partyId,
-                details: $this->glnDetails(self::GLN_A),
-                useTypes: [],
-                validity: Validity::always(),
-                definedAt: new \DateTimeImmutable(self::FIXED_TIME),
-            )],
+            [new GLNAddressDefined($gln->id(), $partyId, GLNAddressDetails::of(new GlobalLocationNumber('1111111111111')), [], Validity::always(), self::at())],
             PrivateEvents::recordedBy($ecotone),
         );
     }
 
     #[Test]
-    public function should_define_distinct_gln_values_as_separate_addresses(): void
+    public function a_party_has_as_many_addresses_of_a_kind_as_it_needs(): void
     {
         $ecotone = $this->bootstrapEcotone();
         $partyId = PartyId::random();
+        $billing = self::geo($partyId, AddressId::random(), 'Długa', [AddressUseType::BILLING]);
+        $shipping = self::geo($partyId, AddressId::random(), 'Krótka', [AddressUseType::SHIPPING]);
 
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_B), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+        $this->define($ecotone, $billing);
+        $this->define($ecotone, $shipping);
 
+        self::assertEquals(
+            [
+                new GeoAddressDefined($billing->id(), $partyId, $billing->addressDetails(), [AddressUseType::BILLING], Validity::always(), self::at()),
+                new GeoAddressDefined($shipping->id(), $partyId, $shipping->addressDetails(), [AddressUseType::SHIPPING], Validity::always(), self::at()),
+            ],
+            PrivateEvents::recordedBy($ecotone),
+        );
         self::assertCount(2, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
     }
 
-    #[Test]
-    public function should_not_emit_when_defining_existing_gln_value(): void
+    /** @return iterable<string, array{\Closure(PartyId, AddressId): Address}> */
+    public static function changes(): iterable
     {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
-
-        // same value, fresh candidate id — mirrors a migration replay of the same CompanyGLNAdded
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertCount(0, PrivateEvents::recordedBy($ecotone));
-        self::assertCount(1, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
+        yield 'the details' => [static fn(PartyId $party, AddressId $id): Address => self::geo($party, $id, 'Krótka', [AddressUseType::BILLING])];
+        yield 'the use types' => [static fn(PartyId $party, AddressId $id): Address => self::geo($party, $id, 'Długa', [AddressUseType::BILLING, AddressUseType::MAILING])];
+        yield 'the validity' => [static fn(PartyId $party, AddressId $id): Address => self::geo($party, $id, 'Długa', [AddressUseType::BILLING], Validity::from(new \DateTimeImmutable('2026-05-01T00:00:00+00:00')))];
     }
 
+    /** @param \Closure(PartyId, AddressId): Address $changed */
     #[Test]
-    public function should_keep_single_gln_across_define_remove_define(): void
+    #[DataProvider('changes')]
+    public function an_address_defined_again_with_a_change_is_updated_under_its_id(\Closure $changed): void
     {
         $ecotone = $this->bootstrapEcotone();
         $partyId = PartyId::random();
+        $id = AddressId::random();
+        $this->define($ecotone, self::geo($partyId, $id, 'Długa', [AddressUseType::BILLING]));
+        PrivateEvents::recordedBy($ecotone);
+        $address = $changed($partyId, $id);
 
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $this->glnDetails(self::GLN_A), removedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertCount(1, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
-    }
-
-    #[Test]
-    public function should_remove_gln_by_value(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $address = $this->gln($partyId, self::GLN_A);
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $address, definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $this->glnDetails(self::GLN_A), removedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+        $this->define($ecotone, $address);
 
         self::assertEquals(
-            [new GLNAddressRemoved(
-                addressId: $address->id(),
-                partyId: $partyId,
-                removedAt: new \DateTimeImmutable(self::FIXED_TIME),
-            )],
-            PrivateEvents::recordedBy($ecotone),
-        );
-        self::assertCount(0, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
-    }
-
-    #[Test]
-    public function should_not_emit_when_removing_absent_gln_value(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $this->glnDetails(self::GLN_B), removedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertCount(0, PrivateEvents::recordedBy($ecotone));
-        self::assertCount(1, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
-    }
-
-    #[Test]
-    public function should_only_remove_matching_gln_when_party_has_multiple(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_B), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $this->glnDetails(self::GLN_A), removedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        $addresses = $ecotone->getAggregate(Addresses::class, $partyId)->asArray();
-        self::assertCount(1, $addresses);
-        self::assertSame(self::GLN_B, (string) $addresses[0]->addressDetails());
-    }
-
-    #[Test]
-    public function should_not_emit_when_removing_from_party_without_addresses(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $this->glnDetails(self::GLN_A), removedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertCount(0, PrivateEvents::recordedBy($ecotone));
-    }
-
-    #[Test]
-    public function should_define_email_on_first_define(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $address = $this->email($partyId, self::EMAIL_A);
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $address, definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertEquals(
-            [new EmailAddressDefined(
-                addressId: $address->id(),
-                partyId: $partyId,
-                details: $this->emailDetails(self::EMAIL_A),
-                useTypes: [],
-                validity: Validity::always(),
-                definedAt: new \DateTimeImmutable(self::FIXED_TIME),
-            )],
+            [new GeoAddressUpdated($id, $partyId, $address->addressDetails(), $address->useTypes(), $address->validity(), self::at())],
             PrivateEvents::recordedBy($ecotone),
         );
     }
 
+    /** @return iterable<string, array{list<AddressUseType>, list<AddressUseType>}> */
+    public static function sameUsesInAnotherOrder(): iterable
+    {
+        yield 'held in order' => [[AddressUseType::BILLING, AddressUseType::MAILING], [AddressUseType::MAILING, AddressUseType::BILLING]];
+        yield 'held out of order' => [[AddressUseType::MAILING, AddressUseType::BILLING], [AddressUseType::BILLING, AddressUseType::MAILING]];
+    }
+
+    /**
+     * @param list<AddressUseType> $held
+     * @param list<AddressUseType> $sent
+     */
     #[Test]
-    public function should_define_distinct_email_values_as_separate_addresses(): void
+    #[DataProvider('sameUsesInAnotherOrder')]
+    public function an_address_defined_again_as_it_is_records_nothing_whatever_the_order_of_its_use_types(array $held, array $sent): void
     {
         $ecotone = $this->bootstrapEcotone();
         $partyId = PartyId::random();
+        $id = AddressId::random();
+        $this->define($ecotone, self::geo($partyId, $id, 'Długa', $held));
+        PrivateEvents::recordedBy($ecotone);
 
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->email($partyId, self::EMAIL_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->email($partyId, self::EMAIL_B), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+        $this->define($ecotone, self::geo($partyId, $id, 'Długa', $sent));
 
-        self::assertCount(2, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
+        self::assertSame([], PrivateEvents::recordedBy($ecotone));
     }
 
     #[Test]
-    public function should_not_emit_when_defining_existing_email_value(): void
+    public function an_address_holds_each_use_once(): void
     {
         $ecotone = $this->bootstrapEcotone();
         $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->email($partyId, self::EMAIL_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
+        $id = AddressId::random();
 
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->email($partyId, self::EMAIL_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+        $this->define($ecotone, self::geo($partyId, $id, 'Długa', [AddressUseType::BILLING, AddressUseType::MAILING, AddressUseType::BILLING]));
+        self::assertEquals([AddressUseType::BILLING, AddressUseType::MAILING], PrivateEvents::recordedBy($ecotone)[0]->useTypes);
 
-        self::assertCount(0, PrivateEvents::recordedBy($ecotone));
-        self::assertCount(1, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
+        $this->define($ecotone, self::geo($partyId, $id, 'Długa', [AddressUseType::BILLING, AddressUseType::MAILING]));
+        self::assertSame([], PrivateEvents::recordedBy($ecotone));
     }
 
     #[Test]
-    public function should_keep_single_email_across_define_remove_define(): void
+    public function an_address_keeps_its_kind(): void
     {
         $ecotone = $this->bootstrapEcotone();
         $partyId = PartyId::random();
+        $id = AddressId::random();
+        $this->define($ecotone, self::email($partyId, $id, 'jan@example.com'));
 
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->email($partyId, self::EMAIL_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $this->emailDetails(self::EMAIL_A), removedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->email($partyId, self::EMAIL_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertCount(1, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
+        $this->expectExceptionObject(new \DomainException(\sprintf('Address %s is of another kind', $id)));
+        $this->define($ecotone, self::gln($partyId, $id, '1111111111111'));
     }
 
     #[Test]
-    public function should_remove_email_by_value(): void
+    public function the_same_details_under_another_id_are_refused_by_default(): void
     {
-        $ecotone = $this->bootstrapEcotone();
+        $ecotone = $this->bootstrapEcotone(new NoDuplicateAddressesPolicy());
         $partyId = PartyId::random();
-        $address = $this->email($partyId, self::EMAIL_A);
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $address, definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
+        $this->define($ecotone, self::email($partyId, AddressId::random(), 'jan@example.com'));
+        $other = AddressId::random();
 
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $this->emailDetails(self::EMAIL_A), removedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertEquals(
-            [new EmailAddressRemoved(
-                addressId: $address->id(),
-                partyId: $partyId,
-                removedAt: new \DateTimeImmutable(self::FIXED_TIME),
-            )],
-            PrivateEvents::recordedBy($ecotone),
-        );
-        self::assertCount(0, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
+        $this->expectExceptionObject(new \DomainException(\sprintf("Address %s is not allowed alongside the party's other addresses", $other)));
+        $this->define($ecotone, self::email($partyId, $other, 'jan@example.com'));
     }
 
     #[Test]
-    public function should_not_emit_when_removing_absent_email_value(): void
+    public function an_address_changed_to_the_details_of_another_is_refused_by_default(): void
     {
-        $ecotone = $this->bootstrapEcotone();
+        $ecotone = $this->bootstrapEcotone(new NoDuplicateAddressesPolicy());
         $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->email($partyId, self::EMAIL_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
+        $id = AddressId::random();
+        $this->define($ecotone, self::email($partyId, AddressId::random(), 'jan@example.com'));
+        $this->define($ecotone, self::email($partyId, $id, 'biuro@example.com'));
 
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $this->emailDetails(self::EMAIL_B), removedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertCount(0, PrivateEvents::recordedBy($ecotone));
-        self::assertCount(1, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
+        $this->expectException(\DomainException::class);
+        $this->define($ecotone, self::email($partyId, $id, 'jan@example.com'));
     }
 
     #[Test]
-    public function should_only_remove_matching_email_when_party_has_multiple(): void
+    public function the_first_address_is_refused_when_the_policy_refuses_it(): void
     {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->email($partyId, self::EMAIL_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->email($partyId, self::EMAIL_B), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $this->emailDetails(self::EMAIL_A), removedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        $addresses = $ecotone->getAggregate(Addresses::class, $partyId)->asArray();
-        self::assertCount(1, $addresses);
-        self::assertSame(self::EMAIL_B, (string) $addresses[0]->addressDetails());
-    }
-
-    #[Test]
-    public function should_rebuild_email_state_from_events(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $address = $this->email($partyId, self::EMAIL_A);
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $address, definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        $rebuilt = $ecotone->getAggregate(Addresses::class, $partyId)->asArray();
-        self::assertCount(1, $rebuilt);
-        self::assertInstanceOf(EmailAddress::class, $rebuilt[0]);
-        self::assertTrue($rebuilt[0]->id()->equals($address->id()));
-    }
-
-    #[Test]
-    public function should_define_email_without_touching_a_coexisting_gln_address(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->email($partyId, self::EMAIL_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        $events = PrivateEvents::recordedBy($ecotone);
-        self::assertCount(1, $events);
-        self::assertInstanceOf(EmailAddressDefined::class, $events[0]);
-        self::assertCount(2, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
-    }
-
-    #[Test]
-    public function should_define_geo_on_first_define(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $address = $this->geoWith($partyId, 'Main St', 'Warsaw');
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $address, definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        $events = PrivateEvents::recordedBy($ecotone);
-        self::assertCount(1, $events);
-        self::assertInstanceOf(GeoAddressDefined::class, $events[0]);
-        self::assertTrue($events[0]->addressId->equals($address->id()));
-    }
-
-    #[Test]
-    public function should_update_single_geo_in_place_reusing_its_id(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $first = $this->geoWith($partyId, 'Old St', 'Warsaw');
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $first, definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
-
-        // a different geo (fresh candidate id + new details) updates the single existing geo in place
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->geoWith($partyId, 'New St', 'Krakow'), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        $events = PrivateEvents::recordedBy($ecotone);
-        self::assertCount(1, $events);
-        self::assertInstanceOf(GeoAddressUpdated::class, $events[0]);
-        self::assertTrue($events[0]->addressId->equals($first->id()));
-
-        $addresses = $ecotone->getAggregate(Addresses::class, $partyId)->asArray();
-        self::assertCount(1, $addresses);
-        self::assertSame('New St', $addresses[0]->street());
-    }
-
-    #[Test]
-    public function should_not_emit_when_geo_details_unchanged(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->geoWith($partyId, 'Main St', 'Warsaw'), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->geoWith($partyId, 'Main St', 'Warsaw'), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertCount(0, PrivateEvents::recordedBy($ecotone));
-    }
-
-    #[Test]
-    public function should_update_geo_without_touching_a_coexisting_gln_address(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $geo = $this->geoWith($partyId, 'Old St', 'Warsaw');
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $geo, definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->geoWith($partyId, 'New St', 'Krakow'), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        $events = PrivateEvents::recordedBy($ecotone);
-        self::assertCount(1, $events);
-        self::assertInstanceOf(GeoAddressUpdated::class, $events[0]);
-        self::assertTrue($events[0]->addressId->equals($geo->id()));
-        self::assertCount(2, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
-    }
-
-    #[Test]
-    public function should_rebuild_geo_state_from_events(): void
-    {
-        $ecotone = $this->bootstrapEcotone();
-        $partyId = PartyId::random();
-        $address = $this->geoWith($partyId, 'Main St', 'Warsaw');
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $address, definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        $rebuilt = $ecotone->getAggregate(Addresses::class, $partyId)->asArray();
-        self::assertCount(1, $rebuilt);
-        self::assertInstanceOf(GeoAddress::class, $rebuilt[0]);
-        self::assertTrue($rebuilt[0]->id()->equals($address->id()));
-    }
-
-    #[Test]
-    public function should_emit_no_event_when_policy_rejects_first_define(): void
-    {
-        $policy = new class implements AddressDefiningPolicy {
+        $ecotone = $this->bootstrapEcotone(new class implements AddressDefiningPolicy {
             public function isAddressDefinitionAllowedFor(array $addresses, Address $address): bool
             {
                 return false;
             }
-        };
-        $ecotone = $this->bootstrapEcotone($policy);
-        $partyId = PartyId::random();
+        });
 
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertCount(0, PrivateEvents::recordedBy($ecotone));
+        $this->expectException(\DomainException::class);
+        $this->define($ecotone, self::email(PartyId::random(), AddressId::random(), 'jan@example.com'));
     }
 
     #[Test]
-    public function should_emit_no_event_when_policy_rejects_subsequent_define(): void
+    public function the_policy_sees_the_party_s_other_addresses_but_not_the_one_changed(): void
     {
         $policy = new class implements AddressDefiningPolicy {
-            public function isAddressDefinitionAllowedFor(array $addresses, Address $address): bool
-            {
-                return $addresses === [];
-            }
-        };
-        $ecotone = $this->bootstrapEcotone($policy);
-        $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_B), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertCount(0, PrivateEvents::recordedBy($ecotone));
-    }
-
-    #[Test]
-    public function should_emit_no_event_when_policy_rejects_geo_update(): void
-    {
-        $policy = new class implements AddressDefiningPolicy {
-            private int $calls = 0;
+            /** @var list<list<string>> */
+            public array $others = [];
 
             public function isAddressDefinitionAllowedFor(array $addresses, Address $address): bool
             {
-                return $this->calls++ === 0;
-            }
-        };
-        $ecotone = $this->bootstrapEcotone($policy);
-        $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->geoWith($partyId, 'Old St', 'Warsaw'), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
-
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->geoWith($partyId, 'New St', 'Krakow'), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-
-        self::assertCount(0, PrivateEvents::recordedBy($ecotone));
-    }
-
-    #[Test]
-    public function should_pass_other_addresses_but_not_self_to_policy_on_geo_update(): void
-    {
-        $capturingPolicy = new class implements AddressDefiningPolicy {
-            /** @var Address[][] */
-            public array $receivedAddressesPerCall = [];
-
-            public function isAddressDefinitionAllowedFor(array $addresses, Address $address): bool
-            {
-                $this->receivedAddressesPerCall[] = $addresses;
+                $this->others[] = array_map(static fn(Address $other): string => (string) $other->id(), $addresses);
 
                 return true;
             }
         };
-        $ecotone = $this->bootstrapEcotone($capturingPolicy);
+        $ecotone = $this->bootstrapEcotone($policy);
         $partyId = PartyId::random();
-        $gln = $this->gln($partyId, self::GLN_A);
-        $geo = $this->geoWith($partyId, 'Old St', 'Warsaw');
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $gln, definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $geo, definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+        $gln = self::gln($partyId, AddressId::random(), '1111111111111');
+        $id = AddressId::random();
+        $this->define($ecotone, $gln);
+        $this->define($ecotone, self::geo($partyId, $id, 'Długa', []));
 
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->geoWith($partyId, 'New St', 'Krakow'), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+        $this->define($ecotone, self::geo($partyId, $id, 'Krótka', []));
 
-        $updateCallAddresses = end($capturingPolicy->receivedAddressesPerCall);
-        self::assertCount(1, $updateCallAddresses, 'Update path must filter self — only other addresses should reach the policy.');
-        self::assertTrue($updateCallAddresses[0]->id()->equals($gln->id()));
+        self::assertSame([[], [(string) $gln->id()], [(string) $gln->id()]], $policy->others);
     }
 
     #[Test]
-    public function should_dedup_same_gln_value_even_under_no_duplicate_policy(): void
+    public function an_address_is_removed_by_its_id_and_the_others_stay(): void
     {
-        $ecotone = $this->bootstrapEcotone(new NoDuplicateAddressesPolicy());
+        $ecotone = $this->bootstrapEcotone();
         $partyId = PartyId::random();
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
-        $ecotone->discardRecordedMessages();
+        $removed = self::gln($partyId, AddressId::random(), '1111111111111');
+        $kept = self::gln($partyId, AddressId::random(), '2222222222222');
+        $this->define($ecotone, $removed);
+        $this->define($ecotone, $kept);
+        PrivateEvents::recordedBy($ecotone);
 
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $this->gln($partyId, self::GLN_A), definedAt: new \DateTimeImmutable(self::FIXED_TIME)));
+        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $removed->id(), self::at()));
 
-        self::assertCount(0, PrivateEvents::recordedBy($ecotone));
-        self::assertCount(1, $ecotone->getAggregate(Addresses::class, $partyId)->asArray());
+        self::assertEquals([new GLNAddressRemoved($removed->id(), $partyId, self::at())], PrivateEvents::recordedBy($ecotone));
+        self::assertEquals([$kept->id()], array_map(static fn(Address $address): AddressId => $address->id(), $ecotone->getAggregate(Addresses::class, $partyId)->asArray()));
     }
 
-    private function gln(PartyId $partyId, string $value): GLNAddress
+    #[Test]
+    public function removing_an_address_the_party_does_not_have_records_nothing(): void
     {
-        return new GLNAddress(AddressId::random(), $partyId, $this->glnDetails($value), []);
+        $ecotone = $this->bootstrapEcotone();
+        $partyId = PartyId::random();
+        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, AddressId::random(), self::at()));
+        $this->define($ecotone, self::email($partyId, AddressId::random(), 'jan@example.com'));
+        PrivateEvents::recordedBy($ecotone);
+
+        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, AddressId::random(), self::at()));
+
+        self::assertSame([], PrivateEvents::recordedBy($ecotone));
     }
 
-    private function email(PartyId $partyId, string $value): EmailAddress
+    #[Test]
+    public function a_removed_address_can_be_defined_again_under_its_id(): void
     {
-        return new EmailAddress(AddressId::random(), $partyId, $this->emailDetails($value), []);
+        $ecotone = $this->bootstrapEcotone();
+        $partyId = PartyId::random();
+        $email = self::email($partyId, AddressId::random(), 'jan@example.com');
+        $this->define($ecotone, $email);
+        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $email->id(), self::at()));
+        PrivateEvents::recordedBy($ecotone);
+
+        $this->define($ecotone, $email);
+
+        self::assertEquals([new EmailAddressDefined($email->id(), $partyId, $email->addressDetails(), [], Validity::always(), self::at())], PrivateEvents::recordedBy($ecotone));
     }
 
-    private function geoWith(PartyId $partyId, string $street, string $city): GeoAddress
+    private function define(FlowTestSupport $ecotone, Address $address): void
     {
-        return new GeoAddress(AddressId::random(), $partyId, $this->geoDetails($street, $city), []);
+        $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($address->partyId(), $address, self::at()));
     }
 
-    private function glnDetails(string $value): GLNAddressDetails
+    private static function at(): \DateTimeImmutable
     {
-        return GLNAddressDetails::of(new GlobalLocationNumber($value));
+        return new \DateTimeImmutable(self::FIXED_TIME);
     }
 
-    private function emailDetails(string $value): EmailAddressDetails
+    private static function gln(PartyId $partyId, AddressId $id, string $value): GLNAddress
     {
-        return EmailAddressDetails::of($value);
+        return new GLNAddress($id, $partyId, GLNAddressDetails::of(new GlobalLocationNumber($value)), []);
     }
 
-    private function geoDetails(string $street, string $city): GeoAddressDetails
+    private static function email(PartyId $partyId, AddressId $id, string $value): EmailAddress
     {
-        return GeoAddressDetails::from('Acme', $street, '10', '2A', $city, ZipCode::of('12-345'), 'pl');
+        return new EmailAddress($id, $partyId, EmailAddressDetails::of($value), []);
+    }
+
+    /** @param list<AddressUseType> $useTypes */
+    private static function geo(PartyId $partyId, AddressId $id, string $street, array $useTypes, ?Validity $validity = null): GeoAddress
+    {
+        return new GeoAddress($id, $partyId, GeoAddressDetails::from('Office', $street, '1', '2', 'Kraków', ZipCode::of('31-147'), 'PL'), $useTypes, $validity);
     }
 
     private function bootstrapEcotone(?AddressDefiningPolicy $policy = null): FlowTestSupport

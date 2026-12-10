@@ -31,16 +31,6 @@ final class EmailAddress extends Address
         return $this->details;
     }
 
-    public function isSameIdentityAs(Address $other): bool
-    {
-        return $other instanceof self && $this->addressDetails()->equals($other->addressDetails());
-    }
-
-    public function withId(AddressId $id): static
-    {
-        return new self($id, $this->partyId(), $this->details, $this->useTypes(), $this->validity());
-    }
-
     public function toAddressDefinedEvent(\DateTimeImmutable $at): AddressDefinedEvent
     {
         return new EmailAddressDefined(

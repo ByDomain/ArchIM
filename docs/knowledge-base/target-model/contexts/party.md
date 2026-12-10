@@ -19,7 +19,10 @@ identifiers, addresses and capabilities. The base of the CRM side and of authori
   consistency unit for its roles and registered identifiers: both are checked by policies at the moment of change.
 - `PartyRelationship` is a separate aggregate (name, validity, two ends of party + role).
 - `Addresses` and `Capabilities` are separate aggregates per party, each guarded by a defining policy
-  (`AddressDefiningPolicy`, `CapabilityDefiningPolicy`).
+  (`AddressDefiningPolicy`, `CapabilityDefiningPolicy`). An address is identified by the `AddressId` its client
+  chooses, so a party has as many addresses of each kind as it needs; defining it again changes its details, uses or
+  validity (as it is: nothing), it keeps its kind, and the default policy refuses the same details under two ids.
+  `RemoveAddress` names the address by its id. A refusal is a `\DomainException`.
 - State roles (`Active`, `Suspended`, `Removed`) are kept as roles for now ([open questions](../../modeling/open-questions.md)).
 - Streams in the PDO event store: `party` (persons and organizations), `party_relationship`, `addresses`,
   `capabilities`. Events are stored through hand-written converters (`Infrastructure/Converter/*EventConverters`,
@@ -37,7 +40,7 @@ written in the command's transaction:
 | Projection | Tables | Queries |
 |---|---|---|
 | `PartiesProjection` (stream `party`) | `party_parties`, `party_names` (every name with its validity), `party_registered_identifiers` | `party(PartyId)` → `PartyRecord`; `searchByName(SearchPartiesByName)`: part of any name valid at a moment, case-insensitive, by kind; `findByRegisteredIdentifier(FindPartiesByRegisteredIdentifier)`: exact value, by type, regardless of the identifier's validity |
-| `AddressesProjection` (stream `addresses`) | `party_addresses` | `addressesByType(FindAddressesByType)`, `addressesByUseType(FindAddressesByUseType)`, valid at a moment (now by default) |
+| `AddressesProjection` (stream `addresses`) | `party_addresses` | `addresses(FindAddresses)`: every address, or valid at a moment, of a type, for a use; `addressesByType(FindAddressesByType)`, `addressesByUseType(FindAddressesByUseType)`, valid at a moment (now by default) |
 | `RelationshipsProjection` (stream `party_relationship`) | `party_relationships` | `relationshipsOf(FindPartyRelationships)` (either end), `relationshipsBetween(FindPartiesRelationships)` (directed), valid at a moment |
 
 Search results (`PartySummary`) carry the person's full name or the organization's general name valid at the searched
@@ -59,8 +62,10 @@ moment.
   /parties/{partyId}/roles/{role}`, `POST /parties/{partyId}/registered-identifiers` and `DELETE
   …/registered-identifiers/{type}/{value}`, `PUT`/`DELETE /parties/{partyId}/personal-data` (a person only: its name
   changed, or erased with its registered identifiers), `PUT`/`DELETE /parties/{partyId}/names/{use}` (an
-  organization only: its `general` or `legalForm` name set with an optional validity, or ended from now on). Adding
-  and taking away are safe to repeat; a path of the other kind of party names nothing (`404`). Errors as
+  organization only: its `general` or `legalForm` name set with an optional validity, or ended from now on), `GET
+  /parties/{partyId}/addresses?type=&useType=&validAt=` and `PUT`/`DELETE …/addresses/{addressId}` (an address under
+  the id the client chose; the same details twice or another kind under one id `422 refused`). Adding and taking
+  away are safe to repeat; a path of the other kind of party names nothing (`404`). Errors as
   `application/problem+json`.
 - Commands from other deployments over the Distributed Bus (`PublishedLanguage/Distributed/`, JSON schemas in
   `packages/party-contract/schema/distributed/`,
@@ -117,7 +122,7 @@ changes and personal data, erased with the person, since phase 3c), [Product att
 | Other packages use only Party's published language | ✅ `phparkitect.php` (other modules' library code uses no Party class, their tests only `PublishedLanguage\`); `ArchitectureTest` (subscriptions to private event names) |
 | Outbox and public events over AMQP | ✅ translator and outbox (`packages/messaging`); the forwarders run in `party-app`, whose smoke test sees a public event reach the broker |
 | JSON schemas of public events | ✅ phase 1, with contract tests on both sides |
-| HTTP API with OpenAPI definition | 🟡 phase 11a: `/party/v1` in `party-symfony-bundle` (registering people and organizations, reading and finding parties, roles, registered identifiers), `api/openapi.yaml` in `party-contract`, Behat scenarios; addresses, names, capabilities, relationships and personal data follow |
+| HTTP API with OpenAPI definition | 🟡 phase 11a: `/party/v1` in `party-symfony-bundle` (registering people and organizations, reading and finding parties, roles, registered identifiers, personal data, organization names, addresses), `api/openapi.yaml` in `party-contract`, Behat scenarios; capabilities and relationships follow |
 | Own database, migrations, deployment unit | 🟡 phase 11a: `archim_party`, Doctrine Migrations in `party-symfony-bundle`, `party-app` (kernel, FrankenPHP image, processes in `compose.yaml`); published images come with phase 11g |
 | Search by name and identifier | ✅ phase 1 (`searchByName`, `findByRegisteredIdentifier`) |
 | Merge of duplicate parties | ⬜ |

@@ -53,13 +53,15 @@ final class Addresses
         #[Reference]
         AddressDefiningPolicy $policy,
     ): array {
-        if (!$policy->isAddressDefinitionAllowedFor([], $command->address)) {
-            return [];
-        }
+        self::assertAllowed($policy, [], $command->address);
 
         return [$command->address->toAddressDefinedEvent($command->definedAt)];
     }
 
+    /**
+     * The address of the command's id is defined, or changed to what the command carries; setting it again as it is
+     * records nothing. An address keeps its kind: an e-mail address does not become a geo one under the same id.
+     */
     #[CommandHandler(routingKey: AddressesGateway::DEFINE_ADDRESS)]
     public function defineAddress(
         DefineAddress $command,
@@ -67,30 +69,23 @@ final class Addresses
         AddressDefiningPolicy $policy,
     ): array {
         $incoming = $command->address;
-        $existing = array_find(
-            $this->addresses,
-            static fn(Address $candidate): bool => $incoming->isSameIdentityAs($candidate),
-        );
+        $existing = $this->addresses[(string) $incoming->id()] ?? null;
+        $others = array_values(array_filter($this->addresses, static fn(Address $candidate): bool => !$candidate->id()->equals($incoming->id())));
 
         if ($existing === null) {
-            if (!$policy->isAddressDefinitionAllowedFor(array_values($this->addresses), $incoming)) {
-                return [];
-            }
+            self::assertAllowed($policy, $others, $incoming);
 
             return [$incoming->toAddressDefinedEvent($command->definedAt)];
         }
-
-        if (!$existing->differsFrom($incoming)) {
+        if ($existing::class !== $incoming::class) {
+            throw new \DomainException(\sprintf('Address %s is of another kind', $incoming->id()));
+        }
+        if ($existing->isSameAs($incoming)) {
             return [];
         }
+        self::assertAllowed($policy, $others, $incoming);
 
-        // reuse the existing id so the update lands on the same projection row; the incoming id was only a candidate
-        $updated = $incoming->withId($existing->id());
-        if (!$this->isAllowedAlongsideOthers($updated, $policy)) {
-            return [];
-        }
-
-        return [$updated->toAddressUpdatedEvent($command->definedAt)];
+        return [$incoming->toAddressUpdatedEvent($command->definedAt)];
     }
 
     #[CommandHandler(routingKey: AddressesGateway::REMOVE_ADDRESS)]
@@ -103,16 +98,9 @@ final class Addresses
     #[CommandHandler(routingKey: AddressesGateway::REMOVE_ADDRESS)]
     public function removeAddress(RemoveAddress $command): array
     {
-        $existing = array_find(
-            $this->addresses,
-            static fn(Address $candidate): bool => $candidate->addressDetails()->equals($command->details),
-        );
+        $existing = $this->addresses[(string) $command->addressId] ?? null;
 
-        if ($existing === null) {
-            return [];
-        }
-
-        return [$existing->toAddressRemovedEvent($command->removedAt)];
+        return $existing === null ? [] : [$existing->toAddressRemovedEvent($command->removedAt)];
     }
 
     #[CommandHandler(routingKey: EraseAddresses::ROUTING_KEY)]
@@ -201,15 +189,15 @@ final class Addresses
         return \count($this->addresses);
     }
 
-    private function isAllowedAlongsideOthers(Address $address, AddressDefiningPolicy $policy): bool
+    /**
+     * The policy refuses an address alongside the party's other addresses (by default: the same details twice).
+     *
+     * @param list<Address> $others
+     */
+    private static function assertAllowed(AddressDefiningPolicy $policy, array $others, Address $address): void
     {
-        $others = array_values(
-            array_filter(
-                $this->addresses,
-                static fn(Address $candidate): bool => !$candidate->id()->equals($address->id()),
-            ),
-        );
-
-        return $policy->isAddressDefinitionAllowedFor($others, $address);
+        if (!$policy->isAddressDefinitionAllowedFor($others, $address)) {
+            throw new \DomainException(\sprintf('Address %s is not allowed alongside the party\'s other addresses', $address->id()));
+        }
     }
 }

@@ -20,6 +20,7 @@ interface PartyQueriesGateway
     public const string PARTY = 'party.read.party';
     public const string SEARCH_BY_NAME = 'party.read.search-by-name';
     public const string FIND_BY_REGISTERED_IDENTIFIER = 'party.read.find-by-registered-identifier';
+    public const string ADDRESSES = 'party.read.addresses';
     public const string ADDRESSES_BY_TYPE = 'party.read.addresses-by-type';
     public const string ADDRESSES_BY_USE_TYPE = 'party.read.addresses-by-use-type';
     public const string RELATIONSHIPS_OF_PARTY = 'party.read.relationships-of-party';
@@ -35,6 +36,10 @@ interface PartyQueriesGateway
     /** @return list<PartySummary> */
     #[BusinessMethod(self::FIND_BY_REGISTERED_IDENTIFIER)]
     public function findByRegisteredIdentifier(#[Payload] FindPartiesByRegisteredIdentifier $query): array;
+
+    /** @return list<AddressRecord> */
+    #[BusinessMethod(self::ADDRESSES)]
+    public function addresses(#[Payload] FindAddresses $query): array;
 
     /** @return list<AddressRecord> */
     #[BusinessMethod(self::ADDRESSES_BY_TYPE)]

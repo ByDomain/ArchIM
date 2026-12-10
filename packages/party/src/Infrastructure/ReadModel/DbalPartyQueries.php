@@ -11,6 +11,7 @@ use ArchIM\Party\PublishedLanguage\AddressId;
 use ArchIM\Party\PublishedLanguage\PartyId;
 use ArchIM\Party\PublishedLanguage\PartyRelationshipId;
 use ArchIM\Party\ReadModel\AddressRecord;
+use ArchIM\Party\ReadModel\FindAddresses;
 use ArchIM\Party\ReadModel\FindAddressesByType;
 use ArchIM\Party\ReadModel\FindAddressesByUseType;
 use ArchIM\Party\ReadModel\FindPartiesByRegisteredIdentifier;
@@ -103,6 +104,24 @@ final readonly class DbalPartyQueries
     }
 
     /** @return list<AddressRecord> */
+    #[QueryHandler(PartyQueriesGateway::ADDRESSES)]
+    public function allAddresses(#[Payload] FindAddresses $query): array
+    {
+        $conditions = ['TRUE'];
+        $parameters = [];
+        if ($query->addressType !== null) {
+            $conditions[] = 'type = :type';
+            $parameters['type'] = $query->addressType->value;
+        }
+        if ($query->addressUseType !== null) {
+            $conditions[] = 'jsonb_exists(use_types, :useType)';
+            $parameters['useType'] = $query->addressUseType->value;
+        }
+
+        return $this->addresses(implode(' AND ', $conditions), $parameters, $query->partyId, $query->validAt);
+    }
+
+    /** @return list<AddressRecord> */
     #[QueryHandler(PartyQueriesGateway::ADDRESSES_BY_TYPE)]
     public function addressesByType(#[Payload] FindAddressesByType $query, #[Reference] EcotoneClockInterface $clock): array
     {
@@ -163,13 +182,17 @@ final readonly class DbalPartyQueries
      *
      * @return list<AddressRecord>
      */
-    private function addresses(string $condition, array $parameters, PartyId $partyId, \DateTimeImmutable $validAt): array
+    private function addresses(string $condition, array $parameters, PartyId $partyId, ?\DateTimeImmutable $validAt): array
     {
+        if ($validAt !== null) {
+            $condition .= ' AND ' . ReadModelConnection::validAt();
+            $parameters['validAt'] = ReadModelConnection::at($validAt);
+        }
         $rows = $this->connection()->fetchAllAssociative(
             'SELECT * FROM ' . AddressesProjection::TABLE . '
-              WHERE party_id = :partyId AND ' . $condition . ' AND ' . ReadModelConnection::validAt() . '
+              WHERE party_id = :partyId AND ' . $condition . '
               ORDER BY type, address_id',
-            [...$parameters, 'partyId' => (string) $partyId, 'validAt' => ReadModelConnection::at($validAt)],
+            [...$parameters, 'partyId' => (string) $partyId],
         );
 
         return array_map(

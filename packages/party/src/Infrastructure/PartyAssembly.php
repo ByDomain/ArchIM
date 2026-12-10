@@ -13,6 +13,7 @@ use ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
 use ArchIM\Party\Infrastructure\Config\PartyConfig;
 use ArchIM\Party\Infrastructure\PersonalData\PartyPersonalDataKeys;
 use ArchIM\Party\Infrastructure\PublicEvent\PartyHistory;
+use ArchIM\Party\Infrastructure\ReadModel\AddressesProjection;
 use ArchIM\Party\Infrastructure\ReadModel\PartiesProjection;
 use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\AlwaysAllowPartyRelationshipDefiningPolicy;
 use ArchIM\Party\PartyRelationship\PartyRelationshipDefiningPolicy\PartyRelationshipDefiningPolicy;
@@ -64,10 +65,19 @@ final class PartyAssembly implements ModuleAssembly
         return PartyConfig::extensionObjects();
     }
 
-    /** The keys of personal data, and the parties, which `PartyCommandsReceiver` reads before their projection ran. */
+    /**
+     * The tables read before their projection may have run: the keys of personal data, the parties (read by
+     * `PartyCommandsReceiver`) and the addresses (listed by the HTTP API for a party that has none yet).
+     */
     public function schemaSql(): array
     {
-        return [...PartyPersonalDataKeys::schemaSql(), ...PartiesProjection::schemaSql()];
+        return [...PartyPersonalDataKeys::schemaSql(), ...PartiesProjection::schemaSql(), ...$this->addressesSchemaSql()];
+    }
+
+    /** The addresses' table, part of `schemaSql()`, for deployments that ran its earlier list. */
+    public function addressesSchemaSql(): array
+    {
+        return AddressesProjection::schemaSql();
     }
 
     public function republishableHistory(): RepublishableHistory

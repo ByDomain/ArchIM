@@ -63,14 +63,4 @@ final class GLNAddress extends Address
             removedAt: $at,
         );
     }
-
-    public function isSameIdentityAs(Address $other): bool
-    {
-        return $other instanceof self && $this->addressDetails()->equals($other->addressDetails());
-    }
-
-    public function withId(AddressId $id): static
-    {
-        return new self($id, $this->partyId(), $this->details, $this->useTypes(), $this->validity());
-    }
 }

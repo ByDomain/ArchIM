@@ -71,82 +71,8 @@ class GeoAddressTest extends TestCase
         $address = $this->makeAddress();
 
         // then
-        $this->assertTrue($address->isCurrentlyValid());
         $this->assertTrue($address->isValidAt(new \DateTimeImmutable('@0')));
         $this->assertTrue($address->isValidAt(new \DateTimeImmutable('+10 years')));
-    }
-
-    #[Test]
-    public function should_be_equal_when_id_party_id_and_details_all_match(): void
-    {
-        // given
-        $id = AddressId::random();
-        $partyId = PartyId::random();
-        $details = $this->makeDetails('Company A');
-        $a = $this->makeAddress(id: $id, partyId: $partyId, details: $details);
-        $b = $this->makeAddress(id: $id, partyId: $partyId, details: $this->makeDetails('Company A'));
-
-        // expect
-        $this->assertTrue($a->equals($b));
-    }
-
-    #[Test]
-    public function should_not_be_equal_when_details_differ(): void
-    {
-        // given
-        $id = AddressId::random();
-        $partyId = PartyId::random();
-        $a = $this->makeAddress(id: $id, partyId: $partyId, details: $this->makeDetails('Company A'));
-        $b = $this->makeAddress(id: $id, partyId: $partyId, details: $this->makeDetails('Company B'));
-
-        // expect
-        $this->assertFalse($a->equals($b));
-    }
-
-    #[Test]
-    public function should_not_be_equal_when_id_differs(): void
-    {
-        // given
-        $partyId = PartyId::random();
-        $a = $this->makeAddress(partyId: $partyId);
-        $b = $this->makeAddress(partyId: $partyId);
-
-        // expect
-        $this->assertFalse($a->equals($b));
-    }
-
-    #[Test]
-    public function should_not_be_equal_to_non_address_value(): void
-    {
-        $this->assertFalse($this->makeAddress()->equals(null));
-        $this->assertFalse($this->makeAddress()->equals('address'));
-    }
-
-    #[Test]
-    public function should_detect_difference_when_details_change(): void
-    {
-        // given
-        $id = AddressId::random();
-        $partyId = PartyId::random();
-        $original = $this->makeAddress(id: $id, partyId: $partyId, details: $this->makeDetails('Original'));
-        $changed = $this->makeAddress(id: $id, partyId: $partyId, details: $this->makeDetails('Changed'));
-
-        // expect
-        $this->assertTrue($original->differsFrom($changed));
-    }
-
-    #[Test]
-    public function should_not_detect_difference_when_details_are_the_same(): void
-    {
-        // given
-        $id = AddressId::random();
-        $partyId = PartyId::random();
-        $details = $this->makeDetails();
-        $a = $this->makeAddress(id: $id, partyId: $partyId, details: $details);
-        $b = $this->makeAddress(id: $id, partyId: $partyId, details: $this->makeDetails());
-
-        // expect
-        $this->assertFalse($a->differsFrom($b));
     }
 
     #[Test]

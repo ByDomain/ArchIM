@@ -8,6 +8,10 @@ use ArchIM\Party\PublishedLanguage\AddressId;
 use ArchIM\Party\PublishedLanguage\PartyId;
 use ArchIM\Validity;
 
+/**
+ * An address of a party, identified by its id (`AddressId`), which the client chooses: a party has as many addresses of
+ * each kind as it needs, such as a billing and a shipping one.
+ */
 abstract class Address implements AddressLifecycle
 {
     private AddressId $id;
@@ -25,7 +29,8 @@ abstract class Address implements AddressLifecycle
     ) {
         $this->id = $id;
         $this->partyId = $partyId;
-        $this->useTypes = $useTypes;
+        // each use once, in the order first given: the uses are a set
+        $this->useTypes = array_values(array_unique($useTypes, \SORT_REGULAR));
         $this->validity = $validity ?? Validity::always();
     }
 
@@ -52,33 +57,25 @@ abstract class Address implements AddressLifecycle
         return $this->validity;
     }
 
-    public function isCurrentlyValid(): bool
-    {
-        return $this->validity->isCurrentlyValid();
-    }
-
     public function isValidAt(\DateTimeImmutable $instant): bool
     {
         return $this->validity->isValidAt($instant);
     }
 
-    public function equals(mixed $other): bool
+    /**
+     * The same address as the other in everything a client can change: its details (of one kind only), use types
+     * (whatever their order) and validity. Setting an address again as it is records nothing.
+     */
+    public function isSameAs(Address $other): bool
     {
-        if (!$other instanceof self) {
-            return false;
-        }
+        $uses = static fn(Address $address): array => array_map(static fn(AddressUseType $use): string => $use->value, $address->useTypes);
+        $mine = $uses($this);
+        $theirs = $uses($other);
+        sort($mine);
+        sort($theirs);
 
-        return $this->id->equals($other->id)
-            && $this->partyId->equals($other->partyId)
-            && $this->addressDetails()->equals($other->addressDetails());
+        return $this->addressDetails()->equals($other->addressDetails())
+            && $mine === $theirs
+            && $this->validity->equals($other->validity);
     }
-
-    public function differsFrom(Address $newAddress): bool
-    {
-        return !$this->addressDetails()->equals($newAddress->addressDetails());
-    }
-
-    abstract public function isSameIdentityAs(Address $other): bool;
-
-    abstract public function withId(AddressId $id): static;
 }

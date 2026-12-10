@@ -3,7 +3,8 @@ info:
   title: ArchIM Party API
   version: 1.0.0
   description: |
-    The HTTP API of ArchIM's Party module: people and organizations, their names, roles and registered identifiers.
+    The HTTP API of ArchIM's Party module: people and organizations, their names, roles, registered identifiers and
+    addresses.
 
     - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
       another offset is converted to UTC.
@@ -251,6 +252,100 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /party/v1/parties/{partyId}/addresses:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+    get:
+      operationId: listAddresses
+      summary: A party's addresses
+      description: >-
+        Every address the party has, whatever its validity, or only those valid at `validAt`; of a type and for a use,
+        when given. Ordered by type, then by id.
+      parameters:
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/AddressType'
+        - name: useType
+          in: query
+          schema:
+            $ref: '#/components/schemas/AddressUseType'
+        - name: validAt
+          in: query
+          description: A moment with its offset; `+` in the offset is sent encoded (`%2B`).
+          schema:
+            $ref: '#/components/schemas/Moment'
+      responses:
+        '200':
+          description: The addresses found, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /party/v1/parties/{partyId}/addresses/{addressId}:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+      - name: addressId
+        in: path
+        required: true
+        description: Chosen by the client, a UUID.
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: defineAddress
+      summary: Define a party's address under an id the client chose, or change it
+      description: >-
+        The party has the address as the request carries it afterwards: its details, uses and validity (always, when
+        none is given). Sending it as it is changes nothing. An address keeps its type, and the party has no two
+        addresses of the same details (`422 refused`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressDefinition'
+            examples:
+              geo:
+                value:
+                  type: GEO
+                  useTypes: [BILLING, MAILING]
+                  details:
+                    name: Nowak i Synowie
+                    street: Długa
+                    building: '1'
+                    flat: '2'
+                    city: Kraków
+                    zip: 31-147
+                    country: PL
+              email:
+                value:
+                  type: EMAIL
+                  useTypes: [CONTACT]
+                  details:
+                    email: biuro@example.com
+      responses:
+        '204':
+          description: The party has the address.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: removeAddress
+      summary: Remove a party's address
+      description: The party does not have the address afterwards; removing one it does not have changes nothing.
+      responses:
+        '204':
+          description: The party does not have the address.
+        '404':
+          $ref: '#/components/responses/Problem'
   /party/v1/parties/{partyId}/registered-identifiers:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -430,6 +525,151 @@ components:
           $ref: '#/components/schemas/Moment'
         validTo:
           $ref: '#/components/schemas/Moment'
+    AddressType:
+      type: string
+      enum: [EMAIL, GEO, GLN]
+      description: An e-mail, a postal (geo) address, or a Global Location Number; another type is a malformed request (`400`).
+    AddressUseType:
+      type: string
+      enum: [BILLING, CONTACT, MAILING, RESIDENTIAL, SHIPPING]
+      description: What an address is used for; another use is a malformed request (`400`).
+    AddressDefinition:
+      oneOf:
+        - $ref: '#/components/schemas/EmailAddressDefinition'
+        - $ref: '#/components/schemas/GeoAddressDefinition'
+        - $ref: '#/components/schemas/GLNAddressDefinition'
+      discriminator:
+        propertyName: type
+        mapping:
+          EMAIL: '#/components/schemas/EmailAddressDefinition'
+          GEO: '#/components/schemas/GeoAddressDefinition'
+          GLN: '#/components/schemas/GLNAddressDefinition'
+    EmailAddressDefinition:
+      type: object
+      required: [type, details]
+      properties:
+        type:
+          type: string
+          enum: [EMAIL]
+        useTypes:
+          $ref: '#/components/schemas/AddressUseTypes'
+        details:
+          type: object
+          required: [email]
+          properties:
+            email:
+              type: string
+              format: email
+        validFrom:
+          $ref: '#/components/schemas/Moment'
+        validTo:
+          $ref: '#/components/schemas/Moment'
+    GeoAddressDefinition:
+      type: object
+      required: [type, details]
+      properties:
+        type:
+          type: string
+          enum: [GEO]
+        useTypes:
+          $ref: '#/components/schemas/AddressUseTypes'
+        details:
+          $ref: '#/components/schemas/GeoAddressDetails'
+        validFrom:
+          $ref: '#/components/schemas/Moment'
+        validTo:
+          $ref: '#/components/schemas/Moment'
+    GLNAddressDefinition:
+      type: object
+      required: [type, details]
+      properties:
+        type:
+          type: string
+          enum: [GLN]
+        useTypes:
+          $ref: '#/components/schemas/AddressUseTypes'
+        details:
+          type: object
+          required: [gln]
+          properties:
+            gln:
+              type: string
+              pattern: '^[0-9]{13}$'
+        validFrom:
+          $ref: '#/components/schemas/Moment'
+        validTo:
+          $ref: '#/components/schemas/Moment'
+    GeoAddressDetails:
+      type: object
+      required: [name, street, building, city, zip, country]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        street:
+          type: string
+          minLength: 1
+        building:
+          type: string
+          minLength: 1
+        flat:
+          type: string
+        city:
+          type: string
+          minLength: 1
+        zip:
+          type: string
+          minLength: 1
+        country:
+          type: string
+          minLength: 1
+    AddressUseTypes:
+      type: array
+      items:
+        $ref: '#/components/schemas/AddressUseType'
+      uniqueItems: true
+    AddressList:
+      type: object
+      required: [addresses]
+      properties:
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/HeldAddress'
+    HeldAddress:
+      type: object
+      required: [addressId, type, useTypes, details, validFrom, validTo]
+      properties:
+        addressId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          minLength: 1
+          description: >-
+            One of the types Party knows (`AddressType`); Party may come to know more without a new version, so a
+            client accepts a type it does not know.
+        useTypes:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            description: One of the uses Party knows (`AddressUseType`); a client accepts a use it does not know.
+        details:
+          type: object
+          description: >-
+            By type: `EMAIL` has `email`; `GEO` has `name`, `street`, `building`, `flat`, `city`, `zip` and `country`;
+            `GLN` has `gln`.
+          additionalProperties:
+            type: string
+        validFrom:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+        validTo:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
     Roles:
       type: array
       items:

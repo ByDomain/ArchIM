@@ -86,12 +86,14 @@ final class EveryPublicEvent
         $organizations->registerCompany(new RegisterCompany($company, [OrganizationName::of('ACME', OrganizationNameUse::general)], $at, [HeadOffice::asRole()], [new TaxNumber('PL5260250274')]));
         $organizations->setOrganizationName(new DefineOrganizationName($company, OrganizationName::of('ACME sp. z o.o.', OrganizationNameUse::legalForm, Validity::between($at, $later)), $at));
 
-        $addresses->defineAddress(new DefineAddress($person, new EmailAddress(AddressId::random(), $person, EmailAddressDetails::of('jan@example.com'), [AddressUseType::CONTACT]), $at));
+        $email = AddressId::random();
+        $addresses->defineAddress(new DefineAddress($person, new EmailAddress($email, $person, EmailAddressDetails::of('jan@example.com'), [AddressUseType::CONTACT]), $at));
         $addresses->defineAddress(new DefineAddress($person, new GLNAddress(AddressId::random(), $person, GLNAddressDetails::of(new GlobalLocationNumber('5901234123457')), [], Validity::from($at)), $at));
-        $office = static fn(string $flat): GeoAddress => new GeoAddress(AddressId::random(), $company, new GeoAddressDetails('Office', 'Długa', '1', $flat, 'Kraków', ZipCode::of('31-147'), 'PL'), [AddressUseType::BILLING]);
+        $officeId = AddressId::random();
+        $office = static fn(string $flat): GeoAddress => new GeoAddress($officeId, $company, new GeoAddressDetails('Office', 'Długa', '1', $flat, 'Kraków', ZipCode::of('31-147'), 'PL'), [AddressUseType::BILLING]);
         $addresses->defineAddress(new DefineAddress($company, $office('2'), $at));
         $addresses->defineAddress(new DefineAddress($company, $office('3'), $at));
-        $addresses->removeAddress(new RemoveAddress($person, EmailAddressDetails::of('jan@example.com'), $at));
+        $addresses->removeAddress(new RemoveAddress($person, $email, $at));
 
         $capability = Capability::forParty($company)->type('SERVICE')
             ->withScope(LocationScope::of('PL-MA'))

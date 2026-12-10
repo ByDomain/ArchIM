@@ -36,6 +36,8 @@ use ArchIM\Party\PublishedLanguage\PartyId;
 use ArchIM\Party\PublishedLanguage\PartyRelationshipGateway;
 use ArchIM\Party\PublishedLanguage\PartyRelationshipId;
 use ArchIM\Party\PublishedLanguage\PersonGateway;
+use ArchIM\Party\ReadModel\AddressRecord;
+use ArchIM\Party\ReadModel\FindAddresses;
 use ArchIM\Party\ReadModel\FindAddressesByType;
 use ArchIM\Party\ReadModel\FindAddressesByUseType;
 use ArchIM\Party\ReadModel\FindPartiesByRegisteredIdentifier;
@@ -78,6 +80,17 @@ final class DbalPartyQueriesIntegrationTest extends TestCase
         $this->ecotone = PartyDatabase::bootstrap();
         $this->unique = bin2hex(random_bytes(6));
         $this->now = new \DateTimeImmutable('2026-11-25T12:00:00+00:00');
+    }
+
+    /** The HTTP API lists the addresses of a party that has none yet, before their projection ever ran. */
+    #[Test]
+    public function the_module_s_migration_creates_the_addresses_table(): void
+    {
+        PartyDatabase::connection()->executeStatement('DROP TABLE IF EXISTS ' . AddressesProjection::TABLE);
+
+        PartyDatabase::migrate();
+
+        self::assertSame([], $this->queries()->addresses(new FindAddresses(PartyId::random())));
     }
 
     #[Test]
@@ -185,7 +198,15 @@ final class DbalPartyQueriesIntegrationTest extends TestCase
         self::assertSame([], $this->queries()->addressesByUseType(new FindAddressesByUseType($party, AddressUseType::SHIPPING)), 'the GLN is valid from next month');
         self::assertCount(1, $this->queries()->addressesByUseType(new FindAddressesByUseType($party, AddressUseType::SHIPPING, new \DateTimeImmutable('+2 months'))));
 
-        $this->addresses()->removeAddress(new RemoveAddress($party, EmailAddressDetails::of('biuro@example.com'), $this->now));
+        $all = $this->queries()->addresses(new FindAddresses($party));
+        self::assertEquals([$email->id(), $gln->id()], array_map(static fn(AddressRecord $address): AddressId => $address->addressId, $all), 'every address, also one valid only from next month');
+        self::assertSame(Validity::from($this->now->modify('+1 month'))->validFrom->getTimestamp(), $all[1]->validFrom?->getTimestamp());
+        self::assertEquals([$email->id()], array_map(static fn(AddressRecord $address): AddressId => $address->addressId, $this->queries()->addresses(new FindAddresses($party, validAt: $this->now))));
+        self::assertEquals([$gln->id()], array_map(static fn(AddressRecord $address): AddressId => $address->addressId, $this->queries()->addresses(new FindAddresses($party, AddressType::GLN))));
+        self::assertEquals([$email->id()], array_map(static fn(AddressRecord $address): AddressId => $address->addressId, $this->queries()->addresses(new FindAddresses($party, addressUseType: AddressUseType::BILLING))));
+        self::assertSame([], $this->queries()->addresses(new FindAddresses($party, AddressType::GLN, AddressUseType::BILLING)));
+
+        $this->addresses()->removeAddress(new RemoveAddress($party, $email->id(), $this->now));
 
         self::assertSame([], $this->queries()->addressesByUseType(new FindAddressesByUseType($party, AddressUseType::BILLING)));
     }

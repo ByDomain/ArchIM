@@ -222,7 +222,7 @@ final class PartyPublicEventTranslatorTest extends TestCase
         foreach ([$email, $geo, $gln] as $address) {
             $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $address, $this->at()));
         }
-        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $gln->addressDetails(), $this->at()));
+        $ecotone->sendCommandWithRoutingKey(AddressesGateway::REMOVE_ADDRESS, new RemoveAddress($partyId, $gln->id(), $this->at()));
 
         $id = (string) $partyId;
         self::assertEquals(
