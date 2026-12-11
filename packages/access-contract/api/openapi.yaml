@@ -9,9 +9,10 @@ info:
     - Every request carries an access token of a trusted issuer for the audience `archim-access`
       (`Authorization: Bearer …`). Signing in, credentials and the tokens themselves belong to the issuer.
     - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`).
-    - The administration of accounts needs an active account of a trusted issuer holding, everywhere (not on one
-      resource), `access.manage_accounts` to register, invite and change accounts, `access.grant` to grant and revoke
-      roles, and either of them to read accounts. The shipped role `administrator` holds both.
+    - The administration needs an active account of a trusted issuer holding, everywhere (not on one resource),
+      `access.manage_accounts` to register, invite and change accounts and to define, change and remove roles,
+      `access.grant` to grant and revoke roles, and either of them to read accounts, roles and catalogues. The shipped
+      role `administrator` holds both.
     - An account is identified by its `accountId`, derived from its issuer and its subject.
     - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
       - `401` with `WWW-Authenticate: Bearer`: no access token, or one that cannot be validated (signature, issuer,
@@ -27,8 +28,8 @@ info:
       - `https://archim.bydomain/problem/invalid-value` (`422`): a value Access does not accept, such as an issuer
         that is not a URL, a role that is not a word, or an address that is not one;
       - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of Access's rules, such as an issuer
-        it does not trust, a party it does not know, a role that is not defined, or a role whose permissions the caller
-        does not hold itself.
+        it does not trust, a party it does not know, a role that is not defined, a role whose permissions the caller
+        does not hold itself, a permission in no catalogue, or a role that is shipped or granted and so not removed.
     - A client ignores response fields it does not know: new ones are added without a new version.
 servers:
   - url: /
@@ -338,6 +339,122 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+  /access/v1/roles:
+    get:
+      operationId: roles
+      summary: The roles, by name
+      responses:
+        '200':
+          description: Every defined role.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleList'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /access/v1/roles/{role}:
+    parameters:
+      - $ref: '#/components/parameters/Role'
+    get:
+      operationId: role
+      summary: One role
+      responses:
+        '200':
+          description: The role.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: putRole
+      summary: Define the role, or set all its permissions
+      description: |
+        Each permission is in a module's catalogue. The caller puts into the role only permissions it holds itself,
+        everywhere, and may take away any; the shipped `administrator` keeps `access.manage_accounts` and
+        `access.grant`. Safe to repeat: a role already holding exactly these permissions is answered as it is.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [permissions]
+              properties:
+                permissions:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: The role, which was already defined.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+        '201':
+          description: The role is defined.
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: removeRole
+      summary: Remove the role
+      description: |
+        The role is no longer defined; removing a role not defined changes nothing. A shipped role, or one some account
+        holds a grant of, is not removed.
+      responses:
+        '204':
+          description: The role is not defined.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /access/v1/catalogues:
+    get:
+      operationId: catalogues
+      summary: Every module's permissions, by module
+      description: |
+        As each module's app last sent its catalogue at its deploy: what roles can hold. A catalogue changes with its
+        module's deploy, not over this API.
+      responses:
+        '200':
+          description: The catalogues.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogueList'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
   /access/v1/invitations:
     post:
       operationId: invite
@@ -479,6 +596,66 @@ components:
     AccountStatus:
       type: string
       enum: [awaiting_activation, active, suspended]
+    Role:
+      type: object
+      required: [role, permissions, shipped]
+      properties:
+        role:
+          type: string
+        permissions:
+          type: array
+          description: By name.
+          items:
+            type: string
+        shipped:
+          type: boolean
+          description: Shipped with Access (`administrator`, `editor`, `viewer`); never removed.
+    RoleList:
+      type: object
+      required: [roles]
+      properties:
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+    CatalogueList:
+      type: object
+      required: [catalogues]
+      properties:
+        catalogues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Catalogue'
+    Catalogue:
+      type: object
+      required: [module, publishedAt, permissions]
+      properties:
+        module:
+          type: string
+        publishedAt:
+          $ref: '#/components/schemas/Moment'
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CataloguedPermission'
+    CataloguedPermission:
+      type: object
+      required: [permission, description, defaultRoles, resourceKinds]
+      properties:
+        permission:
+          type: string
+        description:
+          type: string
+        defaultRoles:
+          type: array
+          description: The shipped roles holding it unless a deployment changes them.
+          items:
+            type: string
+        resourceKinds:
+          type: array
+          description: The kinds of resource a grant of a role holding it can be scoped to.
+          items:
+            type: string
     Grant:
       type: object
       required: [role, resource, grantedAt]
