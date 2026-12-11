@@ -6,14 +6,15 @@
 #
 # - no command: the HTTP API, FrankenPHP in classic mode (a fresh PHP state per request) on port 8080;
 # - bin/console doctrine:migrations:migrate --no-interaction, then
-#   bin/console ecotone:migration:database:setup --initialize=true: before the processes of a new version start;
+#   bin/console ecotone:migration:database:setup --initialize=true, then
+#   bin/console archim:security:publish-catalogues: before the processes of a new version start;
 # - bin/console ecotone:run <consumer>: party, archim.public_events, archim.republication, party.replies_dbal,
-#   party.replies.
+#   party.replies, security.access_events, security.catalogues.
 
 FROM dunglas/frankenphp:1-php8.5-alpine AS base
 
 # the extensions Party's packages declare or need beyond those of the image (sodium, openssl, mbstring, filter)
-RUN install-php-extensions amqp bcmath opcache pdo_pgsql \
+RUN install-php-extensions amqp bcmath gmp opcache pdo_pgsql \
  && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY packages/party-app/docker/php.ini $PHP_INI_DIR/conf.d/zz-archim.ini
 

@@ -107,14 +107,22 @@ jobs:
             party-symfony-bundle: &party-symfony-bundle
               - *party
               - *runtime-symfony-bundle
+              - *security-symfony-bundle
               - 'packages/party-symfony-bundle/**'
-            # a runtime package runs on every change of its bundle and of what builds and runs its image
+            # a runtime package runs on every change of its bundle and of what builds and runs its image; Party's smoke
+            # test signs in at Keycloak and runs next to Access
             party-app:
               - *party-symfony-bundle
               - 'packages/party-app/**'
               - 'compose.yaml'
               - '.dockerignore'
               - 'app-locks.sh'
+              - 'docker/keycloak/**'
+              - 'docker/postgres/**'
+              - 'packages/access/**'
+              - 'packages/access-keycloak/**'
+              - 'packages/access-symfony-bundle/**'
+              - 'packages/access-app/**'
             ordering:
               - *messaging
               - *testing

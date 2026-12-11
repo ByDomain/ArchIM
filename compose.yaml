@@ -15,10 +15,13 @@ x-party-app: &party-app
     APP_SECRET: local-only
     DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_party
     AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
+    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
+    PARTY_ISSUER: http://keycloak:8080/realms/archim
   restart: unless-stopped
   depends_on:
     postgres: { condition: service_healthy }
     rabbitmq: { condition: service_healthy }
+    keycloak: { condition: service_healthy }
     party-migrate: { condition: service_completed_successfully }
 
 x-access-app: &access-app
@@ -117,11 +120,13 @@ services:
       retries: 30
 
   # Party (packages/party-app), behind the `apps` profile: `docker compose --profile apps up -d --build`.
-  # Its API: http://localhost:55081/party/v1 (no firewall until phase 11c: local use only), /health, /ready.
-  # Every process runs from the one image; the migrations run once, before the others start.
+  # Its API: http://localhost:55081/party/v1, with an access token of the Keycloak above as the processes reach it
+  # (http://keycloak:8080/realms/archim), for the audience archim-party; /health, /ready.
+  # Every process runs from the one image; the migrations and the step of every deploy (Party's permission catalogue,
+  # in the outbox for Access) run once, before the others start.
   party-migrate:
     <<: *party-app
-    command: ["sh", "-c", "bin/console doctrine:migrations:migrate --no-interaction && bin/console ecotone:migration:database:setup --initialize=true"]
+    command: ["sh", "-c", "bin/console doctrine:migrations:migrate --no-interaction && bin/console ecotone:migration:database:setup --initialize=true && bin/console archim:security:publish-catalogues"]
     restart: "no"
     depends_on:
       postgres: { condition: service_healthy }
@@ -157,6 +162,16 @@ services:
   party-replies:
     <<: *party-app
     command: ["bin/console", "ecotone:run", "party.replies"]
+    healthcheck: { disable: true }
+
+  # Access's public events, projected for the API's callers, and Party's permission catalogue forwarded to Access.
+  party-access-events:
+    <<: *party-app
+    command: ["bin/console", "ecotone:run", "security.access_events"]
+    healthcheck: { disable: true }
+  party-catalogues:
+    <<: *party-app
+    command: ["bin/console", "ecotone:run", "security.catalogues"]
     healthcheck: { disable: true }
 
   # Access (packages/access-app), behind the `apps` profile, next to Party.

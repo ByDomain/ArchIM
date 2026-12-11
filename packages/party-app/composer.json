@@ -13,14 +13,18 @@
     "php": "^8.5",
     "archim/party-symfony-bundle": "^0.1",
     "archim/runtime-symfony-bundle": "^0.1",
+    "archim/security-symfony-bundle": "^0.1",
     "doctrine/doctrine-bundle": "^3.1",
     "doctrine/doctrine-migrations-bundle": "^3.7 || ^4.0",
     "ecotone/symfony-bundle": "^1.328.3",
     "symfony/dependency-injection": "^7.4 || ^8.0",
     "symfony/framework-bundle": "^7.4 || ^8.0",
+    "symfony/http-client": "^7.4 || ^8.0",
     "symfony/http-kernel": "^7.4 || ^8.0",
     "symfony/routing": "^7.4 || ^8.0",
-    "symfony/runtime": "^7.4 || ^8.0"
+    "symfony/runtime": "^7.4 || ^8.0",
+    "symfony/security-bundle": "^7.4 || ^8.0",
+    "web-token/jwt-library": "^4.3"
   },
   "repositories": [
     {
@@ -34,7 +38,8 @@
           "archim/party": "0.1.x-dev",
           "archim/party-symfony-bundle": "0.1.x-dev",
           "archim/personal-data": "0.1.x-dev",
-          "archim/runtime-symfony-bundle": "0.1.x-dev"
+          "archim/runtime-symfony-bundle": "0.1.x-dev",
+          "archim/security-symfony-bundle": "0.1.x-dev"
         }
       }
     }

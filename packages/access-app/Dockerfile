@@ -13,7 +13,7 @@
 FROM dunglas/frankenphp:1-php8.5-alpine AS base
 
 # the extensions Access's packages declare or need beyond those of the image (sodium, openssl, mbstring, filter)
-RUN install-php-extensions amqp bcmath opcache pdo_pgsql \
+RUN install-php-extensions amqp bcmath gmp opcache pdo_pgsql \
  && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY packages/access-app/docker/php.ini $PHP_INI_DIR/conf.d/zz-archim.ini
 

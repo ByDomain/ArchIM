@@ -21,9 +21,24 @@ info:
       - `https://archim.bydomain/problem/invalid-value` (`422`): a value Party does not accept, such as a blank name or an
         invalid PESEL;
       - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of Party's rules.
+    - Every request carries an access token of an issuer the deployment trusts, for the audience `archim-party`
+      (`Authorization: Bearer …`); without one, or with one that cannot be validated, it is answered `401`. What the
+      caller may do comes from its account in Access, never from the token's claims, as Party knows it from Access's
+      public events: an account Party does not know yet is answered `403` with the type
+      `https://archim.bydomain/problem/account-not-known` (registered through Access, it is known shortly after: the
+      client retries), and a request the caller may not make `403` without a reason. A permission is held everywhere
+      or on one party:
+      - `party.view`: finding parties (everywhere only), reading a party, its addresses, capabilities and
+        relationships (on that party); a relationship is read with it on either end;
+      - `party.register`: registering a party (everywhere only);
+      - `party.change`: a party's roles, names of an organization, registered identifiers, addresses and capabilities
+        (on that party); adding a relationship needs it on both ends, ending one on either end;
+      - `party.personal_data`: changing and erasing a person's personal data (on that person).
     - A client ignores response fields it does not know: new ones are added without a new version.
 servers:
   - url: /
+security:
+  - bearer: []
 paths:
   /party/v1/parties:
     get:
@@ -73,6 +88,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/parties/{partyId}:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -88,6 +107,10 @@ paths:
                 $ref: '#/components/schemas/Party'
         '404':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     put:
       operationId: registerParty
       summary: Register a person or an organization under an id the client chose
@@ -136,6 +159,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/parties/{partyId}/roles/{role}:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -157,6 +184,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     delete:
       operationId: removeRole
       summary: Take a role from the party
@@ -170,6 +201,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/parties/{partyId}/personal-data:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -198,6 +233,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     delete:
       operationId: erasePersonalData
       summary: Erase a person's personal data
@@ -210,6 +249,10 @@ paths:
           description: The person's personal data is erased.
         '404':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/parties/{partyId}/names/{use}:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -242,6 +285,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     delete:
       operationId: invalidateOrganizationName
       summary: End an organization's name of one use
@@ -256,6 +303,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/parties/{partyId}/addresses:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -290,6 +341,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/parties/{partyId}/addresses/{addressId}:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -341,6 +396,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     delete:
       operationId: removeAddress
       summary: Remove a party's address
@@ -350,6 +409,10 @@ paths:
           description: The party does not have the address.
         '404':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/parties/{partyId}/registered-identifiers:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -376,6 +439,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/parties/{partyId}/registered-identifiers/{type}/{value}:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -403,6 +470,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/parties/{partyId}/capabilities:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -436,6 +507,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/parties/{partyId}/capabilities/{capabilityId}:
     parameters:
       - $ref: '#/components/parameters/PartyId'
@@ -458,6 +533,10 @@ paths:
                 $ref: '#/components/schemas/Capability'
         '404':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     put:
       operationId: addCapability
       summary: Add a capability of a party under an id the client chose
@@ -510,6 +589,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     delete:
       operationId: endCapability
       summary: End a party's capability from now on
@@ -521,6 +604,10 @@ paths:
           description: The capability is not valid after now.
         '404':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/relationships:
     get:
       operationId: findRelationships
@@ -553,6 +640,10 @@ paths:
                 $ref: '#/components/schemas/RelationshipList'
         '400':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /party/v1/relationships/{relationshipId}:
     parameters:
       - name: relationshipId
@@ -574,6 +665,10 @@ paths:
                 $ref: '#/components/schemas/Relationship'
         '404':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     put:
       operationId: addRelationship
       summary: Relate two parties, each in a role it holds, under an id the client chose
@@ -622,6 +717,10 @@ paths:
           $ref: '#/components/responses/Problem'
         '422':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     delete:
       operationId: endRelationship
       summary: End a relationship from now on
@@ -634,6 +733,10 @@ paths:
           description: The relationship is not valid from now on.
         '404':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 components:
   parameters:
     PartyId:
@@ -642,7 +745,31 @@ components:
       required: true
       schema:
         $ref: '#/components/schemas/PartyId'
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   responses:
+    Unauthenticated:
+      description: No access token, or one that cannot be validated.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: >-
+        The caller may not do it: its account is not known to Party yet (`account-not-known`), is not active, or does
+        not hold the permission the request needs.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
     Registered:
       description: The party is registered.
       headers:

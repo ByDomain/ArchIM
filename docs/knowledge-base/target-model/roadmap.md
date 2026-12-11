@@ -503,8 +503,8 @@ reviewed on its own; 11a settles the pattern the others follow.
   Doctrine Migrations, Party's HTTP API v1 with its OpenAPI definition in `party-contract`, Behat scenarios on a test
   kernel, an application with its own Ecotone code next to the bundle); `party-app` (kernel, configuration from the
   environment, `path` repositories and its own lock, the processes in one FrankenPHP image with PHP 8.5 and the
-  extensions the packages declare, `compose.yaml` running it next to PostgreSQL, RabbitMQ and Keycloak). Until 11c the
-  API has no firewall, so it runs only locally. Done so far: the assembly, the addresses, both bundles, Party's API
+  extensions the packages declare, `compose.yaml` running it next to PostgreSQL, RabbitMQ and Keycloak).
+  Done so far: the assembly, the addresses, both bundles, Party's API
   part 1 (registering under the ids clients choose, reading and finding parties, roles, registered identifiers), part
   2a (a person's personal data, changed and erased; an organization's names by use), part 2b (addresses under the
   ids clients choose, many of each kind), part 2c (relationships under the ids clients choose, between registered
@@ -544,9 +544,14 @@ reviewed on its own; 11a settles the pattern the others follow.
   bundle, on a kernel of its tests with a module of its own (one projection per kernel in the bundle's tables, every
   fact versioned so that events out of order leave Access's state; `account-not-known` for an account not projected
   yet; `archim:security:publish-catalogues` through the kernel's outbox, forwarded by `ecotone:run
-  security.catalogues`). Part 2: Party's permissions (`party.view`, `party.register`,
-  `party.change`, `party.personal_data`, resource kind `party`), `#[IsGranted]` on its routes, the firewall in
-  `party-app`, Behat with tokens, `ext-gmp`, the smoke test.
+  security.catalogues`). Part 2 (done): Party's permissions (`party.view`, `party.register`, `party.change`,
+  `party.personal_data`, resource kind `party`) in its catalogue, `#[IsGranted]` on its 22 routes (a route naming a
+  party checks the permission on it; finding and registering need it everywhere; a relationship on either end to read
+  or end, on both to add; a person's name changed or erased only with `party.personal_data`), `401` and `403` in its
+  OpenAPI definition, the firewall in `party-app` (issuer and audience from the environment, keys by discovery),
+  Behat with tokens of the test issuer (every scenario as an administrator Access told Party of, and the scenarios of
+  authorisation), `ext-gmp` in the images of `party-app` and `access-app`, and the smoke test signing in as Access's
+  first administrator after Access's history is re-published to Party. 11c is done.
 - **11d — The other modules**: a bundle and an app for Product, Product attribution, Catalog, CRM and Ordering, each
   with its API, authorisation and scenarios from the start; scenarios on one kernel running several modules (Party,
   Product and Product attribution, with a command over the Distributed Bus and a re-publication). CRM's keys of
