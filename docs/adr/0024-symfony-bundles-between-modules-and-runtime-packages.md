@@ -82,7 +82,9 @@ split, published and tested like the others. It holds:
   the `401` and `403` handlers, the base of the voters, and sending the module's permission catalogue to Access. It
   maps Access's events and the catalogue command in an anti-corruption layer of its own, like every consumer, and
   requires `access-contract` only in `require-dev`, for its contract tests ([ADR
-  0013](./0013-message-contracts-in-packages-of-their-own.md)); never `archim/access`.
+  0013](./0013-message-contracts-in-packages-of-their-own.md)); never `archim/access`. (Amended by [ADR
+  0027](./0027-one-projection-of-access-per-kernel.md): the projection is the kernel's, one for all the modules it
+  runs, in the bundle's own tables.)
 
 Access is a module like the others: `access-symfony-bundle` is its bundle. The split may change once the first
 bundles exist.

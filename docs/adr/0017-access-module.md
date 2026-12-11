@@ -74,7 +74,9 @@ Option 2: a new module, **Access** (`archim/access`, its contract package and `a
   suspended), roles (defined, permissions changed, removed) and grants (granted, revoked). A grant names a role, so a
   module resolves its permissions from its projection of the roles, and a changed role takes effect in every module
   without re-publishing its grants. Every module keeps a projection of them, as it does for other modules' public events
-  ([ADR 0003](./0003-integration-through-public-events-over-amqp-with-outbox.md)).
+  ([ADR 0003](./0003-integration-through-public-events-over-amqp-with-outbox.md)). (Amended by [ADR
+  0027](./0027-one-projection-of-access-per-kernel.md): one projection per kernel, in the tables of
+  `security-symfony-bundle`, shared by the modules the kernel runs.)
 - **In a module**: the token proves the caller (`iss`, `sub`); the user provider loads the account and its grants
   from the module's projection, not from claims. A suspended account is denied (`403`). An account the module does not
   know yet is denied with its own problem type (`account-not-known`): a registration reaches the modules only once its

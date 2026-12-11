@@ -25,7 +25,7 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
   discovery, cached). One audience per module (`archim-<module>`).
 - The token proves only the caller (`iss`, `sub`). The user provider of `security-symfony-bundle`, shared by every
   module's bundle ([ADR 0024](../../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)), loads the
-  account, the party it acts for and its grants from the module's projection of Access's public events; the
+  account, the party it acts for and its grants from the kernel's projection of Access's public events; the
   `party_id` and roles claims are not read. A suspended account is denied; an account the module does not know yet
   is denied with the problem type `account-not-known`.
 - Machine-to-machine access (customers' systems, Syndication's connectors) uses the client credentials grant at the
@@ -126,6 +126,19 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
   the grants and from its own data (Party's roles and relationships, or a projection of them in another module).
   Strategy `unanimous`: a denial is never outvoted.
 - A suspended account or a revoked grant takes effect in a module as soon as its public event is projected.
+- A module's permissions (`module.action`) are decided by `security-symfony-bundle`'s voter: held everywhere, or,
+  with a `SecuredResource` as the subject (`party` `4b9c…`), on that resource; without a resource only a grant
+  everywhere counts. A module's own voters add the rules that follow from its data.
+- Each kernel keeps one projection of Access's public events for the modules it runs ([ADR
+  0027](../../../adr/0027-one-projection-of-access-per-kernel.md)), in the security bundle's tables
+  (`security_accounts`, `security_grants`, `security_roles`). Every fact keeps the version of the event that set it
+  (an account's status and party each, every grant, every role), so events arriving out of order leave Access's
+  state; a revoked grant and a removed role stay as facts holding nothing.
+- A module's bundle provides its permission catalogue; `archim:security:publish-catalogues`, a step of every deploy,
+  puts the catalogues of the kernel's modules in the kernel's outbox (`security.catalogues`), which forwards them to
+  Access once it can be reached, so the order of the deployments does not matter.
+- `PermissionVoter` decides every `module.action` whatever the subject: a subject that is neither none nor a
+  `SecuredResource` is denied, so a module's own voter never decides a permission alone.
 - Asynchronous work has no security token: who caused a change (account and party) travels in the message metadata.
 
 ## Status
@@ -135,6 +148,6 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
 | Authentication mechanism decided ([ADR 0007](../../../adr/0007-authentication-with-symfony-security.md)) | ✅ |
 | Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ✅ library done locally ([phase 9](../roadmap.md#phase-9--access), 2026-12-04); 🟡 its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b: bundle, `GET /access/v1/me` and `access-app` done (part 1), administration of accounts done (part 2), roles and catalogues done (part 3), the first administrator, machine clients and the Keycloak directory from configuration done (part 4) |
 | Keycloak as the first provider: the adapter of the provider directory, Keycloak in `compose.yaml`, a test issuer of signed tokens ([ADR 0023](../../../adr/0023-provider-adapters-in-packages-of-their-own.md)) | ✅ done locally ([phase 10](../roadmap.md#phase-10--openid-connect-provider), 2026-12-04) |
-| Firewall, user provider on Access's projections, voters and problem+json errors, Party first | ⬜ [phase 11](../roadmap.md#phase-11--runtime), step 11c |
+| Firewall, user provider on Access's projections, voters and problem+json errors, Party first | 🟡 [phase 11](../roadmap.md#phase-11--runtime), step 11c: `security-symfony-bundle` done (part 1); Party's permissions and firewall next (part 2) |
 | No tenant: one deployment per customer ([ADR 0018](../../../adr/0018-one-deployment-per-customer.md)) | ✅ |
 | Actor (account, party) in message metadata of asynchronous work | ⬜ |

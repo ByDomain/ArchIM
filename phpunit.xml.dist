@@ -54,6 +54,9 @@
         <testsuite name="RuntimeSymfonyBundle">
             <directory>packages/runtime-symfony-bundle/tests</directory>
         </testsuite>
+        <testsuite name="SecuritySymfonyBundle">
+            <directory>packages/security-symfony-bundle/tests</directory>
+        </testsuite>
     </testsuites>
 
     <!-- Integration tests need PostgreSQL and RabbitMQ (docker compose up -d postgres rabbitmq);
@@ -77,6 +80,7 @@
             <directory>packages/product/src</directory>
             <directory>packages/product-attribution/src</directory>
             <directory>packages/runtime-symfony-bundle/src</directory>
+            <directory>packages/security-symfony-bundle/src</directory>
         </include>
     </source>
 </phpunit>

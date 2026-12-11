@@ -31,8 +31,8 @@ use Ecotone\Modelling\Attribute\NamedEvent;
  * - A module's runtime package (`<Module>App`, packages/<module>-app) wires its own module and Messaging; it never
  *   uses another module.
  * - A module's bundle (`<Module>SymfonyBundle`, packages/<module>-symfony-bundle) wires its own module, Messaging and
- *   the shared bundles, never another module; a shared bundle (`RuntimeSymfonyBundle`) uses no module and no module's
- *   bundle (ADR 0024). A new shared bundle is added to $sharedBundles.
+ *   the shared bundles, never another module; a shared bundle (`RuntimeSymfonyBundle`, `SecuritySymfonyBundle`) uses
+ *   no module and no module's bundle (ADR 0024). A new shared bundle is added to $sharedBundles.
  * - A provider adapter of Access (`AccessKeycloak`, packages/access-keycloak) implements Access's provider directory:
  *   it uses Access and no other module, and no module uses it; an app picks it by configuration (ADR 0017).
  * - Messaging uses no module, and the shared kernel (packages/common, selected by directory) uses neither a module nor
@@ -63,7 +63,7 @@ return static function (Config $config): void {
         'Crm' => ['Event', 'Infrastructure'],
     ];
     $providerAdapters = ['AccessKeycloak'];
-    $sharedBundles = ['RuntimeSymfonyBundle'];
+    $sharedBundles = ['RuntimeSymfonyBundle', 'SecuritySymfonyBundle'];
     $namespace = static fn(string $name): string => 'ArchIM\\' . $name;
     $moduleNamespaces = array_map($namespace, array_keys($modules));
 

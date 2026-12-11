@@ -6,7 +6,7 @@
     "accountId": {
       "type": "string",
       "format": "uuid",
-      "description": "An account: a UUID (version 5) derived from its issuer and subject."
+      "description": "An account: a UUID (version 5) derived from its issuer and subject, the name `<issuer>\\n<subject>` in the namespace 5d0b6c2e-8f3a-4b1e-9a7d-2c4e6f8a0b13, so a consumer finds the account of a token without asking Access."
     },
     "version": {
       "type": "integer",
