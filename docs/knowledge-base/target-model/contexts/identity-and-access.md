@@ -79,6 +79,13 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
 - **Read models**: an account with its grants (by its id, so by issuer and subject), accounts by status and party,
   the permissions an account holds through its grants, roles and catalogues (`AccessQueriesGateway`).
 - The first administrator and the machine clients needed from the start come from the configuration of `access-app`.
+- **HTTP API** (`access-symfony-bundle`, `/access/v1`, OpenAPI definition in `access-contract`): `GET /access/v1/me`
+  answers the caller's account (kind, issuer, subject, status, party, grants), registering it at the first call
+  (`200` either way). Its token is validated by a stateless firewall of its own path, with the `oidc` token handler
+  (keys by discovery in `access-app`); its user is the token's claims, not an account, since the subject may be new.
+  An issuer the firewall accepts but Access does not trust gives `403`, a missing or invalid token `401`. The issuers
+  Access trusts come from the bundle's configuration (`archim_access.trusted_issuers`, values from the environment);
+  `access-app` trusts one, `ACCESS_ISSUER`.
 
 ## Authorisation
 
@@ -94,7 +101,7 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
 | Assumption | Status |
 |---|---|
 | Authentication mechanism decided ([ADR 0007](../../../adr/0007-authentication-with-symfony-security.md)) | ✅ |
-| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ✅ library done locally ([phase 9](../roadmap.md#phase-9--access), 2026-12-04); ⬜ its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b |
+| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ✅ library done locally ([phase 9](../roadmap.md#phase-9--access), 2026-12-04); 🟡 its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b: bundle, `GET /access/v1/me` and `access-app` done (part 1); administration, first administrator and machine clients left |
 | Keycloak as the first provider: the adapter of the provider directory, Keycloak in `compose.yaml`, a test issuer of signed tokens ([ADR 0023](../../../adr/0023-provider-adapters-in-packages-of-their-own.md)) | ✅ done locally ([phase 10](../roadmap.md#phase-10--openid-connect-provider), 2026-12-04) |
 | Firewall, user provider on Access's projections, voters and problem+json errors, Party first | ⬜ [phase 11](../roadmap.md#phase-11--runtime), step 11c |
 | No tenant: one deployment per customer ([ADR 0018](../../../adr/0018-one-deployment-per-customer.md)) | ✅ |

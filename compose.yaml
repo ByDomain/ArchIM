@@ -21,6 +21,25 @@ x-party-app: &party-app
     rabbitmq: { condition: service_healthy }
     party-migrate: { condition: service_completed_successfully }
 
+x-access-app: &access-app
+  profiles: ["apps"]
+  image: archim-access-app
+  build:
+    context: .
+    dockerfile: packages/access-app/Dockerfile
+  environment:
+    APP_SECRET: local-only
+    DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_access
+    AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
+    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
+    ACCESS_ISSUER: http://keycloak:8080/realms/archim
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+    keycloak: { condition: service_healthy }
+    access-migrate: { condition: service_completed_successfully }
+
 services:
   postgres:
     image: postgres:18-alpine
@@ -132,6 +151,48 @@ services:
   party-replies:
     <<: *party-app
     command: ["bin/console", "ecotone:run", "party.replies"]
+    healthcheck: { disable: true }
+
+  # Access (packages/access-app), behind the `apps` profile, next to Party.
+  # Its API: http://localhost:55082/access/v1/me, with an access token of the Keycloak above as the processes reach it
+  # (http://keycloak:8080/realms/archim), for the audience archim-access; /health, /ready.
+  access-migrate:
+    <<: *access-app
+    command: ["sh", "-c", "bin/console doctrine:migrations:migrate --no-interaction && bin/console ecotone:migration:database:setup --initialize=true"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  access-api:
+    <<: *access-app
+    ports:
+      - "${ARCHIM_ACCESS_PORT:-55082}:8080"
+
+  # The Distributed Bus consumer of the service `access`: Party's public events and the permission catalogues of the
+  # deployments.
+  access-commands:
+    <<: *access-app
+    command: ["bin/console", "ecotone:run", "access"]
+    healthcheck: { disable: true }
+
+  # Party's public events Access records, and the calls to the providers' directories, each in its own transaction.
+  access-party-events:
+    <<: *access-app
+    command: ["bin/console", "ecotone:run", "access.party_events"]
+    healthcheck: { disable: true }
+  access-provider-directory:
+    <<: *access-app
+    command: ["bin/console", "ecotone:run", "access.provider_directory"]
+    healthcheck: { disable: true }
+
+  # Forwarding the outbox to the broker: public events and re-publication.
+  access-public-events:
+    <<: *access-app
+    command: ["bin/console", "ecotone:run", "archim.public_events"]
+    healthcheck: { disable: true }
+  access-republication:
+    <<: *access-app
+    command: ["bin/console", "ecotone:run", "archim.republication"]
     healthcheck: { disable: true }
 
   # Optional: run tooling in a container with the same PHP setup as CI

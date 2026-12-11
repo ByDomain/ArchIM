@@ -45,6 +45,8 @@ under its prefix that the router cannot serve (`ArchIM\RuntimeSymfonyBundle\Http
 | Status | `type` | When |
 |---|---|---|
 | `400` | `https://archim.bydomain/problem/malformed-request` | the request cannot be read: not a JSON object, a required field missing, a field or a query parameter of the wrong type, an unknown value of a closed list (an enum of the definition) |
+| `401` | `about:blank` | no access token, or one that cannot be validated (signature, issuer, audience, expiry), with `WWW-Authenticate: Bearer` (and `error="invalid_token"` for the latter); why a token was refused is not told |
+| `403` | `about:blank` | the caller may not do this, such as a token of an issuer Access does not trust |
 | `404` | `https://archim.bydomain/problem/not-found` | the path names nothing, also when it does not hold an identifier at all |
 | `409` | `https://archim.bydomain/problem/conflict` | the request is at odds with what the module already holds, such as a registration under an identifier taken by something else (`Conflict`); nothing is changed |
 | `409` | `https://archim.bydomain/problem/conflict` | the resource was changed concurrently and the change was refused at every attempt (`ConcurrencyException`); nothing is changed, and the request is to be repeated |

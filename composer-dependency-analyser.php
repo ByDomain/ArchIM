@@ -86,6 +86,12 @@ if (($composer['type'] ?? 'library') === 'project') {
     $config->ignoreErrorsOnPackage('symfony/runtime', [ErrorType::UNUSED_DEPENDENCY]);
 }
 
+// The `oidc` token handler an application's firewall configures validates the tokens with web-token and finds the
+// issuer's keys over HTTP (discovery): Symfony Security only suggests both, so the application requires them.
+if (($composer['type'] ?? 'library') === 'project' && isset($composer['require']['symfony/security-bundle'])) {
+    $config->ignoreErrorsOnPackages(['symfony/http-client', 'web-token/jwt-library'], [ErrorType::UNUSED_DEPENDENCY]);
+}
+
 // The test issuer of archim/testing makes its keys with web-token, which calls OpenSSL but only suggests the
 // extension: archim/testing declares it, so that a consumer without it fails at install, not at the first token.
 if ($composer['name'] === 'archim/testing') {
