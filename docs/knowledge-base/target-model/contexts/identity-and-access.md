@@ -75,8 +75,11 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
   default roles, which are shipped roles only; a permission no longer in it leaves every role holding it.
 - **Role** (event sourced, stream `access_role`): a named set of permissions, each in a catalogue. `administrator`,
   `editor` and `viewer` are shipped: defined by the first catalogue that names them, changed by a deployment like any
-  role, never removed. Other roles are defined per deployment; a role some account holds is not removed, and a removed
-  role may be defined again.
+  role, never removed; `administrator` keeps `access.manage_accounts` and `access.grant`, so the role that administers
+  Access never loses the permissions to do it. Other roles are defined per deployment; a role some account holds is
+  not removed, and a removed role may be defined again. An account defining or changing a role puts into it only
+  permissions it holds itself, everywhere, and may take away any (no escalation, as for grants); the deployment itself
+  names no account.
 - **Published language**: public events of accounts (registered, linked to a party, activated, suspended), grants
   (granted, revoked) and roles (defined, permissions changed, removed), projected by every module; a grant names a
   role, and a role's event carries all its permissions. All of them may be re-published (ADR 0010). A requested
@@ -100,6 +103,10 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
   these itself, from its own read model, not from a projection of its events: the caller's issuer is trusted, its
   account active and holding, everywhere, `access.manage_accounts` (accounts) or `access.grant` (grants), either of
   them to read; a caller grants only what it holds itself (`422` otherwise). The caller is checked before the path, and a refusal is `403` without a reason.
+- **Roles and catalogues over HTTP**: `GET /roles` and `GET /roles/{role}`, `PUT /roles/{role}` with all the role's
+  permissions (`201` when it defines the role, `200` otherwise, a repeat changing nothing), `DELETE /roles/{role}`
+  (a shipped or granted role stays, `422`), and `GET /catalogues`, read only: a catalogue changes with its module's
+  deploy. Roles are changed with `access.manage_accounts` and read with it or `access.grant`.
 
 ## Authorisation
 
@@ -115,7 +122,7 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
 | Assumption | Status |
 |---|---|
 | Authentication mechanism decided ([ADR 0007](../../../adr/0007-authentication-with-symfony-security.md)) | ✅ |
-| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ✅ library done locally ([phase 9](../roadmap.md#phase-9--access), 2026-12-04); 🟡 its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b: bundle, `GET /access/v1/me` and `access-app` done (part 1), administration of accounts done (part 2); roles and the catalogue, first administrator and machine clients left |
+| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ✅ library done locally ([phase 9](../roadmap.md#phase-9--access), 2026-12-04); 🟡 its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b: bundle, `GET /access/v1/me` and `access-app` done (part 1), administration of accounts done (part 2), roles and catalogues done (part 3); first administrator and machine clients left |
 | Keycloak as the first provider: the adapter of the provider directory, Keycloak in `compose.yaml`, a test issuer of signed tokens ([ADR 0023](../../../adr/0023-provider-adapters-in-packages-of-their-own.md)) | ✅ done locally ([phase 10](../roadmap.md#phase-10--openid-connect-provider), 2026-12-04) |
 | Firewall, user provider on Access's projections, voters and problem+json errors, Party first | ⬜ [phase 11](../roadmap.md#phase-11--runtime), step 11c |
 | No tenant: one deployment per customer ([ADR 0018](../../../adr/0018-one-deployment-per-customer.md)) | ✅ |

@@ -85,7 +85,9 @@ Option 2: a new module, **Access** (`archim/access`, its contract package and `a
   the permission to manage accounts and grants.
 - Access's own API is protected the same way, with its permissions (`access.manage_accounts`, `access.grant`). An
   account grants only what it holds itself — every permission of the role, everywhere or on the resource of the grant
-  — so the two permissions stay separable: `access.grant` alone escalates nothing.
+  — and puts into a role only permissions it holds itself, everywhere (it may take away any); the shipped
+  `administrator` keeps `access.manage_accounts` and `access.grant`. So the two permissions stay separable: neither
+  `access.grant` nor `access.manage_accounts` alone escalates anything.
 
 ## Consequences
 

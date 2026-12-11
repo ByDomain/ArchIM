@@ -524,9 +524,10 @@ reviewed on its own; 11a settles the pattern the others follow.
   test. Part 2 (done): the administration of accounts over HTTP (reading, registering, inviting through the issuer's
   provider directory, the party, the status, a reset of credentials, grants), the firewall over all of `/access/v1`,
   and Access authorising it from its own read model (`access.manage_accounts`, `access.grant`, held everywhere by an
-  active account), and an account granting only what it holds itself (no escalation). Left: part 3 (roles and the
-  catalogue, where defining a role or adding permissions to it keeps the same rule: a caller puts into a role only
-  permissions it holds everywhere), part 4 (the first administrator, machine clients from
+  active account), and an account granting only what it holds itself (no escalation). Part 3 (done): roles over HTTP
+  (read, defined or given all their permissions with one `PUT`, removed) and the catalogues read; an account puts
+  into a role only permissions it holds everywhere, and may take away any; the shipped administrator keeps
+  `access.manage_accounts` and `access.grant`. Left: part 4 (the first administrator, machine clients from
   configuration, the Keycloak adapter wired).
 - **11c — Authorisation, on Party**: `security-symfony-bundle`: the module's projection of Access's public events, the
   user provider reading it, `401` and `403` as problem+json, the base of the voters, the permission catalogue sent to
