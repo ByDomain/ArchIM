@@ -7,6 +7,8 @@ return [
     Doctrine\Bundle\DoctrineBundle\DoctrineBundle::class => ['all' => true],
     Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle::class => ['all' => true],
     Ecotone\SymfonyBundle\EcotoneSymfonyBundle::class => ['all' => true],
+    Symfony\Bundle\SecurityBundle\SecurityBundle::class => ['all' => true],
     ArchIM\RuntimeSymfonyBundle\ArchIMRuntimeBundle::class => ['all' => true],
+    ArchIM\SecuritySymfonyBundle\ArchIMSecurityBundle::class => ['all' => true],
     ArchIM\PartySymfonyBundle\ArchIMPartyBundle::class => ['all' => true],
 ];

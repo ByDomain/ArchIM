@@ -86,6 +86,14 @@ moment.
   away are safe to repeat, so a change the event store refuses because the party changed meanwhile is carried out
   again (up to three attempts, then `409`); a path of the other kind of party names nothing (`404`). Errors as
   `application/problem+json`.
+- Authorisation of the API (ADR 0007, ADR 0017): every request carries an access token for the audience `archim-party`;
+  the caller's permissions come from Access's public events (`security-symfony-bundle`). Party's catalogue
+  (`PartyPermissions`, sent to Access at every deploy): `party.view` (viewer, editor, administrator), `party.register`
+  (editor, administrator), `party.change` (editor, administrator), `party.personal_data` (administrator), each but
+  `party.register` also grantable on one party (resource kind `party`). A route naming a party checks the permission
+  on it; finding parties and registering one need it everywhere; a relationship is read or ended with the permission
+  on either end and added with `party.change` on both; a person's name is read with `party.view`, and changed or
+  erased only with `party.personal_data`.
 - Commands from other deployments over the Distributed Bus (`PublishedLanguage/Distributed/`, JSON schemas in
   `packages/party-contract/schema/distributed/`,
   [ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)):
@@ -141,7 +149,7 @@ changes and personal data, erased with the person, since phase 3c), [Product att
 | Other packages use only Party's published language | ✅ `phparkitect.php` (other modules' library code uses no Party class, their tests only `PublishedLanguage\`); `ArchitectureTest` (subscriptions to private event names) |
 | Outbox and public events over AMQP | ✅ translator and outbox (`packages/messaging`); the forwarders run in `party-app`, whose smoke test sees a public event reach the broker |
 | JSON schemas of public events | ✅ phase 1, with contract tests on both sides |
-| HTTP API with OpenAPI definition | 🟡 phase 11a: `/party/v1` in `party-symfony-bundle` (registering people and organizations, reading and finding parties, roles, registered identifiers, personal data, organization names, addresses, relationships, capabilities), `api/openapi.yaml` in `party-contract`, Behat scenarios |
+| HTTP API with OpenAPI definition | 🟡 phase 11a: `/party/v1` in `party-symfony-bundle` (registering people and organizations, reading and finding parties, roles, registered identifiers, personal data, organization names, addresses, relationships, capabilities), `api/openapi.yaml` in `party-contract`, Behat scenarios; authorised since phase 11c (Party's permissions, everywhere or on one party, the `api` firewall in `party-app`) |
 | Own database, migrations, deployment unit | 🟡 phase 11a: `archim_party`, Doctrine Migrations in `party-symfony-bundle`, `party-app` (kernel, FrankenPHP image, processes in `compose.yaml`); published images come with phase 11g |
 | Search by name and identifier | ✅ phase 1 (`searchByName`, `findByRegisteredIdentifier`) |
 | Merge of duplicate parties | ⬜ |

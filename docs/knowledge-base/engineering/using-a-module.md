@@ -37,9 +37,10 @@ the [target model](../target-model/README.md#contexts).
 
 ## With Symfony
 
-Symfony 7.4 or 8. Enable, in this order, `FrameworkBundle`, `DoctrineBundle`, `DoctrineMigrationsBundle` (to run the
-modules' migrations), `EcotoneSymfonyBundle`, `ArchIM\RuntimeSymfonyBundle\ArchIMRuntimeBundle` (once per kernel) and
-the bundle of each module the kernel runs, for example `ArchIM\PartySymfonyBundle\ArchIMPartyBundle`.
+Symfony 7.4 or 8. Enable, in this order, `FrameworkBundle`, `SecurityBundle`, `DoctrineBundle`,
+`DoctrineMigrationsBundle` (to run the modules' migrations), `EcotoneSymfonyBundle`,
+`ArchIM\RuntimeSymfonyBundle\ArchIMRuntimeBundle` and `ArchIM\SecuritySymfonyBundle\ArchIMSecurityBundle` (once per
+kernel), and the bundle of each module the kernel runs, for example `ArchIM\PartySymfonyBundle\ArchIMPartyBundle`.
 
 ```yaml
 doctrine:
@@ -76,8 +77,17 @@ archim_party:
   `application/problem+json`, also when no route under its prefix matched or not with that method; the application's
   own routes and paths keep the kernel's error handling. A module's bundle registers its prefix
   (`archim_runtime.api_prefixes`); one the application adds there is answered the same way. `/health` answers while
-  the kernel serves requests, `/ready` only while its database and broker can be reached. Until the application puts
-  the `api` firewall over a module's prefix (phase 11c), the API runs only locally.
+  the kernel serves requests, `/ready` only while its database and broker can be reached.
+- A module's API is authorised by the security bundle
+  ([ADR 0007](../../adr/0007-authentication-with-symfony-security.md), [ADR 0017](../../adr/0017-access-module.md)):
+  the application puts a stateless `api` firewall over the module's prefix, with the `oidc` token handler of its
+  issuer and the module's audience (`archim-<module>`), the bundle's user provider and its answers as problems, as the
+  security bundle's README shows; `access_control` requires an authenticated caller, strategy `unanimous`. The
+  module's bundle checks its permissions with `#[IsGranted]` and provides its permission catalogue.
+- On every deployment, after the migrations: `archim:security:publish-catalogues` (the modules' catalogues, in the
+  outbox for Access); its consumers `security.access_events` (Access's public events, for the callers) and
+  `security.catalogues` (forwarding the catalogues). A kernel deployed after Access gets Access's history with
+  `archim:republish <its service name> public.access.…` run in Access's deployment.
 - On every deployment, before the kernel handles anything: `doctrine:migrations:migrate` (the modules' tables) and
   `ecotone:migration:database:setup --initialize=true` (the kernel's Ecotone tables; the option needs its value: a
   bare `--initialize` creates nothing). Then run the consumers
