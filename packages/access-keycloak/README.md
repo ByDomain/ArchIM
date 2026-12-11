@@ -14,7 +14,11 @@ Access asks of the people of a Keycloak realm, done through Keycloak's administr
     person's address.
 - `KeycloakRealm`: where the administration API is reached, the realm, the confidential client Access signs in with,
   how long an invitation stays valid, and the public URL of the tokens' issuer when it differs from the server URL.
-  Its `issuer()` is what Access's `ProviderDirectories` maps to the directory.
+  Its `issuer()` is what Access's `ProviderDirectories` maps to the directory; `KeycloakRealm::ofIssuer()` finds the
+  realm and its public URL from the issuer of its tokens, so that a directory serves the issuer it is configured for.
+- `KeycloakDirectories`: Access's `ProviderDirectories` made of realms, each the directory of its issuer, and, for an
+  application configured from its environment, `configured()`: one issuer's directory, or none when no server URL is
+  given.
 
 The client Access signs in with is a confidential client with a service account holding `manage-users` and
 `view-users` of `realm-management`, and the `kc-admin-api` client scope among its default scopes, without which

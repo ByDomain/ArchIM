@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ArchIM\AccessKeycloak;
 
+use ArchIM\Access\PublishedLanguage\Issuer;
 use ArchIM\Access\PublishedLanguage\Subject;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -41,6 +42,54 @@ final class KeycloakDirectoryTest extends TestCase
         self::assertSame(KeycloakRealm::DEFAULT_INVITATION_LIFESPAN, $public->invitationLifespan);
         self::assertSame(604800, KeycloakRealm::DEFAULT_INVITATION_LIFESPAN);
         self::assertSame(1, new KeycloakRealm(self::SERVER, 'archim', 'c', 's', 1)->invitationLifespan, 'one second is some');
+    }
+
+    /** The realm of an issuer: its name and public URL from the issuer, its API at the server URL. */
+    #[Test]
+    public function a_realm_is_found_from_the_issuer_of_its_tokens(): void
+    {
+        $inside = KeycloakRealm::ofIssuer('https://id.example.com/realms/archim', 'http://keycloak:8080', 'archim-access-directory', 'secret');
+        $same = KeycloakRealm::ofIssuer('https://id.example.com/realms/archim', self::SERVER, 'c', 's', 60);
+
+        self::assertEquals(new KeycloakRealm('http://keycloak:8080', 'archim', 'archim-access-directory', 'secret', publicUrl: self::SERVER), $inside);
+        self::assertEquals(new KeycloakRealm(self::SERVER, 'archim', 'c', 's', 60), $same, 'no public URL when it is the server URL');
+        self::assertSame('https://id.example.com/realms/archim', (string) $inside->issuer());
+        self::assertSame('https://id.example.com/auth/realms/archim', (string) KeycloakRealm::ofIssuer('https://id.example.com/auth/realms/archim', self::SERVER, 'c', 's')->issuer(), 'a public URL with a path');
+        self::assertSame('http://keycloak:8080/admin/realms/shop_2-b/users', KeycloakRealm::ofIssuer('https://id.example.com/realms/shop_2-b', 'http://keycloak:8080', 'c', 's')->usersUrl(), 'the realm of the issuer');
+    }
+
+    #[Test]
+    #[DataProvider('issuers_of_no_realm')]
+    public function an_issuer_of_no_realm_names_no_realm(string $issuer): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The issuer of a Keycloak realm is <public URL>/realms/<realm>');
+
+        KeycloakRealm::ofIssuer($issuer, self::SERVER, 'c', 's');
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function issuers_of_no_realm(): iterable
+    {
+        yield 'no realm' => ['https://id.example.com'];
+        yield 'a trailing slash' => ['https://id.example.com/realms/archim/'];
+        yield 'not http(s)' => ['ftp://id.example.com/realms/archim'];
+        yield 'a path after the realm' => ['https://id.example.com/realms/archim/protocol'];
+    }
+
+    /** The directories of an application: the realm's for its issuer, or none without a server URL. */
+    #[Test]
+    public function the_directories_are_the_realms_of_their_issuers(): void
+    {
+        $http = new MockHttpClient();
+        $issuer = Issuer::of('https://id.example.com/realms/archim');
+
+        $configured = KeycloakDirectories::configured($http, $issuer->value, 'http://keycloak:8080', 'c', 's');
+
+        self::assertInstanceOf(KeycloakDirectory::class, $configured->directoryOf($issuer));
+        self::assertNull($configured->directoryOf(Issuer::of('https://id.example.com/realms/other')));
+        self::assertNull(KeycloakDirectories::configured($http, $issuer->value, '', '', '')->directoryOf($issuer), 'no server URL, no directory');
+        self::assertNull(KeycloakDirectories::of($http)->directoryOf($issuer));
     }
 
     /** @return iterable<string, array{\Closure(): KeycloakRealm, string}> */

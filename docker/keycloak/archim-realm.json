@@ -134,6 +134,7 @@
       "serviceAccountClientId": "archim-erp-example"
     },
     {
+      "id": "5f8c2a7e-3b1d-4e6a-9c0f-2d4b6a8e1c35",
       "username": "anna@example.com",
       "email": "anna@example.com",
       "emailVerified": true,

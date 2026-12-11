@@ -178,7 +178,9 @@ packages/<module>/
   keys), each port of the assembly under its id with the module's default or the application's alias
   (`archim_<module>.ports`), and the module's history tagged `archim.republishable_history`; `Ecotone\<Module>Context`
   gives Ecotone the module's channels (`#[ServiceContext]`), and `Migrations\` the module's Doctrine migrations. The
-  shared `runtime-symfony-bundle` holds what a kernel has once.
+  shared `runtime-symfony-bundle` holds what a kernel has once, with migrations of its own, among them when each
+  module was installed (`Installations`, ADR 0026): configuration meant for a module's installation only (Access's
+  first administrator) is applied by its deploy step until its row is there, never through a table of the module.
 - The HTTP API of a module's bundle: controllers in `Http\` (services tagged `controller.service_arguments`) that read
   the request, call the module's gateways and map the result by hand to the published shape; routes in the bundle's
   `config/routes.php`, prefixed `/<module>/v1` and carrying `HttpApi::DEFAULTS`, imported by the application. A

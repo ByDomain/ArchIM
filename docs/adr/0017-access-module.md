@@ -82,7 +82,8 @@ Option 2: a new module, **Access** (`archim/access`, its contract package and `a
   Voters decide from the grants and, for business relationships, from Party's data, as before. The claims `party_id`
   and roles are no longer read.
 - **Bootstrap**: the first administrator is named in the configuration of `access-app` (issuer and subject); it holds
-  the permission to manage accounts and grants.
+  the permission to manage accounts and grants. The deploy that installs Access registers it and the machine clients;
+  later deploys do not apply that configuration again, so that what an administrator changed stays changed.
 - Access's own API is protected the same way, with its permissions (`access.manage_accounts`, `access.grant`). An
   account grants only what it holds itself — every permission of the role, everywhere or on the resource of the grant
   — and puts into a role only permissions it holds itself, everywhere (it may take away any); the shipped

@@ -33,6 +33,12 @@ x-access-app: &access-app
     AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
     # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
     ACCESS_ISSUER: http://keycloak:8080/realms/archim
+    # its people administered through the realm's directory client (docker/keycloak)
+    ACCESS_KEYCLOAK_URL: http://keycloak:8080
+    ACCESS_KEYCLOAK_CLIENT_ID: archim-access-directory
+    ACCESS_KEYCLOAK_CLIENT_SECRET: archim-access-directory-secret
+    # the first administrator: anna@example.com of the realm
+    ACCESS_ADMINISTRATOR: 5f8c2a7e-3b1d-4e6a-9c0f-2d4b6a8e1c35
   restart: unless-stopped
   depends_on:
     postgres: { condition: service_healthy }
@@ -156,9 +162,10 @@ services:
   # Access (packages/access-app), behind the `apps` profile, next to Party.
   # Its API: http://localhost:55082/access/v1/me, with an access token of the Keycloak above as the processes reach it
   # (http://keycloak:8080/realms/archim), for the audience archim-access; /health, /ready.
+  # The migrations, then the step of every deploy: Access's catalogue, its first administrator and machine clients.
   access-migrate:
     <<: *access-app
-    command: ["sh", "-c", "bin/console doctrine:migrations:migrate --no-interaction && bin/console ecotone:migration:database:setup --initialize=true"]
+    command: ["sh", "-c", "bin/console doctrine:migrations:migrate --no-interaction && bin/console ecotone:migration:database:setup --initialize=true && bin/console archim:access:deploy"]
     restart: "no"
     depends_on:
       postgres: { condition: service_healthy }

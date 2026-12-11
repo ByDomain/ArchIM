@@ -3,11 +3,14 @@
 #   packages/access-app/tests/smoke.sh
 # builds the image and starts Access's processes next to PostgreSQL, RabbitMQ and Keycloak (compose.yaml, profile
 # `apps`), then checks that:
-# - the migrations ran to the end (twice: a later deployment runs them again) and created Ecotone's tables;
+# - the migrations and the deploy step ran to the end (twice: a later deployment runs them again) and created Ecotone's
+#   tables;
 # - the API answers /health and /ready;
 # - GET /access/v1/me refuses a request without an access token, and registers the subject of a token Keycloak issued
 #   to a user made for the run, removed at the end (its keys found by discovery), once;
 # - the administration of accounts, behind the same firewall, refuses that user, who holds no role;
+# - the first administrator the deployment names (anna@example.com of the realm) administers Access, and an invitation
+#   goes through the realm's directory: Keycloak holds the person invited, removed at the end;
 # - the public event of the registration reaches the broker through the outbox;
 # - every consumer is still running.
 # Leaves the processes running; `docker compose --profile apps down` stops them.
@@ -36,9 +39,9 @@ compose exec -T postgres psql -U archim -d archim -tAc "SELECT 1 FROM pg_databas
 step "build and start"
 compose up -d --build --wait access-api "${consumers[@]}" || fail "Access's processes did not start"
 
-step "the migrations ran to the end, and run again"
-[ "$(compose ps -a access-migrate --format '{{.ExitCode}}')" = 0 ] || fail "the migrations failed"
-compose run --rm --no-deps access-migrate >/dev/null || fail "the migrations failed on a migrated database"
+step "the migrations and the deploy step ran to the end, and run again"
+[ "$(compose ps -a access-migrate --format '{{.ExitCode}}')" = 0 ] || fail "the migrations or the deploy step failed"
+compose run --rm --no-deps access-migrate >/dev/null || fail "the migrations or the deploy step failed on a deployed database"
 status=$(compose run --rm --no-deps access-migrate bin/console ecotone:migration:database:setup) ||
     fail "the status of Ecotone's tables cannot be read"
 grep -q '| Yes ' <<<"$status" || fail "no table of Ecotone reported"
@@ -72,10 +75,12 @@ user="smoke-$(cat /proc/sys/kernel/random/uuid)@example.com"
 keycloak -o /dev/null -H "Authorization: Bearer $admin" -H 'Content-Type: application/json' \
     -d "{\"username\":\"$user\",\"email\":\"$user\",\"emailVerified\":true,\"firstName\":\"Smoke\",\"lastName\":\"Test\",\"enabled\":true,\"credentials\":[{\"type\":\"password\",\"value\":\"smoke-password\",\"temporary\":false}]}" \
     "$kc/admin/realms/archim/users" || fail "the user cannot be created"
-cleanup_user() {
-    id=$(keycloak -H "Authorization: Bearer $admin" "$kc/admin/realms/archim/users?exact=true&username=$user" | field id | head -1)
+invited="smoke-invited-$(cat /proc/sys/kernel/random/uuid)@example.com"
+remove_user() {
+    id=$(keycloak -H "Authorization: Bearer $admin" "$kc/admin/realms/archim/users?exact=true&username=$1" | field id | head -1)
     [ -z "$id" ] || keycloak -X DELETE -H "Authorization: Bearer $admin" "$kc/admin/realms/archim/users/$id" || true
 }
+cleanup_user() { remove_user "$user"; remove_user "$invited"; }
 trap 'cleanup_user; curl -fsS -u archim:archim -X DELETE "$broker/queues/%2f/$queue" >/dev/null || true' EXIT
 
 step "the user signs in"
@@ -92,6 +97,18 @@ curl -fsS -H "Authorization: Bearer $token" "$api/access/v1/me" | grep -q '"acco
 step "the administration refuses an account holding no role"
 status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" "$api/access/v1/accounts")
 [ "$status" = 403 ] || fail "GET /access/v1/accounts answered $status to an account holding no role, not 403"
+
+step "the first administrator administers Access, and invites through Keycloak"
+root=$(keycloak -d grant_type=password -d client_id=archim-test -d username=anna@example.com -d password=anna-password \
+    "$kc/realms/archim/protocol/openid-connect/token" | field access_token)
+[ -n "$root" ] || fail "the first administrator cannot sign in"
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $root" "$api/access/v1/accounts")
+[ "$status" = 200 ] || fail "GET /access/v1/accounts answered $status to the first administrator, not 200"
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $root" -H 'Content-Type: application/json' \
+    -d "{\"issuer\":\"$kc/realms/archim\",\"email\":\"$invited\"}" "$api/access/v1/invitations")
+[ "$status" = 200 ] || fail "the invitation answered $status, not 200"
+keycloak -H "Authorization: Bearer $admin" "$kc/admin/realms/archim/users?exact=true&email=$invited" | grep -q '"id"' ||
+    fail "Keycloak holds no person invited"
 
 step "the public event reaches the broker"
 for _ in $(seq 30); do

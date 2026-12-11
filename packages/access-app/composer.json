@@ -11,6 +11,8 @@
   },
   "require": {
     "php": "^8.5",
+    "archim/access": "^0.1",
+    "archim/access-keycloak": "^0.1",
     "archim/access-symfony-bundle": "^0.1",
     "archim/runtime-symfony-bundle": "^0.1",
     "doctrine/doctrine-bundle": "^3.1",
@@ -33,6 +35,7 @@
         "symlink": false,
         "versions": {
           "archim/access": "0.1.x-dev",
+          "archim/access-keycloak": "0.1.x-dev",
           "archim/access-symfony-bundle": "0.1.x-dev",
           "archim/common": "0.1.x-dev",
           "archim/messaging": "0.1.x-dev",
