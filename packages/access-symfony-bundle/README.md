@@ -45,14 +45,16 @@ security:
             access_token:
                 token_handler:
                     oidc:
-                        audience: [archim-access]
+                        audience: archim-access
+                        issuers: ['%env(ACCESS_ISSUER)%']
                         algorithms: [RS256]
                         discovery:
                             base_uri: ['%env(ACCESS_ISSUER)%/']
                 failure_handler: ArchIM\AccessSymfonyBundle\Security\InvalidAccessToken
 ```
 
-The firewall needs `symfony/security-bundle`, `symfony/http-client` (discovery) and `web-token/jwt-library`. Requires
+One audience as a string and the issuers named, as above, is the form security-bundle 7.4 takes as well as 8.x. The
+firewall needs `symfony/security-bundle`, `symfony/http-client` (discovery) and `web-token/jwt-library`. Requires
 `archim/runtime-symfony-bundle`, enabled before it. Its migrations run with `doctrine/doctrine-migrations-bundle`.
 
 ## Tests

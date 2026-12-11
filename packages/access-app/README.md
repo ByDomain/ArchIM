@@ -40,7 +40,7 @@ curl -H "Authorization: Bearer $token" http://localhost:55082/access/v1/me
 | `ACCESS_AUDIENCE` | the audience of Access's tokens, `archim-access` unless given |
 
 The service name over the Distributed Bus is `access`. The app trusts one issuer; trusting several is a list in
-`config/packages/archim.php` (`archim_access.trusted_issuers` and the firewall's `discovery.base_uri`).
+`config/packages/archim.php` (`archim_access.trusted_issuers`, and the firewall's `issuers` and `discovery.base_uri`).
 
 ## Processes
 

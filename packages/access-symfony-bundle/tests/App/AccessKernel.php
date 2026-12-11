@@ -98,7 +98,7 @@ class AccessKernel extends Kernel
                 'stateless' => true,
                 'access_token' => [
                     'token_handler' => ['oidc' => [
-                        'audience' => [self::AUDIENCE],
+                        'audience' => self::AUDIENCE,
                         'issuers' => [TestIssuer::DEFAULT_ISSUER, self::UNTRUSTED_ISSUER],
                         'algorithms' => ['RS256'],
                         'keyset' => json_encode(new TestIssuer(new NativeClock())->keySet(), \JSON_THROW_ON_ERROR),
@@ -111,6 +111,10 @@ class AccessKernel extends Kernel
             $container->extension($extension, $values);
         }
         $services = $container->services();
+        // The clock the token's claims are checked against. FrameworkBundle 7.4 drops its own when symfony/clock is
+        // installed for development only, as here, where security-bundle (which requires it) is a dev dependency;
+        // an application requiring security-bundle has it.
+        $services->set('clock', NativeClock::class);
         foreach ($this->services as $id => $class) {
             $services->set($id, $class)->autowire()->autoconfigure();
         }

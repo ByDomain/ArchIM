@@ -39,7 +39,8 @@ return static function (ContainerConfigurator $container): void {
     $container->extension('archim_access', [
         'trusted_issuers' => [['issuer' => '%env(ACCESS_ISSUER)%', 'activate_on_sign_in' => '%env(bool:ACCESS_ACTIVATE_ON_SIGN_IN)%']],
     ]);
-    // GET /access/v1/me: the access token is validated with the issuer's keys, found by OpenID Connect discovery
+    // GET /access/v1/me: the access token is validated with the issuer's keys, found by OpenID Connect discovery.
+    // One audience as a string and the issuers named: the form every supported security-bundle (7.4 and 8.x) takes.
     $container->extension('security', [
         'firewalls' => [
             'access_me' => [
@@ -47,7 +48,8 @@ return static function (ContainerConfigurator $container): void {
                 'stateless' => true,
                 'access_token' => [
                     'token_handler' => ['oidc' => [
-                        'audience' => ['%env(ACCESS_AUDIENCE)%'],
+                        'audience' => '%env(ACCESS_AUDIENCE)%',
+                        'issuers' => ['%env(ACCESS_ISSUER)%'],
                         'algorithms' => ['RS256'],
                         'discovery' => ['base_uri' => ['%env(ACCESS_ISSUER)%/']],
                     ]],
