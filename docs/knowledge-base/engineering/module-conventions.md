@@ -216,9 +216,12 @@ and [ADR 0017](../../adr/0017-access-module.md):
 - the application that runs a module's bundle configures a stateless `api` firewall over the module's prefix with the
   `access_token` authenticator and the `oidc` handler (discovery, issuers, the module's audience `archim-<module>`,
   asymmetric algorithms only); a bundle never prepends Security's configuration;
-- `security-symfony-bundle` gives the user provider, which loads the account and its grants from the module's
-  projection of Access's public events (`iss`, `sub`), and the handlers of `401` / `403` as
-  `application/problem+json`;
+- `security-symfony-bundle`, once per kernel, gives the user provider, which loads the account and its grants from
+  the kernel's projection of Access's public events (`iss`, `sub`; consumed with `ecotone:run security.access_events`),
+  the handlers of `401` / `403` as `application/problem+json`, and the voter of the modules' permissions; a module's
+  bundle provides its `PermissionCatalogue`, which `archim:security:publish-catalogues` puts in the kernel's outbox on
+  every deploy, forwarded to Access by `ecotone:run security.catalogues` (a forwarding channel: a module may be
+  deployed before Access);
 - `access_control` requires authentication; rights are checked with `#[IsGranted(attribute, subject)]` on the bundle's
   controllers and decided by the module's voters, strategy `unanimous`.
 

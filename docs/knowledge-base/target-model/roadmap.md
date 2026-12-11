@@ -536,11 +536,17 @@ reviewed on its own; 11a settles the pattern the others follow.
   an administrator changed stays changed, unless Access is installed from scratch on an empty database; Keycloak wired
   in `access-app` as the directory of its issuer (`KeycloakDirectories`), and the smoke test signing in as the first
   administrator and inviting through it. 11b is done.
-- **11c — Authorisation, on Party**: `security-symfony-bundle`: the module's projection of Access's public events, the
-  user provider reading it, `401` and `403` as problem+json, the base of the voters, the permission catalogue sent to
-  Access at deploy; Party's permissions, resource kinds and voters; the `api` firewall of ADR 0007 in `party-app`;
-  Behat scenarios for an unauthenticated, a forbidden and an allowed request, with tokens signed by the test issuer of
-  phase 10; `ext-gmp` in the runtime image.
+- **11c — Authorisation, on Party**: `security-symfony-bundle`: the kernel's projection of Access's public events, the
+  user provider reading it, `401` and `403` as problem+json, the voter of the modules' permissions, the permission
+  catalogue sent to Access at deploy; Party's permissions, resource kinds and voters; the `api` firewall of ADR 0007 in
+  `party-app`; Behat scenarios for an unauthenticated, a forbidden and an allowed request, with tokens signed by the
+  test issuer of phase 10; `ext-gmp` in the runtime image. In two parts, each on its own branch: part 1 (done): the
+  bundle, on a kernel of its tests with a module of its own (one projection per kernel in the bundle's tables, every
+  fact versioned so that events out of order leave Access's state; `account-not-known` for an account not projected
+  yet; `archim:security:publish-catalogues` through the kernel's outbox, forwarded by `ecotone:run
+  security.catalogues`). Part 2: Party's permissions (`party.view`, `party.register`,
+  `party.change`, `party.personal_data`, resource kind `party`), `#[IsGranted]` on its routes, the firewall in
+  `party-app`, Behat with tokens, `ext-gmp`, the smoke test.
 - **11d — The other modules**: a bundle and an app for Product, Product attribution, Catalog, CRM and Ordering, each
   with its API, authorisation and scenarios from the start; scenarios on one kernel running several modules (Party,
   Product and Product attribution, with a command over the Distributed Bus and a re-publication). CRM's keys of

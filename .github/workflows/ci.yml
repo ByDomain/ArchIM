@@ -99,6 +99,11 @@ jobs:
               - *messaging
               - *testing
               - 'packages/runtime-symfony-bundle/**'
+            # Access's side in every kernel: its contract only in require-dev, for the contract tests
+            security-symfony-bundle: &security-symfony-bundle
+              - *runtime-symfony-bundle
+              - 'packages/access-contract/**'
+              - 'packages/security-symfony-bundle/**'
             party-symfony-bundle: &party-symfony-bundle
               - *party
               - *runtime-symfony-bundle
