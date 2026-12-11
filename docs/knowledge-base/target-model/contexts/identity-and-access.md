@@ -86,7 +86,18 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
   credentials reset and a replaced catalogue stay private.
 - **Read models**: an account with its grants (by its id, so by issuer and subject), accounts by status and party,
   the permissions an account holds through its grants, roles and catalogues (`AccessQueriesGateway`).
-- The first administrator and the machine clients needed from the start come from the configuration of `access-app`.
+- The first administrator and the machine clients needed from the start come from the configuration of `access-app`:
+  the step of every deploy (`archim:access:deploy`, after the migrations) replaces Access's own catalogue, and, while
+  Access is not installed, registers them, active, with their roles everywhere, granted by the deployment (no granting
+  account). A role no catalogue defines yet, or a party Access does not know yet, is refused: the rest is deployed, the
+  step fails naming each refusal, and running it again completes the installation. Once every account of the
+  configuration is registered with its roles, Access is installed (the runtime's `Installations`, [ADR
+  0026](../../../adr/0026-installation-owned-by-the-runtime.md)) and the configuration is not applied again: an
+  account suspended or a role revoked by an administrator stays so, and an account added to the configuration later is
+  registered by an administrator. Only an installation from scratch, on an empty database, applies it anew. Without a
+  first administrator in the configuration Access is not installed, as nobody could administer it afterwards.
+- `access-app` takes Keycloak (`archim/access-keycloak`) as the directory of its issuer when given its server URL and
+  client; the realm and public URL are those of the issuer.
 - **HTTP API** (`access-symfony-bundle`, `/access/v1`, OpenAPI definition in `access-contract`): `GET /access/v1/me`
   answers the caller's account (kind, issuer, subject, status, party, grants), registering it at the first call
   (`200` either way). Its token is validated by a stateless firewall of its own path, with the `oidc` token handler
@@ -122,7 +133,7 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
 | Assumption | Status |
 |---|---|
 | Authentication mechanism decided ([ADR 0007](../../../adr/0007-authentication-with-symfony-security.md)) | ✅ |
-| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ✅ library done locally ([phase 9](../roadmap.md#phase-9--access), 2026-12-04); 🟡 its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b: bundle, `GET /access/v1/me` and `access-app` done (part 1), administration of accounts done (part 2), roles and catalogues done (part 3); first administrator and machine clients left |
+| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ✅ library done locally ([phase 9](../roadmap.md#phase-9--access), 2026-12-04); 🟡 its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b: bundle, `GET /access/v1/me` and `access-app` done (part 1), administration of accounts done (part 2), roles and catalogues done (part 3), the first administrator, machine clients and the Keycloak directory from configuration done (part 4) |
 | Keycloak as the first provider: the adapter of the provider directory, Keycloak in `compose.yaml`, a test issuer of signed tokens ([ADR 0023](../../../adr/0023-provider-adapters-in-packages-of-their-own.md)) | ✅ done locally ([phase 10](../roadmap.md#phase-10--openid-connect-provider), 2026-12-04) |
 | Firewall, user provider on Access's projections, voters and problem+json errors, Party first | ⬜ [phase 11](../roadmap.md#phase-11--runtime), step 11c |
 | No tenant: one deployment per customer ([ADR 0018](../../../adr/0018-one-deployment-per-customer.md)) | ✅ |

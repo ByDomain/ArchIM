@@ -35,6 +35,7 @@ File names: `NNNN-short-title.md`. A superseded ADR stays, with a link to the on
 | [0023](./0023-provider-adapters-in-packages-of-their-own.md) | Provider adapters in packages of their own, tested against the provider | Accepted |
 | [0024](./0024-symfony-bundles-between-modules-and-runtime-packages.md) | Symfony bundles between the modules and their runtime packages | Accepted |
 | [0025](./0025-asynchronous-changes-through-the-http-api.md) | Asynchronous changes through the HTTP API | Proposed |
+| [0026](./0026-installation-owned-by-the-runtime.md) | Installation owned by the runtime | Accepted |
 
 ## Open decisions
 

@@ -37,6 +37,25 @@ final readonly class KeycloakRealm
         Assertion::greaterThan($invitationLifespan, 0, 'An invitation stays valid for some seconds');
     }
 
+    /**
+     * The realm whose tokens name the issuer (`<public URL>/realms/<realm>`), reached at the server URL: so that a
+     * directory always administers the people of the issuer it serves.
+     */
+    public static function ofIssuer(
+        string $issuer,
+        string $serverUrl,
+        string $clientId,
+        #[\SensitiveParameter]
+        string $clientSecret,
+        int $invitationLifespan = self::DEFAULT_INVITATION_LIFESPAN,
+    ): self {
+        Assertion::regex($issuer, '#^https?://[^\s]+/realms/[A-Za-z0-9_-]+$#D', 'The issuer of a Keycloak realm is <public URL>/realms/<realm>');
+        $at = strrpos($issuer, '/realms/') ?: 0;
+        $publicUrl = substr($issuer, 0, $at);
+
+        return new self($serverUrl, substr($issuer, $at + \strlen('/realms/')), $clientId, $clientSecret, $invitationLifespan, $publicUrl === $serverUrl ? null : $publicUrl);
+    }
+
     /** The issuer of the realm's tokens, which `ProviderDirectories` maps to this directory. */
     public function issuer(): Issuer
     {

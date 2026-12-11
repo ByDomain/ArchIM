@@ -283,13 +283,15 @@
             "dist": {
                 "type": "path",
                 "url": "../runtime-symfony-bundle",
-                "reference": "bc919b25b3a8ade7ea942014a7de13dc3a339f5d"
+                "reference": "d4691d65cb28ae2189e95e20ef2c32e09bf52c25"
             },
             "require": {
                 "archim/common": "^0.1",
                 "archim/messaging": "^0.1",
+                "beberlei/assert": "^3.3.2",
                 "doctrine/dbal": "^4.0",
                 "doctrine/doctrine-bundle": "^3.1",
+                "doctrine/migrations": "^3.9.5",
                 "ecotone/amqp": "^1.328.3",
                 "ecotone/dbal": "^1.328.3",
                 "ecotone/ecotone": "^1.328.3",

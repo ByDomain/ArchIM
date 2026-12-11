@@ -482,7 +482,7 @@ one from Keycloak carry the issuer and subject an account is identified by.
 
 ## Phase 11 — Runtime
 
-**Status: in progress (11a done; 11b in progress).** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
+**Status: in progress (11a and 11b done).** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
 [Access](../../adr/0017-access-module.md), [one deployment per customer](../../adr/0018-one-deployment-per-customer.md),
 [user interfaces on the modules' APIs](../../adr/0019-user-interfaces-on-the-modules-apis.md), [deployments of chosen
 modules](../../adr/0020-deployments-composed-of-chosen-modules.md), [Symfony bundles between the modules and their
@@ -527,8 +527,15 @@ reviewed on its own; 11a settles the pattern the others follow.
   active account), and an account granting only what it holds itself (no escalation). Part 3 (done): roles over HTTP
   (read, defined or given all their permissions with one `PUT`, removed) and the catalogues read; an account puts
   into a role only permissions it holds everywhere, and may take away any; the shipped administrator keeps
-  `access.manage_accounts` and `access.grant`. Left: part 4 (the first administrator, machine clients from
-  configuration, the Keycloak adapter wired).
+  `access.manage_accounts` and `access.grant`. Part 4 (done): the step of every deploy, `archim:access:deploy` after
+  the migrations: Access's own catalogue, then, at the installation only, the first administrator (issuer and
+  subject) and the machine clients (JSON list from the environment) registered with their roles everywhere; a refusal
+  (a role or a party not known yet, or no first administrator configured) fails the step after the rest is deployed,
+  so that running it again completes the installation; once installed (the runtime's `Installations`, [ADR
+  0026](../../adr/0026-installation-owned-by-the-runtime.md)), the configuration is not applied again, so that what
+  an administrator changed stays changed, unless Access is installed from scratch on an empty database; Keycloak wired
+  in `access-app` as the directory of its issuer (`KeycloakDirectories`), and the smoke test signing in as the first
+  administrator and inviting through it. 11b is done.
 - **11c — Authorisation, on Party**: `security-symfony-bundle`: the module's projection of Access's public events, the
   user provider reading it, `401` and `403` as problem+json, the base of the voters, the permission catalogue sent to
   Access at deploy; Party's permissions, resource kinds and voters; the `api` firewall of ADR 0007 in `party-app`;
@@ -578,6 +585,10 @@ with the first customer. Its connectors call the modules' APIs and authenticate 
 - **Runtime after phase 11**: staging and production deployment, FrankenPHP worker mode, the first end-to-end check on
   staging (a module deployed on its own accepts an authenticated HTTP command and publishes the public event through
   the outbox, consumed exactly once in effect by a second deployment).
+- **Installation wizard**: the first installation of a system led step by step, from the command line or over HTTP
+  (the issuer and its directory, the first administrator, the machine clients, the modules chosen), in place of the
+  configuration the deploy command of `access-app` reads in phase 11b, building on the runtime's `Installations` (ADR
+  0026), whatever the topology: one kernel running every module, or a kernel per module.
 
 ## Definition of done for a module
 
