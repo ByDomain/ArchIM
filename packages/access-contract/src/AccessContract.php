@@ -16,4 +16,7 @@ final class AccessContract
 
     /** Commands Access accepts over the Distributed Bus, `<routing key>.json`. */
     public const string DISTRIBUTED = __DIR__ . '/../schema/distributed/';
+
+    /** The OpenAPI definition of Access's HTTP API (`/access/v1`). */
+    public const string OPENAPI = __DIR__ . '/../api/openapi.yaml';
 }

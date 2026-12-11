@@ -1,0 +1,132 @@
+openapi: 3.0.3
+info:
+  title: ArchIM Access API
+  version: 1.0.0
+  description: |
+    The HTTP API of ArchIM's Access module: the accounts of those who call ArchIM's modules, the subjects of the
+    OpenID Connect issuers a deployment trusts.
+
+    - Every request carries an access token of a trusted issuer for the audience `archim-access`
+      (`Authorization: Bearer …`). Signing in, credentials and the tokens themselves belong to the issuer.
+    - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`).
+    - Errors are `application/problem+json` (RFC 9457):
+      - `401` with `WWW-Authenticate: Bearer`: no access token, or one that cannot be validated (signature, issuer,
+        audience, expiry; then with `error="invalid_token"`);
+      - `403`: the token's issuer is not one Access trusts;
+      - `409` (`https://archim.bydomain/problem/conflict`): the account was changed by other requests at once so often
+        that the request could not be carried out; it is to be repeated.
+    - A client ignores response fields it does not know: new ones are added without a new version.
+servers:
+  - url: /
+security:
+  - bearer: []
+paths:
+  /access/v1/me:
+    get:
+      operationId: me
+      summary: The caller's account, registered at its first sign-in
+      description: |
+        The account of the token's subject at its issuer. A subject Access does not know yet is registered as a person,
+        awaiting activation by an administrator, or active at once when the deployment configures its issuer so; a
+        known subject is answered as it is, whatever its status. A client calls it after every sign-in.
+      responses:
+        '200':
+          description: The caller's account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Problem:
+      description: The request was not carried out.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthenticated:
+      description: No access token, or one that cannot be validated.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Account:
+      type: object
+      required: [accountId, kind, issuer, subject, status, partyId, registeredAt, grants]
+      properties:
+        accountId:
+          type: string
+          format: uuid
+          description: Derived from the issuer and the subject, so one subject has one account.
+        kind:
+          type: string
+          description: '`person` or `client` (a machine client); a client accepts other kinds added later.'
+        issuer:
+          type: string
+        subject:
+          type: string
+        status:
+          type: string
+          description: '`awaiting_activation`, `active` or `suspended`; a client accepts others added later.'
+        partyId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The party the account acts for, once linked; an unlinked account acts for nobody.
+        registeredAt:
+          $ref: '#/components/schemas/Moment'
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Grant'
+    Grant:
+      type: object
+      required: [role, resource, grantedAt]
+      properties:
+        role:
+          type: string
+        resource:
+          type: object
+          nullable: true
+          description: The resource the role is granted on; null for a role granted everywhere.
+          required: [kind, id]
+          properties:
+            kind:
+              type: string
+            id:
+              type: string
+        grantedAt:
+          $ref: '#/components/schemas/Moment'
+    Moment:
+      type: string
+      format: date-time
+      example: '2026-12-01T10:00:00.000000+00:00'
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

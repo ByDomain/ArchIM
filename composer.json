@@ -14,6 +14,7 @@
         "psr-4": {
             "ArchIM\\": "packages/common/src/",
             "ArchIM\\AccessKeycloak\\": "packages/access-keycloak/src/",
+            "ArchIM\\AccessSymfonyBundle\\": "packages/access-symfony-bundle/src/",
             "ArchIM\\Access\\": "packages/access/src/",
             "ArchIM\\Catalog\\": "packages/catalog/src/",
             "ArchIM\\Contract\\Access\\": "packages/access-contract/src/",
@@ -39,6 +40,7 @@
         "psr-4": {
             "ArchIM\\": "packages/common/tests/",
             "ArchIM\\AccessKeycloak\\": "packages/access-keycloak/tests/",
+            "ArchIM\\AccessSymfonyBundle\\": "packages/access-symfony-bundle/tests/",
             "ArchIM\\Access\\": "packages/access/tests/",
             "ArchIM\\Catalog\\": "packages/catalog/tests/",
             "ArchIM\\Crm\\": "packages/crm/tests/",
@@ -96,6 +98,8 @@
         "symfony/http-foundation": "^7.4 || ^8.0",
         "symfony/http-kernel": "^7.4 || ^8.0",
         "symfony/routing": "^7.4 || ^8.0",
+        "symfony/security-core": "^7.4 || ^8.0",
+        "symfony/security-http": "^7.4 || ^8.0",
         "web-token/jwt-library": "^4.3"
     },
     "minimum-stability": "stable",
@@ -113,14 +117,17 @@
         "phpstan/phpstan": "^2.2",
         "psr/container": "^2.0",
         "shipmonk/composer-dependency-analyser": "^1.8",
+        "symfony/clock": "^7.4 || ^8.0",
         "symfony/http-client": "^8.0",
         "symfony/psr-http-message-bridge": "^7.4 || ^8.0",
+        "symfony/security-bundle": "^7.4 || ^8.0",
         "symplify/monorepo-builder": "12.7.*"
     },
     "replace": {
         "archim/access": "self.version",
         "archim/access-contract": "self.version",
         "archim/access-keycloak": "self.version",
+        "archim/access-symfony-bundle": "self.version",
         "archim/catalog": "self.version",
         "archim/catalog-contract": "self.version",
         "archim/common": "self.version",

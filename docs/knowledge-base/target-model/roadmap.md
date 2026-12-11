@@ -482,7 +482,7 @@ one from Keycloak carry the issuer and subject an account is identified by.
 
 ## Phase 11 — Runtime
 
-**Status: in progress (11a done; 11b next).** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
+**Status: in progress (11a done; 11b in progress).** Decisions: [runtime packages](../../adr/0016-runtime-packages.md),
 [Access](../../adr/0017-access-module.md), [one deployment per customer](../../adr/0018-one-deployment-per-customer.md),
 [user interfaces on the modules' APIs](../../adr/0019-user-interfaces-on-the-modules-apis.md), [deployments of chosen
 modules](../../adr/0020-deployments-composed-of-chosen-modules.md), [Symfony bundles between the modules and their
@@ -514,7 +514,15 @@ reviewed on its own; 11a settles the pattern the others follow.
   and its smoke test in CI; the image is built, not pushed, until 11g. 11a is done.
 - **11b — Access**: `access-symfony-bundle` and `access-app`: just-in-time registration through `GET /access/v1/me`,
   its administration API with the OpenAPI definition in `access-contract`, the first administrator and the machine
-  clients a deployment needs from configuration, the Keycloak adapter wired for the issuer it serves.
+  clients a deployment needs from configuration, the Keycloak adapter wired for the issuer it serves. In parts, each on
+  its own branch: part 1 (done): `AccessAssembly` in the module, the bundle with the issuers it trusts from
+  configuration (values from the environment, as the image's container is compiled when it is built), `GET
+  /access/v1/me` behind the application's own firewall (Symfony Security's `oidc` token handler: a stateless firewall
+  for that path only, as the user provider of 11c denies the accounts Access does not know yet, which `/me` registers),
+  `401` and `403` as `application/problem+json`, the OpenAPI definition, Behat scenarios with tokens of the test issuer,
+  and `access-app` with its image, its processes in `compose.yaml` next to Keycloak (keys by discovery) and its smoke
+  test. Left: part 2 (accounts' administration), part 3 (roles and the catalogue), part 4 (the first administrator,
+  machine clients from configuration, the Keycloak adapter wired).
 - **11c — Authorisation, on Party**: `security-symfony-bundle`: the module's projection of Access's public events, the
   user provider reading it, `401` and `403` as problem+json, the base of the voters, the permission catalogue sent to
   Access at deploy; Party's permissions, resource kinds and voters; the `api` firewall of ADR 0007 in `party-app`;

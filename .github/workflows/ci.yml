@@ -153,6 +153,22 @@ jobs:
               - *testing
               - *access
               - 'packages/access-keycloak/**'
+            access-symfony-bundle: &access-symfony-bundle
+              - *messaging
+              - *testing
+              - *access
+              - 'packages/access-contract/**'
+              - *party-contract
+              - *runtime-symfony-bundle
+              - 'packages/access-symfony-bundle/**'
+            access-app:
+              - *access-symfony-bundle
+              - 'packages/access-app/**'
+              - 'compose.yaml'
+              - '.dockerignore'
+              - 'app-locks.sh'
+              - 'docker/keycloak/**'
+              - 'docker/postgres/**'
       # the changed libraries, tested with PHPUnit, and the changed runtime packages, whose images are smoke-tested
       - name: Libraries and runtime packages
         id: split

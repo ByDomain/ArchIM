@@ -3,8 +3,13 @@ parameters:
     level: 5
     paths:
         - packages/access/src
+        - packages/access-app/config
+        - packages/access-app/public
+        - packages/access-app/src
         - packages/access-contract/src
         - packages/access-keycloak/src
+        - packages/access-symfony-bundle/config
+        - packages/access-symfony-bundle/src
         - packages/catalog/src
         - packages/catalog-contract/src
         - packages/common/src
