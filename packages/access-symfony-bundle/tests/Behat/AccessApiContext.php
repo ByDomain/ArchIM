@@ -5,9 +5,27 @@ declare(strict_types=1);
 namespace ArchIM\AccessSymfonyBundle\Behat;
 
 use ArchIM\Access\Account;
+use ArchIM\Access\Infrastructure\Party\KnownParties;
+use ArchIM\Access\Infrastructure\ProviderDirectory\InMemoryProviderDirectory;
 use ArchIM\Access\Infrastructure\ReadModel\AccountsProjection;
+use ArchIM\Access\PublishedLanguage\AccessPermissions;
+use ArchIM\Access\PublishedLanguage\AccountGateway;
 use ArchIM\Access\PublishedLanguage\AccountId;
+use ArchIM\Access\PublishedLanguage\AccountKind;
+use ArchIM\Access\PublishedLanguage\CataloguedPermission;
+use ArchIM\Access\PublishedLanguage\Command\DefineRole;
+use ArchIM\Access\PublishedLanguage\Command\GrantRole;
+use ArchIM\Access\PublishedLanguage\Command\RegisterAccount;
+use ArchIM\Access\PublishedLanguage\Command\ReplacePermissionCatalogue;
+use ArchIM\Access\PublishedLanguage\Command\SuspendAccount;
+use ArchIM\Access\PublishedLanguage\Grant;
 use ArchIM\Access\PublishedLanguage\Issuer;
+use ArchIM\Access\PublishedLanguage\ModuleName;
+use ArchIM\Access\PublishedLanguage\Permission;
+use ArchIM\Access\PublishedLanguage\PermissionCatalogueGateway;
+use ArchIM\Access\PublishedLanguage\ResourceKind;
+use ArchIM\Access\PublishedLanguage\RoleGateway;
+use ArchIM\Access\PublishedLanguage\RoleName;
 use ArchIM\Access\PublishedLanguage\Subject;
 use ArchIM\AccessSymfonyBundle\App\AccessKernel;
 use ArchIM\Contract\Access\AccessContract;
@@ -15,6 +33,7 @@ use ArchIM\Testing\Token\TestIssuer;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\PyStringNode;
 use Behat\Hook\BeforeScenario;
+use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Doctrine\DBAL\Connection;
@@ -36,8 +55,9 @@ use Symfony\Component\HttpKernel\KernelInterface;
 /**
  * Access's HTTP API through the kernel, without a server, with access tokens signed by the test issuer
  * (`TestIssuer`), whose keys the test kernel's firewall trusts. Every response is checked against Access's OpenAPI
- * definition, and so is every request Access accepted (a `2xx`). `{account of <subject>}` in an expected answer stands
- * for the id of the account of that subject at the test issuer.
+ * definition, and so is every request Access accepted (a `2xx`). `{account of <subject>}` in a path, a body or an
+ * expected answer stands for the id of the account of that subject at the test issuer, and `{account at the issuer
+ * without a directory of <subject>}` for its account at the other issuer the kernel trusts.
  */
 final class AccessApiContext implements Context
 {
@@ -48,6 +68,10 @@ final class AccessApiContext implements Context
     public function __construct(
         private readonly KernelInterface $kernel,
         private readonly Connection $connection,
+        private readonly AccountGateway $accounts,
+        private readonly PermissionCatalogueGateway $catalogues,
+        private readonly RoleGateway $roles,
+        private readonly InMemoryProviderDirectory $directory,
     ) {}
 
     /** Every scenario starts on an empty database with Access's tables and the kernel's Ecotone tables. */
@@ -61,6 +85,66 @@ final class AccessApiContext implements Context
         $this->console(['command' => 'ecotone:migration:database:setup', '--initialize' => true]);
     }
 
+    /** As Access's app does at every deploy: the shipped administrator role then holds Access's permissions. */
+    private function catalogued(): void
+    {
+        $this->catalogues->replace(AccessPermissions::catalogue(self::now()));
+    }
+
+    /**
+     * Access's catalogue, and a module's that gives the shipped roles their permissions, as the apps send them at
+     * every deploy: a role is defined once a catalogue names it as a default. The administrator holds every one, so
+     * that it may grant every role (an account grants only what it holds).
+     */
+    #[Given('the permissions are catalogued')]
+    public function everyCatalogue(): void
+    {
+        $this->catalogued();
+        $this->catalogues->replace(new ReplacePermissionCatalogue(ModuleName::of('catalog'), [
+            new CataloguedPermission(Permission::of('catalog.view'), 'View the catalogue', [RoleName::of(RoleName::VIEWER), RoleName::of(RoleName::EDITOR), RoleName::of(RoleName::ADMINISTRATOR)]),
+            new CataloguedPermission(Permission::of('catalog.edit'), 'Edit the catalogue', [RoleName::of(RoleName::EDITOR), RoleName::of(RoleName::ADMINISTRATOR)], [ResourceKind::of('channel')]),
+        ], self::now()));
+    }
+
+    #[Given('the role :role holds :permission')]
+    public function roleHolding(string $role, string $permission): void
+    {
+        $this->roles->define(new DefineRole(RoleName::of($role), [Permission::of($permission)], self::now()));
+    }
+
+    #[Given(':subject has an active account')]
+    public function activeAccount(string $subject): void
+    {
+        $this->accounts->register(new RegisterAccount(self::issuerOf(), Subject::of($subject), AccountKind::PERSON, self::now()));
+    }
+
+    #[Given(':subject has an active account holding the role :role')]
+    public function activeAccountHolding(string $subject, string $role): void
+    {
+        $this->activeAccount($subject);
+        $this->accounts->grant(new GrantRole(AccountId::ofString(self::accountOf($subject)), Grant::everywhere(RoleName::of($role)), self::now()));
+    }
+
+    #[Given(':subject has a suspended account holding the role :role')]
+    public function suspendedAccountHolding(string $subject, string $role): void
+    {
+        $this->activeAccountHolding($subject, $role);
+        $this->accounts->suspend(new SuspendAccount(AccountId::ofString(self::accountOf($subject)), self::now()));
+    }
+
+    #[Given(':subject has a machine client account')]
+    public function machineClient(string $subject): void
+    {
+        $this->accounts->register(new RegisterAccount(self::issuerOf(), Subject::of($subject), AccountKind::CLIENT, self::now()));
+    }
+
+    /** As if Party's public event of its registration had arrived. */
+    #[Given('Access knows the party :partyId')]
+    public function knownParty(string $partyId): void
+    {
+        $this->connection->insert(KnownParties::TABLE, ['party_id' => $partyId, 'kind' => 'person', 'version' => 1, 'registered_at' => '2026-11-30 10:00:00+00']);
+    }
+
     #[When('I send a :method request to :path')]
     public function sendWithoutToken(string $method, string $path): void
     {
@@ -71,6 +155,12 @@ final class AccessApiContext implements Context
     public function sendAsSubject(string $subject, string $method, string $path): void
     {
         $this->send($method, $path, $this->issuer()->accessToken($subject, AccessKernel::AUDIENCE));
+    }
+
+    #[When(':subject sends a :method request to :path with:')]
+    public function sendAsSubjectWith(string $subject, string $method, string $path, PyStringNode $body): void
+    {
+        $this->send($method, $path, $this->issuer()->accessToken($subject, AccessKernel::AUDIENCE), $this->withAccounts($body->getRaw()));
     }
 
     /** The test issuer's key, but an issuer the firewall accepts and Access does not trust. */
@@ -113,7 +203,51 @@ final class AccessApiContext implements Context
     #[Then('the response header :header is :value')]
     public function theHeaderIs(string $header, string $value): void
     {
-        Assert::assertSame($value, $this->response()->headers->get($header));
+        Assert::assertSame($this->withAccounts($value), $this->response()->headers->get($header));
+    }
+
+    #[Then('the response field :field is :value')]
+    public function theFieldIs(string $field, string $value): void
+    {
+        Assert::assertSame(self::json('{"value": ' . $this->withAccounts($value) . '}')['value'], $this->body()[$field] ?? null, (string) $this->response()->getContent());
+    }
+
+    #[Then('the response field :field is:')]
+    public function theFieldIsLong(string $field, PyStringNode $value): void
+    {
+        $this->theFieldIs($field, $value->getRaw());
+    }
+
+    #[Then('the accounts Access holds are :count')]
+    public function accountsHeld(int $count): void
+    {
+        Assert::assertSame($count, (int) $this->connection->fetchOne('SELECT count(*) FROM ' . AccountsProjection::ACCOUNTS));
+    }
+
+    /** The accounts answered, by their subjects, in their order. */
+    #[Then('the accounts answered are those of :subjects')]
+    public function theAccountsAre(string $subjects): void
+    {
+        $accounts = $this->body()['accounts'] ?? null;
+        Assert::assertIsArray($accounts);
+        Assert::assertSame(
+            $subjects === 'nobody' ? [] : array_map(trim(...), explode(',', $subjects)),
+            array_map(static fn(mixed $account): mixed => \is_array($account) ? $account['subject'] ?? null : null, $accounts),
+        );
+    }
+
+    #[Then('the invitations sent are to :emails')]
+    public function theInvitationsAre(string $emails): void
+    {
+        Assert::assertSame($emails === 'nobody' ? [] : array_map(trim(...), explode(',', $emails)), $this->directory->invitationsSent);
+    }
+
+    #[Then('the last event Access recorded for the account of :subject is :event')]
+    public function lastEvent(string $subject, string $event): void
+    {
+        $table = $this->connection->fetchOne('SELECT stream_name FROM event_streams WHERE real_stream_name = ?', [Account::STREAM]);
+        Assert::assertIsString($table);
+        Assert::assertSame($event, $this->connection->fetchOne(\sprintf('SELECT event_name FROM %s WHERE metadata->>\'_aggregate_id\' = ? ORDER BY no DESC LIMIT 1', self::identifier($table)), [self::accountOf($subject)]));
     }
 
     /** The whole body, as JSON: objects compared whatever the order of their members, lists in their order. */
@@ -131,7 +265,9 @@ final class AccessApiContext implements Context
         $problem = $this->body();
         Assert::assertSame($type === 'about:blank' ? $type : 'https://archim.bydomain/problem/' . $type, $problem['type'] ?? null);
         Assert::assertSame($status, $problem['status'] ?? null);
-        Assert::assertArrayNotHasKey('detail', $problem, 'a problem of authentication tells nothing more');
+        if ($type === 'about:blank') {
+            Assert::assertArrayNotHasKey('detail', $problem, 'a problem of authentication or authorisation tells nothing more');
+        }
     }
 
     #[Then('Access recorded :count events for the account of :subject')]
@@ -143,16 +279,24 @@ final class AccessApiContext implements Context
         Assert::assertSame($count, $recorded);
     }
 
+    #[Then('the account of :subject does not hold the role :role')]
+    public function doesNotHold(string $subject, string $role): void
+    {
+        Assert::assertFalse($this->connection->fetchOne('SELECT 1 FROM ' . AccountsProjection::GRANTS . ' WHERE account_id = ? AND role = ?', [self::accountOf($subject), $role]));
+    }
+
     #[Then('Access holds no account')]
     public function noAccount(): void
     {
         Assert::assertSame(0, (int) $this->connection->fetchOne('SELECT count(*) FROM ' . AccountsProjection::ACCOUNTS));
     }
 
-    private function send(string $method, string $path, ?string $token): void
+    private function send(string $method, string $path, ?string $token, ?string $body = null): void
     {
-        $server = ['HTTP_ACCEPT' => 'application/json'] + ($token === null ? [] : ['HTTP_AUTHORIZATION' => 'Bearer ' . $token]);
-        $request = Request::create($path, $method, server: $server);
+        $server = ['HTTP_ACCEPT' => 'application/json']
+            + ($token === null ? [] : ['HTTP_AUTHORIZATION' => 'Bearer ' . $token])
+            + ($body === null ? [] : ['CONTENT_TYPE' => 'application/json']);
+        $request = Request::create($this->withAccounts($path), $method, server: $server, content: $body);
         $this->response = $this->kernel->handle($request);
         $this->checkAgainstDefinition($request, $this->response);
     }
@@ -164,11 +308,27 @@ final class AccessApiContext implements Context
 
     private static function accountOf(string $subject): string
     {
-        return (string) AccountId::of(Issuer::of(TestIssuer::DEFAULT_ISSUER), Subject::of($subject));
+        return (string) AccountId::of(self::issuerOf(), Subject::of($subject));
+    }
+
+    private static function now(): \DateTimeImmutable
+    {
+        return new FixedClock()->now();
+    }
+
+    private static function issuerOf(): Issuer
+    {
+        return Issuer::of(TestIssuer::DEFAULT_ISSUER);
     }
 
     private function withAccounts(string $text): string
     {
+        $text = preg_replace_callback(
+            '/\{account at the issuer without a directory of ([^{}"]+)\}/',
+            static fn(array $match): string => (string) AccountId::of(Issuer::of(BehatKernel::ISSUER_WITHOUT_DIRECTORY), Subject::of($match[1])),
+            $text,
+        ) ?? $text;
+
         return preg_replace_callback('/\{account of ([^{}"]+)\}/', static fn(array $match): string => self::accountOf($match[1]), $text) ?? $text;
     }
 

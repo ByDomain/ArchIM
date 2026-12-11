@@ -52,7 +52,11 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
   kind or party it is refused (link the party instead). A party is linked only once Access knows it from Party's
   public events (`access_known_parties`, fed on the `access.party_events` channel), as Product attribution does.
   Grants are part of the account: a role everywhere or on one resource (a kind and an id of the module that owns it),
-  granted only when the role is defined.
+  granted only when the role is defined. An account granting a role grants only what it holds itself: every
+  permission of the role, through its own grants, everywhere or on the resource the grant is scoped to (no
+  escalation), so `access.grant` alone makes nobody an administrator. A grant by the deployment itself (the first
+  administrator, its machine clients) names no granting account. The shipped `administrator` grants every role only
+  while the modules' catalogues name it as a default role of each of their permissions.
 - **Provider directory**: one port for what ArchIM asks of a provider's administration API (invite or create a user,
   disable, enable, credentials reset), with one adapter per provider and issuer (`ProviderDirectories`), each in a
   package of its own (ADR 0023): Keycloak first (`archim/access-keycloak`: a new person gets the actions of setting a
@@ -61,7 +65,8 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
   issuer is known to be trusted; disabling on suspension, enabling on activation and the credentials reset follow the
   committed change on the `access.provider_directory` channel. A retry keeps no order with later changes, so disabling
   and enabling follow the account's status when the call runs, not the event that asked for it. Machine clients and
-  issuers without a directory are left to the provider.
+  issuers without a directory are left to the provider: an invitation or a credentials reset for them is refused
+  rather than accepted and never sent.
 - **Permissions**: each module defines its permissions (`<module>.<action>`, `party.view`) and the kinds of resource
   they can be scoped to, and its app sends the catalogue to Access at every deploy
   (`access.replace_permission_catalogue` over the Distributed Bus, schema in `access-contract`; Access's own catalogue,
@@ -86,6 +91,15 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
   An issuer the firewall accepts but Access does not trust gives `403`, a missing or invalid token `401`. The issuers
   Access trusts come from the bundle's configuration (`archim_access.trusted_issuers`, values from the environment);
   `access-app` trusts one, `ACCESS_ISSUER`.
+- **Administration over HTTP**: the firewall covers all of `/access/v1`. Reading accounts (`GET /accounts`, by
+  status, party and page; `GET /accounts/{accountId}`), registering them (`POST /accounts`: `201`, or `200` when
+  registered with the same data, `409` with other data), inviting a person (`POST /invitations`, through the issuer's
+  provider directory), the party an account acts for (`PUT .../party`), its status (`PUT .../status`, `active` or
+  `suspended`), a reset of its credentials (`POST .../credentials-reset`, `202`) and its grants (`PUT` and `DELETE
+  .../grants/{role}` everywhere, `.../grants/{role}/{resourceKind}/{resourceId}` on one resource). Access authorises
+  these itself, from its own read model, not from a projection of its events: the caller's issuer is trusted, its
+  account active and holding, everywhere, `access.manage_accounts` (accounts) or `access.grant` (grants), either of
+  them to read; a caller grants only what it holds itself (`422` otherwise). The caller is checked before the path, and a refusal is `403` without a reason.
 
 ## Authorisation
 
@@ -101,7 +115,7 @@ Supporting concern: who may call a module's HTTP API, on behalf of which party, 
 | Assumption | Status |
 |---|---|
 | Authentication mechanism decided ([ADR 0007](../../../adr/0007-authentication-with-symfony-security.md)) | ✅ |
-| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ✅ library done locally ([phase 9](../roadmap.md#phase-9--access), 2026-12-04); 🟡 its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b: bundle, `GET /access/v1/me` and `access-app` done (part 1); administration, first administrator and machine clients left |
+| Accounts, roles and grants in an Access module, any OpenID Connect provider ([ADR 0017](../../../adr/0017-access-module.md)) | ✅ decided; ✅ library done locally ([phase 9](../roadmap.md#phase-9--access), 2026-12-04); 🟡 its app in [phase 11](../roadmap.md#phase-11--runtime), step 11b: bundle, `GET /access/v1/me` and `access-app` done (part 1), administration of accounts done (part 2); roles and the catalogue, first administrator and machine clients left |
 | Keycloak as the first provider: the adapter of the provider directory, Keycloak in `compose.yaml`, a test issuer of signed tokens ([ADR 0023](../../../adr/0023-provider-adapters-in-packages-of-their-own.md)) | ✅ done locally ([phase 10](../roadmap.md#phase-10--openid-connect-provider), 2026-12-04) |
 | Firewall, user provider on Access's projections, voters and problem+json errors, Party first | ⬜ [phase 11](../roadmap.md#phase-11--runtime), step 11c |
 | No tenant: one deployment per customer ([ADR 0018](../../../adr/0018-one-deployment-per-customer.md)) | ✅ |

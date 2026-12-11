@@ -14,7 +14,9 @@ docker compose --profile apps up -d --build
 curl http://localhost:55082/ready
 ```
 
-`GET /access/v1/me` takes an access token of the trusted issuer for the audience `archim-access`. In `compose.yaml` the
+Every request to `/access/v1` takes an access token of the trusted issuer for the audience `archim-access`: `GET
+/access/v1/me` registers the caller, and the administration of accounts needs an active account holding Access's
+permissions (the first administrator comes with a later part of phase 11b). In `compose.yaml` the
 issuer is the Keycloak of the file as the processes reach it, `http://keycloak:8080/realms/archim`: a token is of that
 issuer only when it was asked for at that address, from inside the network, for example:
 

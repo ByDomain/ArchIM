@@ -8,4 +8,7 @@ final class AccessRoutes
 {
     public const string PREFIX = '/access/v1';
     public const string ME = self::PREFIX . '/me';
+
+    /** The name of the route of one account, for its `Location`. */
+    public const string ACCOUNT = 'archim_access_account';
 }

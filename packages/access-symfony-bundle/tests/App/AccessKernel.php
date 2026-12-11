@@ -23,7 +23,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 /**
  * An application installing Access's bundle: the kernel of the bundle's tests, on the database of the integration
- * tests, with the firewall of `GET /access/v1/me` validating the tokens of the test issuer
+ * tests, with the firewall of Access's API validating the tokens of the test issuer
  * (`ArchIM\Testing\Token\TestIssuer`). Each test may add configuration and services of its own. Its routes are the
  * runtime's and Access's, imported as an application does.
  */
@@ -91,10 +91,10 @@ class AccessKernel extends Kernel
             'ecotone' => ['loadSrcNamespaces' => false, 'failFast' => false],
             'archim_runtime' => ['service_name' => 'access', 'amqp_dsn' => 'amqp://archim:archim@localhost:55672'],
             'archim_access' => ['trusted_issuers' => [['issuer' => TestIssuer::DEFAULT_ISSUER]]],
-            // the firewall of GET /access/v1/me, as an application configures it; the keys are the test issuer's, not
-            // found by discovery
-            'security' => ['firewalls' => ['access_me' => [
-                'pattern' => '^' . AccessRoutes::ME . '$',
+            // the firewall of Access's API, as an application configures it; the keys are the test issuer's, not found
+            // by discovery
+            'security' => ['firewalls' => ['access_api' => [
+                'pattern' => '^' . AccessRoutes::PREFIX . '/',
                 'stateless' => true,
                 'access_token' => [
                     'token_handler' => ['oidc' => [
