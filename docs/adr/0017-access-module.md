@@ -83,7 +83,9 @@ Option 2: a new module, **Access** (`archim/access`, its contract package and `a
   and roles are no longer read.
 - **Bootstrap**: the first administrator is named in the configuration of `access-app` (issuer and subject); it holds
   the permission to manage accounts and grants.
-- Access's own API is protected the same way, with its permissions (`access.manage_accounts`, `access.grant`).
+- Access's own API is protected the same way, with its permissions (`access.manage_accounts`, `access.grant`). An
+  account grants only what it holds itself — every permission of the role, everywhere or on the resource of the grant
+  — so the two permissions stay separable: `access.grant` alone escalates nothing.
 
 ## Consequences
 

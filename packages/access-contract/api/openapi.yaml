@@ -9,12 +9,26 @@ info:
     - Every request carries an access token of a trusted issuer for the audience `archim-access`
       (`Authorization: Bearer …`). Signing in, credentials and the tokens themselves belong to the issuer.
     - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`).
-    - Errors are `application/problem+json` (RFC 9457):
+    - The administration of accounts needs an active account of a trusted issuer holding, everywhere (not on one
+      resource), `access.manage_accounts` to register, invite and change accounts, `access.grant` to grant and revoke
+      roles, and either of them to read accounts. The shipped role `administrator` holds both.
+    - An account is identified by its `accountId`, derived from its issuer and its subject.
+    - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
       - `401` with `WWW-Authenticate: Bearer`: no access token, or one that cannot be validated (signature, issuer,
         audience, expiry; then with `error="invalid_token"`);
-      - `403`: the token's issuer is not one Access trusts;
-      - `409` (`https://archim.bydomain/problem/conflict`): the account was changed by other requests at once so often
-        that the request could not be carried out; it is to be repeated.
+      - `403`: the token's issuer is not one Access trusts, or the caller may not do this; why is not told, and the
+        caller is checked before the path, so a refused caller learns nothing of the account a path names;
+      - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a value
+        outside a closed list (a kind, a status);
+      - `https://archim.bydomain/problem/not-found` (`404`): the account does not exist;
+      - `https://archim.bydomain/problem/conflict` (`409`): the account is already registered with other data; or it
+        was changed by other requests at once so often that the request could not be carried out, and the request is
+        to be repeated (every change is safe to repeat);
+      - `https://archim.bydomain/problem/invalid-value` (`422`): a value Access does not accept, such as an issuer
+        that is not a URL, a role that is not a word, or an address that is not one;
+      - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of Access's rules, such as an issuer
+        it does not trust, a party it does not know, a role that is not defined, or a role whose permissions the caller
+        does not hold itself.
     - A client ignores response fields it does not know: new ones are added without a new version.
 servers:
   - url: /
@@ -42,13 +56,354 @@ paths:
           $ref: '#/components/responses/Problem'
         '409':
           $ref: '#/components/responses/Problem'
+  /access/v1/accounts:
+    get:
+      operationId: findAccounts
+      summary: The accounts, by issuer and subject
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AccountStatus'
+        - name: partyId
+          in: query
+          description: Only the accounts acting for this party.
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: A page of the accounts found, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: registerAccount
+      summary: Register the subject of a trusted issuer
+      description: |
+        A person or a machine client, active at once, acting for the party when given (one Access knows from Party's
+        events). Safe to repeat: an account registered with the same data is answered as it is (`200`), and activated
+        if it awaits activation since its first sign-in; one with another kind, or acting for another party, is a
+        conflict. A suspended account stays suspended.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountRegistration'
+      responses:
+        '200':
+          description: The account was already registered with this data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '201':
+          description: The account is registered.
+          headers:
+            Location:
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /access/v1/accounts/{accountId}:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    get:
+      operationId: account
+      summary: One account
+      responses:
+        '200':
+          description: The account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /access/v1/accounts/{accountId}/party:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    put:
+      operationId: linkAccountToParty
+      summary: The party the account acts for
+      description: The account acts for the party (one Access knows from Party's events) from now on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [partyId]
+              properties:
+                partyId:
+                  type: string
+                  format: uuid
+      responses:
+        '204':
+          description: The account acts for the party.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /access/v1/accounts/{accountId}/status:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    put:
+      operationId: setAccountStatus
+      summary: Activate or suspend the account
+      description: |
+        `active` activates the account, after it awaited activation or was suspended; `suspended` denies it everywhere
+        until it is activated again. An account already as asked is not changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [active, suspended]
+      responses:
+        '204':
+          description: The account is as asked.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /access/v1/accounts/{accountId}/credentials-reset:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+    post:
+      operationId: resetCredentials
+      summary: Have the person's provider send them a reset of their credentials
+      description: |
+        Sent by the issuer's provider directory after the request is answered. A machine client's credentials, and those
+        of a person of an issuer without a provider directory, are managed at the provider (`422` refused).
+      responses:
+        '202':
+          description: The reset is asked of the provider.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /access/v1/accounts/{accountId}/grants/{role}:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+      - $ref: '#/components/parameters/Role'
+    put:
+      operationId: grantRole
+      summary: Grant the account a role everywhere
+      description: |
+        The account holds the role afterwards; a role that is not defined cannot be granted. The caller grants only
+        what it holds itself, every permission of the role everywhere (`422` refused otherwise).
+      responses:
+        '204':
+          $ref: '#/components/responses/Granted'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: revokeRole
+      summary: Revoke a role granted everywhere
+      description: The account does not hold the role everywhere afterwards; its grants on resources stay.
+      responses:
+        '204':
+          $ref: '#/components/responses/Revoked'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /access/v1/accounts/{accountId}/grants/{role}/{resourceKind}/{resourceId}:
+    parameters:
+      - $ref: '#/components/parameters/AccountId'
+      - $ref: '#/components/parameters/Role'
+      - name: resourceKind
+        in: path
+        required: true
+        description: A kind of resource a module names (`party`, `channel`).
+        schema:
+          type: string
+      - name: resourceId
+        in: path
+        required: true
+        description: The resource's id in the module that owns it; a slash in it is encoded (`%2F`).
+        schema:
+          type: string
+    put:
+      operationId: grantRoleOn
+      summary: Grant the account a role on one resource
+      description: |
+        The account holds the role on the resource afterwards; a role that is not defined cannot be granted. The caller
+        grants only what it holds itself, every permission of the role everywhere or on this resource (`422` refused
+        otherwise).
+      responses:
+        '204':
+          $ref: '#/components/responses/Granted'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: revokeRoleOn
+      summary: Revoke a role granted on one resource
+      responses:
+        '204':
+          $ref: '#/components/responses/Revoked'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /access/v1/invitations:
+    post:
+      operationId: invite
+      summary: Invite a person by email
+      description: |
+        The issuer's provider directory creates or finds the user with the address and sends the invitation; Access
+        registers the subject it answers, active, acting for the party when given, and answers with the account. The
+        address goes to the provider only: Access does not keep it. Safe to repeat: the provider finds the user, and
+        Access the account. An issuer without a provider directory is refused; its subjects are registered instead.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [issuer, email]
+              properties:
+                issuer:
+                  type: string
+                email:
+                  type: string
+                partyId:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: The invited person's account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
 components:
+  parameters:
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema:
+        type: string
+    Role:
+      name: role
+      in: path
+      required: true
+      description: A role defined in Access, such as `administrator`, `editor` or `viewer`.
+      schema:
+        type: string
   securitySchemes:
     bearer:
       type: http
       scheme: bearer
       bearerFormat: JWT
   responses:
+    Granted:
+      description: The account holds the grant.
+    Revoked:
+      description: The account does not hold the grant.
     Problem:
       description: The request was not carried out.
       content:
@@ -96,6 +451,34 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Grant'
+    AccountList:
+      type: object
+      required: [accounts]
+      properties:
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+    AccountRegistration:
+      type: object
+      required: [issuer, subject, kind]
+      properties:
+        issuer:
+          type: string
+          description: A trusted issuer, as its tokens name it (`iss`).
+        subject:
+          type: string
+          description: The subject at the issuer (`sub`); for a machine client, its client's subject.
+        kind:
+          type: string
+          enum: [person, client]
+        partyId:
+          type: string
+          format: uuid
+          description: The party the account acts for, one Access knows from Party's events.
+    AccountStatus:
+      type: string
+      enum: [awaiting_activation, active, suspended]
     Grant:
       type: object
       required: [role, resource, grantedAt]

@@ -7,6 +7,7 @@
 # - the API answers /health and /ready;
 # - GET /access/v1/me refuses a request without an access token, and registers the subject of a token Keycloak issued
 #   to a user made for the run, removed at the end (its keys found by discovery), once;
+# - the administration of accounts, behind the same firewall, refuses that user, who holds no role;
 # - the public event of the registration reaches the broker through the outbox;
 # - every consumer is still running.
 # Leaves the processes running; `docker compose --profile apps down` stops them.
@@ -87,6 +88,10 @@ account=$(curl -fsS -H "Authorization: Bearer $token" "$api/access/v1/me") || fa
 grep -q '"issuer":"http:\\/\\/keycloak:8080\\/realms\\/archim"' <<<"$account" || fail "the account is not of Keycloak's issuer: $account"
 grep -q '"kind":"person"' <<<"$account" || fail "the account is not a person's: $account"
 curl -fsS -H "Authorization: Bearer $token" "$api/access/v1/me" | grep -q '"accountId"' || fail "a second call found no account"
+
+step "the administration refuses an account holding no role"
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" "$api/access/v1/accounts")
+[ "$status" = 403 ] || fail "GET /access/v1/accounts answered $status to an account holding no role, not 403"
 
 step "the public event reaches the broker"
 for _ in $(seq 30); do

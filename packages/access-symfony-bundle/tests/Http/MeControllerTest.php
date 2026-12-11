@@ -42,7 +42,6 @@ final class MeControllerTest extends TestCase
         self::assertSame('ewa', json_decode((string) $response->getContent(), true)['subject']);
     }
 
-    /** The scenarios cannot grant a role yet: the administration API comes later. */
     #[Test]
     public function the_account_is_answered_with_its_party_and_its_grants(): void
     {
@@ -90,7 +89,7 @@ final class MeControllerTest extends TestCase
     public function a_token_naming_no_issuer_is_not_answered(): void
     {
         $this->expectException(BearerTokenRequired::class);
-        $this->expectExceptionMessage('The access token names no issuer or no subject');
+        $this->expectExceptionMessage('The access token names no issuer');
 
         $this->controller($this->createStub(AccountGateway::class), $this->createStub(AccessQueriesGateway::class))->me(new OidcUser(sub: 'ewa'));
     }
@@ -100,6 +99,6 @@ final class MeControllerTest extends TestCase
         $clock = $this->createStub(EcotoneClockInterface::class);
         $clock->method('now')->willReturn(new DatePoint('2026-12-01T10:00:00+00:00'));
 
-        return new MeController($accounts, $queries, TrustedIssuers::of([self::ISSUER => false]), $clock);
+        return new MeController($accounts, new Callers($queries, TrustedIssuers::of([self::ISSUER => false])), new RegisteredAccounts($queries, $clock));
     }
 }

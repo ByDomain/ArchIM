@@ -12,8 +12,10 @@ to other modules and the application's own code.
   its issuers.
 - Its channels (`access.party_events`, `access.provider_directory`), its history to re-publish to a consumer deployed
   later, and its Doctrine migrations.
-- Its HTTP API, `/access/v1`: `GET /access/v1/me`, the caller's account, registered at its first sign-in. The
-  definition is `api/openapi.yaml` in `archim/access-contract`.
+- Its HTTP API, `/access/v1`: `GET /access/v1/me`, the caller's account, registered at its first sign-in; and the
+  administration of accounts: reading and registering them, invitations through the issuer's provider directory, the
+  party an account acts for, its status, a reset of its credentials and its grants. The definition is
+  `api/openapi.yaml` in `archim/access-contract`.
 
 ## Configuration
 
@@ -31,16 +33,19 @@ archim_access:
     resource: '@ArchIMAccessBundle/config/routes.php'
 ```
 
-The access token of `GET /access/v1/me` is validated by the application's firewall, with Symfony Security's
+The access token of every request to Access's API is validated by the application's firewall, with Symfony Security's
 `access_token` authenticator and its `oidc` handler; `InvalidAccessToken` answers a token it refuses as
-`application/problem+json`. A request without a token never registers anybody.
+`application/problem+json`. A request without a token never registers anybody. The firewall's user is the token's
+claims, not an account: `GET /access/v1/me` registers subjects Access does not know yet. What a caller may do Access
+decides itself, from its own read model: the administration needs an active account of a trusted issuer holding
+`access.manage_accounts` (accounts) or `access.grant` (grants) everywhere; anything less is `403`.
 
 ```yaml
 # config/packages/security.yaml
 security:
     firewalls:
-        access_me:
-            pattern: ^/access/v1/me$
+        access_api:
+            pattern: ^/access/v1/
             stateless: true
             access_token:
                 token_handler:
