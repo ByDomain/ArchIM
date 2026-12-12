@@ -26,9 +26,10 @@ product. The base of the PIM side. Archetype: [Product](../../archetypes/product
   **versions** ([ADR 0009](../../../adr/0009-event-sourced-product-definitions-with-immutable-versions.md)). A draft is
   defined and redefined (`DefineDraft`, at most one draft), then **published** (`PublishVersion`) as version `n + 1`
   valid from a business date; a published version is never changed, a change is a new version. Version `n` is valid
-  until the next version's `validFrom` or the withdrawal (`WithdrawDefinition`, final), exclusive. The definition is
-  the consistency unit only for "one draft at a time" and "versions follow each other in time". Its kind (product or
-  package type) is fixed by its first draft. Review before publication is not modelled yet.
+  until the next version's `validFrom` or the withdrawal (`WithdrawDefinition`, final; the same withdrawal again
+  changes nothing), exclusive. The definition is the consistency unit only for "one draft at a time" and "versions
+  follow each other in time". Its kind (product or package type) is fixed by its first draft. Review before publication
+  is not modelled yet.
 - A definition is stored and published in one lossless shape (`Infrastructure/Converter/DefinitionShape`,
   `product.definitions.json`): features with their constraints, applicability and selection rules in the configuration
   their factories read, metadata as a list of key and value pairs.
@@ -139,10 +140,18 @@ all (`ProductHistory`, every public event of Product, `RepublishablePublicEvents
   `public.product.product_relationship_added` and `public.product.product_relationship_invalidated`. The link events
   `public.product.product_party_link_*` of `v0.1.0` are gone: Product attribution publishes its own
   ([ADR 0021](../../../adr/0021-product-attribution-module.md)).
-- HTTP API (target): `/product/v1/product-types`, `/product/v1/product-types/{id}/versions`,
-  `/product/v1/package-types`, `/product/v1/product-types/{id}/feature-values/validate`,
-  `/product/v1/relationships`, `/product/v1/product-types/{id}/components`,
-  `/product/v1/product-types/{id}/where-used`.
+- HTTP API `/product/v1` (`packages/product-symfony-bundle`, definition in
+  `packages/product-contract/api/openapi.yaml`): one resource per definition, whatever its kind,
+  `/definitions/{productId}` (the value of its identifier; a UUID in lower case). `PUT`/`GET`/`DELETE …/draft` (the body
+  is the whole definition in its published shape, `product.definitions.json`; the first draft defines the definition,
+  `201`, and fixes its kind; the same draft again changes nothing), `POST …/versions` publishes the draft (`validFrom`),
+  `PUT …/withdrawal` (`withdrawnFrom`), `GET …/versions`, `GET …/versions/{n}`, `GET /definitions/{productId}?validAt=`
+  (the version valid then, now unless given), `GET /definitions?validAt=&kind=&name=&limit=`. Target, phase 11d part 1b:
+  `/product/v1/relationships`, `…/components`, `…/where-used`, `…/feature-values/validate`.
+- Authorisation of the API (ADR 0007, ADR 0017): an access token for the audience `archim-product`; Product's
+  catalogue (`ProductPermissions`): `product.view` (viewer, editor, administrator), `product.define` (drafts and
+  relationships; editor, administrator), `product.publish` (publishing and withdrawing; administrator), each held
+  everywhere: an editor prepares what an administrator publishes until a review is modelled.
 
 ## Dependencies
 
@@ -168,7 +177,7 @@ all (`ProductHistory`, every public event of Product, `RepublishablePublicEvents
 | Product–party links | ✅ phase 2c; moved to [Product attribution](./product-attribution.md) in phase 7 ([ADR 0021](../../../adr/0021-product-attribution-module.md)) |
 | Party capabilities scoped to products (service partner, reseller) | 🟡 `ProductScope` exists in Party; product identifiers are plain strings |
 | History re-published to a consumer deployed later | ✅ `ProductHistory`, `RepublishablePublicEvents` ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) |
-| HTTP API, deployment unit | ⬜ |
+| HTTP API, deployment unit | 🟡 phase 11d: `/product/v1/definitions` in `product-symfony-bundle` with its OpenAPI definition, authorisation and Behat scenarios (part 1a); relationships and graph queries next (1b), then `product-app` (1c) |
 
 ## Open points
 
@@ -180,8 +189,9 @@ all (`ProductHistory`, every public event of Product, `RepublishablePublicEvents
   variants (a component valid only for some feature values of the assembly) and no effectivity by serial number or
   batch. Next evolution step, only when a named requirement appears: a dedicated structure model (bill of materials
   with variant conditions and effectivity) next to the relationships, introduced as a parallel model.
-- Deployment unit (`product-app`): its migration creates `enqueue` next to the model's tables, for
-  `product.housekeeping` ([outbox](../../engineering/outbox.md#operations)).
+- Deployment unit (`product-app`, phase 11d part 1c): the bundle's migration creates the read models the policies
+  read; `enqueue`, which `product.housekeeping` uses, is the kernel's, created by `ecotone:migration:database:setup`
+  ([outbox](../../engineering/outbox.md#operations)), and the app runs `ecotone:run product.housekeeping`.
 - `ProductScope` in Party holds product identifiers as strings; align it with `ProductIdentifier` values and decide
   how a capability follows a product that is replaced (`REPLACED_BY`).
 - Import of definitions and structures from customers' systems goes through [Syndication](./syndication.md), which

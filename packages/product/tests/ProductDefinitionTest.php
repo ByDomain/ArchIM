@@ -157,8 +157,25 @@ final class ProductDefinitionTest extends TestCase
         $definitions->publishVersion(new PublishVersion($pen->id(), self::date('2030-01-01T00:00:00+00:00'), self::date(self::PUBLISHED_AT)));
     }
 
+    /** The same withdrawal again changes nothing, so that a client may repeat it (the HTTP API's `PUT …/withdrawal`). */
     #[Test]
-    public function should_not_withdraw_a_withdrawn_definition_again(): void
+    public function should_take_the_same_withdrawal_again_as_done(): void
+    {
+        $ecotone = ProductTestSupport::bootstrap();
+        $pen = Definitions::pen();
+        $definitions = ProductTestSupport::definitions($ecotone);
+        $definitions->defineDraft(new DefineDraft($pen, self::date(self::DRAFTED_AT)));
+        $definitions->publishVersion(new PublishVersion($pen->id(), self::date(self::VALID_FROM), self::date(self::PUBLISHED_AT)));
+        $definitions->withdraw(new WithdrawDefinition($pen->id(), self::date(self::NEXT_VALID_FROM), self::date(self::PUBLISHED_AT)));
+        $ecotone->discardRecordedMessages();
+
+        $definitions->withdraw(new WithdrawDefinition($pen->id(), self::date(self::NEXT_VALID_FROM), self::date('2026-12-12T12:00:00+00:00')));
+
+        self::assertSame([], $ecotone->getRecordedEvents());
+    }
+
+    #[Test]
+    public function should_not_withdraw_a_withdrawn_definition_again_from_another_moment(): void
     {
         [$definitions, $pen] = self::withdrawnPen();
 

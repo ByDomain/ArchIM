@@ -17,9 +17,7 @@ use ArchIM\Product\Infrastructure\Converter\DefinitionEventConverters;
 use ArchIM\Product\Infrastructure\Converter\ProductIdentifierConverter;
 use ArchIM\Product\Infrastructure\Converter\ProductRelationshipEventConverters;
 use ArchIM\Product\Infrastructure\Converter\ProductRelationshipIdConverter;
-use ArchIM\Product\Infrastructure\PublicEvent\ProductHistory;
 use ArchIM\Product\Infrastructure\PublicEvent\ProductPublicEventTranslator;
-use ArchIM\Product\Infrastructure\ReadModel\DbalProductGraph;
 use ArchIM\Product\Infrastructure\ReadModel\DbalProductQueries;
 use ArchIM\Product\Infrastructure\ReadModel\DefinitionVersionsProjection;
 use ArchIM\Product\Infrastructure\ReadModel\ProductRelationshipsProjection;
@@ -28,9 +26,6 @@ use ArchIM\Product\ProductRelationship;
 use ArchIM\Product\PublishedLanguage\ProductDefinitionGateway;
 use ArchIM\Product\PublishedLanguage\ProductRelationshipGateway;
 use ArchIM\Product\ReadModel\ProductQueriesGateway;
-use ArchIM\Product\Relationship\Policy\ProductRelationshipDefiningPolicy;
-use ArchIM\Product\Relationship\Policy\ProductRelationshipPolicies;
-use ArchIM\Product\Relationship\ProductGraph;
 use ArchIM\Product\Relationship\RelationshipsOfWithdrawnDefinitions;
 use ArchIM\Testing\ShortReceiveTimeout;
 use Doctrine\DBAL\Connection;
@@ -80,6 +75,11 @@ final class ProductDatabase
         self::$previous?->createContext()->getDbalConnection()->close();
         $connectionFactory = self::$previous = new DbalConnectionFactory(self::databaseDsn());
         self::migrate();
+        $assembly = new ProductAssembly();
+        $ports = [];
+        foreach (array_keys($assembly->ports()) as $id) {
+            $ports[$id] = $assembly->port($id, $connectionFactory);
+        }
         $services = [
             new DefinitionEventConverters(),
             new ProductRelationshipEventConverters(),
@@ -109,31 +109,30 @@ final class ProductDatabase
             ],
             containerOrAvailableServices: [
                 ...$services,
-                ProductGraph::class => new DbalProductGraph($connectionFactory),
-                ProductRelationshipDefiningPolicy::class => ProductRelationshipPolicies::defaults(),
+                ...$ports,
                 DbalConnectionFactory::class => $connectionFactory,
                 DistributedBus::class => $distributedBus,
-                RepublishableHistories::class => new RepublishableHistories(ProductHistory::republishable()),
+                RepublishableHistories::class => new RepublishableHistories($assembly->republishableHistory()),
             ],
             configuration: ServiceConfiguration::createWithDefaults()
                 ->withEnvironment('test')
-                ->withServiceName('product')
+                ->withServiceName($assembly->name())
                 ->withSkippedModulePackageNames(ModulePackageList::allPackagesExcept([ModulePackageList::DBAL_PACKAGE, ModulePackageList::EVENT_SOURCING_PACKAGE, ModulePackageList::ASYNCHRONOUS_PACKAGE]))
                 ->withExtensionObjects(ShortReceiveTimeout::of([
                     DbalConfiguration::createWithDefaults()->withTransactionOnCommandBus(true),
                     EventSourcingConfiguration::createWithDefaults(),
                     ...OutboxConfig::extensionObjects(),
-                    ...ProductConfig::extensionObjects(),
+                    ...$assembly->extensionObjects(),
                 ])),
             addInMemoryStateStoredRepository: false,
             addInMemoryEventSourcedRepository: false,
         );
     }
 
-    /** What the module's migration will do: the read models the defining policies read exist before the first command. */
+    /** What the module's migration does (`ProductAssembly::schemaSql()`): the read models the policies read. */
     public static function migrate(): void
     {
-        foreach ([...DefinitionVersionsProjection::schemaSql(), ...ProductRelationshipsProjection::schemaSql()] as $statement) {
+        foreach (new ProductAssembly()->schemaSql() as $statement) {
             self::connection()->executeStatement($statement);
         }
     }

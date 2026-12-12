@@ -128,11 +128,16 @@ jobs:
               - *testing
               - 'packages/ordering/**'
               - 'packages/ordering-contract/**'
-            product:
+            product: &product
               - *messaging
               - *testing
               - 'packages/product/**'
               - &product-contract 'packages/product-contract/**'
+            product-symfony-bundle:
+              - *product
+              - *runtime-symfony-bundle
+              - *security-symfony-bundle
+              - 'packages/product-symfony-bundle/**'
             product-attribution:
               - *messaging
               - *testing

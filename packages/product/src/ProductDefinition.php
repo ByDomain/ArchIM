@@ -56,7 +56,7 @@ final class ProductDefinition
 
     private ?\DateTimeImmutable $latestValidFrom = null;
 
-    private bool $withdrawn = false;
+    private ?\DateTimeImmutable $withdrawnFrom = null;
 
     /** @return list<object> */
     #[CommandHandler(ProductDefinitionGateway::DEFINE_DRAFT)]
@@ -101,10 +101,13 @@ final class ProductDefinition
         return [new VersionPublished($this->id, $this->latestVersion + 1, $this->draft, $command->validFrom, $command->publishedAt)];
     }
 
-    /** @return list<object> */
+    /** @return list<object> nothing when the definition is withdrawn from that moment already: the same withdrawal again */
     #[CommandHandler(ProductDefinitionGateway::WITHDRAW)]
     public function withdraw(#[Payload] WithdrawDefinition $command): array
     {
+        if ($this->withdrawnFrom !== null && $this->withdrawnFrom == $command->withdrawnFrom) {
+            return [];
+        }
         $this->assertNotWithdrawn();
         if ($this->latestVersion === 0) {
             throw DefinitionException::notPublished($this->id);
@@ -152,12 +155,12 @@ final class ProductDefinition
     public function applyDefinitionWithdrawn(DefinitionWithdrawn $event): void
     {
         $this->draft = null;
-        $this->withdrawn = true;
+        $this->withdrawnFrom = $event->withdrawnFrom;
     }
 
     private function assertNotWithdrawn(): void
     {
-        if ($this->withdrawn) {
+        if ($this->withdrawnFrom !== null) {
             throw DefinitionException::withdrawn($this->id);
         }
     }

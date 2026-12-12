@@ -556,7 +556,15 @@ reviewed on its own; 11a settles the pattern the others follow.
   with its API, authorisation and scenarios from the start; scenarios on one kernel running several modules (Party,
   Product and Product attribution, with a command over the Distributed Bus and a re-publication). CRM's keys of
   personal data move to its own service id (`crm.personal_data_keys`, as Party's `party.personal_data_keys`), so that
-  CRM and Party in one kernel do not share one `PersonalDataKeys` service.
+  CRM and Party in one kernel do not share one `PersonalDataKeys` service. In parts, each on its own branch: Product
+  first (1a, 1b, 1c), then Product attribution with the scenarios on one kernel, Catalog, CRM with its keys, Ordering.
+  Part 1a (done): `ProductAssembly` (the relationships' policy and the graph as ports), `product-symfony-bundle`
+  with the definitions API (`/product/v1/definitions`: drafts defined and discarded under the ids clients choose,
+  published as versions and withdrawn, versions read by number and at a moment, definitions found by what is valid at
+  a moment), a definition sent and answered in the shape Product publishes it in (`product.definitions.json`, which
+  the OpenAPI definition summarises), Product's permissions (`product.view`, `product.define`, `product.publish`,
+  held everywhere; an editor drafts, an administrator publishes) and Behat with tokens. Part 1b: relationships,
+  components, where-used, related products and the validation of feature values. Part 1c: `product-app`.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),

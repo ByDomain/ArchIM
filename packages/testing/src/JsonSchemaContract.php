@@ -15,18 +15,22 @@ use PHPUnit\Framework\Assert;
  */
 final class JsonSchemaContract
 {
-    /** @param array<string, mixed> $payload as it travels: the decoded JSON */
-    public static function assertMatches(string $schemaFile, array $payload): void
+    /**
+     * @param array<string, mixed> $payload as it travels: the decoded JSON
+     * @param string               $pointer a part of the schema the payload is checked against, `#/$defs/definition`;
+     *                                      the whole schema when empty
+     */
+    public static function assertMatches(string $schemaFile, array $payload, string $pointer = ''): void
     {
-        $errors = self::errors($schemaFile, $payload);
+        $errors = self::errors($schemaFile, $payload, $pointer);
 
-        Assert::assertSame([], $errors, \sprintf('The payload does not match %s', basename($schemaFile)));
+        Assert::assertSame([], $errors, \sprintf('The payload does not match %s%s', basename($schemaFile), $pointer));
     }
 
     /** @param array<string, mixed> $payload */
-    public static function assertRejects(string $schemaFile, array $payload): void
+    public static function assertRejects(string $schemaFile, array $payload, string $pointer = ''): void
     {
-        Assert::assertNotSame([], self::errors($schemaFile, $payload), \sprintf('%s accepts an invalid payload', basename($schemaFile)));
+        Assert::assertNotSame([], self::errors($schemaFile, $payload, $pointer), \sprintf('%s%s accepts an invalid payload', basename($schemaFile), $pointer));
     }
 
     /** @return list<array<string, mixed>> */
@@ -43,13 +47,13 @@ final class JsonSchemaContract
      *
      * @return array<string, mixed>
      */
-    private static function errors(string $schemaFile, array $payload): array
+    private static function errors(string $schemaFile, array $payload, string $pointer = ''): array
     {
         // relative `$ref`s (for example "issue.json") resolve against the schema's `$id`, served from its directory
         $id = self::schema($schemaFile)['$id'];
         $validator = new Validator();
         $validator->resolver()->registerPrefix(substr($id, 0, strrpos($id, '/') + 1), \dirname(realpath($schemaFile)));
-        $result = $validator->validate(Helper::toJSON($payload), $id);
+        $result = $validator->validate(Helper::toJSON($payload), $id . $pointer);
 
         return $result->isValid() ? [] : new ErrorFormatter()->format($result->error());
     }
