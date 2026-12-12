@@ -48,6 +48,9 @@
         <testsuite name="Product">
             <directory>packages/product/tests</directory>
         </testsuite>
+        <testsuite name="ProductSymfonyBundle">
+            <directory>packages/product-symfony-bundle/tests</directory>
+        </testsuite>
         <testsuite name="ProductAttribution">
             <directory>packages/product-attribution/tests</directory>
         </testsuite>
@@ -79,6 +82,7 @@
             <directory>packages/party-symfony-bundle/src</directory>
             <directory>packages/product/src</directory>
             <directory>packages/product-attribution/src</directory>
+            <directory>packages/product-symfony-bundle/src</directory>
             <directory>packages/runtime-symfony-bundle/src</directory>
             <directory>packages/security-symfony-bundle/src</directory>
         </include>

@@ -12,4 +12,7 @@ final class ProductContract
 {
     /** Public events, `<public name>.json`. */
     public const string PUBLIC_EVENTS = __DIR__ . '/../schema/public-event/';
+
+    /** The OpenAPI definition of Product's HTTP API (`/product/v1`). */
+    public const string OPENAPI = __DIR__ . '/../api/openapi.yaml';
 }

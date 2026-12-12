@@ -31,6 +31,7 @@
             "ArchIM\\Party\\": "packages/party/src/",
             "ArchIM\\PersonalData\\": "packages/personal-data/src/",
             "ArchIM\\ProductAttribution\\": "packages/product-attribution/src/",
+            "ArchIM\\ProductSymfonyBundle\\": "packages/product-symfony-bundle/src/",
             "ArchIM\\Product\\": "packages/product/src/",
             "ArchIM\\RuntimeSymfonyBundle\\": "packages/runtime-symfony-bundle/src/",
             "ArchIM\\SecuritySymfonyBundle\\": "packages/security-symfony-bundle/src/",
@@ -51,6 +52,7 @@
             "ArchIM\\Party\\": "packages/party/tests/",
             "ArchIM\\PersonalData\\": "packages/personal-data/tests/",
             "ArchIM\\ProductAttribution\\": "packages/product-attribution/tests/",
+            "ArchIM\\ProductSymfonyBundle\\": "packages/product-symfony-bundle/tests/",
             "ArchIM\\Product\\": "packages/product/tests/",
             "ArchIM\\RuntimeSymfonyBundle\\": "packages/runtime-symfony-bundle/tests/",
             "ArchIM\\SecuritySymfonyBundle\\": "packages/security-symfony-bundle/tests/"
@@ -146,6 +148,7 @@
         "archim/product-attribution": "self.version",
         "archim/product-attribution-contract": "self.version",
         "archim/product-contract": "self.version",
+        "archim/product-symfony-bundle": "self.version",
         "archim/runtime-symfony-bundle": "self.version",
         "archim/security-symfony-bundle": "self.version",
         "archim/testing": "self.version"

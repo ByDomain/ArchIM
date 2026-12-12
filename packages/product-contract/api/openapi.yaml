@@ -1,0 +1,545 @@
+openapi: 3.0.3
+info:
+  title: ArchIM Product API
+  version: 1.0.0
+  description: |
+    The HTTP API of ArchIM's Product module: definitions of product types and package types, their drafts and their
+    published versions.
+
+    - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
+      another offset is converted to UTC.
+    - A definition is identified by the value of its identifier (`productId`), chosen by the client with its first
+      draft: a UUID, read in lower case whatever case it is written in, or any other text.
+    - A definition is sent and read in the shape Product publishes it in, `definition` of `product.definitions.json`
+      (`archim/product-contract`): the definition schema below is a summary of it, and that JSON Schema is the precise
+      contract (for example which fields each type of constraint needs).
+    - A definition has at most one draft, defined and redefined until it is published as the next version or
+      discarded. A published version never changes: a change is a new version, valid from its `validFrom` until the
+      next version's `validFrom` or the withdrawal, exclusive. A withdrawal is final.
+    - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
+      - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a field
+        missing, of the wrong type, or a value outside a closed list (a kind, a type of constraint);
+      - `https://archim.bydomain/problem/not-found` (`404`): the definition, its draft or its version does not exist;
+      - `https://archim.bydomain/problem/conflict` (`409`): the definition was changed by other requests at once so
+        often that the change could not be made, and the request is to be repeated;
+      - `https://archim.bydomain/problem/invalid-value` (`422`): a value Product does not accept, such as a blank name
+        or a range whose minimum is above its maximum;
+      - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of Product's rules, for example a
+        draft of another kind than the definition's, a version not after the latest one, or a change of a withdrawn
+        definition.
+    - Every request carries an access token of an issuer the deployment trusts, for the audience `archim-product`
+      (`Authorization: Bearer …`); without one, or with one that cannot be validated, it is answered `401`. What the
+      caller may do comes from its account in Access, never from the token's claims, as Product knows it from Access's
+      public events: an account Product does not know yet is answered `403` with the type
+      `https://archim.bydomain/problem/account-not-known` (registered through Access, it is known shortly after: the
+      client retries), and a request the caller may not make `403` without a reason. Every permission is held
+      everywhere:
+      - `product.view`: finding definitions, reading their versions and their drafts;
+      - `product.define`: defining and discarding drafts;
+      - `product.publish`: publishing a draft as a version, withdrawing a definition.
+    - A client ignores response fields it does not know: new ones are added without a new version.
+servers:
+  - url: /
+security:
+  - bearer: []
+paths:
+  /product/v1/definitions:
+    get:
+      operationId: findDefinitions
+      summary: Find definitions with a version valid at a moment
+      description: >-
+        Definitions with a version valid at `validAt` (now unless given), of the kind when given, whose name in that
+        version contains `name` (case ignored); ordered by name.
+      parameters:
+        - name: validAt
+          in: query
+          schema:
+            $ref: '#/components/schemas/Moment'
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/components/schemas/Kind'
+        - name: name
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: At most this many definitions, 50 unless given.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: The definitions found.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [definitions]
+                properties:
+                  definitions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DefinitionFound'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product/v1/definitions/{productId}:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: readDefinition
+      summary: Read the version of a definition valid at a moment
+      parameters:
+        - name: validAt
+          in: query
+          description: Now unless given.
+          schema:
+            $ref: '#/components/schemas/Moment'
+      responses:
+        '200':
+          description: The version valid at the moment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Version'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product/v1/definitions/{productId}/versions:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: readVersions
+      summary: Read every published version of a definition, oldest first
+      description: A definition that only has a draft has no version yet.
+      responses:
+        '200':
+          description: The versions.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [versions]
+                properties:
+                  versions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Version'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      operationId: publishVersion
+      summary: Publish the draft as the next version
+      description: >-
+        The draft becomes version `n + 1`, valid from `validFrom`, which must be after the start of the latest
+        version. The draft is gone afterwards, so publishing again is refused until a new draft is defined.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [validFrom]
+              properties:
+                validFrom:
+                  $ref: '#/components/schemas/Moment'
+            example:
+              validFrom: '2026-12-01T00:00:00.000000+00:00'
+      responses:
+        '201':
+          description: The version published.
+          headers:
+            Location:
+              description: The version's address, `/product/v1/definitions/{productId}/versions/{versionNumber}`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Version'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product/v1/definitions/{productId}/versions/{versionNumber}:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+      - name: versionNumber
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      operationId: readVersion
+      summary: Read one published version of a definition
+      responses:
+        '200':
+          description: The version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Version'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product/v1/definitions/{productId}/draft:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: readDraft
+      summary: Read the draft of a definition
+      responses:
+        '200':
+          description: The draft.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Definition'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: defineDraft
+      summary: Define the draft of a definition
+      description: >-
+        The body is the whole definition; its `id.value` is the `productId` of the path. The first draft defines the
+        definition and fixes its kind. Safe to repeat: the draft it already is is answered as it is, and a draft
+        differing from it replaces it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Definition'
+      responses:
+        '201':
+          description: The definition had no draft; this is its draft now.
+          headers:
+            Location:
+              description: The draft's address, `/product/v1/definitions/{productId}/draft`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Definition'
+        '200':
+          description: The draft, as it was or replacing the one before.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Definition'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    delete:
+      operationId: discardDraft
+      summary: Discard the draft of a definition
+      description: The definition has no draft afterwards; discarding when it has none changes nothing.
+      responses:
+        '204':
+          description: The definition has no draft.
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product/v1/definitions/{productId}/withdrawal:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    put:
+      operationId: withdrawDefinition
+      summary: Withdraw a definition
+      description: >-
+        No version is valid from `withdrawnFrom` on, which must be after the start of the latest version; final, so a
+        withdrawn definition is refused any change, a withdrawal from another moment too. The same withdrawal again
+        changes nothing and answers `204`. Its relationships end just before it, a little later.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [withdrawnFrom]
+              properties:
+                withdrawnFrom:
+                  $ref: '#/components/schemas/Moment'
+            example:
+              withdrawnFrom: '2027-06-01T00:00:00.000000+00:00'
+      responses:
+        '204':
+          description: The definition is withdrawn.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  parameters:
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthenticated:
+      description: No access token, or one that cannot be validated.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: >-
+        The caller may not do it: its account is not known to Product yet (`account-not-known`), is not active, or does
+        not hold the permission the request needs.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem:
+      description: The request was not carried out.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Moment:
+      type: string
+      format: date-time
+      description: ISO 8601 with its offset; Product answers in UTC with microseconds.
+    Kind:
+      type: string
+      enum: [PRODUCT_TYPE, PACKAGE_TYPE]
+    TrackingStrategy:
+      type: string
+      enum: [UNIQUE, INDIVIDUALLY_TRACKED, BATCH_TRACKED, INDIVIDUALLY_AND_BATCH_TRACKED, IDENTICAL]
+    ProductIdentifier:
+      type: object
+      required: [type, value]
+      properties:
+        type:
+          type: string
+          enum: [TEXT, UUID]
+        value:
+          type: string
+          minLength: 1
+    Definition:
+      type: object
+      description: >-
+        A product type or a package type, as `definition` of `product.definitions.json` gives it precisely. A product
+        type has `preferredUnit` and `features`, a package type `productSets` and `selectionRules`.
+      required: [kind, id, name, description, metadata, applicability, trackingStrategy]
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind'
+        id:
+          $ref: '#/components/schemas/ProductIdentifier'
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        metadata:
+          type: array
+          items:
+            type: object
+            required: [key, value]
+            properties:
+              key:
+                type: string
+                minLength: 1
+              value:
+                type: string
+        applicability:
+          $ref: '#/components/schemas/Applicability'
+        trackingStrategy:
+          $ref: '#/components/schemas/TrackingStrategy'
+        preferredUnit:
+          type: object
+          required: [symbol, name]
+          properties:
+            symbol:
+              type: string
+              minLength: 1
+            name:
+              type: string
+              minLength: 1
+        features:
+          type: array
+          items:
+            $ref: '#/components/schemas/Feature'
+        productSets:
+          type: array
+          items:
+            type: object
+            required: [name, products]
+            properties:
+              name:
+                type: string
+                minLength: 1
+              products:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductIdentifier'
+        selectionRules:
+          type: array
+          items:
+            $ref: '#/components/schemas/SelectionRule'
+    Feature:
+      type: object
+      required: [name, mandatory, constraint]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        mandatory:
+          type: boolean
+        constraint:
+          $ref: '#/components/schemas/FeatureConstraint'
+    FeatureConstraint:
+      type: object
+      description: >-
+        The values a feature may take: `allowedValues` (`ALLOWED_VALUES`); whole `min` and `max` (`NUMERIC_RANGE`);
+        decimal `min` and `max` as strings (`DECIMAL_RANGE`); a `pattern` (`REGEX`); dates `min` and `max`
+        (`DATE_RANGE`); a `valueType` (`UNCONSTRAINED`).
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [ALLOWED_VALUES, NUMERIC_RANGE, DECIMAL_RANGE, REGEX, DATE_RANGE, UNCONSTRAINED]
+    Applicability:
+      type: object
+      description: >-
+        When a definition applies, evaluated against the parameters of a context: `alwaysTrue`; `equals` (`parameter`,
+        `value`); `in` (`parameter`, `values`); `greaterThan` and `lessThan` (`parameter`, a decimal `threshold` as a
+        string); `between` (`parameter`, decimal `min` and `max`); `not` (`constraint`); `and` and `or`
+        (`constraints`).
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [alwaysTrue, equals, in, greaterThan, lessThan, between, not, and, or]
+    SelectionRule:
+      type: object
+      description: >-
+        A rule a selection of a package satisfies, naming its sets: `isSubsetOf` (`set`, `min`, `max`, null when
+        unbounded); `and` and `or` (`rules`); `not` (`rule`); `ifThen` (`condition`, `then`).
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [isSubsetOf, and, or, not, ifThen]
+    Version:
+      type: object
+      required: [productId, kind, versionNumber, validFrom, validTo, publishedAt, definition]
+      properties:
+        productId:
+          type: string
+        kind:
+          $ref: '#/components/schemas/Kind'
+        versionNumber:
+          type: integer
+          minimum: 1
+        validFrom:
+          $ref: '#/components/schemas/Moment'
+        validTo:
+          description: Exclusive; null while the version is the latest and the definition is not withdrawn.
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+        publishedAt:
+          $ref: '#/components/schemas/Moment'
+        definition:
+          $ref: '#/components/schemas/Definition'
+    DefinitionFound:
+      type: object
+      required: [productId, kind, name, versionNumber, validFrom, validTo]
+      properties:
+        productId:
+          type: string
+        kind:
+          $ref: '#/components/schemas/Kind'
+        name:
+          type: string
+        versionNumber:
+          type: integer
+          minimum: 1
+        validFrom:
+          $ref: '#/components/schemas/Moment'
+        validTo:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
