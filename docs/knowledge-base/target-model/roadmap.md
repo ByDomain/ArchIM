@@ -567,7 +567,11 @@ reviewed on its own; 11a settles the pattern the others follow.
   relationships under ids clients choose (`/product/v1/relationships/{id}`, added once, ended at a business date), a
   relationship read by its id (a new query of Product), the graph of a definition at a moment (components, exploded
   or not, where-used, directly or up to the top, related products by type) and values of a product type's features
-  checked against the version valid at a moment. Part 1c: `product-app`.
+  checked against the version valid at a moment. Part 1c (done): `product-app`, its image running the API and every
+  consumer (`product`, `product.housekeeping`, the outbox forwarders, Access's events and the catalogue), its
+  processes in `compose.yaml`, the audience `archim-product` for the realm's test client, and a smoke test next to
+  Access: the first administrator, let in after Access's history is re-published to Product, publishes definitions,
+  the public event reaches the broker, and a withdrawal ends a relationship through `product.housekeeping`.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),

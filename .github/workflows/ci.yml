@@ -133,11 +133,24 @@ jobs:
               - *testing
               - 'packages/product/**'
               - &product-contract 'packages/product-contract/**'
-            product-symfony-bundle:
+            product-symfony-bundle: &product-symfony-bundle
               - *product
               - *runtime-symfony-bundle
               - *security-symfony-bundle
               - 'packages/product-symfony-bundle/**'
+            # Product's smoke test signs in at Keycloak and runs next to Access, as Party's does
+            product-app:
+              - *product-symfony-bundle
+              - 'packages/product-app/**'
+              - 'compose.yaml'
+              - '.dockerignore'
+              - 'app-locks.sh'
+              - 'docker/keycloak/**'
+              - 'docker/postgres/**'
+              - 'packages/access/**'
+              - 'packages/access-keycloak/**'
+              - 'packages/access-symfony-bundle/**'
+              - 'packages/access-app/**'
             product-attribution:
               - *messaging
               - *testing

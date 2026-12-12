@@ -184,7 +184,7 @@ all (`ProductHistory`, every public event of Product, `RepublishablePublicEvents
 | Product–party links | ✅ phase 2c; moved to [Product attribution](./product-attribution.md) in phase 7 ([ADR 0021](../../../adr/0021-product-attribution-module.md)) |
 | Party capabilities scoped to products (service partner, reseller) | 🟡 `ProductScope` exists in Party; product identifiers are plain strings |
 | History re-published to a consumer deployed later | ✅ `ProductHistory`, `RepublishablePublicEvents` ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) |
-| HTTP API, deployment unit | 🟡 phase 11d: `/product/v1/definitions` in `product-symfony-bundle` with its OpenAPI definition, authorisation and Behat scenarios (part 1a), relationships, the graph and values of features (1b); `product-app` next (1c) |
+| HTTP API, deployment unit | 🟡 phase 11d: `/product/v1/definitions` in `product-symfony-bundle` with its OpenAPI definition, authorisation and Behat scenarios (part 1a), relationships, the graph and values of features (1b); `archim_product`, Doctrine Migrations in the bundle, `product-app` (kernel, FrankenPHP image, processes in `compose.yaml`, smoke test next to Access) (1c); published images come with phase 11g |
 
 ## Open points
 
@@ -196,9 +196,11 @@ all (`ProductHistory`, every public event of Product, `RepublishablePublicEvents
   variants (a component valid only for some feature values of the assembly) and no effectivity by serial number or
   batch. Next evolution step, only when a named requirement appears: a dedicated structure model (bill of materials
   with variant conditions and effectivity) next to the relationships, introduced as a parallel model.
-- Deployment unit (`product-app`, phase 11d part 1c): the bundle's migration creates the read models the policies
-  read; `enqueue`, which `product.housekeeping` uses, is the kernel's, created by `ecotone:migration:database:setup`
-  ([outbox](../../engineering/outbox.md#operations)), and the app runs `ecotone:run product.housekeeping`.
+- Deployment unit (`product-app`): the bundle's migration creates the read models the policies read; `enqueue`, which
+  `product.housekeeping` uses, is the kernel's, created by `ecotone:migration:database:setup`
+  ([outbox](../../engineering/outbox.md#operations)); the app runs `ecotone:run product.housekeeping` in a process of
+  its own, next to the Distributed Bus consumer `product`, the outbox forwarders and the consumers of Access's events
+  and of the catalogue.
 - `FeatureValuesValidator` leaves out a mandatory feature without a value and a name the definition has no feature of;
   report them as issues when a consumer (Catalog, Syndication, the user interface) needs a complete check.
 - `ProductScope` in Party holds product identifiers as strings; align it with `ProductIdentifier` values and decide

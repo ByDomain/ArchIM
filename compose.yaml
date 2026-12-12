@@ -1,7 +1,7 @@
 # Local development environment of ArchIM.
 # Host ports are shifted from the defaults so they do not collide with other projects;
 # override them with ARCHIM_DB_PORT, ARCHIM_AMQP_PORT, ARCHIM_AMQP_UI_PORT, ARCHIM_KEYCLOAK_PORT, ARCHIM_MAIL_UI_PORT,
-# ARCHIM_PARTY_PORT.
+# ARCHIM_PARTY_PORT, ARCHIM_ACCESS_PORT, ARCHIM_PRODUCT_PORT.
 name: archim
 
 # What every process of Party shares: its image, its configuration, and the migrations having run.
@@ -23,6 +23,26 @@ x-party-app: &party-app
     rabbitmq: { condition: service_healthy }
     keycloak: { condition: service_healthy }
     party-migrate: { condition: service_completed_successfully }
+
+# What every process of Product shares: its image, its configuration, and the migrations having run.
+x-product-app: &product-app
+  profiles: ["apps"]
+  image: archim-product-app
+  build:
+    context: .
+    dockerfile: packages/product-app/Dockerfile
+  environment:
+    APP_SECRET: local-only
+    DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_product
+    AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
+    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
+    PRODUCT_ISSUER: http://keycloak:8080/realms/archim
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+    keycloak: { condition: service_healthy }
+    product-migrate: { condition: service_completed_successfully }
 
 x-access-app: &access-app
   profiles: ["apps"]
@@ -171,6 +191,56 @@ services:
     healthcheck: { disable: true }
   party-catalogues:
     <<: *party-app
+    command: ["bin/console", "ecotone:run", "security.catalogues"]
+    healthcheck: { disable: true }
+
+  # Product (packages/product-app), behind the `apps` profile.
+  # Its API: http://localhost:55083/product/v1, with an access token of the Keycloak above as the processes reach it
+  # (http://keycloak:8080/realms/archim), for the audience archim-product; /health, /ready.
+  # The migrations and the step of every deploy (Product's permission catalogue, in the outbox for Access) run once,
+  # before the others start.
+  product-migrate:
+    <<: *product-app
+    command: ["sh", "-c", "bin/console doctrine:migrations:migrate --no-interaction && bin/console ecotone:migration:database:setup --initialize=true && bin/console archim:security:publish-catalogues"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  product-api:
+    <<: *product-app
+    ports:
+      - "${ARCHIM_PRODUCT_PORT:-55083}:8080"
+
+  # The Distributed Bus consumer of the service `product`: what other deployments send it (Access's re-published
+  # history among them).
+  product-commands:
+    <<: *product-app
+    command: ["bin/console", "ecotone:run", "product"]
+    healthcheck: { disable: true }
+
+  # Ends the relationships of a withdrawn definition, each in its own transaction.
+  product-housekeeping:
+    <<: *product-app
+    command: ["bin/console", "ecotone:run", "product.housekeeping"]
+    healthcheck: { disable: true }
+
+  # Forwarding the outbox to the broker: public events and re-publication.
+  product-public-events:
+    <<: *product-app
+    command: ["bin/console", "ecotone:run", "archim.public_events"]
+    healthcheck: { disable: true }
+  product-republication:
+    <<: *product-app
+    command: ["bin/console", "ecotone:run", "archim.republication"]
+    healthcheck: { disable: true }
+
+  # Access's public events, projected for the API's callers, and Product's permission catalogue forwarded to Access.
+  product-access-events:
+    <<: *product-app
+    command: ["bin/console", "ecotone:run", "security.access_events"]
+    healthcheck: { disable: true }
+  product-catalogues:
+    <<: *product-app
     command: ["bin/console", "ecotone:run", "security.catalogues"]
     healthcheck: { disable: true }
 
