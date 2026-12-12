@@ -13,4 +13,7 @@ final class ProductAttributionContract
 {
     /** Public events, `<public name>.json`. */
     public const string PUBLIC_EVENTS = __DIR__ . '/../schema/public-event/';
+
+    /** The OpenAPI definition of Product attribution's HTTP API (`/product-attribution/v1`). */
+    public const string OPENAPI = __DIR__ . '/../api/openapi.yaml';
 }

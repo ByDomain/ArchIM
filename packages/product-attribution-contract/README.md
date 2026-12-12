@@ -2,15 +2,16 @@
 
 The contract of the messages of [ArchIM](https://github.com/ByDomain/ArchIM)'s Product attribution module
 ([`archim/product-attribution`][product-attribution]): a JSON Schema (2020-12) for every message it publishes or accepts
-from other deployments, each with its `title`, `description` and `examples`. It contains no code of the module and has
-no dependencies.
+from other deployments, each with its `title`, `description` and `examples`, and the OpenAPI definition of its HTTP
+API. It contains no code of the module and has no dependencies.
 
 ## What it provides
 
 - `schema/public-event/`: one schema per public event, named after it (`public.product_attribution.….json`), and the
   definitions they share.
-- `ArchIM\Contract\ProductAttribution\ProductAttributionContract`: the directories as constants, so that tests find the
-  schemas wherever the package is installed.
+- `api/openapi.yaml`: the HTTP API, `/product-attribution/v1` (OpenAPI 3.0).
+- `ArchIM\Contract\ProductAttribution\ProductAttributionContract`: the directories and the definition as constants, so
+  that tests find them wherever the package is installed.
 
 ## How it is used
 

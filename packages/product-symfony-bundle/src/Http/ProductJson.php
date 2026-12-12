@@ -13,7 +13,6 @@ use ArchIM\Product\ReadModel\WhereUsedRecord;
 use ArchIM\RuntimeSymfonyBundle\Http\HttpApi;
 use ArchIM\RuntimeSymfonyBundle\Http\JsonBody;
 use ArchIM\RuntimeSymfonyBundle\Http\MalformedRequest;
-use Symfony\Component\HttpFoundation\Request;
 
 /** Published versions, definitions found and the relationships between them, as Product's HTTP API answers them. */
 final class ProductJson
@@ -123,20 +122,5 @@ final class ProductJson
             'true' => true,
             default => throw new MalformedRequest(\sprintf('%s must be true or false', $parameter)),
         };
-    }
-
-    /** The query's parameters, each a single value, read like the fields of a body. */
-    public static function query(Request $request): JsonBody
-    {
-        foreach ($request->query->all() as $parameter => $value) {
-            if (!\is_string($value)) {
-                throw new MalformedRequest(\sprintf('%s must be a single value', $parameter));
-            }
-        }
-
-        /** @var array<string, string> $parameters */
-        $parameters = $request->query->all();
-
-        return JsonBody::fromFields($parameters);
     }
 }

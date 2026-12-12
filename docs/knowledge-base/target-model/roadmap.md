@@ -572,6 +572,16 @@ reviewed on its own; 11a settles the pattern the others follow.
   processes in `compose.yaml`, the audience `archim-product` for the realm's test client, and a smoke test next to
   Access: the first administrator, let in after Access's history is re-published to Product, publishes definitions,
   the public event reaches the broker, and a withdrawal ends a relationship through `product.housekeeping`.
+  Product attribution in three parts. Part 2a (done): `ProductAttributionAssembly` (the links' policy and graph as
+  ports, its two channels of Party's and Product's events, its migration and history), a link by its id
+  (`ProductAttributionQueriesGateway::link`), a UUID product identifier held in lower case as Product holds it,
+  `product-attribution-symfony-bundle` with `/product-attribution/v1` (links under UUIDs clients choose, added, read
+  and ended; the parties of a product and of an assembly's components, the products of a party, at a moment), its
+  OpenAPI definition in `product-attribution-contract`, the catalogue `product-attribution` (`.view`, `.link`) and
+  Behat scenarios receiving Party's and Product's public events, built from their schemas, on the module's channels;
+  the query of a request read once for every bundle (`JsonBody::ofQuery`). Part 2b: scenarios on one kernel running
+  Party, Product and Product attribution, with a command over the Distributed Bus and a re-publication. Part 2c:
+  `product-attribution-app`.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),

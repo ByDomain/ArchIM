@@ -11,6 +11,7 @@ use ArchIM\Product\ReadModel\ProductQueriesGateway;
 use ArchIM\Product\ReadModel\PublishedVersionRecord;
 use ArchIM\ProductSymfonyBundle\Security\ProductPermissions;
 use ArchIM\RuntimeSymfonyBundle\Http\HttpApi;
+use ArchIM\RuntimeSymfonyBundle\Http\JsonBody;
 use ArchIM\RuntimeSymfonyBundle\Http\MalformedRequest;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,7 +36,7 @@ final readonly class DefinitionsController
     #[IsGranted(ProductPermissions::VIEW)]
     public function search(Request $request): JsonResponse
     {
-        $query = ProductJson::query($request);
+        $query = JsonBody::ofQuery($request);
         $kind = $query->optionalString('kind');
 
         return new JsonResponse(ProductJson::definitions($this->queries->definitionsValidAt(new FindDefinitionsValidAt(
@@ -51,7 +52,7 @@ final readonly class DefinitionsController
     public function definition(string $productId, Request $request): JsonResponse
     {
         $id = Definitions::identifier($productId);
-        $at = ProductJson::query($request)->optionalMoment('validAt') ?? $this->definitions->now();
+        $at = JsonBody::ofQuery($request)->optionalMoment('validAt') ?? $this->definitions->now();
         $version = $this->queries->versionValidAt(new FindVersionValidAt($id, $at))
             ?? throw new NotFoundHttpException(\sprintf('No version of definition %s is valid at %s', $id, HttpApi::moment($at)));
 

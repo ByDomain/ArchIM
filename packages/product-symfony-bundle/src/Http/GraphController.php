@@ -10,6 +10,7 @@ use ArchIM\Product\ReadModel\FindWhereUsed;
 use ArchIM\Product\ReadModel\ProductQueriesGateway;
 use ArchIM\Product\Relationship\ProductRelationshipType;
 use ArchIM\ProductSymfonyBundle\Security\ProductPermissions;
+use ArchIM\RuntimeSymfonyBundle\Http\JsonBody;
 use ArchIM\RuntimeSymfonyBundle\Http\MalformedRequest;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,7 +32,7 @@ final readonly class GraphController
     public function components(string $productId, Request $request): JsonResponse
     {
         $id = $this->definitions->existing($productId);
-        $query = ProductJson::query($request);
+        $query = JsonBody::ofQuery($request);
 
         return new JsonResponse(ProductJson::components($this->queries->components(new FindComponents(
             $id,
@@ -45,7 +46,7 @@ final readonly class GraphController
     public function whereUsed(string $productId, Request $request): JsonResponse
     {
         $id = $this->definitions->existing($productId);
-        $query = ProductJson::query($request);
+        $query = JsonBody::ofQuery($request);
 
         return new JsonResponse(ProductJson::whereUsed($this->queries->whereUsed(new FindWhereUsed(
             $id,
@@ -59,7 +60,7 @@ final readonly class GraphController
     public function related(string $productId, Request $request): JsonResponse
     {
         $id = $this->definitions->existing($productId);
-        $query = ProductJson::query($request);
+        $query = JsonBody::ofQuery($request);
         $type = $query->optionalString('type');
 
         return new JsonResponse(ProductJson::related($this->queries->relatedProducts(new FindRelatedProducts(
