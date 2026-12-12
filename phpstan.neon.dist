@@ -30,6 +30,9 @@ parameters:
         - packages/product-attribution/src
         - packages/product-attribution-contract/src
         - packages/product-contract/src
+        - packages/product-app/config
+        - packages/product-app/public
+        - packages/product-app/src
         - packages/product-symfony-bundle/config
         - packages/product-symfony-bundle/src
         - packages/runtime-symfony-bundle/config
