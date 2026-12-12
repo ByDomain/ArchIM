@@ -151,4 +151,5 @@ package and the guide for other applications configure the firewall over the mod
 
 Prove the topology with scenarios on one kernel running several modules once a second bundle exists (phase 11d):
 Party, Product and Product attribution together, with a command over the Distributed Bus and the re-publication to a
-consumer. Other frameworks can wire a module from the same assembly when a deployment asks for one.
+consumer. (Amended by [ADR 0028](./0028-examples-of-deployments.md): proven by `packages/monolith-example`.) Other
+frameworks can wire a module from the same assembly when a deployment asks for one.
