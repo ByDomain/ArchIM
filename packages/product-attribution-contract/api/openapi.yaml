@@ -1,0 +1,401 @@
+openapi: 3.0.3
+info:
+  title: ArchIM Product attribution API
+  version: 1.0.0
+  description: |
+    The HTTP API of ArchIM's Product attribution module: which parties stand behind a product (its manufacturer, brand
+    owner, importer, …) and since when, the parties behind the components of an assembly, and the products a party
+    stands behind.
+
+    - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
+      another offset is converted to UTC.
+    - A product is identified as Product identifies its definitions: by the value of its identifier, sent as
+      `{"type": "TEXT", "value": "pen-p100"}` and named in a path by its value (a UUID read in lower case whatever case
+      it is written in). A party is identified by the UUID Party gave it. Product attribution knows both only from
+      Product's and Party's public events: names, addresses and definitions are read from their owners.
+    - A link, "`party` is the `role` of `product`", is identified by a UUID the client chooses, and holds from
+      `validFrom` to `validTo`, both inclusive; null is open. It references a definition, not a version, and stays when
+      the definition is withdrawn: who manufactured a product remains a fact of its history. A role is Product
+      attribution's own vocabulary, a lower-case name with hyphens, not a role of the party in Party.
+    - A link is allowed only as Product attribution's rules allow it: the product published by Product for some time
+      within the link's validity, the party registered in Party, no link of the same party in the same role for an
+      overlapping period; a deployment may add rules of its own (a vocabulary of roles, at most so many parties in a
+      role). Product attribution learns of a publication or a registration shortly after it happens: a link to a
+      product published a moment ago may be refused until then, and the client retries. A link is never lengthened; it
+      is ended.
+    - The parties behind an assembly's components follow the compositions (`CONSISTS_OF`) Product publishes, down to
+      the last level, at a moment; they end with a withdrawn definition's relationships.
+    - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
+      - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a field
+        missing, of the wrong type, a party that is no UUID or a role that is no lower-case name with hyphens;
+      - `https://archim.bydomain/problem/not-found` (`404`): the link does not exist, or a path names no party;
+      - `https://archim.bydomain/problem/conflict` (`409`): the link was changed by other requests at once so often
+        that the change could not be made, and the request is to be repeated; or a link is already added under the id
+        with other data;
+      - `https://archim.bydomain/problem/invalid-value` (`422`): a value Product attribution does not accept, such as a
+        UUID product identifier holding no UUID or a validity ending before it starts;
+      - `https://archim.bydomain/problem/refused` (`422`): the link breaks one of Product attribution's rules.
+    - Every request carries an access token of an issuer the deployment trusts, for the audience
+      `archim-product-attribution` (`Authorization: Bearer …`); without one, or with one that cannot be validated, it
+      is answered `401`. What the caller may do comes from its account in Access, never from the token's claims, as
+      Product attribution knows it from Access's public events: an account it does not know yet is answered `403` with
+      the type `https://archim.bydomain/problem/account-not-known` (registered through Access, it is known shortly
+      after: the client retries), and a request the caller may not make `403` without a reason. Every permission is
+      held everywhere:
+      - `product-attribution.view`: reading links, the parties of a product and of its components, the products of a
+        party;
+      - `product-attribution.link`: adding and ending links.
+    - A client ignores response fields it does not know: new ones are added without a new version.
+servers:
+  - url: /
+security:
+  - bearer: []
+paths:
+  /product-attribution/v1/links/{linkId}:
+    parameters:
+      - $ref: '#/components/parameters/LinkId'
+    get:
+      operationId: getLink
+      summary: A link as it was added, with its validity now
+      responses:
+        '200':
+          description: The link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Link'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: addLink
+      summary: Link a party to a product in a role, under an id the client chose
+      description: >-
+        Allowed only as Product attribution's rules allow it; otherwise it is refused (`422 refused`). Valid always,
+        when no validity is given. Adding it again with the same data is answered with it as it is, `200`; with other
+        data (also after it was ended) the request is a conflict (`409`) and the link is not changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkDefinition'
+            example:
+              product:
+                type: TEXT
+                value: pen-p100
+              role: manufacturer
+              party: 6f1c2a64-3b1d-4c55-9a0e-2a4f8b7c9d10
+              validFrom: '2026-12-01T00:00:00.000000+00:00'
+      responses:
+        '201':
+          description: The link is added.
+          headers:
+            Location:
+              description: The link's address, `/product-attribution/v1/links/{linkId}`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Link'
+        '200':
+          description: The same link was added before; nothing changes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Link'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product-attribution/v1/links/{linkId}/end:
+    parameters:
+      - $ref: '#/components/parameters/LinkId'
+    put:
+      operationId: endLink
+      summary: End a link at a business date
+      description: >-
+        The link holds no more after `validTo`, inclusive, and stays in its history. An end only shortens it: one
+        before its start or not before its current end changes nothing, so the same end again does nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [validTo]
+              properties:
+                validTo:
+                  $ref: '#/components/schemas/Moment'
+            example:
+              validTo: '2027-06-30T23:59:59.999999+00:00'
+      responses:
+        '204':
+          description: The link holds until `validTo` at the latest.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product-attribution/v1/products/{productId}/parties:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/Role'
+      - $ref: '#/components/parameters/ValidAt'
+    get:
+      operationId: findPartiesOfProduct
+      summary: The parties behind a product at a moment
+      description: >-
+        The links of the product valid at `validAt` (now unless given), in `role` when given, by role, then party. A
+        withdrawn product keeps its links; a product with none has an empty list.
+      responses:
+        '200':
+          description: The links.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Links'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product-attribution/v1/products/{productId}/components/parties:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/Role'
+      - $ref: '#/components/parameters/ValidAt'
+    get:
+      operationId: findPartiesOfComponents
+      summary: The parties behind the components of an assembly at a moment
+      description: >-
+        Every component of the assembly down to the last level, through the compositions valid at `validAt` (now
+        unless given), with each party behind it in `role` when given; depth first, each assembly followed by its
+        components. Components without such a link are left out.
+      responses:
+        '200':
+          description: The components and their parties.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentParties'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product-attribution/v1/parties/{partyId}/products:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+      - $ref: '#/components/parameters/Role'
+      - $ref: '#/components/parameters/ValidAt'
+    get:
+      operationId: findProductsOfParty
+      summary: The products a party stands behind at a moment
+      description: >-
+        The links of the party valid at `validAt` (now unless given), in `role` when given, by role, then product. A
+        withdrawn product's links stay; a party with none has an empty list.
+      responses:
+        '200':
+          description: The links.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Links'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  parameters:
+    ValidAt:
+      name: validAt
+      in: query
+      description: A moment with its offset, now unless given; `+` in the offset is sent encoded (`%2B`).
+      schema:
+        $ref: '#/components/schemas/Moment'
+    Role:
+      name: role
+      in: query
+      description: Only the links in this role.
+      schema:
+        $ref: '#/components/schemas/Role'
+    LinkId:
+      name: linkId
+      in: path
+      required: true
+      description: Chosen by the client, a UUID.
+      schema:
+        type: string
+        format: uuid
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      description: The value of the product's identifier.
+      schema:
+        type: string
+        minLength: 1
+    PartyId:
+      name: partyId
+      in: path
+      required: true
+      description: The UUID Party gave the party.
+      schema:
+        type: string
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthenticated:
+      description: No access token, or one that cannot be validated.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: >-
+        The caller may not do it: its account is not known to Product attribution yet (`account-not-known`), is not
+        active, or does not hold the permission the request needs.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem:
+      description: The request was not carried out.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Moment:
+      type: string
+      format: date-time
+      description: ISO 8601 with its offset; Product attribution answers in UTC with microseconds.
+    OpenMoment:
+      description: A bound of a validity, inclusive; null is open (always from, forever to).
+      allOf:
+        - $ref: '#/components/schemas/Moment'
+      nullable: true
+    ProductIdentifier:
+      type: object
+      required: [type, value]
+      properties:
+        type:
+          type: string
+          enum: [TEXT, UUID]
+        value:
+          type: string
+          minLength: 1
+    Role:
+      type: string
+      description: >-
+        The role of a party for a product (manufacturer, brand-owner, importer, …): Product attribution's vocabulary,
+        configured per deployment; not a role of the party in Party.
+      pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+      maxLength: 64
+    LinkDefinition:
+      type: object
+      required: [product, role, party]
+      properties:
+        product:
+          $ref: '#/components/schemas/ProductIdentifier'
+        role:
+          $ref: '#/components/schemas/Role'
+        party:
+          type: string
+          format: uuid
+        validFrom:
+          $ref: '#/components/schemas/OpenMoment'
+        validTo:
+          $ref: '#/components/schemas/OpenMoment'
+    Link:
+      type: object
+      required: [linkId, product, role, party, validFrom, validTo]
+      properties:
+        linkId:
+          type: string
+          format: uuid
+        product:
+          $ref: '#/components/schemas/ProductIdentifier'
+        role:
+          $ref: '#/components/schemas/Role'
+        party:
+          type: string
+          format: uuid
+        validFrom:
+          $ref: '#/components/schemas/OpenMoment'
+        validTo:
+          $ref: '#/components/schemas/OpenMoment'
+    Links:
+      type: object
+      required: [links]
+      properties:
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/Link'
+    ComponentParties:
+      type: object
+      required: [components]
+      properties:
+        components:
+          type: array
+          items:
+            type: object
+            required: [component, assembly, level, role, party]
+            properties:
+              component:
+                $ref: '#/components/schemas/ProductIdentifier'
+              assembly:
+                $ref: '#/components/schemas/ProductIdentifier'
+              level:
+                type: integer
+                minimum: 1
+                description: 1 is a direct component of the assembly asked about.
+              role:
+                $ref: '#/components/schemas/Role'
+              party:
+                type: string
+                format: uuid
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

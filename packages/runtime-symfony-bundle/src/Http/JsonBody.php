@@ -30,6 +30,21 @@ final readonly class JsonBody
         return new self($fields, '');
     }
 
+    /** The parameters of the request's query, each a single value, read like the fields of a body. */
+    public static function ofQuery(Request $request): self
+    {
+        foreach ($request->query->all() as $parameter => $value) {
+            if (!\is_string($value)) {
+                throw new MalformedRequest(\sprintf('%s must be a single value', $parameter));
+            }
+        }
+
+        /** @var array<string, string> $parameters */
+        $parameters = $request->query->all();
+
+        return new self($parameters, '');
+    }
+
     /**
      * Fields read from elsewhere in the request, such as its path, checked as if they came in its body.
      *

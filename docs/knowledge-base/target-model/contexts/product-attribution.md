@@ -82,20 +82,34 @@ products and parties are rejected for good. The module's own history (`ProductAt
 
 `ReadModel\ProductAttributionQueriesGateway`, on `ProductPartyLinksProjection` (synchronous, in the command's
 transaction) and the compositions, valid at a moment: the parties of a product (by role), the products of a party (by
-role), and the parties behind every component of an assembly down to the last level. The queries of a party's products
-may return a withdrawn product; the parties of components follow composition edges, which end with the withdrawal.
+role), and the parties behind every component of an assembly down to the last level; and a link by its id, as it was
+added with its validity now. The queries of a party's products may return a withdrawn product; the parties of
+components follow composition edges, which end with the withdrawal.
 
 ## Published language
 
 - Gateways: `ProductPartyLinkGateway` (`add`, `invalidate`); `ReadModel\ProductAttributionQueriesGateway`
-  (`partiesOf`, `productsOf`, `partiesOfComponents`).
+  (`link`, `partiesOf`, `productsOf`, `partiesOfComponents`).
+- A product is `{type, value}` as Product publishes it, the same product whatever the type when the values are equal;
+  a UUID value is held in lower case, as Product holds it, whatever case it is given in.
 - Public events: `public.product_attribution.product_party_link_added` and
   `public.product_attribution.product_party_link_invalidated` (the product as `{type, value}`, the party as its id, the
   role from the module's vocabulary), with JSON schemas and examples in
   `packages/product-attribution-contract/schema/public-event/` (shared definitions in
   `product_attribution.definitions.json`).
-- HTTP API (target): `/product-attribution/v1/links`, `/product-attribution/v1/products/{id}/parties`,
-  `/product-attribution/v1/products/{id}/components/parties`, `/product-attribution/v1/parties/{id}/products`.
+- HTTP API `/product-attribution/v1` (`packages/product-attribution-symfony-bundle`, definition in
+  `packages/product-attribution-contract/api/openapi.yaml`). Links under UUIDs clients choose: `PUT /links/{id}`
+  (`product`, `role`, `party`, `validFrom`, `validTo`; the same link again `200`, other data `409`, also after it was
+  ended; a rule broken `422 refused`; a role that is no lower-case name with hyphens or a party that is no UUID `400`),
+  `GET /links/{id}`, `PUT /links/{id}/end` (`validTo`, a business date; an end only shortens it). At a moment
+  (`validAt`, now unless given), in a role when given (`role`): `GET /products/{productId}/parties`,
+  `GET /products/{productId}/components/parties`, `GET /parties/{partyId}/products` (the product in a path by the value
+  of its identifier, a UUID in lower case; a product or party without links has an empty list, not `404`, as the module
+  knows them only from their owners' events).
+- Authorisation of the API (ADR 0007, ADR 0017): an access token for the audience `archim-product-attribution`; the
+  catalogue of the module `product-attribution` (`ProductAttributionPermissions`; Access names a module with hyphens):
+  `product-attribution.view` (links and the queries; viewer, editor, administrator), `product-attribution.link`
+  (adding and ending links; editor, administrator), each held everywhere.
 
 ## Dependencies
 
@@ -115,7 +129,7 @@ may return a withdrawn product; the parties of components follow composition edg
 | Public events with JSON schemas and contract tests | ✅ phase 7, consumer side with a stand-in Catalog |
 | History re-published to a consumer deployed later; Product's and Party's history re-published to it | ✅ phase 7: `ProductAttributionHistory`, `RepublishablePublicEvents` |
 | Architecture tests (published language, subscriptions by name, foreign events over the Distributed Bus) | ✅ `phparkitect.php`, `PublishedLanguageBoundaryTest`, `ArchitectureTest` |
-| HTTP API, deployment unit | ⬜ [phase 11](../roadmap.md#phase-11--runtime) |
+| HTTP API, deployment unit | 🟡 [phase 11d](../roadmap.md#phase-11--runtime): `ProductAttributionAssembly`, `product-attribution-symfony-bundle` with `/product-attribution/v1`, its OpenAPI definition, authorisation and Behat scenarios fed with Party's and Product's public events (part 2a); scenarios on one kernel with Party and Product next (2b), `product-attribution-app` (2c) |
 
 ## Open points
 

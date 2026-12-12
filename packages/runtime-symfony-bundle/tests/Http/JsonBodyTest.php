@@ -21,6 +21,25 @@ final class JsonBodyTest extends TestCase
     }
 
     #[Test]
+    public function the_query_is_read_like_a_body(): void
+    {
+        $query = JsonBody::ofQuery(Request::create('/parties?role=manufacturer&validAt=2026-12-01T10%3A00%3A00%2B02%3A00'));
+
+        self::assertSame('manufacturer', $query->string('role'));
+        self::assertEquals(new \DateTimeImmutable('2026-12-01T08:00:00+00:00'), $query->optionalMoment('validAt'));
+        self::assertNull($query->optionalString('type'));
+    }
+
+    #[Test]
+    public function a_parameter_of_the_query_is_a_single_value(): void
+    {
+        $this->expectException(MalformedRequest::class);
+        $this->expectExceptionMessage('role must be a single value');
+
+        JsonBody::ofQuery(Request::create('/parties?role[]=manufacturer&role[]=importer'));
+    }
+
+    #[Test]
     #[DataProvider('unreadableBodies')]
     public function a_body_that_is_not_a_json_object_is_malformed(string $content, string $message): void
     {

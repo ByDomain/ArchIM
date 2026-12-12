@@ -151,13 +151,18 @@ jobs:
               - 'packages/access-keycloak/**'
               - 'packages/access-symfony-bundle/**'
               - 'packages/access-app/**'
-            product-attribution:
+            product-attribution: &product-attribution
               - *messaging
               - *testing
               - 'packages/product-attribution/**'
               - &product-attribution-contract 'packages/product-attribution-contract/**'
               - *product-contract
               - *party-contract
+            product-attribution-symfony-bundle:
+              - *product-attribution
+              - *runtime-symfony-bundle
+              - *security-symfony-bundle
+              - 'packages/product-attribution-symfony-bundle/**'
             catalog:
               - *messaging
               - *testing
