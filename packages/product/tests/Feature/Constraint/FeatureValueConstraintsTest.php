@@ -91,6 +91,8 @@ final class FeatureValueConstraintsTest extends TestCase
     {
         yield 'integer range ending before it starts' => [static fn() => NumericRangeConstraint::between(2, 1), 'min must be less than or equal to max'];
         yield 'decimal range ending before it starts' => [static fn() => DecimalRangeConstraint::of('2', '1.5'), 'min must be less than or equal to max'];
+        yield 'decimal range from an exponent' => [static fn() => DecimalRangeConstraint::of('1e3', '2000'), 'The minimum of a decimal range is a decimal number such as -12.5, got "1e3"'];
+        yield 'decimal range to no whole part' => [static fn() => DecimalRangeConstraint::of('0', '.5'), 'The maximum of a decimal range is a decimal number such as -12.5, got ".5"'];
         yield 'date range ending before it starts' => [static fn() => DateRangeConstraint::between('2026-02-01', '2026-01-01'), 'from must be before or equal to to'];
         yield 'no allowed values' => [static fn() => new AllowedValuesConstraint([]), 'Allowed values cannot be empty'];
         yield 'an allowed value not a string' => [static fn() => new AllowedValuesConstraint(['red', 1]), 'Allowed values must be strings only'];

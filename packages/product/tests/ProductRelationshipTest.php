@@ -50,6 +50,8 @@ final class ProductRelationshipTest extends TestCase
     {
         yield 'composition without a quantity' => [ProductRelationshipType::CONSISTS_OF, null, 'CONSISTS_OF needs the quantity of the component'];
         yield 'composition with no component' => [ProductRelationshipType::CONSISTS_OF, Quantity::of(0, Unit::pieces()), 'The quantity of a component must be positive'];
+        yield 'composition with a sign' => [ProductRelationshipType::CONSISTS_OF, Quantity::of('+1', Unit::pieces()), 'The quantity of a component is a decimal number such as 2.5, not "+1"'];
+        yield 'composition without a whole part' => [ProductRelationshipType::CONSISTS_OF, Quantity::of('.5', Unit::pieces()), 'The quantity of a component is a decimal number such as 2.5, not ".5"'];
         yield 'replacement with a quantity' => [ProductRelationshipType::REPLACED_BY, Quantity::of(1, Unit::pieces()), 'REPLACED_BY has no quantity'];
     }
 

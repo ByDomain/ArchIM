@@ -82,3 +82,10 @@ Feature: Who may use Product's API
       | DELETE | /product/v1/definitions/pen-p100/draft        | product.view, product.publish   |
       | POST   | /product/v1/definitions/pen-p100/versions     | product.view, product.define    |
       | PUT    | /product/v1/definitions/pen-p100/withdrawal   | product.view, product.define    |
+      | GET    | /product/v1/definitions/pen-p100/components   | product.define, product.publish |
+      | GET    | /product/v1/definitions/pen-p100/where-used   | product.define, product.publish |
+      | GET    | /product/v1/definitions/pen-p100/related      | product.define, product.publish |
+      | POST   | /product/v1/definitions/pen-p100/feature-values/validation | product.define, product.publish |
+      | GET    | /product/v1/relationships/aaaaaaaa-0000-4000-8000-000000000001     | product.define, product.publish |
+      | PUT    | /product/v1/relationships/aaaaaaaa-0000-4000-8000-000000000001     | product.view, product.publish   |
+      | PUT    | /product/v1/relationships/aaaaaaaa-0000-4000-8000-000000000001/end | product.view, product.publish   |

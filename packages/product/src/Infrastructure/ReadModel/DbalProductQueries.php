@@ -177,7 +177,24 @@ final readonly class DbalProductQueries
             ['product' => (string) $query->productId, 'at' => StoredValues::date($query->at ?? $clock->now()), ...($query->type === null ? [] : ['type' => $query->type->value])],
         );
 
-        return array_map(static fn(array $row): ProductRelationshipRecord => new ProductRelationshipRecord(
+        return array_map(self::relationshipOf(...), $rows);
+    }
+
+    #[QueryHandler(ProductQueriesGateway::RELATIONSHIP)]
+    public function relationship(#[Payload] ProductRelationshipId $relationshipId): ?ProductRelationshipRecord
+    {
+        $row = $this->connection()->fetchAssociative(
+            'SELECT * FROM ' . self::EDGES . " e WHERE e.relationship_id = :relationship AND e.direction = 'forward'",
+            ['relationship' => (string) $relationshipId],
+        );
+
+        return $row === false ? null : self::relationshipOf($row);
+    }
+
+    /** @param array<string, mixed> $row */
+    private static function relationshipOf(array $row): ProductRelationshipRecord
+    {
+        return new ProductRelationshipRecord(
             ProductRelationshipId::ofString($row['relationship_id']),
             DefinitionShape::toIdentifier(['type' => $row['from_id_type'], 'value' => $row['from_id']]),
             ProductRelationshipType::from($row['type']),
@@ -185,7 +202,7 @@ final readonly class DbalProductQueries
             $row['quantity_amount'] === null ? null : self::quantity($row['quantity_amount'], $row),
             ReadModelConnection::toDate($row['valid_from']),
             ReadModelConnection::toDate($row['valid_to']),
-        ), $rows);
+        );
     }
 
     /** @param array<string, mixed> $row */

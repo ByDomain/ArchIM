@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use ArchIM\ProductSymfonyBundle\Http\DefinitionsController;
 use ArchIM\ProductSymfonyBundle\Http\DraftsController;
+use ArchIM\ProductSymfonyBundle\Http\FeatureValuesController;
+use ArchIM\ProductSymfonyBundle\Http\GraphController;
 use ArchIM\ProductSymfonyBundle\Http\ProductRoutes;
 use ArchIM\ProductSymfonyBundle\Http\PublicationController;
+use ArchIM\ProductSymfonyBundle\Http\RelationshipsController;
 use ArchIM\RuntimeSymfonyBundle\Http\HttpApi;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
@@ -31,4 +34,13 @@ return static function (RoutingConfigurator $routes): void {
     $api->add('define_draft', '/definitions/{productId}/draft')->controller([DraftsController::class, 'define'])->methods(['PUT']);
     $api->add('discard_draft', '/definitions/{productId}/draft')->controller([DraftsController::class, 'discard'])->methods(['DELETE']);
     $api->add('withdraw', '/definitions/{productId}/withdrawal')->controller([PublicationController::class, 'withdraw'])->methods(['PUT']);
+    $api->add('components', '/definitions/{productId}/components')->controller([GraphController::class, 'components'])->methods(['GET']);
+    $api->add('where_used', '/definitions/{productId}/where-used')->controller([GraphController::class, 'whereUsed'])->methods(['GET']);
+    $api->add('related', '/definitions/{productId}/related')->controller([GraphController::class, 'related'])->methods(['GET']);
+    $api->add('validate_feature_values', '/definitions/{productId}/feature-values/validation')
+        ->controller([FeatureValuesController::class, 'validate'])
+        ->methods(['POST']);
+    $api->add('relationship', '/relationships/{relationshipId}')->controller([RelationshipsController::class, 'relationship'])->methods(['GET']);
+    $api->add('add_relationship', '/relationships/{relationshipId}')->controller([RelationshipsController::class, 'add'])->methods(['PUT']);
+    $api->add('end_relationship', '/relationships/{relationshipId}/end')->controller([RelationshipsController::class, 'end'])->methods(['PUT']);
 };
