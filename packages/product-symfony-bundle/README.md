@@ -11,8 +11,10 @@ next to other modules and the application's own code.
 - Its channel `product.housekeeping`, its history to re-publish to a consumer deployed later, and its Doctrine
   migrations.
 - Its HTTP API, `/product/v1`: definitions of product and package types, their drafts, published versions and
-  withdrawal, and finding definitions valid at a moment. The definition is `api/openapi.yaml` in
-  `archim/product-contract`; a definition travels in the shape Product publishes it in (`product.definitions.json`).
+  withdrawal, and finding definitions valid at a moment; relationships between products, the graph of a definition
+  (components, where-used, related products) and checking values of a product type's features. The definition is
+  `api/openapi.yaml` in `archim/product-contract`; a definition travels in the shape Product publishes it in
+  (`product.definitions.json`).
 - Its permissions (`product.view`, `product.define`, `product.publish`, each held everywhere), checked with
   `#[IsGranted]` and given to Access as its catalogue at every deploy.
 

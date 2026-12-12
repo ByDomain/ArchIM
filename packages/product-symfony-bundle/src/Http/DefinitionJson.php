@@ -13,6 +13,7 @@ use ArchIM\Product\Feature\Constraint\Unconstrained;
 use ArchIM\Product\Feature\FeatureValueType;
 use ArchIM\Product\Infrastructure\Converter\DefinitionShape;
 use ArchIM\Product\Product;
+use ArchIM\Product\ProductIdentifier;
 use ArchIM\Product\ProductKind;
 use ArchIM\Product\ProductTrackingStrategy;
 use ArchIM\Product\TextualProductIdentifier;
@@ -63,6 +64,12 @@ final class DefinitionJson
     public static function of(Product $definition): array
     {
         return DefinitionShape::of($definition);
+    }
+
+    /** A product identifier sent as Product publishes it, `{"type": "TEXT", "value": "pen-p100"}`. */
+    public static function productIdentifier(JsonBody $identifier): ProductIdentifier
+    {
+        return DefinitionShape::toIdentifier(self::identifier($identifier));
     }
 
     /** @return array{type: string, value: string} */

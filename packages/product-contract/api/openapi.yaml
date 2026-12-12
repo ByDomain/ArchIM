@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: |
     The HTTP API of ArchIM's Product module: definitions of product types and package types, their drafts and their
-    published versions.
+    published versions, the relationships between products and the values of a product type's features.
 
     - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
       another offset is converted to UTC.
@@ -16,17 +16,24 @@ info:
     - A definition has at most one draft, defined and redefined until it is published as the next version or
       discarded. A published version never changes: a change is a new version, valid from its `validFrom` until the
       next version's `validFrom` or the withdrawal, exclusive. A withdrawal is final.
+    - A relationship between products, "from TYPE to" (a pen `CONSISTS_OF` a refill), is identified by a UUID the
+      client chooses, and holds from `validFrom` to `validTo`, both inclusive; null is open. It relates definitions,
+      not versions, and is allowed only as Product's rules allow it: both products published for some time within its
+      validity, no product related to itself, no duplicate of an overlapping one, no cycle of compositions, upgrades or
+      replacements. Only `CONSISTS_OF` has a quantity, the component's in one assembly. A relationship is never
+      lengthened; it is ended, and ends with a definition that is withdrawn.
     - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
       - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a field
         missing, of the wrong type, or a value outside a closed list (a kind, a type of constraint);
       - `https://archim.bydomain/problem/not-found` (`404`): the definition, its draft or its version does not exist;
-      - `https://archim.bydomain/problem/conflict` (`409`): the definition was changed by other requests at once so
-        often that the change could not be made, and the request is to be repeated;
+      - `https://archim.bydomain/problem/conflict` (`409`): the definition or the relationship was changed by other
+        requests at once so often that the change could not be made, and the request is to be repeated; or a
+        relationship is already added under the id with other data;
       - `https://archim.bydomain/problem/invalid-value` (`422`): a value Product does not accept, such as a blank name
         or a range whose minimum is above its maximum;
       - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of Product's rules, for example a
         draft of another kind than the definition's, a version not after the latest one, or a change of a withdrawn
-        definition.
+        definition, or a relationship Product's rules do not allow.
     - Every request carries an access token of an issuer the deployment trusts, for the audience `archim-product`
       (`Authorization: Bearer …`); without one, or with one that cannot be validated, it is answered `401`. What the
       caller may do comes from its account in Access, never from the token's claims, as Product knows it from Access's
@@ -34,8 +41,9 @@ info:
       `https://archim.bydomain/problem/account-not-known` (registered through Access, it is known shortly after: the
       client retries), and a request the caller may not make `403` without a reason. Every permission is held
       everywhere:
-      - `product.view`: finding definitions, reading their versions and their drafts;
-      - `product.define`: defining and discarding drafts;
+      - `product.view`: finding definitions, reading their versions, their drafts and their relationships, checking
+        values of features;
+      - `product.define`: defining and discarding drafts, adding and ending relationships;
       - `product.publish`: publishing a draft as a version, withdrawing a definition.
     - A client ignores response fields it does not know: new ones are added without a new version.
 servers:
@@ -323,8 +331,286 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /product/v1/definitions/{productId}/components:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: findComponents
+      summary: What a product consists of at a moment
+      description: >-
+        Its direct components (`CONSISTS_OF`) valid at `validAt`, or, `exploded`, every level down, each assembly
+        followed by its components. `totalQuantity` is the component's in one product asked about: the quantities along
+        the path multiplied.
+      parameters:
+        - $ref: '#/components/parameters/ValidAt'
+        - name: exploded
+          in: query
+          schema:
+            type: string
+            enum: ['true', 'false']
+      responses:
+        '200':
+          description: The components, possibly none.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [components]
+                properties:
+                  components:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Component'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product/v1/definitions/{productId}/where-used:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: findWhereUsed
+      summary: Which assemblies use a product at a moment
+      description: >-
+        The assemblies that consist of it at `validAt`, directly or, `transitive`, up to the top assemblies; `level` 1
+        uses the product asked about directly.
+      parameters:
+        - $ref: '#/components/parameters/ValidAt'
+        - name: transitive
+          in: query
+          schema:
+            type: string
+            enum: ['true', 'false']
+      responses:
+        '200':
+          description: The assemblies, possibly none.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [assemblies]
+                properties:
+                  assemblies:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Assembly'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product/v1/definitions/{productId}/related:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: findRelatedProducts
+      summary: A product's relationships at a moment
+      description: >-
+        Its relationships valid at `validAt` going out of it, of `type` when given, ordered by type and by the related
+        product. A symmetric one (`COMPATIBLE_WITH`, `INCOMPATIBLE_WITH`) is seen from either product, with that
+        product as `from`.
+      parameters:
+        - $ref: '#/components/parameters/ValidAt'
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/RelationshipType'
+      responses:
+        '200':
+          description: The relationships, possibly none.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [relationships]
+                properties:
+                  relationships:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Relationship'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product/v1/definitions/{productId}/feature-values/validation:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    post:
+      operationId: validateFeatureValues
+      summary: Check values of a product type's features
+      description: >-
+        Checks `values`, by feature name, against the version valid at `validAt` (now unless given): a value its
+        feature's constraint does not take is an issue (a value of many features each value). A feature without a value
+        and a name the definition has no feature of are left out. Changes nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [values]
+              properties:
+                values:
+                  type: object
+                  additionalProperties: true
+                validAt:
+                  $ref: '#/components/schemas/Moment'
+            example:
+              values:
+                colour: blue
+      responses:
+        '200':
+          description: The values checked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureValuesChecked'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product/v1/relationships/{relationshipId}:
+    parameters:
+      - $ref: '#/components/parameters/RelationshipId'
+    get:
+      operationId: getRelationship
+      summary: A relationship as it was added, with its validity now
+      responses:
+        '200':
+          description: The relationship.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relationship'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: addRelationship
+      summary: Relate two products under an id the client chose
+      description: >-
+        Allowed only as Product's rules allow it; otherwise it is refused (`422 refused`). Valid always, when no
+        validity is given. Adding it again with the same data is answered with it as it is, `200`; with other data
+        (also after it was ended) the request is a conflict (`409`) and the relationship is not changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RelationshipDefinition'
+            example:
+              from:
+                type: TEXT
+                value: pen-p100
+              type: CONSISTS_OF
+              to:
+                type: TEXT
+                value: refill-r7
+              quantity:
+                amount: '1'
+                unit:
+                  symbol: pcs
+                  name: pieces
+              validFrom: '2026-12-01T00:00:00.000000+00:00'
+      responses:
+        '201':
+          description: The relationship is added.
+          headers:
+            Location:
+              description: The relationship's address, `/product/v1/relationships/{relationshipId}`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relationship'
+        '200':
+          description: The same relationship was added before; nothing changes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relationship'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /product/v1/relationships/{relationshipId}/end:
+    parameters:
+      - $ref: '#/components/parameters/RelationshipId'
+    put:
+      operationId: endRelationship
+      summary: End a relationship at a business date
+      description: >-
+        The relationship holds no more after `validTo`, inclusive, and stays in its history. An end only shortens it:
+        one before its start or not before its current end changes nothing, so the same end again does nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [validTo]
+              properties:
+                validTo:
+                  $ref: '#/components/schemas/Moment'
+            example:
+              validTo: '2027-06-30T23:59:59.000000+00:00'
+      responses:
+        '204':
+          description: The relationship holds until `validTo` at the latest.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 components:
   parameters:
+    ValidAt:
+      name: validAt
+      in: query
+      description: A moment with its offset, now unless given; `+` in the offset is sent encoded (`%2B`).
+      schema:
+        $ref: '#/components/schemas/Moment'
+    RelationshipId:
+      name: relationshipId
+      in: path
+      required: true
+      description: Chosen by the client, a UUID.
+      schema:
+        type: string
+        format: uuid
     ProductId:
       name: productId
       in: path
@@ -531,6 +817,130 @@ components:
           allOf:
             - $ref: '#/components/schemas/Moment'
           nullable: true
+    RelationshipType:
+      type: string
+      description: Read as "from TYPE to".
+      enum: [UPGRADABLE_TO, SUBSTITUTED_BY, REPLACED_BY, COMPLEMENTED_BY, COMPATIBLE_WITH, INCOMPATIBLE_WITH, CONSISTS_OF, SPARE_PART_FOR, ACCESSORY_FOR]
+    Quantity:
+      type: object
+      required: [amount, unit]
+      properties:
+        amount:
+          type: string
+          pattern: '^[0-9]+(\.[0-9]+)?$'
+        unit:
+          type: object
+          required: [symbol, name]
+          properties:
+            symbol:
+              type: string
+              minLength: 1
+            name:
+              type: string
+              minLength: 1
+    OpenMoment:
+      description: A bound of a validity, inclusive; null is open (always from, forever to).
+      allOf:
+        - $ref: '#/components/schemas/Moment'
+      nullable: true
+    RelationshipDefinition:
+      type: object
+      required: [from, type, to]
+      properties:
+        from:
+          $ref: '#/components/schemas/ProductIdentifier'
+        type:
+          $ref: '#/components/schemas/RelationshipType'
+        to:
+          $ref: '#/components/schemas/ProductIdentifier'
+        quantity:
+          description: The component's in one assembly; required for `CONSISTS_OF`, positive, and absent or null for any other type.
+          allOf:
+            - $ref: '#/components/schemas/Quantity'
+          nullable: true
+        validFrom:
+          $ref: '#/components/schemas/OpenMoment'
+        validTo:
+          $ref: '#/components/schemas/OpenMoment'
+    Relationship:
+      type: object
+      required: [relationshipId, from, type, to, symmetric, quantity, validFrom, validTo]
+      properties:
+        relationshipId:
+          type: string
+          format: uuid
+        from:
+          $ref: '#/components/schemas/ProductIdentifier'
+        type:
+          $ref: '#/components/schemas/RelationshipType'
+        to:
+          $ref: '#/components/schemas/ProductIdentifier'
+        symmetric:
+          type: boolean
+        quantity:
+          allOf:
+            - $ref: '#/components/schemas/Quantity'
+          nullable: true
+        validFrom:
+          $ref: '#/components/schemas/OpenMoment'
+        validTo:
+          $ref: '#/components/schemas/OpenMoment'
+    Component:
+      type: object
+      required: [component, assembly, level, quantity, totalQuantity]
+      properties:
+        component:
+          $ref: '#/components/schemas/ProductIdentifier'
+        assembly:
+          $ref: '#/components/schemas/ProductIdentifier'
+        level:
+          type: integer
+          minimum: 1
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+        totalQuantity:
+          $ref: '#/components/schemas/Quantity'
+    Assembly:
+      type: object
+      required: [assembly, component, level, quantity]
+      properties:
+        assembly:
+          $ref: '#/components/schemas/ProductIdentifier'
+        component:
+          $ref: '#/components/schemas/ProductIdentifier'
+        level:
+          type: integer
+          minimum: 1
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+    FeatureValuesChecked:
+      type: object
+      required: [productId, versionNumber, valid, issues, values]
+      properties:
+        productId:
+          type: string
+        versionNumber:
+          type: integer
+          minimum: 1
+        valid:
+          type: boolean
+        issues:
+          type: array
+          items:
+            type: object
+            required: [feature, value, expected]
+            properties:
+              feature:
+                type: string
+              value:
+                type: string
+              expected:
+                type: string
+                description: What the feature's constraint takes, in words.
+        values:
+          type: object
+          description: The valid values in their canonical form, by feature; a feature with an issue is left out.
+          additionalProperties: true
     Problem:
       type: object
       required: [type, title, status]

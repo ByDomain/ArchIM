@@ -99,6 +99,10 @@ final class ProductRelationshipIntegrationTest extends TestCase
         self::assertEquals($adapter, $fromStroller[0]->to);
         self::assertSame([], $queries->relatedProducts(new FindRelatedProducts($stroller, ProductRelationshipType::REPLACED_BY, self::date(self::ASKED_AT))));
         self::assertNotNull(ProductDatabase::bootstrap()->getAggregate(ProductRelationship::class, $fromStroller[0]->relationshipId));
+        $added = $queries->relationship($fromStroller[0]->relationshipId);
+        self::assertNotNull($added);
+        self::assertEquals([$adapter, ProductRelationshipType::COMPATIBLE_WITH, $stroller], [$added->from, $added->type, $added->to], 'as it was added, not its reverse row');
+        self::assertNull($queries->relationship(ProductRelationshipId::random()));
 
         foreach ([
             'duplicate' => new AddProductRelationship(ProductRelationshipId::random(), $stroller, ProductRelationshipType::COMPATIBLE_WITH, $adapter, self::date(self::AT)),

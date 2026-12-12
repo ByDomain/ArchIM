@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ArchIM\Product\Feature\Constraint;
 
+use ArchIM\Product\Applicability\DecimalNumber;
 use ArchIM\Product\Feature\FeatureValueType;
 use Assert\Assertion;
 
@@ -19,6 +20,8 @@ final class DecimalRangeConstraint extends AbstractFeatureValueConstraint
         private readonly string $min,
         private readonly string $max,
     ) {
+        DecimalNumber::assert($min, 'The minimum of a decimal range');
+        DecimalNumber::assert($max, 'The maximum of a decimal range');
         Assertion::true(bccomp($min, $max, 10) <= 0, 'min must be less than or equal to max');
     }
 

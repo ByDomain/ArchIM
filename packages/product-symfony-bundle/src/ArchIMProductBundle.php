@@ -9,8 +9,11 @@ use ArchIM\Product\Infrastructure\ProductAssembly;
 use ArchIM\ProductSymfonyBundle\Http\Definitions;
 use ArchIM\ProductSymfonyBundle\Http\DefinitionsController;
 use ArchIM\ProductSymfonyBundle\Http\DraftsController;
+use ArchIM\ProductSymfonyBundle\Http\FeatureValuesController;
+use ArchIM\ProductSymfonyBundle\Http\GraphController;
 use ArchIM\ProductSymfonyBundle\Http\ProductRoutes;
 use ArchIM\ProductSymfonyBundle\Http\PublicationController;
+use ArchIM\ProductSymfonyBundle\Http\RelationshipsController;
 use ArchIM\ProductSymfonyBundle\Security\ProductPermissions;
 use ArchIM\RuntimeSymfonyBundle\ArchIMRuntimeBundle;
 use ArchIM\SecuritySymfonyBundle\ArchIMSecurityBundle;
@@ -97,7 +100,7 @@ final class ArchIMProductBundle extends AbstractBundle
 
         $services->set(Definitions::class);
         $services->set(ProductPermissions::class)->tag(PermissionCatalogue::TAG);
-        foreach ([DefinitionsController::class, DraftsController::class, PublicationController::class] as $controller) {
+        foreach ([DefinitionsController::class, DraftsController::class, PublicationController::class, RelationshipsController::class, GraphController::class, FeatureValuesController::class] as $controller) {
             $services->set($controller)->tag('controller.service_arguments');
         }
     }

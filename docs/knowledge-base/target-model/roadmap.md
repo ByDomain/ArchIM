@@ -563,8 +563,11 @@ reviewed on its own; 11a settles the pattern the others follow.
   published as versions and withdrawn, versions read by number and at a moment, definitions found by what is valid at
   a moment), a definition sent and answered in the shape Product publishes it in (`product.definitions.json`, which
   the OpenAPI definition summarises), Product's permissions (`product.view`, `product.define`, `product.publish`,
-  held everywhere; an editor drafts, an administrator publishes) and Behat with tokens. Part 1b: relationships,
-  components, where-used, related products and the validation of feature values. Part 1c: `product-app`.
+  held everywhere; an editor drafts, an administrator publishes) and Behat with tokens. Part 1b (done):
+  relationships under ids clients choose (`/product/v1/relationships/{id}`, added once, ended at a business date), a
+  relationship read by its id (a new query of Product), the graph of a definition at a moment (components, exploded
+  or not, where-used, directly or up to the top, related products by type) and values of a product type's features
+  checked against the version valid at a moment. Part 1c: `product-app`.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),

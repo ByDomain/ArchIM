@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ArchIM\Product\ReadModel;
 
 use ArchIM\Product\ProductIdentifier;
+use ArchIM\Product\PublishedLanguage\ProductRelationshipId;
 use Ecotone\Dbal\DbalTransaction\DbalTransaction;
 use Ecotone\Messaging\Attribute\BusinessMethod;
 use Ecotone\Messaging\Attribute\Parameter\Payload;
@@ -25,6 +26,7 @@ interface ProductQueriesGateway
     public const string COMPONENTS = 'product.read.components';
     public const string WHERE_USED = 'product.read.where-used';
     public const string RELATED_PRODUCTS = 'product.read.related-products';
+    public const string RELATIONSHIP = 'product.read.relationship';
 
     #[BusinessMethod(self::VERSION_VALID_AT)]
     public function versionValidAt(#[Payload] FindVersionValidAt $query): ?PublishedVersionRecord;
@@ -48,4 +50,8 @@ interface ProductQueriesGateway
     /** @return list<ProductRelationshipRecord> */
     #[BusinessMethod(self::RELATED_PRODUCTS)]
     public function relatedProducts(#[Payload] FindRelatedProducts $query): array;
+
+    /** A relationship as it was added, from `from` to `to` (a symmetric one too), with its validity now; null when it was never added. */
+    #[BusinessMethod(self::RELATIONSHIP)]
+    public function relationship(#[Payload] ProductRelationshipId $relationshipId): ?ProductRelationshipRecord;
 }

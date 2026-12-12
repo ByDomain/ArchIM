@@ -149,3 +149,6 @@ Feature: The draft of a definition
       | a blank name                   | {"name": ""}                                                                                                       |
       | a threshold that is no number  | {"applicability": {"type": "greaterThan", "parameter": "age", "threshold": "eighteen"}}                            |
       | a range upside down            | {"features": [{"name": "length", "mandatory": true, "constraint": {"type": "NUMERIC_RANGE", "min": 5, "max": 1}}]} |
+      | a decimal with an exponent     | {"features": [{"name": "weight", "mandatory": true, "constraint": {"type": "DECIMAL_RANGE", "min": "1e3", "max": "2000"}}]} |
+      | a decimal without a whole part | {"features": [{"name": "weight", "mandatory": true, "constraint": {"type": "DECIMAL_RANGE", "min": "0", "max": ".5"}}]} |
+      | a threshold with an exponent   | {"applicability": {"type": "greaterThan", "parameter": "age", "threshold": "1e3"}}                                 |

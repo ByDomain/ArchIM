@@ -11,6 +11,7 @@
   },
   "require": {
     "php": "^8.5",
+    "archim/common": "^0.1",
     "archim/messaging": "^0.1",
     "archim/product": "^0.1",
     "archim/runtime-symfony-bundle": "^0.1",

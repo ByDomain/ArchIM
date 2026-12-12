@@ -6,6 +6,7 @@ namespace ArchIM\ProductSymfonyBundle\Behat;
 
 use ArchIM\Contract\Product\ProductContract;
 use ArchIM\Product\ProductDefinition;
+use ArchIM\Product\ProductRelationship;
 use ArchIM\ProductSymfonyBundle\App\AccessKnows;
 use ArchIM\ProductSymfonyBundle\App\ProductKernel;
 use ArchIM\Testing\JsonSchemaContract;
@@ -147,6 +148,18 @@ final class ProductApiContext implements Context
         $this->asAdministrator(fn() => $this->expectSuccess('PUT', \sprintf('/product/v1/definitions/%s/withdrawal', $id), json_encode(['withdrawnFrom' => $withdrawnFrom], \JSON_THROW_ON_ERROR)));
     }
 
+    #[Given('the relationship :relationshipId is added with:')]
+    public function aRelationshipIsAdded(string $relationshipId, PyStringNode $body): void
+    {
+        $this->asAdministrator(fn() => $this->expectSuccess('PUT', \sprintf('/product/v1/relationships/%s', $relationshipId), $body->getRaw()));
+    }
+
+    #[Given('the relationship :relationshipId is ended at :validTo')]
+    public function aRelationshipIsEnded(string $relationshipId, string $validTo): void
+    {
+        $this->asAdministrator(fn() => $this->expectSuccess('PUT', \sprintf('/product/v1/relationships/%s/end', $relationshipId), json_encode(['validTo' => $validTo], \JSON_THROW_ON_ERROR)));
+    }
+
     #[When('I send a :method request to :path')]
     public function sendWithoutBody(string $method, string $path): void
     {
@@ -227,6 +240,19 @@ final class ProductApiContext implements Context
         Assert::assertCount($count, $field, $path);
     }
 
+    /** An empty object, `{}`, as a client reads it: decoded into PHP arrays it cannot be told from `[]`. */
+    #[Then('the response field :path is an empty object')]
+    public function theFieldIsAnEmptyObject(string $path): void
+    {
+        $field = json_decode((string) $this->response()->getContent(), flags: \JSON_THROW_ON_ERROR);
+        foreach (explode('.', $path) as $key) {
+            Assert::assertIsObject($field, $path);
+            $field = $field->{$key};
+        }
+
+        Assert::assertEquals(new \stdClass(), $field, $path);
+    }
+
     #[Then('the response field :path is:')]
     public function theFieldIsTheJson(string $path, PyStringNode $json): void
     {
@@ -265,13 +291,19 @@ final class ProductApiContext implements Context
     #[Then('Product recorded :count events for :id')]
     public function eventsRecorded(int $count, string $id): void
     {
-        Assert::assertCount($count, $this->storedEvents($id));
+        Assert::assertCount($count, $this->storedEvents(ProductDefinition::STREAM, $id));
     }
 
-    /** @return list<string> the names of the definition's events, in order */
-    private function storedEvents(string $id): array
+    #[Then('Product recorded :count events for the relationship :id')]
+    public function relationshipEventsRecorded(int $count, string $id): void
     {
-        $table = $this->connection->fetchOne('SELECT stream_name FROM event_streams WHERE real_stream_name = ?', [ProductDefinition::STREAM]);
+        Assert::assertCount($count, $this->storedEvents(ProductRelationship::STREAM, $id));
+    }
+
+    /** @return list<string> the names of the aggregate's events, in order */
+    private function storedEvents(string $stream, string $id): array
+    {
+        $table = $this->connection->fetchOne('SELECT stream_name FROM event_streams WHERE real_stream_name = ?', [$stream]);
 
         return $table === false ? [] : $this->connection->fetchFirstColumn(\sprintf('SELECT event_name FROM %s WHERE metadata->>\'_aggregate_id\' = ? ORDER BY no', self::identifier((string) $table)), [$id]);
     }

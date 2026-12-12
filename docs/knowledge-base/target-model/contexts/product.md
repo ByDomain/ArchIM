@@ -113,8 +113,9 @@ ProductType "Refill R-7" ── SPARE_PART_FOR ──▶ "Pen P-100"
   becomes the consistency unit.
 - Queries (`ProductQueriesGateway`, on the read model `ProductRelationshipsProjection`, valid at a moment): components
   of an assembly, one level or exploded depth first with the quantities along the path multiplied (`totalQuantity`, in
-  the component's unit), where-used of a component, directly or up to the top assemblies, and related products by
-  type. The tables the policies read are created by the module's migration, before the first relationship.
+  the component's unit), where-used of a component, directly or up to the top assemblies, related products by type, and
+  a relationship by its id as it was added (a symmetric one from its `from`). The tables the policies read are created
+  by the module's migration, before the first relationship.
 
 ### Product–party links
 
@@ -146,12 +147,18 @@ all (`ProductHistory`, every public event of Product, `RepublishablePublicEvents
   is the whole definition in its published shape, `product.definitions.json`; the first draft defines the definition,
   `201`, and fixes its kind; the same draft again changes nothing), `POST …/versions` publishes the draft (`validFrom`),
   `PUT …/withdrawal` (`withdrawnFrom`), `GET …/versions`, `GET …/versions/{n}`, `GET /definitions/{productId}?validAt=`
-  (the version valid then, now unless given), `GET /definitions?validAt=&kind=&name=&limit=`. Target, phase 11d part 1b:
-  `/product/v1/relationships`, `…/components`, `…/where-used`, `…/feature-values/validate`.
-- Authorisation of the API (ADR 0007, ADR 0017): an access token for the audience `archim-product`; Product's
-  catalogue (`ProductPermissions`): `product.view` (viewer, editor, administrator), `product.define` (drafts and
-  relationships; editor, administrator), `product.publish` (publishing and withdrawing; administrator), each held
-  everywhere: an editor prepares what an administrator publishes until a review is modelled.
+  (the version valid then, now unless given), `GET /definitions?validAt=&kind=&name=&limit=`. The graph at a moment
+  (`validAt`, now unless given): `GET …/components?exploded=`, `GET …/where-used?transitive=`, `GET …/related?type=`.
+  `POST …/feature-values/validation` checks values by feature name against the version valid at `validAt`, as
+  `FeatureValuesValidator` does (issues and the canonical values; a product type only; a missing mandatory feature and a
+  name the definition has no feature of are not reported yet, an open point). Relationships under UUIDs clients choose:
+  `PUT /relationships/{id}` (`from`, `type`, `to`, `quantity` for `CONSISTS_OF`, `validFrom`, `validTo`; the same
+  relationship again `200`, other data `409`, a rule broken `422 refused`), `GET /relationships/{id}`, `PUT
+  /relationships/{id}/end` (`validTo`, a business date; an end only shortens it).
+- Authorisation of the API (ADR 0007, ADR 0017): an access token for the audience `archim-product`; Product's catalogue
+  (`ProductPermissions`): `product.view` (definitions, the graph, values of features; viewer, editor, administrator),
+  `product.define` (drafts and relationships; editor, administrator), `product.publish` (publishing and withdrawing;
+  administrator), each held everywhere: an editor prepares what an administrator publishes until a review is modelled.
 
 ## Dependencies
 
@@ -177,7 +184,7 @@ all (`ProductHistory`, every public event of Product, `RepublishablePublicEvents
 | Product–party links | ✅ phase 2c; moved to [Product attribution](./product-attribution.md) in phase 7 ([ADR 0021](../../../adr/0021-product-attribution-module.md)) |
 | Party capabilities scoped to products (service partner, reseller) | 🟡 `ProductScope` exists in Party; product identifiers are plain strings |
 | History re-published to a consumer deployed later | ✅ `ProductHistory`, `RepublishablePublicEvents` ([ADR 0010](../../../adr/0010-initial-state-of-a-new-consumer-of-public-events.md)) |
-| HTTP API, deployment unit | 🟡 phase 11d: `/product/v1/definitions` in `product-symfony-bundle` with its OpenAPI definition, authorisation and Behat scenarios (part 1a); relationships and graph queries next (1b), then `product-app` (1c) |
+| HTTP API, deployment unit | 🟡 phase 11d: `/product/v1/definitions` in `product-symfony-bundle` with its OpenAPI definition, authorisation and Behat scenarios (part 1a), relationships, the graph and values of features (1b); `product-app` next (1c) |
 
 ## Open points
 
@@ -192,6 +199,8 @@ all (`ProductHistory`, every public event of Product, `RepublishablePublicEvents
 - Deployment unit (`product-app`, phase 11d part 1c): the bundle's migration creates the read models the policies
   read; `enqueue`, which `product.housekeeping` uses, is the kernel's, created by `ecotone:migration:database:setup`
   ([outbox](../../engineering/outbox.md#operations)), and the app runs `ecotone:run product.housekeeping`.
+- `FeatureValuesValidator` leaves out a mandatory feature without a value and a name the definition has no feature of;
+  report them as issues when a consumer (Catalog, Syndication, the user interface) needs a complete check.
 - `ProductScope` in Party holds product identifiers as strings; align it with `ProductIdentifier` values and decide
   how a capability follows a product that is replaced (`REPLACED_BY`).
 - Import of definitions and structures from customers' systems goes through [Syndication](./syndication.md), which
