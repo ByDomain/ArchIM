@@ -65,22 +65,31 @@ and inventory are three separate worlds), [Rules and applicability](../../archet
 ## Published language
 
 - HTTP API `/catalog/v1` (`packages/catalog-symfony-bundle`, definition in `packages/catalog-contract/api/openapi.yaml`;
-  the content of an entry in the shape the public events carry it in, `catalog.definitions.json`). Entries under UUIDs
+  the content of an entry and a category tree in the shape the public events carry them in). Entries under UUIDs
   clients choose: `PUT /entries/{id}` (`product`, `texts`, `channels`, `validFrom`, `validTo`, `metadata`,
   `categories`; the first drafts it, `201`, every later one replaces its whole content, `200`, the same content again
   records nothing; another product under its id `409`; a channel, locale, category or metadata key out of its form
   `400`; content breaking a rule of an entry `422 invalid-value`, a rule of the aggregate `422 refused`),
   `GET /entries/{id}`, `PUT /entries/{id}/publication` (once; again `204`, nothing recorded),
   `PUT /entries/{id}/withdrawal` (`withdrawnFrom`, a business date, reason `manual`; again `204`, nothing recorded),
-  `GET /products/{productId}/entries` (every entry, whatever its state), `GET /offer` (`channel`, `locale`, `validAt`
-  now unless given). Categories, search, completeness, related offers and the parties of a product come next
-  (`/catalog/v1/categories`, `/catalog/v1/search`).
+  `GET /entries/{id}/completeness?channel` and `GET /incomplete-entries?channel` (the gaps `channel`, `text:<locale>`,
+  `metadata:<key>`, `category`, `category-gone:<category>`, `party:<role>`), `GET /products/{productId}/entries`
+  (every entry, whatever its state), `GET /offer` (`channel`, `locale`), `POST /offer/search` (the offer narrowed by
+  `text`, `category` with the categories below it, `features` and `metadata`, sent as a body),
+  `GET /products/{productId}/related-offers` and `GET /products/{productId}/parties`;
+  `GET`/`PUT /category-trees/{channel}` (the whole tree with its `version`; a revision names the version it is
+  `basedOn`, null for the first, `201`; based on another one `409`; the tree it already is records nothing, `200`
+  whatever `basedOn` says; a tree breaking a rule of trees `422 refused`) and `GET /categories?channel&locale` (what the channel shows then, a parent
+  before its children). Every moment asked about is `validAt`, now unless given.
 - Authorisation of the API (ADR 0007, ADR 0017): an access token for the audience `archim-catalog`; the catalogue of the
-  module `catalog` (`CatalogPermissions`): `catalog.view` (entries, drafts included, and the offer; viewer, editor,
-  administrator), `catalog.edit` (drafting and revising entries; editor, administrator), `catalog.publish` (publishing
-  and withdrawing; administrator), each held everywhere.
+  module `catalog` (`CatalogPermissions`): `catalog.view` (entries, drafts included, their completeness, the offer and
+  its search, related offers, the parties of a product, category trees; viewer, editor, administrator), `catalog.edit`
+  (drafting and revising entries; editor, administrator), `catalog.publish` (publishing and withdrawing entries,
+  revising a channel's category tree, which changes what the channel shows at once; administrator), each held
+  everywhere.
 - Its port in a deployment (`CatalogAssembly`): the customer's requirements of completeness (`CompletenessRules`), none
-  by default.
+  by default; written per channel in the bundle's configuration (`archim_catalog.completeness`: locales, metadata keys,
+  a category, party roles) or the application's own service, not both.
 - Public events: `public.catalog.catalog_entry_published`, `public.catalog.catalog_entry_changed` (the whole content
   of a published entry) and `public.catalog.catalog_entry_withdrawn` (with the reason), with JSON schemas and contract
   tests; drafts are not published. The content carries the entry's places in categories (`categories`, since phase 3b;
@@ -132,7 +141,7 @@ and Party's public events; running it is planned with the other modules in
 | Completeness per channel | ✅ phase 3c: `Completeness`, `CompletenessRules`, `completeness`, `incompleteEntries` |
 | Relationships and product–party links; names of parties from Party, erased with the person | ✅ phase 3c: `ProductConnections`, `CatalogParties`, `relatedOffers`, `productParties`, consumer-side contract tests on Party's and Product's schemas; links from Product attribution since phase 7 (`ProductPartyLinks`, `ProductAttributionEventsContractTest`) |
 | Authorised service partners from Party's capabilities | ⬜ outside the minimal scope: `ProductScope` holds product identifiers as plain strings |
-| HTTP API, deployment unit | 🟡 [phase 11d](../roadmap.md#phase-11--runtime): `CatalogAssembly`, `catalog-symfony-bundle` with `/catalog/v1` (entries, publication, withdrawal, the entries of a product, the offer), its OpenAPI definition, authorisation and Behat scenarios fed with Product's public events (part 3a); category trees, search, completeness, related offers and parties next (3b), `catalog-app` (3c) |
+| HTTP API, deployment unit | 🟡 [phase 11d](../roadmap.md#phase-11--runtime): `CatalogAssembly`, `catalog-symfony-bundle` with `/catalog/v1` (entries, publication, withdrawal, the entries of a product, the offer; part 3a), category trees, the search, completeness with its requirements in the bundle's configuration, related offers and the parties of a product (part 3b), its OpenAPI definition, authorisation and Behat scenarios fed with Product's, Product attribution's and Party's public events; `catalog-app` next (3c) |
 
 ## Decisions
 

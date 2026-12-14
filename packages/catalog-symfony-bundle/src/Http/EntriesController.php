@@ -10,6 +10,7 @@ use ArchIM\Catalog\PublishedLanguage\Command\ReviseCatalogEntry;
 use ArchIM\Catalog\ReadModel\CatalogEntryRecord;
 use ArchIM\Catalog\ReadModel\CatalogQueriesGateway;
 use ArchIM\Catalog\ReadModel\FindEntriesOfProduct;
+use ArchIM\Catalog\ReadModel\FindProductParties;
 use ArchIM\CatalogSymfonyBundle\Security\CatalogPermissions;
 use ArchIM\RuntimeSymfonyBundle\Http\ConcurrentChange;
 use ArchIM\RuntimeSymfonyBundle\Http\Conflict;
@@ -83,5 +84,18 @@ final readonly class EntriesController
     public function ofProduct(string $productId): JsonResponse
     {
         return new JsonResponse(CatalogJson::entries($this->queries->entriesOf(new FindEntriesOfProduct(CatalogJson::product($productId)))));
+    }
+
+    /**
+     * `GET /catalog/v1/products/{productId}/parties`: the parties linked to the product at `validAt` (now unless given),
+     * by role, each with its name then as Catalog knows it (null when it does not).
+     */
+    #[IsGranted(CatalogPermissions::VIEW)]
+    public function parties(string $productId, Request $request): JsonResponse
+    {
+        return new JsonResponse(CatalogJson::parties($this->queries->productParties(new FindProductParties(
+            CatalogJson::product($productId),
+            JsonBody::ofQuery($request)->optionalMoment('validAt') ?? $this->entries->now(),
+        ))));
     }
 }

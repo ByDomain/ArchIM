@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace ArchIM\CatalogSymfonyBundle;
 
+use ArchIM\Catalog\Completeness\CompletenessRules;
 use ArchIM\Catalog\Infrastructure\CatalogAssembly;
+use ArchIM\CatalogSymfonyBundle\Completeness\RequirementsOfChannels;
 use ArchIM\CatalogSymfonyBundle\Http\CatalogRoutes;
+use ArchIM\CatalogSymfonyBundle\Http\CategoriesController;
+use ArchIM\CatalogSymfonyBundle\Http\CompletenessController;
 use ArchIM\CatalogSymfonyBundle\Http\Entries;
 use ArchIM\CatalogSymfonyBundle\Http\EntriesController;
 use ArchIM\CatalogSymfonyBundle\Http\OfferController;
@@ -34,8 +38,17 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
  * (`Security\CatalogPermissions`, its catalogue, sent to Access at deploy) checked with `#[IsGranted]`, held
  * everywhere; the application puts the `api` firewall over `/catalog/v1`.
  *
+ * The requirements of completeness are written per channel in `completeness`, or the application implements them
+ * itself as the port `CompletenessRules`; not both. With neither, nothing is required.
+ *
  * ```yaml
  * archim_catalog:
+ *     completeness:                  # channel => what an entry needs there
+ *         web:
+ *             locales: [pl-PL, en-GB]   # a text in each
+ *             metadata_keys: [ean]      # a value of each
+ *             in_category: true         # a place in a category the channel shows
+ *             party_roles: [manufacturer]   # a party of each role linked to the product
  *     ports:                         # service id of a port => the application's service implementing it
  *         ArchIM\Catalog\Completeness\CompletenessRules: App\Catalog\ChannelRequirements
  * ```
@@ -53,6 +66,18 @@ final class ArchIMCatalogBundle extends AbstractBundle
                     ->useAttributeAsKey('port')
                     ->scalarPrototype()->cannotBeEmpty()->end()
                 ->end()
+                ->arrayNode('completeness')
+                    ->normalizeKeys(false)
+                    ->useAttributeAsKey('channel')
+                    ->arrayPrototype()
+                        ->children()
+                            ->arrayNode('locales')->scalarPrototype()->cannotBeEmpty()->end()->end()
+                            ->arrayNode('metadata_keys')->scalarPrototype()->cannotBeEmpty()->end()->end()
+                            ->booleanNode('in_category')->defaultFalse()->end()
+                            ->arrayNode('party_roles')->scalarPrototype()->cannotBeEmpty()->end()->end()
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -68,13 +93,14 @@ final class ArchIMCatalogBundle extends AbstractBundle
         }
     }
 
-    /** @param array{ports: array<string, string>} $config */
+    /** @param array{ports: array<string, string>, completeness: array<string, array{locales: list<string>, metadata_keys: list<string>, in_category: bool, party_roles: list<string>}>} $config */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $assembly = new CatalogAssembly();
         $ports = $assembly->ports();
         $unknown = array_diff(array_keys($config['ports']), array_keys($ports));
         Assertion::true($unknown === [], \sprintf('archim_catalog.ports: Catalog has no port %s; its ports are %s', implode(', ', $unknown), implode(', ', array_keys($ports))));
+        Assertion::false($config['completeness'] !== [] && isset($config['ports'][CompletenessRules::class]), \sprintf('archim_catalog: the requirements of completeness are written in completeness or implemented as the port %s, not both', CompletenessRules::class));
 
         $services = $container->services();
         $services->defaults()
@@ -88,6 +114,12 @@ final class ArchIMCatalogBundle extends AbstractBundle
                 $services->alias($id, $config['ports'][$id]);
                 continue;
             }
+            if ($id === CompletenessRules::class && $config['completeness'] !== []) {
+                $services->set($id, CompletenessRules::class)
+                    ->factory([RequirementsOfChannels::class, 'rules'])
+                    ->args([$config['completeness']]);
+                continue;
+            }
             $services->set($id, $interface)
                 ->factory([new Reference(CatalogAssembly::class), 'port'])
                 ->args([$id, new Reference(DbalConnectionFactory::class)]);
@@ -98,7 +130,7 @@ final class ArchIMCatalogBundle extends AbstractBundle
 
         $services->set(Entries::class);
         $services->set(CatalogPermissions::class)->tag(PermissionCatalogue::TAG);
-        foreach ([EntriesController::class, PublicationController::class, OfferController::class] as $controller) {
+        foreach ([EntriesController::class, PublicationController::class, OfferController::class, CategoriesController::class, CompletenessController::class] as $controller) {
             $services->set($controller)->tag('controller.service_arguments');
         }
     }

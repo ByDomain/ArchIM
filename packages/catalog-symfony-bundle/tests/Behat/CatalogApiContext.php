@@ -9,7 +9,9 @@ use ArchIM\CatalogSymfonyBundle\App\AccessKnows;
 use ArchIM\CatalogSymfonyBundle\App\CatalogKernel;
 use ArchIM\CatalogSymfonyBundle\App\OwnersTell;
 use ArchIM\Contract\Catalog\CatalogContract;
+use ArchIM\Contract\Product\ProductContract;
 use ArchIM\Testing\Behat\Assert;
+use ArchIM\Testing\Behat\Schemas;
 use ArchIM\Testing\Token\TestIssuer;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\PyStringNode;
@@ -123,6 +125,53 @@ final class CatalogApiContext implements Context
     public function productWithdrawn(string $id, string $withdrawnFrom): void
     {
         OwnersTell::productTypeWithdrawn($this->kernel, $id, $withdrawnFrom);
+    }
+
+    /** The example definition's features, its colours replaced: a feature search tells such products apart. */
+    #[Given('Product published the product type :id in the colours :colours from :validFrom')]
+    public function productPublishedInColours(string $id, string $colours, string $validFrom): void
+    {
+        $example = Schemas::examples(ProductContract::PUBLIC_EVENTS . 'public.product.product_type_version_published.json')[0];
+        \assert(\is_array($example['definition']) && \is_array($example['definition']['features']));
+        $features = array_map(static fn(array $feature): array => $feature['name'] === 'colour'
+            ? ['constraint' => ['type' => 'ALLOWED_VALUES', 'allowedValues' => array_map(trim(...), explode(',', $colours))]] + $feature
+            : $feature, $example['definition']['features']);
+        OwnersTell::productTypePublished($this->kernel, $id, 1, $id, $validFrom, ['features' => $features]);
+    }
+
+    #[Given('Product related the product type :from to :to as :type from :validFrom')]
+    public function productsRelated(string $from, string $to, string $type, string $validFrom): void
+    {
+        OwnersTell::productsRelated($this->kernel, $from, $type, $to, false, $validFrom);
+    }
+
+    #[Given('Product related the product types :from and :to both ways as :type from :validFrom')]
+    public function productsRelatedBothWays(string $from, string $to, string $type, string $validFrom): void
+    {
+        OwnersTell::productsRelated($this->kernel, $from, $type, $to, true, $validFrom);
+    }
+
+    #[Given('Product attribution linked the party :party to the product type :product as :role from :validFrom')]
+    public function partyLinked(string $party, string $product, string $role, string $validFrom): void
+    {
+        OwnersTell::partyLinked($this->kernel, $product, $role, $party, $validFrom);
+    }
+
+    #[Given('Party registered the organisation :party named :name')]
+    public function organizationRegistered(string $party, string $name): void
+    {
+        OwnersTell::organizationRegistered($this->kernel, $party, $name);
+    }
+
+    /** The channel's tree replaced by the categories given, based on the version it has. */
+    #[Given('the category tree of :channel is:')]
+    public function theCategoryTreeIs(string $channel, PyStringNode $categories): void
+    {
+        $this->asAdministrator(function () use ($channel, $categories): void {
+            $this->send('GET', \sprintf('/catalog/v1/category-trees/%s', $channel));
+            $basedOn = $this->response()->getStatusCode() === 404 ? null : $this->body()['version'];
+            $this->expectSuccess('PUT', \sprintf('/catalog/v1/category-trees/%s', $channel), json_encode(['basedOn' => $basedOn, 'categories' => self::json($categories->getRaw())], \JSON_THROW_ON_ERROR));
+        });
     }
 
     #[Given('the entry :entryId is drafted with:')]

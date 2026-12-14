@@ -17,10 +17,16 @@ final class BehatKernel extends CatalogKernel
 {
     public const string DATABASE = 'archim_catalog_behat';
 
+    /** What the scenarios' deployment requires of an entry in the channel `web`, written in the bundle's configuration. */
+    public const array COMPLETENESS = ['web' => ['locales' => ['pl-PL'], 'metadata_keys' => ['ean'], 'in_category' => true, 'party_roles' => ['manufacturer']]];
+
     public function __construct(string $environment = 'test', bool $debug = false)
     {
         parent::__construct(
-            ['doctrine' => ['dbal' => ['url' => self::databaseOfScenarios()]]],
+            [
+                'doctrine' => ['dbal' => ['url' => self::databaseOfScenarios()]],
+                'archim_catalog' => ['completeness' => self::COMPLETENESS],
+            ],
             [CatalogApiContext::class => CatalogApiContext::class, ClockInterface::class => FixedClock::class],
         );
     }
