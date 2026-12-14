@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Address;
 
-use ArchIM\GlobalLocationNumber;
 use ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy;
 use ArchIM\Party\Address\AddressDefiningPolicy\AlwaysAllowAddressDefiningPolicy;
 use ArchIM\Party\Address\AddressDefiningPolicy\NoDuplicateAddressesPolicy;
@@ -23,7 +22,6 @@ use ArchIM\Party\PublishedLanguage\Command\RemoveAddress;
 use ArchIM\Party\PublishedLanguage\PartyId;
 use ArchIM\Testing\FlowTestSupportMother;
 use ArchIM\Validity;
-use ArchIM\ZipCode;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -44,7 +42,7 @@ final class AddressesTest extends TestCase
         $this->define($ecotone, $gln);
 
         self::assertEquals(
-            [new GLNAddressDefined($gln->id(), $partyId, GLNAddressDetails::of(new GlobalLocationNumber('1111111111111')), [], Validity::always(), self::at())],
+            [new GLNAddressDefined($gln->id(), $partyId, GLNAddressDetails::of('1111111111111'), [], Validity::always(), self::at())],
             PrivateEvents::recordedBy($ecotone),
         );
     }
@@ -273,7 +271,7 @@ final class AddressesTest extends TestCase
 
     private static function gln(PartyId $partyId, AddressId $id, string $value): GLNAddress
     {
-        return new GLNAddress($id, $partyId, GLNAddressDetails::of(new GlobalLocationNumber($value)), []);
+        return new GLNAddress($id, $partyId, GLNAddressDetails::of($value), []);
     }
 
     private static function email(PartyId $partyId, AddressId $id, string $value): EmailAddress

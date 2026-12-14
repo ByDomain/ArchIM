@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Infrastructure\ReadModel;
 
-use ArchIM\GlobalLocationNumber;
 use ArchIM\Party\Address\AddressType;
 use ArchIM\Party\Address\AddressUseType;
 use ArchIM\Party\Address\EmailAddress;
@@ -200,7 +199,7 @@ final class DbalPartyQueriesIntegrationTest extends TestCase
     {
         $party = PartyId::random();
         $email = new EmailAddress(AddressId::random(), $party, EmailAddressDetails::of('biuro@example.com'), [AddressUseType::CONTACT, AddressUseType::BILLING]);
-        $gln = new GLNAddress(AddressId::random(), $party, GLNAddressDetails::of(new GlobalLocationNumber('5901234123457')), [AddressUseType::SHIPPING], Validity::from($this->now->modify('+1 month')));
+        $gln = new GLNAddress(AddressId::random(), $party, GLNAddressDetails::of('5901234123457'), [AddressUseType::SHIPPING], Validity::from($this->now->modify('+1 month')));
         $this->addresses()->defineAddress(new DefineAddress($party, $email, $this->now));
         $this->addresses()->defineAddress(new DefineAddress($party, $gln, $this->now));
 

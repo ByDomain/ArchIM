@@ -5,8 +5,8 @@ modelling helpers that every module uses. It holds no model of its own and knows
 
 ## What it provides
 
-- Value types: `Validity` (a period, open at either end), `Quantity` and `Unit`, `Money` and `Percentage`,
-  `GlobalLocationNumber`, `ZipCode`, in the namespace `ArchIM`.
+- Value types: `Validity` (a period, open at either end), `Quantity` and `Unit`, `Money` and `Percentage`, in the
+  namespace `ArchIM`.
 - Ecotone helpers: aggregate traits with protected versioning and recorded events (`ArchIM\Modelling\Attribute`), and
   converters (`ValidityConverter`, `JsonArrayConverter` for JSON payloads received from other deployments).
 

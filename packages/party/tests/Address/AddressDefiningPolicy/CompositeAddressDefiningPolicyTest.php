@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Address\AddressDefiningPolicy;
 
-use ArchIM\GlobalLocationNumber;
 use ArchIM\Party\Address\Address;
 use ArchIM\Party\Address\GLNAddress;
 use ArchIM\Party\Address\GLNAddressDetails;
@@ -56,7 +55,7 @@ class CompositeAddressDefiningPolicyTest extends TestCase
         return new GLNAddress(
             AddressId::random(),
             PartyId::random(),
-            GLNAddressDetails::of(new GlobalLocationNumber('1234567890123')),
+            GLNAddressDetails::of('1234567890123'),
             [],
         );
     }

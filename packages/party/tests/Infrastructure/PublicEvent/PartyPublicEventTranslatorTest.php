@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Infrastructure\PublicEvent;
 
-use ArchIM\GlobalLocationNumber;
 use ArchIM\Messaging\PublicEvent;
 use ArchIM\Messaging\PublicEventPayload;
 use ArchIM\Party\Address\AddressDefiningPolicy\AddressDefiningPolicy;
@@ -16,6 +15,7 @@ use ArchIM\Party\Address\GeoAddress;
 use ArchIM\Party\Address\GeoAddressDetails;
 use ArchIM\Party\Address\GLNAddress;
 use ArchIM\Party\Address\GLNAddressDetails;
+use ArchIM\Party\Address\ZipCode;
 use ArchIM\Party\Capability\Capability;
 use ArchIM\Party\Capability\CapabilityDefiningPolicy\AlwaysAllowCapabilityDefiningPolicy;
 use ArchIM\Party\Capability\CapabilityDefiningPolicy\CapabilityDefiningPolicy;
@@ -60,7 +60,6 @@ use ArchIM\Party\Roles\Role;
 use ArchIM\Party\Roles\Subsidiary;
 use ArchIM\Testing\FlowTestSupportMother;
 use ArchIM\Validity;
-use ArchIM\ZipCode;
 use Ecotone\Lite\Test\FlowTestSupport;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -217,7 +216,7 @@ final class PartyPublicEventTranslatorTest extends TestCase
         $partyId = PartyId::random();
         $email = new EmailAddress(AddressId::random(), $partyId, EmailAddressDetails::of('john@example.com'), [AddressUseType::CONTACT]);
         $geo = new GeoAddress(AddressId::random(), $partyId, GeoAddressDetails::from('Acme', 'Main', '10', '2A', 'Kraków', ZipCode::of('30-001'), 'pl'), [AddressUseType::BILLING]);
-        $gln = new GLNAddress(AddressId::random(), $partyId, GLNAddressDetails::of(new GlobalLocationNumber('1111111111111')), []);
+        $gln = new GLNAddress(AddressId::random(), $partyId, GLNAddressDetails::of('1111111111111'), []);
 
         foreach ([$email, $geo, $gln] as $address) {
             $ecotone->sendCommandWithRoutingKey(AddressesGateway::DEFINE_ADDRESS, new DefineAddress($partyId, $address, $this->at()));

@@ -53,9 +53,11 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
   ([ADR 0015](../../adr/0015-tests-on-the-lowest-and-highest-dependencies.md)).
 - Packages are developed together and tagged together (`bin/monorepo-builder release <version>`): one version number
   for the whole repository. Deployment is per module, not per tag.
-- `packages/common` is the shared kernel and stays small: generic value types (`Validity`, `ZipCode`,
-  `GlobalLocationNumber`), Ecotone modelling helpers and their converters. A type moves there only when it is genuinely
-  generic and stateless. Never put a stateful model or a module's language there.
+- `packages/common` is the shared kernel and stays small: generic value types (`Validity`, `Money`, `Quantity`),
+  Ecotone modelling helpers and their converters. A type moves there only when it is genuinely generic and stateless,
+  of use to any module, whether one or many use it today. A concept of one module's language stays in that module: the
+  postal code (`ZipCode`) and the Global Location Number (`GLNAddressDetails`) are Party's addresses. Never put a
+  stateful model there.
 - `packages/messaging` (`ArchIM\Messaging`) is the infrastructure every module uses to talk to others: the
   `PublicEvent` contract, the transactional [outbox](./outbox.md) and its forwarder, the `public.*` headers. It
   depends on `ecotone/dbal` and `ecotone/amqp`, which is why it is not part of `common`.

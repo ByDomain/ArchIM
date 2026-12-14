@@ -6,7 +6,6 @@ namespace ArchIM\Party\Address;
 
 use ArchIM\Party\PublishedLanguage\AddressId;
 use ArchIM\Party\PublishedLanguage\PartyId;
-use ArchIM\ZipCode;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 

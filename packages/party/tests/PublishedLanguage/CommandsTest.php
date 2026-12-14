@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\PublishedLanguage;
 
-use ArchIM\GlobalLocationNumber;
 use ArchIM\Party\Address\GLNAddress;
 use ArchIM\Party\Address\GLNAddressDetails;
 use ArchIM\Party\Capability\Capability;
@@ -20,7 +19,7 @@ final class CommandsTest extends TestCase
     #[Test]
     public function an_address_is_defined_for_the_party_it_belongs_to(): void
     {
-        $address = new GLNAddress(AddressId::random(), PartyId::random(), GLNAddressDetails::of(new GlobalLocationNumber('1111111111111')), []);
+        $address = new GLNAddress(AddressId::random(), PartyId::random(), GLNAddressDetails::of('1111111111111'), []);
 
         $this->expectExceptionMessage('DefineAddress.partyId must match address.partyId()');
         new DefineAddress(PartyId::random(), $address, new \DateTimeImmutable('2026-04-18T10:00:00+00:00'));

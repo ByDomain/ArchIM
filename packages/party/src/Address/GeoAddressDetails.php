@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Address;
 
-use ArchIM\ZipCode;
-
 final readonly class GeoAddressDetails implements AddressDetails
 {
     public function __construct(

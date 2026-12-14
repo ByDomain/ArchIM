@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Address;
 
-use ArchIM\GlobalLocationNumber;
-use ArchIM\ZipCode;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -134,7 +132,7 @@ class GeoAddressDetailsTest extends TestCase
     public function should_not_be_equal_to_different_address_details_type(): void
     {
         $details = GeoAddressDetails::from('Acme Ltd', 'Main St', '10', '2A', 'Warsaw', ZipCode::of('12-345'), 'pl');
-        $otherType = GLNAddressDetails::of(new GlobalLocationNumber('1234567890123'));
+        $otherType = GLNAddressDetails::of('1234567890123');
 
         $this->assertFalse($details->equals($otherType));
     }

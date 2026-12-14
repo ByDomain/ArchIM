@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace ArchIM\Party\Infrastructure\Converter;
 
 use ArchIM\Party\Address\GeoAddressDetails;
-use ArchIM\ZipCode;
+use ArchIM\Party\Address\ZipCode;
 use Ecotone\Messaging\Attribute\Converter;
 
 final class GeoAddressDetailsConverter

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Address;
 
-use ArchIM\GlobalLocationNumber;
 use ArchIM\Party\Event\GLNAddressDefined;
 use ArchIM\Party\Event\GLNAddressRemoved;
 use ArchIM\Party\Event\GLNAddressUpdated;
@@ -122,7 +121,7 @@ class GLNAddressTest extends TestCase
 
     private function makeDetails(string $gln = '1234567890123'): GLNAddressDetails
     {
-        return GLNAddressDetails::of(new GlobalLocationNumber($gln));
+        return GLNAddressDetails::of($gln);
     }
 
     private function makeAddress(

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Infrastructure\Converter;
 
-use ArchIM\GlobalLocationNumber;
 use ArchIM\Party\Address\AddressDetails;
 use ArchIM\Party\Address\AddressType;
 use ArchIM\Party\Address\AddressUseType;
 use ArchIM\Party\Address\EmailAddressDetails;
 use ArchIM\Party\Address\GeoAddressDetails;
 use ArchIM\Party\Address\GLNAddressDetails;
+use ArchIM\Party\Address\ZipCode;
 use ArchIM\Party\Organization\OrganizationName;
 use ArchIM\Party\Organization\OrganizationNameUse;
 use ArchIM\Party\PublishedLanguage\PartyId;
@@ -23,7 +23,6 @@ use ArchIM\Party\RegisteredIdentifier\TextualRegisteredIdentifier;
 use ArchIM\Party\Roles\PartyRole;
 use ArchIM\Party\Roles\Role;
 use ArchIM\Validity;
-use ArchIM\ZipCode;
 
 /**
  * The stored shape of the values inside Party's private events, shared by the hand-written event converters. Dates are
@@ -206,6 +205,6 @@ final class StoredValues
     /** @param array<string, string> $details */
     public static function toGLNAddressDetails(array $details): GLNAddressDetails
     {
-        return GLNAddressDetails::of(new GlobalLocationNumber($details['gln']));
+        return GLNAddressDetails::of($details['gln']);
     }
 }
