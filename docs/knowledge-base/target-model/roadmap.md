@@ -585,8 +585,12 @@ reviewed on its own; 11a settles the pattern the others follow.
   attribution in one kernel under the service name `monolith`, reaching each module at it, with Behat scenarios on
   PostgreSQL and RabbitMQ of a command another deployment sends Party over the Distributed Bus, Party's and Product's
   public events reaching Product attribution through the broker, and the re-publication of their history to Product
-  attribution deployed after them; the Behat job of CI got RabbitMQ. Part 2c:
-  `product-attribution-app`.
+  attribution deployed after them; the Behat job of CI got RabbitMQ. Part 2c (done): `product-attribution-app`, its
+  image running the API and every consumer (`product_attribution`, its channels of Party's and Product's events, the
+  outbox forwarders, Access's events and the catalogue), its processes in `compose.yaml`, the audience
+  `archim-product-attribution` for the realm's test client, and a smoke test deploying it after Access, Party and
+  Product: what they made before is unknown until they re-publish their histories to it, what they make once it runs
+  reaches it through the broker, and both are linked.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),

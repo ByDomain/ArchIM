@@ -35,6 +35,9 @@ parameters:
         - packages/product-app/src
         - packages/product-symfony-bundle/config
         - packages/product-symfony-bundle/src
+        - packages/product-attribution-app/config
+        - packages/product-attribution-app/public
+        - packages/product-attribution-app/src
         - packages/product-attribution-symfony-bundle/config
         - packages/product-attribution-symfony-bundle/src
         - packages/runtime-symfony-bundle/config

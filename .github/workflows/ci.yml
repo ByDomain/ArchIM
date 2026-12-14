@@ -163,6 +163,23 @@ jobs:
               - *runtime-symfony-bundle
               - *security-symfony-bundle
               - 'packages/product-attribution-symfony-bundle/**'
+            # Product attribution's smoke test runs next to Access, Party and Product, deployed before it
+            product-attribution-app:
+              - *product-attribution-symfony-bundle
+              - 'packages/product-attribution-app/**'
+              - 'compose.yaml'
+              - '.dockerignore'
+              - 'app-locks.sh'
+              - 'docker/keycloak/**'
+              - 'docker/postgres/**'
+              - 'packages/access/**'
+              - 'packages/access-keycloak/**'
+              - 'packages/access-symfony-bundle/**'
+              - 'packages/access-app/**'
+              - *party-symfony-bundle
+              - 'packages/party-app/**'
+              - *product-symfony-bundle
+              - 'packages/product-app/**'
             monolith-example:
               - *party-symfony-bundle
               - *product-symfony-bundle
