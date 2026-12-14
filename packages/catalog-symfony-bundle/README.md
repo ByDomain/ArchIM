@@ -6,19 +6,33 @@ next to other modules and the application's own code.
 ## What it provides
 
 - Catalog's services, wired from its assembly (`ArchIM\Catalog\Infrastructure\CatalogAssembly`).
-- Its port with its default: the customer's requirements of completeness per channel
-  (`ArchIM\Catalog\Completeness\CompletenessRules`), none by default, replaceable by the application's own service.
+- The customer's requirements of completeness per channel (`ArchIM\Catalog\Completeness\CompletenessRules`): none by
+  default, written per channel in the configuration, or the application's own service as the port; not both.
 - Its channels `catalog.product_events`, `catalog.product_attribution_events` and `catalog.party_events`, receiving
   Product's, Product attribution's and Party's public events over the Distributed Bus, and `catalog.housekeeping`, which
   withdraws the entries of a definition Product withdraws; its history to re-publish to a consumer deployed later, and
   its Doctrine migrations.
 - Its HTTP API, `/catalog/v1`: entries under ids the client chooses (drafted, their content replaced, read, published,
-  withdrawn), the entries of a product definition, and what a channel offers in a locale at a moment. The definition is
-  `api/openapi.yaml` in `archim/catalog-contract`.
+  withdrawn) and their completeness in a channel, the entries of a product definition, what a channel offers in a
+  locale at a moment and a search of it, the offers related to a product and the parties of a product, and the category
+  tree of each channel (read and replaced whole, based on the version read) with the categories it shows at a moment.
+  The definition is `api/openapi.yaml` in `archim/catalog-contract`.
 - Its permissions (`catalog.view`, `catalog.edit`, `catalog.publish`, each held everywhere), checked with
   `#[IsGranted]` and given to Access as its catalogue at every deploy.
 
 ## Configuration
+
+```yaml
+archim_catalog:
+    completeness:                      # what an entry needs in a channel; a channel not named needs nothing
+        web:
+            locales: [pl-PL, en-GB]    # a text in each
+            metadata_keys: [ean]       # a value of each
+            in_category: true          # a place in a category the channel shows
+            party_roles: [manufacturer]   # a party linked to the product in each role
+```
+
+or, when the requirements are the application's own logic:
 
 ```yaml
 archim_catalog:

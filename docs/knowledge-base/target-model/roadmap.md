@@ -597,8 +597,13 @@ reviewed on its own; 11a settles the pattern the others follow.
   `/catalog/v1` (entries under UUIDs clients choose, drafted by the first `PUT` and their whole content replaced by every
   later one, read, published and withdrawn; the entries of a product; the offer of a channel in a locale at a moment),
   its OpenAPI definition in `catalog-contract`, the catalogue `catalog` (`.view`, `.edit`, `.publish`) and Behat
-  scenarios receiving Product's public events, built from its schemas, on the module's channels. Part 3b: category
-  trees, search, completeness, related offers and the parties of a product over HTTP. Part 3c: `catalog-app`.
+  scenarios receiving Product's public events, built from its schemas, on the module's channels. Part 3b (done): the
+  category tree of a channel over HTTP (read and replaced whole, based on the version read, a publisher's) and the
+  categories it shows at a moment, the search of the offer (`POST /catalog/v1/offer/search`: text, a category with the
+  categories below it, features, metadata), the completeness of an entry and the incomplete entries of a channel, with
+  the requirements written per channel in the bundle's configuration (`archim_catalog.completeness`) or the
+  application's port, the offers related to a product and the parties of a product, with Behat scenarios receiving
+  Product attribution's and Party's public events as well. Part 3c: `catalog-app`.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),

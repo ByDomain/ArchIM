@@ -57,6 +57,25 @@ final class CatalogApiDefinitionTest extends TestCase
         self::assertSame('/' . $pattern . '/', EntryContent::METADATA_KEY_PATTERN);
     }
 
+    /** A category tree is sent and answered in the shape `category_tree_changed` publishes it in. */
+    #[Test]
+    public function a_category_is_read_as_the_public_events_carry_it(): void
+    {
+        $event = json_decode((string) file_get_contents(CatalogContract::PUBLIC_EVENTS . 'public.catalog.category_tree_changed.json'), true, flags: \JSON_THROW_ON_ERROR);
+        $category = $event['properties']['categories']['items'];
+        $name = $category['properties']['names']['items']['properties'];
+
+        // the tree answers every field; a revision may leave out a category's parent and validity
+        $answered = [...self::schema('Category')->required, 'parent', 'validFrom', 'validTo'];
+        sort($answered);
+        $published = $category['required'];
+        sort($published);
+        self::assertSame($published, $answered);
+        self::assertSame($category['properties']['names']['minItems'], self::property('Category', 'names')->minItems);
+        self::assertSame($name['locale']['pattern'], self::schema('Locale')->pattern);
+        self::assertSame([$name['name']['minLength'], $name['name']['maxLength']], [self::property('CategoryName', 'name')->minLength, self::property('CategoryName', 'name')->maxLength]);
+    }
+
     private static function property(string $schema, string $property): Schema
     {
         $found = self::schema($schema)->properties[$property] ?? null;

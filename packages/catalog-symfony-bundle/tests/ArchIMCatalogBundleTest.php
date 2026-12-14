@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace ArchIM\CatalogSymfonyBundle;
 
+use ArchIM\Catalog\Completeness\ChannelRequirements;
 use ArchIM\Catalog\Completeness\CompletenessRules;
 use ArchIM\Catalog\Completeness\ConfiguredCompletenessRules;
+use ArchIM\Catalog\Entry\Locale;
 use ArchIM\Catalog\Infrastructure\Config\CatalogConfig;
 use ArchIM\Catalog\Infrastructure\PublicEvent\CatalogHistory;
 use ArchIM\Catalog\Infrastructure\ReadModel\DbalCatalogQueries;
@@ -49,6 +51,39 @@ final class ArchIMCatalogBundleTest extends TestCase
         $kernel = new CatalogKernel(['archim_catalog' => ['ports' => [CompletenessRules::class => 'app.completeness']]], ['app.completeness' => TextsInPolish::class]);
 
         self::assertInstanceOf(TextsInPolish::class, self::container($kernel)->get(CompletenessRules::class));
+    }
+
+    #[Test]
+    public function the_requirements_of_completeness_are_written_in_the_configuration_per_channel(): void
+    {
+        $kernel = new CatalogKernel(['archim_catalog' => ['completeness' => [
+            'web' => ['locales' => ['pl-PL', 'en-GB'], 'metadata_keys' => ['ean'], 'in_category' => true, 'party_roles' => ['manufacturer']],
+            'b2b' => ['metadata_keys' => ['gtin']],
+        ]]]);
+
+        self::assertEquals(new ConfiguredCompletenessRules([
+            'web' => new ChannelRequirements([Locale::of('pl-PL'), Locale::of('en-GB')], ['ean'], true, ['manufacturer']),
+            'b2b' => new ChannelRequirements([], ['gtin']),
+        ]), self::container($kernel)->get(CompletenessRules::class));
+    }
+
+    #[Test]
+    public function the_requirements_of_completeness_are_written_or_implemented_not_both(): void
+    {
+        $this->expectExceptionMessage(\sprintf('archim_catalog: the requirements of completeness are written in completeness or implemented as the port %s, not both', CompletenessRules::class));
+
+        new CatalogKernel(
+            ['archim_catalog' => ['completeness' => ['web' => ['locales' => ['pl-PL']]], 'ports' => [CompletenessRules::class => 'app.completeness']]],
+            ['app.completeness' => TextsInPolish::class],
+        )->boot();
+    }
+
+    #[Test]
+    public function a_channel_of_the_requirements_not_of_its_form_is_refused(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        self::container(new CatalogKernel(['archim_catalog' => ['completeness' => ['Web Shop' => ['locales' => ['pl-PL']]]]]))->get(CompletenessRules::class);
     }
 
     #[Test]

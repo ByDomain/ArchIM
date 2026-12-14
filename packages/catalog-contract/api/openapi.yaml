@@ -27,14 +27,18 @@ info:
       - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a field
         missing, of the wrong type, an entry id that is no UUID, a channel, locale, category or metadata key not of
         its form;
-      - `https://archim.bydomain/problem/not-found` (`404`): the entry does not exist;
+      - `https://archim.bydomain/problem/not-found` (`404`): the entry does not exist, or the channel has no category
+        tree;
       - `https://archim.bydomain/problem/conflict` (`409`): the entry was changed by other requests at once so often
-        that the change could not be made, and the request is to be repeated; or the entry offers another product;
+        that the change could not be made, and the request is to be repeated; or the entry offers another product; or
+        the category tree was revised after the version a revision is based on, and the client reads it again;
       - `https://archim.bydomain/problem/invalid-value` (`422`): content Catalog does not accept, such as two texts in
-        one locale, an empty name, a metadata key given twice or a validity ending before it starts;
+        one locale, an empty name, a metadata key given twice or a validity ending before it starts, a category named
+        twice in one locale or in none;
       - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of Catalog's rules, such as a
         definition not published during the entry's validity, a withdrawn entry revised or published, a draft published
-        without a channel or a text.
+        without a channel or a text, a category tree with a category twice, a parent not in the tree or a category its
+        own ancestor.
     - Every request carries an access token of an issuer the deployment trusts, for the audience `archim-catalog`
       (`Authorization: Bearer …`); without one, or with one that cannot be validated, it is answered `401`. What the
       caller may do comes from its account in Access, never from the token's claims, as Catalog knows it from Access's
@@ -42,9 +46,15 @@ info:
       `https://archim.bydomain/problem/account-not-known` (registered through Access, it is known shortly after: the
       client retries), and a request the caller may not make `403` without a reason. Every permission is held
       everywhere:
-      - `catalog.view`: reading entries, drafts included, and the offer of a channel;
+      - `catalog.view`: reading entries, drafts included, their completeness, the offer of a channel and its search,
+        related offers, the parties of a product, category trees and the categories a channel shows;
       - `catalog.edit`: drafting entries and revising their content;
-      - `catalog.publish`: publishing entries and withdrawing them.
+      - `catalog.publish`: publishing entries and withdrawing them, revising the category tree of a channel (it changes
+        what the channel shows at once).
+    - Category trees, one per channel, are Catalog's own; a revision replaces the whole tree. Related offers come from
+      the relationships of Product's public events, the parties of a product from Product attribution's links and
+      their names from Party's public events. The requirements of completeness (texts in locales, metadata keys, a
+      category, parties of roles) are configured per channel in each deployment.
     - A client ignores response fields it does not know: new ones are added without a new version.
 servers:
   - url: /
@@ -230,6 +240,245 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Offer'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /catalog/v1/offer/search:
+    post:
+      operationId: searchOffer
+      summary: The offer of a channel narrowed by criteria
+      description: >-
+        The offer of `channel` in `locale` at `validAt` (now unless given), as `GET /catalog/v1/offer` answers it,
+        narrowed by every criterion given: `text`, words of the entry's name or description in the locale or of the
+        name of the definition's version; `category`, a place in that category of the channel or in a category below
+        it, among those the channel shows then; `features`, features of the definition's version valid then, each named
+        and with a value it allows or a number within its range (a feature named without a value: any); `metadata`,
+        every key with its value.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Search'
+      responses:
+        '200':
+          description: The offer found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /catalog/v1/products/{productId}/related-offers:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+      - name: channel
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Channel'
+      - name: locale
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Locale'
+      - $ref: '#/components/parameters/ValidAt'
+    get:
+      operationId: findRelatedOffers
+      summary: What a channel offers of the products related to a product
+      description: >-
+        For every relationship of the product valid at `validAt` (now unless given), as Product published it, what
+        `channel` offers in `locale` then of the product at its other end; with the relationship's type and its direction
+        seen from the product (`to` for a relationship from it or one holding both ways, `from` for one towards it).
+      responses:
+        '200':
+          description: The related offers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RelatedOffers'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /catalog/v1/products/{productId}/parties:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/ValidAt'
+    get:
+      operationId: findProductParties
+      summary: The parties linked to a product
+      description: >-
+        The parties Product attribution links to the product at `validAt` (now unless given), by role, each with its
+        name then as Catalog knows it from Party's public events (null when it does not, or a person's erased).
+      responses:
+        '200':
+          description: The parties.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductParties'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /catalog/v1/entries/{entryId}/completeness:
+    parameters:
+      - $ref: '#/components/parameters/EntryId'
+      - name: channel
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Channel'
+      - $ref: '#/components/parameters/ValidAt'
+    get:
+      operationId: getCompleteness
+      summary: What an entry lacks for a channel
+      description: >-
+        The gaps of the entry in `channel` at `validAt` (now unless given) against the deployment's requirements of
+        completeness for that channel.
+      responses:
+        '200':
+          description: The entry's completeness.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Completeness'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /catalog/v1/incomplete-entries:
+    parameters:
+      - name: channel
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Channel'
+      - $ref: '#/components/parameters/ValidAt'
+    get:
+      operationId: findIncompleteEntries
+      summary: The entries a channel offers that lack something there
+      description: >-
+        The published entries offered in `channel` at `validAt` (now unless given), whatever their texts, that have gaps
+        there; by id.
+      responses:
+        '200':
+          description: The incomplete entries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncompleteEntries'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /catalog/v1/category-trees/{channel}:
+    parameters:
+      - name: channel
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Channel'
+    get:
+      operationId: getCategoryTree
+      summary: The category tree of a channel
+      description: The channel's tree with its version and every category in it, whatever its validity; by id.
+      responses:
+        '200':
+          description: The tree.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryTree'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: putCategoryTree
+      summary: The category tree of a channel replaced
+      description: >-
+        The channel's tree replaced by `categories`, based on the version `basedOn` the client read (null for a channel
+        with no tree yet). Based on another version it is a conflict: the client reads the tree again. The tree it
+        already is records nothing and is answered `200` whatever `basedOn` says, so a repeated request is safe. Every
+        category has a name in at least one locale and its parent in the tree, and no category is its own ancestor. It changes what the channel shows at once.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryTreeRevision'
+      responses:
+        '200':
+          description: The tree, revised or as it was.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryTree'
+        '201':
+          description: The channel's first tree.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryTree'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /catalog/v1/categories:
+    parameters:
+      - name: channel
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Channel'
+      - name: locale
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Locale'
+      - $ref: '#/components/parameters/ValidAt'
+    get:
+      operationId: findCategories
+      summary: The categories a channel shows
+      description: >-
+        The categories of the channel's tree valid at `validAt` (now unless given) whose ancestors are all valid then,
+        each with its name in `locale` (null when it has none there); a parent before its children.
+      responses:
+        '200':
+          description: The categories.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categories'
         '400':
           $ref: '#/components/responses/Problem'
         '401':
@@ -447,28 +696,201 @@ components:
         offer:
           type: array
           items:
+            $ref: '#/components/schemas/Offered'
+    Offered:
+      type: object
+      required: [entryId, product, name, description, metadata, productVersion, productName]
+      properties:
+        entryId:
+          type: string
+          format: uuid
+        product:
+          $ref: '#/components/schemas/Product'
+        name:
+          type: string
+          description: The entry's name in the locale asked about.
+        description:
+          type: string
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        productVersion:
+          type: integer
+          minimum: 1
+          description: The version of the definition valid at the moment asked about.
+        productName:
+          type: string
+          description: The name of that version.
+    Search:
+      type: object
+      required: [channel, locale]
+      properties:
+        channel:
+          $ref: '#/components/schemas/Channel'
+        locale:
+          $ref: '#/components/schemas/Locale'
+        validAt:
+          $ref: '#/components/schemas/Moment'
+        text:
+          type: string
+        category:
+          $ref: '#/components/schemas/CategoryId'
+        features:
+          type: array
+          items:
             type: object
-            required: [entryId, product, name, description, metadata, productVersion, productName]
+            required: [name]
             properties:
-              entryId:
-                type: string
-                format: uuid
-              product:
-                $ref: '#/components/schemas/Product'
               name:
                 type: string
-                description: The entry's name in the locale asked about.
-              description:
+                minLength: 1
+              value:
                 type: string
-              metadata:
-                $ref: '#/components/schemas/Metadata'
-              productVersion:
-                type: integer
-                minimum: 1
-                description: The version of the definition valid at the moment asked about.
-              productName:
+                description: A value the feature allows, or a number within its range.
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+    RelatedOffers:
+      type: object
+      required: [relatedOffers]
+      properties:
+        relatedOffers:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Offered'
+              - type: object
+                required: [type, direction]
+                properties:
+                  type:
+                    type: string
+                    description: The relationship's type, Product's vocabulary.
+                  direction:
+                    type: string
+                    enum: [to, from]
+    ProductParties:
+      type: object
+      required: [parties]
+      properties:
+        parties:
+          type: array
+          items:
+            type: object
+            required: [role, party, name]
+            properties:
+              role:
                 type: string
-                description: The name of that version.
+                description: The link's role, Product attribution's vocabulary.
+              party:
+                type: string
+                format: uuid
+              name:
+                type: string
+                nullable: true
+    Completeness:
+      type: object
+      required: [entryId, channel, complete, gaps]
+      properties:
+        entryId:
+          type: string
+          format: uuid
+        channel:
+          $ref: '#/components/schemas/Channel'
+        complete:
+          type: boolean
+        gaps:
+          type: array
+          description: >-
+            What the entry lacks: `channel` (not offered in it), `text:<locale>`, `metadata:<key>`, `category` (in no
+            category the channel shows), `category-gone:<category>` (placed in a category the channel no longer shows),
+            `party:<role>`.
+          items:
+            type: string
+    IncompleteEntries:
+      type: object
+      required: [channel, entries]
+      properties:
+        channel:
+          $ref: '#/components/schemas/Channel'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Completeness'
+    CategoryName:
+      type: object
+      required: [locale, name]
+      properties:
+        locale:
+          $ref: '#/components/schemas/Locale'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+    Category:
+      type: object
+      required: [id, names]
+      properties:
+        id:
+          $ref: '#/components/schemas/CategoryId'
+        parent:
+          allOf:
+            - $ref: '#/components/schemas/CategoryId'
+          nullable: true
+        names:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/CategoryName'
+        validFrom:
+          $ref: '#/components/schemas/OpenMoment'
+        validTo:
+          $ref: '#/components/schemas/OpenMoment'
+    CategoryTreeRevision:
+      type: object
+      required: [basedOn, categories]
+      properties:
+        basedOn:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: The version of the tree the client read; null for a channel with no tree yet.
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+    CategoryTree:
+      type: object
+      required: [channel, version, categories]
+      properties:
+        channel:
+          $ref: '#/components/schemas/Channel'
+        version:
+          type: integer
+          minimum: 1
+        categories:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Category'
+              - type: object
+                required: [parent, validFrom, validTo]
+    Categories:
+      type: object
+      required: [categories]
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            required: [id, parent, name]
+            properties:
+              id:
+                $ref: '#/components/schemas/CategoryId'
+              parent:
+                allOf:
+                  - $ref: '#/components/schemas/CategoryId'
+                nullable: true
+              name:
+                type: string
+                nullable: true
     Problem:
       type: object
       required: [type, title, status]
