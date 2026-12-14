@@ -184,12 +184,6 @@ jobs:
               - 'packages/party-app/**'
               - *product-symfony-bundle
               - 'packages/product-app/**'
-            monolith-example:
-              - *party-symfony-bundle
-              - *product-symfony-bundle
-              - *product-attribution-symfony-bundle
-              - *crm-symfony-bundle
-              - 'packages/monolith-example/**'
             catalog: &catalog
               - *messaging
               - *testing
@@ -229,11 +223,18 @@ jobs:
               - 'packages/crm/**'
               - 'packages/crm-contract/**'
               - *party-contract
-            crm-symfony-bundle:
+            crm-symfony-bundle: &crm-symfony-bundle
               - *crm
               - *runtime-symfony-bundle
               - *security-symfony-bundle
               - 'packages/crm-symfony-bundle/**'
+            # after the bundles it runs, whose anchors it refers to
+            monolith-example:
+              - *party-symfony-bundle
+              - *product-symfony-bundle
+              - *product-attribution-symfony-bundle
+              - *crm-symfony-bundle
+              - 'packages/monolith-example/**'
             access:
               - *messaging
               - *testing
