@@ -1,0 +1,554 @@
+openapi: 3.0.3
+info:
+  title: ArchIM CRM API
+  version: 1.0.0
+  description: |
+    The HTTP API of ArchIM's CRM module: what happened in the relationship with a party (interactions, on its timeline)
+    and what a person allows (consents). CRM keeps no customer master data: the parties are Party's, named by the
+    UUIDs Party gave them, and CRM knows them from Party's public events.
+
+    - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
+      another offset is converted to UTC.
+    - An interaction is identified by a UUID the client chooses. It is about one party, on whose timeline it is, with
+      other parties as `organizer` or `participant`; of a kind (CRM's vocabulary, lower-case words joined by
+      hyphens), it happened at a moment and has a subject and notes. Whom it is about never changes. One recorded by
+      mistake is retracted: it leaves the timelines and stays readable as retracted.
+    - A consent is one per person, purpose and channel (CRM's vocabularies), with its whole history: given on terms (a
+      legal basis, GDPR article 6(1), a validity from `validFrom`, included, until `validUntil`, excluded, and a
+      source: its kind and a detail), given again on other terms, withdrawn from the moment of the request (a
+      withdrawal never works backwards) and given again. A channel is a way of communicating, not an address, which
+      stays in Party.
+    - Only parties CRM knows take part in interactions, and only persons it knows give consents. CRM learns of a party
+      shortly after Party registers it: an interaction with a party registered a moment ago may be refused until
+      then, and the client retries.
+    - The subject and notes of an interaction and the detail of a consent's source are personal data of the person
+      they are about: once Party erases that person, they are answered null, and the facts stay.
+    - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
+      - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a field
+        missing, of the wrong type, an id or a party that is no UUID, a kind, purpose, channel or kind of source not
+        of its form, a role or legal basis not of their lists;
+      - `https://archim.bydomain/problem/not-found` (`404`): the interaction does not exist, or a path names no party;
+      - `https://archim.bydomain/problem/conflict` (`409`): the interaction is about another party; or it was changed
+        by other requests at once so often that the change could not be made, and the request is to be repeated;
+      - `https://archim.bydomain/problem/invalid-value` (`422`): content CRM does not accept, such as an empty subject,
+        a party taking part twice or terms valid until a moment not after they are valid from;
+      - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of CRM's rules, such as a party CRM
+        does not know, the party the interaction is about named as its participant, a retracted interaction amended,
+        terms given again starting before the terms they replace or before the last withdrawal, a consent withdrawn
+        that was never given.
+    - Every request carries an access token of an issuer the deployment trusts, for the audience `archim-crm`
+      (`Authorization: Bearer …`); without one, or with one that cannot be validated, it is answered `401`. What the
+      caller may do comes from its account in Access, never from the token's claims, as CRM knows it from Access's
+      public events: an account it does not know yet is answered `403` with the type
+      `https://archim.bydomain/problem/account-not-known` (registered through Access, it is known shortly after: the
+      client retries), and a request the caller may not make `403` without a reason. Every permission is held
+      everywhere:
+      - `crm.view`: reading interactions, timelines and consents;
+      - `crm.edit`: recording, amending and retracting interactions, giving and withdrawing consents;
+      - `crm.sell` and `crm.erase`: leads and opportunities, which come to this API later.
+    - A client ignores response fields it does not know: new ones are added without a new version.
+servers:
+  - url: /
+security:
+  - bearer: []
+paths:
+  /crm/v1/interactions/{interactionId}:
+    parameters:
+      - $ref: '#/components/parameters/InteractionId'
+    get:
+      operationId: getInteraction
+      summary: An interaction as it is now, retracted too
+      responses:
+        '200':
+          description: The interaction.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Interaction'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: putInteraction
+      summary: Record an interaction under an id the client chose, or amend its content
+      description: >-
+        The first request records the interaction about `about`; every later one replaces its whole content. Whom it
+        is about never changes: another party under its id is a conflict (`409`). The same content again changes
+        nothing. A retracted interaction is no longer amended (`422 refused`). Once Party erased the personal data of
+        the party it is about, its subject and notes read as null, so a request carrying them amends it, and CRM keeps
+        them as personal data given again: a client never resends content it held from before the erasure.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InteractionDefinition'
+            example:
+              about: 3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b
+              kind: call
+              occurredAt: '2026-12-01T10:00:00.000000+00:00'
+              participants:
+                - party: 7a1d2c3b-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+                  role: organizer
+              subject: Oferta na długopisy
+              notes: Klient prosi o wycenę 500 sztuk
+      responses:
+        '201':
+          description: The interaction is recorded.
+          headers:
+            Location:
+              description: The interaction's address, `/crm/v1/interactions/{interactionId}`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Interaction'
+        '200':
+          description: The interaction's content is the one sent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Interaction'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    delete:
+      operationId: retractInteraction
+      summary: Retract an interaction recorded by mistake
+      description: It leaves the timelines and stays readable as retracted. Retracting it again changes nothing.
+      responses:
+        '204':
+          description: The interaction is retracted.
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/parties/{partyId}/timeline:
+    parameters:
+      - $ref: '#/components/parameters/PartyId'
+    get:
+      operationId: getTimeline
+      summary: The timeline of a party
+      description: >-
+        What the party is about or took part in, retracted interactions left out, latest first; `limit` of them, those
+        that happened before `before` when given, to read further back.
+      parameters:
+        - name: limit
+          in: query
+          description: 1 to 500, 50 unless given.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+        - name: before
+          in: query
+          description: A moment with its offset; `+` in the offset is sent encoded (`%2B`).
+          schema:
+            $ref: '#/components/schemas/Moment'
+      responses:
+        '200':
+          description: The timeline.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Timeline'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/consents/{personId}:
+    parameters:
+      - $ref: '#/components/parameters/PersonId'
+    get:
+      operationId: getConsents
+      summary: Every consent of a person, as given
+      description: >-
+        By purpose and channel, each grant of terms in the order given: in force from `validFrom` until the earlier of
+        `validUntil` and `endsAt`, `endedBy` saying whether other terms `replaced` it or it was `withdrawn`.
+      responses:
+        '200':
+          description: The consents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consents'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/consents/{personId}/{purpose}/{channel}:
+    parameters:
+      - $ref: '#/components/parameters/PersonId'
+      - $ref: '#/components/parameters/Purpose'
+      - $ref: '#/components/parameters/Channel'
+    get:
+      operationId: getConsentInForce
+      summary: Whether the person allows communication for the purpose through the channel
+      parameters:
+        - $ref: '#/components/parameters/ValidAt'
+      responses:
+        '200':
+          description: Whether a consent is in force at the moment, and which.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentInForce'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: giveConsent
+      summary: Give the consent on terms
+      description: >-
+        Given again on other terms, they apply from their `validFrom`, no earlier than the terms they replace and the
+        last withdrawal; only the first terms may start before they are recorded, for consents brought over from paper.
+        The same terms again change nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentTerms'
+            example:
+              legalBasis: consent
+              validFrom: '2026-12-01T00:00:00.000000+00:00'
+              source:
+                kind: web-form
+                detail: Formularz kontaktowy, wersja 3
+      responses:
+        '204':
+          description: The consent is given on the terms.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    delete:
+      operationId: withdrawConsent
+      summary: Withdraw the consent from now
+      description: Its history stays. Withdrawing it again changes nothing; one never given cannot be withdrawn (`422 refused`).
+      responses:
+        '204':
+          description: The consent is withdrawn.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  parameters:
+    ValidAt:
+      name: validAt
+      in: query
+      description: A moment with its offset, now unless given; `+` in the offset is sent encoded (`%2B`).
+      schema:
+        $ref: '#/components/schemas/Moment'
+    InteractionId:
+      name: interactionId
+      in: path
+      required: true
+      description: Chosen by the client, a UUID.
+      schema:
+        type: string
+        format: uuid
+    PartyId:
+      name: partyId
+      in: path
+      required: true
+      description: The UUID Party gave the party.
+      schema:
+        $ref: '#/components/schemas/Party'
+    PersonId:
+      name: personId
+      in: path
+      required: true
+      description: The UUID Party gave the person.
+      schema:
+        $ref: '#/components/schemas/Party'
+    Purpose:
+      name: purpose
+      in: path
+      required: true
+      description: What communication is for, CRM's vocabulary.
+      schema:
+        $ref: '#/components/schemas/Word'
+    Channel:
+      name: channel
+      in: path
+      required: true
+      description: The way of communicating, CRM's vocabulary.
+      schema:
+        $ref: '#/components/schemas/Word'
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthenticated:
+      description: No access token, or one that cannot be validated.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: >-
+        The caller may not do it: its account is not known to CRM yet (`account-not-known`), is not active, or does not
+        hold the permission the request needs.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem:
+      description: The request was not carried out.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Moment:
+      type: string
+      format: date-time
+      description: ISO 8601 with its offset; CRM answers in UTC with microseconds.
+    Party:
+      type: string
+      format: uuid
+      description: The UUID Party gave the party.
+    Kind:
+      type: string
+      pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+      maxLength: 64
+      description: What happened, CRM's vocabulary configured per customer.
+    Word:
+      type: string
+      pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+      maxLength: 64
+      description: A word of CRM's vocabularies (purposes, channels, kinds of sources), configured per customer.
+    Participant:
+      type: object
+      required: [party, role]
+      properties:
+        party:
+          $ref: '#/components/schemas/Party'
+        role:
+          type: string
+          enum: [organizer, participant]
+    InteractionDefinition:
+      type: object
+      required: [about, kind, occurredAt, subject]
+      properties:
+        about:
+          $ref: '#/components/schemas/Party'
+        kind:
+          $ref: '#/components/schemas/Kind'
+        occurredAt:
+          $ref: '#/components/schemas/Moment'
+        participants:
+          type: array
+          description: The parties other than the one it is about, each once; none unless given.
+          items:
+            $ref: '#/components/schemas/Participant'
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 255
+        notes:
+          type: string
+          description: Empty unless given.
+    TimelineEntry:
+      type: object
+      required: [interactionId, about, kind, occurredAt, participants, subject, notes]
+      properties:
+        interactionId:
+          type: string
+          format: uuid
+        about:
+          $ref: '#/components/schemas/Party'
+        kind:
+          $ref: '#/components/schemas/Kind'
+        occurredAt:
+          $ref: '#/components/schemas/Moment'
+        participants:
+          type: array
+          description: By party.
+          items:
+            $ref: '#/components/schemas/Participant'
+        subject:
+          type: string
+          nullable: true
+          description: Null once the person it is about was erased.
+        notes:
+          type: string
+          nullable: true
+          description: Null once the person it is about was erased.
+    Interaction:
+      allOf:
+        - $ref: '#/components/schemas/TimelineEntry'
+        - type: object
+          required: [retracted]
+          properties:
+            retracted:
+              type: boolean
+    Timeline:
+      type: object
+      required: [party, interactions]
+      properties:
+        party:
+          $ref: '#/components/schemas/Party'
+        interactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimelineEntry'
+    LegalBasis:
+      type: string
+      enum: [consent, contract, legal_obligation, vital_interests, public_task, legitimate_interests]
+      description: GDPR, article 6(1).
+    ConsentTerms:
+      type: object
+      required: [legalBasis, source]
+      properties:
+        legalBasis:
+          $ref: '#/components/schemas/LegalBasis'
+        validFrom:
+          description: Included; now unless given.
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+        validUntil:
+          description: Excluded, after `validFrom`; open when null or not given.
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+        source:
+          type: object
+          required: [kind]
+          properties:
+            kind:
+              $ref: '#/components/schemas/Word'
+            detail:
+              type: string
+              maxLength: 1000
+              description: Which form, a reference to the recording, the signed document; empty unless given.
+    ConsentGrant:
+      type: object
+      required: [purpose, channel, legalBasis, validFrom, validUntil, endsAt, endedBy, source, givenAt]
+      properties:
+        purpose:
+          $ref: '#/components/schemas/Word'
+        channel:
+          $ref: '#/components/schemas/Word'
+        legalBasis:
+          $ref: '#/components/schemas/LegalBasis'
+        validFrom:
+          $ref: '#/components/schemas/Moment'
+        validUntil:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+        endsAt:
+          description: When other terms replaced these or the consent was withdrawn; null while they hold.
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+        endedBy:
+          type: string
+          enum: [replaced, withdrawn]
+          nullable: true
+        source:
+          type: object
+          required: [kind, detail]
+          properties:
+            kind:
+              $ref: '#/components/schemas/Word'
+            detail:
+              type: string
+              nullable: true
+              description: Null once the person was erased.
+        givenAt:
+          $ref: '#/components/schemas/Moment'
+    Consents:
+      type: object
+      required: [person, consents]
+      properties:
+        person:
+          $ref: '#/components/schemas/Party'
+        consents:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentGrant'
+    ConsentInForce:
+      type: object
+      required: [person, purpose, channel, validAt, inForce, consent]
+      properties:
+        person:
+          $ref: '#/components/schemas/Party'
+        purpose:
+          $ref: '#/components/schemas/Word'
+        channel:
+          $ref: '#/components/schemas/Word'
+        validAt:
+          $ref: '#/components/schemas/Moment'
+        inForce:
+          type: boolean
+        consent:
+          description: The terms in force at the moment; null when none is.
+          allOf:
+            - $ref: '#/components/schemas/ConsentGrant'
+          nullable: true
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

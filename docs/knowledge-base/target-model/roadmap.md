@@ -611,6 +611,18 @@ reviewed on its own; 11a settles the pattern the others follow.
   its entry is offered with its related offer and its manufacturer, named; what they publish once it runs reaches it
   through the broker (a new product, a new name, a link and a relationship ended, a definition withdrawn, which
   withdraws its entry).
+  CRM in three parts. Part 4a (done): `CrmAssembly` (the pipeline as its port, empty by default, its two channels, its
+  migration and history), CRM's keys of personal data under their own service id (`crm.personal_data_keys`), so that
+  a kernel running Party too never seals CRM's data with Party's keys, an interaction by its id
+  (`CrmQueriesGateway::interaction`, retracted ones too), `crm-symfony-bundle` with `/crm/v1` (interactions under UUIDs
+  clients choose, recorded by the first `PUT` and amended whole by every later one, whom they are about never
+  changing, retracted and read; the timeline of a party; the consents of a person, given, withdrawn, read whole and in
+  force at a moment), its OpenAPI definition in `crm-contract`, the catalogue `crm` (`.view`, `.edit`, `.sell`,
+  `.erase`) and Behat scenarios receiving Party's public events, built from its schemas, on the module's channel,
+  Party's erasure included. Part 4b: opportunities (the pipeline, written in the bundle's configuration
+  (`archim_crm.pipeline`) or the application's port, not both; the forecast and its accuracy) and leads (converted
+  through Party's commands) over HTTP, and CRM in `monolith-example` next to Party. Part 4c: `crm-app` and a smoke test
+  deploying it after Access and Party (a lead converted, a won opportunity making a client, an erasure).
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),

@@ -74,8 +74,16 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
 
 ## Published language
 
-- HTTP API (target): `/crm/v1/interactions`, `/crm/v1/parties/{partyId}/timeline`, `/crm/v1/consents`,
-  `/crm/v1/leads`, `/crm/v1/opportunities`, `/crm/v1/segments`.
+- HTTP API, `crm-symfony-bundle` ([roadmap, phase 11d](../roadmap.md#phase-11--runtime)), defined in
+  `crm-contract/api/openapi.yaml`: `/crm/v1/interactions/{interactionId}` (recorded by the first `PUT` under the UUID
+  the client chooses, amended whole by every later one, whom it is about never changing; retracted by `DELETE`; after
+  the erasure of the person it is about, a `PUT` carrying its former subject and notes keeps them as personal data
+  given again, so a client never resends content it held from before the erasure),
+  `/crm/v1/parties/{partyId}/timeline`, `/crm/v1/consents/{personId}` and
+  `/crm/v1/consents/{personId}/{purpose}/{channel}` (in force at a moment; given by `PUT`, withdrawn from now by
+  `DELETE`). Permissions: `crm.view` reads, `crm.edit` records interactions and consents, `crm.sell` works leads and
+  opportunities, `crm.erase` erases a lead's personal data. Planned: `/crm/v1/leads`, `/crm/v1/opportunities`,
+  `/crm/v1/segments`.
 - Public events: `public.crm.interaction_recorded`, `public.crm.interaction_amended` and
   `public.crm.interaction_retracted` (kind, moment, parties and roles; never the subject or the notes), with JSON
   schemas, contract tests and re-publication (ADR 0010). `public.crm.consent_given` (purpose, channel, legal basis,
@@ -129,7 +137,8 @@ consents, pipeline) if their pace of change or their buyers differ — apply the
 | Opportunities: configured pipeline, plan with history, forecast and its accuracy | ✅ phase 4c: `Opportunity`, `OpportunityGateway`, `CrmQueriesGateway::forecast` |
 | Leads converted into parties through Party's commands; won opportunities make clients | ✅ phase 4c: `Lead`, `LeadGateway`, `PartyCommandsSender` ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)) |
 | Segments | ⬜ |
-| HTTP API, deployment unit | ⬜ |
+| HTTP API: interactions, timelines, consents | ✅ phase 11d, part 4a: `crm-symfony-bundle` |
+| HTTP API: opportunities and leads; deployment unit | ⬜ phase 11d, parts 4b and 4c |
 
 ## Decisions
 
@@ -139,6 +148,11 @@ consents, pipeline) if their pace of change or their buyers differ — apply the
   0011](../../../adr/0011-personal-data-in-crm-by-crypto-shredding.md)).
 - CRM writes party data with commands Party accepts over the Distributed Bus, answered to CRM's `ReplyTo`; CRM chooses
   the party id (2026-12-01, [ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)).
+- CRM's keys of personal data are a service of their own, `crm.personal_data_keys`, in CRM's table, never the
+  `PersonalDataKeys` of the kernel: in a kernel running Party too, each module seals with its own keys and forgets them
+  on its own erasure (2026-12-14, phase 11d).
+- The pipeline is the bundle's port, empty unless the application gives one: a deployment without stages opens no
+  opportunity (2026-12-14, phase 11d).
 
 ## Open points
 
