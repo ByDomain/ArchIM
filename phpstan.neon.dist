@@ -40,6 +40,9 @@ parameters:
         - packages/product-attribution-app/src
         - packages/product-attribution-symfony-bundle/config
         - packages/product-attribution-symfony-bundle/src
+        - packages/catalog-app/config
+        - packages/catalog-app/public
+        - packages/catalog-app/src
         - packages/catalog-symfony-bundle/config
         - packages/catalog-symfony-bundle/src
         - packages/runtime-symfony-bundle/config

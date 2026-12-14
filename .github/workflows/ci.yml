@@ -197,11 +197,30 @@ jobs:
               - *product-contract
               - *product-attribution-contract
               - *party-contract
-            catalog-symfony-bundle:
+            catalog-symfony-bundle: &catalog-symfony-bundle
               - *catalog
               - *runtime-symfony-bundle
               - *security-symfony-bundle
               - 'packages/catalog-symfony-bundle/**'
+            # Catalog's smoke test runs next to Access, Party, Product and Product attribution, deployed before it
+            catalog-app:
+              - *catalog-symfony-bundle
+              - 'packages/catalog-app/**'
+              - 'compose.yaml'
+              - '.dockerignore'
+              - 'app-locks.sh'
+              - 'docker/keycloak/**'
+              - 'docker/postgres/**'
+              - 'packages/access/**'
+              - 'packages/access-keycloak/**'
+              - 'packages/access-symfony-bundle/**'
+              - 'packages/access-app/**'
+              - *party-symfony-bundle
+              - 'packages/party-app/**'
+              - *product-symfony-bundle
+              - 'packages/product-app/**'
+              - *product-attribution-symfony-bundle
+              - 'packages/product-attribution-app/**'
             crm:
               - *messaging
               - *testing

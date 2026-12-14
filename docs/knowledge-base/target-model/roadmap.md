@@ -603,7 +603,14 @@ reviewed on its own; 11a settles the pattern the others follow.
   categories below it, features, metadata), the completeness of an entry and the incomplete entries of a channel, with
   the requirements written per channel in the bundle's configuration (`archim_catalog.completeness`) or the
   application's port, the offers related to a product and the parties of a product, with Behat scenarios receiving
-  Product attribution's and Party's public events as well. Part 3c: `catalog-app`.
+  Product attribution's and Party's public events as well. Part 3c (done): `catalog-app`, its image running the API and
+  every consumer (`catalog`, its channels of Product's, Product attribution's and Party's events, the housekeeping, the
+  outbox forwarders, Access's events and the catalogue), its processes in `compose.yaml`, the audience `archim-catalog`
+  for the realm's test client, and a smoke test deploying it after Access, Party, Product and Product attribution: a
+  product made before is unknown until Product re-publishes its history to it, and with every history re-published
+  its entry is offered with its related offer and its manufacturer, named; what they publish once it runs reaches it
+  through the broker (a new product, a new name, a link and a relationship ended, a definition withdrawn, which
+  withdraws its entry).
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),
