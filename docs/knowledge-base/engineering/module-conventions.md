@@ -31,9 +31,10 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
   requires it; an app picks it by configuration.
 - `packages/testing` (`archim/testing`, namespace `ArchIM\Testing`) holds the test helpers modules share:
   `FlowTestSupportMother` (Ecotone Lite with the shared kernel's converters), `JsonSchemaContract` (contract tests
-  against JSON Schemas) and `Token\TestIssuer` (access tokens signed as an OpenID Connect provider signs them, and its
-  key set). A package whose tests use them requires it in `require-dev`; no library code uses it. A test
-  helper used by one package only stays in that package's `tests/`, since Composer never installs another package's
+  against JSON Schemas), `Token\TestIssuer` (access tokens signed as an OpenID Connect provider signs them, and its
+  key set), `Behat\Assert` and `Behat\Schemas` (the assertions of Behat contexts, whose failures PHPUnit's own cannot
+  write there). A package whose tests use them requires it in `require-dev`; no library code uses it. A test helper
+  used by one package only stays in that package's `tests/`, since Composer never installs another package's
   `autoload-dev`.
 - Every library is published on Packagist from a read-only repository, `github.com/ByDomain/archim-<package>`, split
   from the monorepo by `.github/workflows/split.yml` ([ADR 0014](../../adr/0014-publishing-the-packages.md)); runtime

@@ -9,7 +9,8 @@ use ArchIM\Product\ProductDefinition;
 use ArchIM\Product\ProductRelationship;
 use ArchIM\ProductSymfonyBundle\App\AccessKnows;
 use ArchIM\ProductSymfonyBundle\App\ProductKernel;
-use ArchIM\Testing\JsonSchemaContract;
+use ArchIM\Testing\Behat\Assert;
+use ArchIM\Testing\Behat\Schemas;
 use ArchIM\Testing\Token\TestIssuer;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\PyStringNode;
@@ -24,7 +25,6 @@ use League\OpenAPIValidation\PSR7\OperationAddress;
 use League\OpenAPIValidation\PSR7\PathFinder;
 use League\OpenAPIValidation\PSR7\ValidatorBuilder;
 use Nyholm\Psr7\Factory\Psr17Factory;
-use PHPUnit\Framework\Assert;
 use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Clock\NativeClock;
@@ -410,7 +410,7 @@ final class ProductApiContext implements Context
         $schema = ProductContract::PUBLIC_EVENTS . 'product.definitions.json';
         $isDraft = str_ends_with($request->getPathInfo(), '/draft');
         if ($isDraft && $request->getMethod() === 'PUT') {
-            JsonSchemaContract::assertMatches($schema, self::json((string) $request->getContent()), self::DEFINITION);
+            Schemas::assertMatches($schema, self::json((string) $request->getContent()), self::DEFINITION);
         }
         if ($response->getStatusCode() === Response::HTTP_NO_CONTENT) {
             return;
@@ -423,7 +423,7 @@ final class ProductApiContext implements Context
             default => [],
         };
         foreach ($definitions as $definition) {
-            JsonSchemaContract::assertMatches($schema, $definition, self::DEFINITION);
+            Schemas::assertMatches($schema, $definition, self::DEFINITION);
         }
     }
 

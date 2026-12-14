@@ -33,7 +33,6 @@
     "ecotone/symfony-bundle": "^1.328.3",
     "enqueue/amqp-ext": "^0.10.20",
     "friends-of-behat/symfony-extension": "^2.7",
-    "phpunit/phpunit": "^13.0",
     "psr/clock": "^1.0",
     "psr/container": "^2.0",
     "queue-interop/amqp-interop": "^0.8.2",
