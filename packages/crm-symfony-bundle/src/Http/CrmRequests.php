@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace ArchIM\CrmSymfonyBundle\Http;
 
 use ArchIM\Crm\PublishedLanguage\InteractionId;
+use ArchIM\Crm\PublishedLanguage\LeadId;
+use ArchIM\Crm\PublishedLanguage\OpportunityId;
 use ArchIM\Crm\PublishedLanguage\PartyId;
 use ArchIM\Crm\ReadModel\CrmQueriesGateway;
 use ArchIM\Crm\ReadModel\InteractionRecord;
+use ArchIM\Crm\ReadModel\LeadRecord;
+use ArchIM\Crm\ReadModel\OpportunityRecord;
 use Ecotone\Messaging\Scheduling\EcotoneClockInterface;
 use Ramsey\Uuid\Uuid;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -46,6 +50,42 @@ final readonly class CrmRequests
         $notFound = static fn(): NotFoundHttpException => new NotFoundHttpException(\sprintf('Interaction %s does not exist', $interactionId));
 
         return $this->queries->interaction(self::interactionId($interactionId, $notFound)) ?? throw $notFound();
+    }
+
+    /** @param \Closure(): \Throwable $otherwise thrown when the path holds no UUID */
+    public static function opportunityId(string $opportunityId, \Closure $otherwise): OpportunityId
+    {
+        if (!Uuid::isValid($opportunityId)) {
+            throw $otherwise();
+        }
+
+        return OpportunityId::ofString($opportunityId);
+    }
+
+    /** The opportunity the path names: `404` when none was opened under its id. */
+    public function existingOpportunity(string $opportunityId): OpportunityRecord
+    {
+        $notFound = static fn(): NotFoundHttpException => new NotFoundHttpException(\sprintf('Opportunity %s does not exist', $opportunityId));
+
+        return $this->queries->opportunity(self::opportunityId($opportunityId, $notFound)) ?? throw $notFound();
+    }
+
+    /** @param \Closure(): \Throwable $otherwise thrown when the path holds no UUID */
+    public static function leadId(string $leadId, \Closure $otherwise): LeadId
+    {
+        if (!Uuid::isValid($leadId)) {
+            throw $otherwise();
+        }
+
+        return LeadId::ofString($leadId);
+    }
+
+    /** The lead the path names: `404` when none was captured under its id. */
+    public function existingLead(string $leadId): LeadRecord
+    {
+        $notFound = static fn(): NotFoundHttpException => new NotFoundHttpException(\sprintf('Lead %s does not exist', $leadId));
+
+        return $this->queries->lead(self::leadId($leadId, $notFound)) ?? throw $notFound();
     }
 
     /** Now, in UTC, from the kernel's clock. */

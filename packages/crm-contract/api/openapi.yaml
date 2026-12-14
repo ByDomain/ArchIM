@@ -3,8 +3,9 @@ info:
   title: ArchIM CRM API
   version: 1.0.0
   description: |
-    The HTTP API of ArchIM's CRM module: what happened in the relationship with a party (interactions, on its timeline)
-    and what a person allows (consents). CRM keeps no customer master data: the parties are Party's, named by the
+    The HTTP API of ArchIM's CRM module: what happened in the relationship with a party (interactions, on its timeline),
+    what a person allows (consents), and selling (leads converted into parties, opportunities through a pipeline, and
+    their forecast). CRM keeps no customer master data: the parties are Party's, named by the
     UUIDs Party gave them, and CRM knows them from Party's public events.
 
     - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
@@ -18,24 +19,38 @@ info:
       source: its kind and a detail), given again on other terms, withdrawn from the moment of the request (a
       withdrawal never works backwards) and given again. A channel is a way of communicating, not an address, which
       stays in Party.
+    - An opportunity is identified by a UUID the client chooses. It is with one party, titled, at a stage of the
+      deployment's pipeline, whose probability of winning it carries, and has a plan: an expected value, the day it is
+      expected to close and a next step. It is won for a value, which makes its party a client in Party, or lost for
+      a reason. An amount of money is `{amount, currencyCode}`, the amount a decimal string; a day is a calendar date
+      (`2027-03-31`). A deployment without a pipeline opens no opportunity.
+    - A lead is identified by a UUID the client chooses: a prospect (a person or an organization) not yet a party,
+      captured, qualified or disqualified, and converted once into a party with an opportunity: a party CRM knows, or
+      one Party registers for it.
     - Only parties CRM knows take part in interactions, and only persons it knows give consents. CRM learns of a party
       shortly after Party registers it: an interaction with a party registered a moment ago may be refused until
       then, and the client retries.
-    - The subject and notes of an interaction and the detail of a consent's source are personal data of the person
-      they are about: once Party erases that person, they are answered null, and the facts stay.
+    - The subject and notes of an interaction, the detail of a consent's source and the title and next step of an
+      opportunity are personal data of the person they are about: once Party erases that person, they are answered
+      null, and the facts stay. The names of a lead's prospect are erased in CRM, until it is converted.
     - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
       - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a field
-        missing, of the wrong type, an id or a party that is no UUID, a kind, purpose, channel or kind of source not
-        of its form, a role or legal basis not of their lists;
-      - `https://archim.bydomain/problem/not-found` (`404`): the interaction does not exist, or a path names no party;
-      - `https://archim.bydomain/problem/conflict` (`409`): the interaction is about another party; or it was changed
-        by other requests at once so often that the change could not be made, and the request is to be repeated;
-      - `https://archim.bydomain/problem/invalid-value` (`422`): content CRM does not accept, such as an empty subject,
-        a party taking part twice or terms valid until a moment not after they are valid from;
+        missing, of the wrong type, an id or a party that is no UUID, a kind, purpose, channel, kind of source, stage
+        or reason not of its form, a role, legal basis, kind of prospect or status not of their lists, an amount, a
+        currency or a day not of its form;
+      - `https://archim.bydomain/problem/not-found` (`404`): the interaction, opportunity or lead does not exist, or a
+        path names no party;
+      - `https://archim.bydomain/problem/conflict` (`409`): the interaction is about another party, the opportunity is
+        with another party or titled otherwise, the lead was captured with another prospect; or it was changed by
+        other requests at once so often that the change could not be made, and the request is to be repeated;
+      - `https://archim.bydomain/problem/invalid-value` (`422`): content CRM does not accept, such as an empty subject
+        or title, a party taking part twice, terms valid until a moment not after they are valid from, a negative
+        expected value or a period ending before it starts;
       - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of CRM's rules, such as a party CRM
         does not know, the party the interaction is about named as its participant, a retracted interaction amended,
         terms given again starting before the terms they replace or before the last withdrawal, a consent withdrawn
-        that was never given.
+        that was never given, a stage not in the pipeline, a closed opportunity changed, a lead converted twice or
+        erased once converting.
     - Every request carries an access token of an issuer the deployment trusts, for the audience `archim-crm`
       (`Authorization: Bearer …`); without one, or with one that cannot be validated, it is answered `401`. What the
       caller may do comes from its account in Access, never from the token's claims, as CRM knows it from Access's
@@ -45,7 +60,10 @@ info:
       everywhere:
       - `crm.view`: reading interactions, timelines and consents;
       - `crm.edit`: recording, amending and retracting interactions, giving and withdrawing consents;
-      - `crm.sell` and `crm.erase`: leads and opportunities, which come to this API later.
+      - `crm.sell`: capturing, qualifying, disqualifying and converting leads, opening, moving, revising, winning and
+        losing opportunities and linking interactions to them; reading them, the pipeline and the forecast is
+        `crm.view`;
+      - `crm.erase`: erasing the personal data of a lead's prospect.
     - A client ignores response fields it does not know: new ones are added without a new version.
 servers:
   - url: /
@@ -276,6 +294,456 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /crm/v1/opportunities:
+    get:
+      operationId: getPipeline
+      summary: The open opportunities, by the day they are expected to close
+      parameters:
+        - name: party
+          in: query
+          description: Only those with this party.
+          schema:
+            $ref: '#/components/schemas/Party'
+      responses:
+        '200':
+          description: The open opportunities.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pipeline'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/opportunities/{opportunityId}:
+    parameters:
+      - $ref: '#/components/parameters/OpportunityId'
+    get:
+      operationId: getOpportunity
+      summary: An opportunity as it is now, closed too
+      responses:
+        '200':
+          description: The opportunity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Opportunity'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: putOpportunity
+      summary: Open an opportunity under an id the client chose, or move it and revise its plan
+      description: >-
+        The first request opens the opportunity with `party` at `stage`, whose probability the pipeline gives; every
+        later one moves it to the stage sent and revises its plan to the one sent, each only when it differs. Whom it
+        is with and its title never change: other ones under its id are a conflict (`409`). A closed opportunity is
+        neither moved nor revised (`422 refused`), a stage not in the pipeline is refused. Once Party erased the
+        personal data of its party, its title and the description of its next step read as null: the title is no
+        longer compared, and a next step sent again is kept as personal data given again, so a client never resends
+        content it held from before the erasure.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpportunityDefinition'
+            example:
+              party: 3f8b1c9e-2a47-4d1e-9c0b-6a5f3e2d1c4b
+              title: Długopisy dla działu sprzedaży
+              stage: proposal
+              plan:
+                expectedValue: {amount: '12000', currencyCode: PLN}
+                expectedCloseOn: '2027-03-31'
+                nextStep: {description: Wysłać ofertę, dueOn: '2026-12-10'}
+      responses:
+        '201':
+          description: The opportunity is opened.
+          headers:
+            Location:
+              description: The opportunity's address, `/crm/v1/opportunities/{opportunityId}`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Opportunity'
+        '200':
+          description: The opportunity is at the stage sent, with the plan sent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Opportunity'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/opportunities/{opportunityId}/won:
+    parameters:
+      - $ref: '#/components/parameters/OpportunityId'
+    put:
+      operationId: winOpportunity
+      summary: Win an opportunity for the value it was won for
+      description: >-
+        Its party is then made a client in Party. Won again for the same value, nothing changes; a closed opportunity
+        is not won otherwise (`422 refused`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actualValue]
+              properties:
+                actualValue:
+                  $ref: '#/components/schemas/Money'
+            example:
+              actualValue: {amount: '11500', currencyCode: PLN}
+      responses:
+        '204':
+          description: The opportunity is won.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/opportunities/{opportunityId}/lost:
+    parameters:
+      - $ref: '#/components/parameters/OpportunityId'
+    put:
+      operationId: loseOpportunity
+      summary: Lose an opportunity, for a reason
+      description: Lost again for the same reason, nothing changes; a closed opportunity is not lost otherwise (`422 refused`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  $ref: '#/components/schemas/Word'
+            example:
+              reason: competitor
+      responses:
+        '204':
+          description: The opportunity is lost.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/opportunities/{opportunityId}/interactions/{interactionId}:
+    parameters:
+      - $ref: '#/components/parameters/OpportunityId'
+      - $ref: '#/components/parameters/InteractionId'
+    put:
+      operationId: linkInteraction
+      summary: Link an interaction with the opportunity's party to it
+      description: >-
+        Linked again, nothing changes. An interaction not about the opportunity's party, or one CRM does not know, is
+        refused (`422 refused`), and a closed opportunity links nothing new.
+      responses:
+        '204':
+          description: The interaction is linked.
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/forecast:
+    get:
+      operationId: getForecast
+      summary: What the open opportunities expected to close in a period are worth
+      description: Per currency, their expected values summed, and weighted by the probability of their stages.
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/Until'
+      responses:
+        '200':
+          description: The forecast.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forecast'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/forecast-accuracy:
+    get:
+      operationId: getForecastAccuracy
+      summary: How accurate the plans of the opportunities closed in a period were
+      description: For each one won or lost then, its first and last plans, how often it was revised, and what happened.
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/Until'
+      responses:
+        '200':
+          description: The accuracy of the plans.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForecastAccuracy'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/leads:
+    get:
+      operationId: getLeads
+      summary: Every lead, in the order captured
+      parameters:
+        - name: status
+          in: query
+          description: Only those with this status.
+          schema:
+            $ref: '#/components/schemas/LeadStatus'
+      responses:
+        '200':
+          description: The leads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leads'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/leads/{leadId}:
+    parameters:
+      - $ref: '#/components/parameters/LeadId'
+    get:
+      operationId: getLead
+      summary: A lead as it is now
+      responses:
+        '200':
+          description: The lead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: putLead
+      summary: Capture a lead under an id the client chose
+      description: >-
+        The first request captures the lead with its prospect; the same prospect again changes nothing, and another
+        one is a conflict (`409`): the prospect of a lead never changes, nor is it given again once erased.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeadDefinition'
+            example:
+              prospect: {kind: person, firstName: Anna, lastName: Nowak}
+      responses:
+        '201':
+          description: The lead is captured.
+          headers:
+            Location:
+              description: The lead's address, `/crm/v1/leads/{leadId}`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+        '200':
+          description: The lead was captured with the prospect sent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/leads/{leadId}/qualification:
+    parameters:
+      - $ref: '#/components/parameters/LeadId'
+    put:
+      operationId: qualifyLead
+      summary: Qualify a captured lead
+      description: Qualified again, nothing changes; a lead disqualified, converting or converted is not qualified (`422 refused`).
+      responses:
+        '204':
+          description: The lead is qualified.
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/leads/{leadId}/disqualification:
+    parameters:
+      - $ref: '#/components/parameters/LeadId'
+    put:
+      operationId: disqualifyLead
+      summary: Disqualify a lead, for a reason
+      description: >-
+        Disqualified again for the same reason, nothing changes; for another reason, or a lead converting or converted,
+        it is refused (`422 refused`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  $ref: '#/components/schemas/Word'
+            example:
+              reason: no-budget
+      responses:
+        '204':
+          description: The lead is disqualified.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/leads/{leadId}/conversion:
+    parameters:
+      - $ref: '#/components/parameters/LeadId'
+    post:
+      operationId: convertLead
+      summary: Convert a qualified lead into a party, with the opportunity it opens
+      description: >-
+        Into `party`, one CRM knows, at once (`200`, converted); without it, into a party Party registers for the lead
+        from its prospect, under an id CRM chooses (`202`, converting until Party answers: then converted, or qualified
+        again with `conversionRefusal`). The opportunity is opened with the party under an id CRM chooses, given as
+        `opportunity` once converted. Not repeated: a lead converting or converted is refused (`422 refused`), as are
+        a stage not in the pipeline and a lead whose personal data was erased, which has no data to register.
+        Converted into a party CRM knows, the lead's own data is erased: the party's is Party's.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Conversion'
+            example:
+              opportunity:
+                title: Długopisy dla działu sprzedaży
+                stage: proposal
+                plan:
+                  expectedValue: {amount: '12000', currencyCode: PLN}
+                  expectedCloseOn: '2027-03-31'
+      responses:
+        '200':
+          description: The lead is converted into the party given.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+        '202':
+          description: The lead is converting, until Party answers the registration of its party.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /crm/v1/leads/{leadId}/personal-data:
+    parameters:
+      - $ref: '#/components/parameters/LeadId'
+    delete:
+      operationId: eraseLeadPersonalData
+      summary: Erase the personal data of a lead's prospect
+      description: >-
+        Its names read as null from then on. Erased again, nothing changes. A lead converting into a party Party
+        registers, or converted into one, is refused (`422 refused`): the data of the party it becomes is erased in
+        Party. A lead converted into a party CRM knew has no data of its own left: erasing it changes nothing.
+      responses:
+        '204':
+          description: The prospect's data is erased.
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 components:
   parameters:
     ValidAt:
@@ -320,6 +788,36 @@ components:
       description: The way of communicating, CRM's vocabulary.
       schema:
         $ref: '#/components/schemas/Word'
+    OpportunityId:
+      name: opportunityId
+      in: path
+      required: true
+      description: Chosen by the client, a UUID; a lead's conversion chooses it for the opportunity it opens.
+      schema:
+        type: string
+        format: uuid
+    LeadId:
+      name: leadId
+      in: path
+      required: true
+      description: Chosen by the client, a UUID.
+      schema:
+        type: string
+        format: uuid
+    From:
+      name: from
+      in: query
+      required: true
+      description: The first day of the period, included.
+      schema:
+        $ref: '#/components/schemas/Day'
+    Until:
+      name: until
+      in: query
+      required: true
+      description: The last day of the period, included; not before `from`.
+      schema:
+        $ref: '#/components/schemas/Day'
   securitySchemes:
     bearer:
       type: http
@@ -540,6 +1038,289 @@ components:
           allOf:
             - $ref: '#/components/schemas/ConsentGrant'
           nullable: true
+    Day:
+      type: string
+      format: date
+      description: A calendar date, `2027-03-31`.
+    Money:
+      type: object
+      required: [amount, currencyCode]
+      properties:
+        amount:
+          type: string
+          pattern: '^-?[0-9]+(\.[0-9]+)?$'
+          description: A decimal, without trailing zeros in answers.
+        currencyCode:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: ISO 4217.
+    Plan:
+      type: object
+      required: [expectedValue, expectedCloseOn]
+      properties:
+        expectedValue:
+          $ref: '#/components/schemas/Money'
+        expectedCloseOn:
+          $ref: '#/components/schemas/Day'
+        nextStep:
+          type: object
+          nullable: true
+          description: None unless given.
+          required: [description, dueOn]
+          properties:
+            description:
+              type: string
+              minLength: 1
+              maxLength: 255
+            dueOn:
+              $ref: '#/components/schemas/Day'
+    OpportunityDefinition:
+      type: object
+      required: [party, title, stage, plan]
+      properties:
+        party:
+          $ref: '#/components/schemas/Party'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        stage:
+          $ref: '#/components/schemas/Word'
+        plan:
+          $ref: '#/components/schemas/Plan'
+    Opportunity:
+      type: object
+      required: [opportunityId, party, title, stage, probability, plan, status, actualValue, lossReason, interactions, clientRole, clientRoleRefusal]
+      properties:
+        opportunityId:
+          type: string
+          format: uuid
+        party:
+          $ref: '#/components/schemas/Party'
+        title:
+          type: string
+          nullable: true
+          description: Null once Party erased the personal data of its party.
+        stage:
+          $ref: '#/components/schemas/Word'
+        probability:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Of winning from its stage, in percent, as the pipeline gave it when it moved there.
+        plan:
+          type: object
+          required: [expectedValue, expectedCloseOn, nextStep]
+          properties:
+            expectedValue:
+              $ref: '#/components/schemas/Money'
+            expectedCloseOn:
+              $ref: '#/components/schemas/Day'
+            nextStep:
+              type: object
+              nullable: true
+              required: [description, dueOn]
+              properties:
+                description:
+                  type: string
+                  nullable: true
+                  description: Null once Party erased the personal data of its party.
+                dueOn:
+                  $ref: '#/components/schemas/Day'
+        status:
+          type: string
+          enum: [open, won, lost]
+        actualValue:
+          allOf:
+            - $ref: '#/components/schemas/Money'
+          nullable: true
+          description: What it was won for; null unless won.
+        lossReason:
+          type: string
+          nullable: true
+          description: Why it was lost; null unless lost.
+        interactions:
+          type: array
+          description: The interactions linked to it, retracted ones left out, in the order linked.
+          items:
+            type: string
+            format: uuid
+        clientRole:
+          type: string
+          nullable: true
+          enum: [added, refused, null]
+          description: Once won, Party's answer to making its party a client; null until Party answers.
+        clientRoleRefusal:
+          type: string
+          nullable: true
+    Pipeline:
+      type: object
+      required: [opportunities]
+      properties:
+        opportunities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Opportunity'
+    Forecast:
+      type: object
+      required: [from, until, lines]
+      properties:
+        from:
+          $ref: '#/components/schemas/Day'
+        until:
+          $ref: '#/components/schemas/Day'
+        lines:
+          type: array
+          description: One per currency, by its code.
+          items:
+            type: object
+            required: [currencyCode, opportunities, expected, weighted]
+            properties:
+              currencyCode:
+                type: string
+              opportunities:
+                type: integer
+              expected:
+                type: string
+                description: The sum of their expected values.
+              weighted:
+                type: string
+                description: The sum of their expected values, each times the probability of its stage.
+    ForecastAccuracy:
+      type: object
+      required: [from, until, opportunities]
+      properties:
+        from:
+          $ref: '#/components/schemas/Day'
+        until:
+          $ref: '#/components/schemas/Day'
+        opportunities:
+          type: array
+          description: By the moment they closed.
+          items:
+            type: object
+            required: [opportunityId, currencyCode, firstPlan, lastPlan, revisions, status, actualAmount, closedAt]
+            properties:
+              opportunityId:
+                type: string
+                format: uuid
+              currencyCode:
+                type: string
+                description: Of the plans.
+              firstPlan:
+                $ref: '#/components/schemas/PlanAtClose'
+              lastPlan:
+                $ref: '#/components/schemas/PlanAtClose'
+              revisions:
+                type: integer
+                description: The plans it had, the first included.
+              status:
+                type: string
+                enum: [won, lost]
+              actualAmount:
+                type: string
+                nullable: true
+                description: What it was won for; null when lost.
+              closedAt:
+                $ref: '#/components/schemas/Moment'
+    PlanAtClose:
+      type: object
+      required: [amount, closeOn]
+      properties:
+        amount:
+          type: string
+        closeOn:
+          $ref: '#/components/schemas/Day'
+    Prospect:
+      type: object
+      required: [kind]
+      description: A person by `firstName` and `lastName`, or an organization by `name`, each at most 200 characters.
+      properties:
+        kind:
+          type: string
+          enum: [person, organization]
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+    LeadDefinition:
+      type: object
+      required: [prospect]
+      properties:
+        prospect:
+          $ref: '#/components/schemas/Prospect'
+    LeadStatus:
+      type: string
+      enum: [captured, qualified, disqualified, converting, converted]
+    Lead:
+      type: object
+      required: [leadId, prospect, status, disqualificationReason, conversionRefusal, party, opportunity, capturedAt, convertedAt]
+      properties:
+        leadId:
+          type: string
+          format: uuid
+        prospect:
+          allOf:
+            - $ref: '#/components/schemas/Prospect'
+          description: Its names null once its personal data was erased.
+        status:
+          $ref: '#/components/schemas/LeadStatus'
+        disqualificationReason:
+          type: string
+          nullable: true
+        conversionRefusal:
+          type: string
+          nullable: true
+          description: Why Party refused to register its party, the lead qualified again.
+        party:
+          allOf:
+            - $ref: '#/components/schemas/Party'
+          nullable: true
+          description: The party it was converted into; null until converted.
+        opportunity:
+          type: string
+          format: uuid
+          nullable: true
+          description: The opportunity its conversion opened; null until converted.
+        capturedAt:
+          $ref: '#/components/schemas/Moment'
+        convertedAt:
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+    Leads:
+      type: object
+      required: [leads]
+      properties:
+        leads:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lead'
+    Conversion:
+      type: object
+      required: [opportunity]
+      properties:
+        party:
+          allOf:
+            - $ref: '#/components/schemas/Party'
+          description: A party CRM knows; without it, Party registers one for the lead.
+        opportunity:
+          type: object
+          required: [title, stage, plan]
+          properties:
+            title:
+              type: string
+              minLength: 1
+              maxLength: 255
+            stage:
+              $ref: '#/components/schemas/Word'
+            plan:
+              $ref: '#/components/schemas/Plan'
     Problem:
       type: object
       required: [type, title, status]

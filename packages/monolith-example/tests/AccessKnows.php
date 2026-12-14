@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ArchIM\MonolithExample;
 
+use ArchIM\CrmSymfonyBundle\Security\CrmPermissions;
 use ArchIM\Messaging\MessageHeaders;
 use ArchIM\PartySymfonyBundle\Security\PartyPermissions;
 use ArchIM\ProductAttributionSymfonyBundle\Security\ProductAttributionPermissions;
@@ -22,8 +23,8 @@ use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
  * What Access tells the kernel of the one caller of the scenarios: an administrator holding every permission of Party,
- * Product and Product attribution everywhere. Access's public events are published in the kernel and projected by
- * the security bundle's consumer, once for the three modules.
+ * Product, Product attribution and CRM everywhere. Access's public events are published in the kernel and projected by
+ * the security bundle's consumer, once for the four modules.
  */
 final class AccessKnows
 {
@@ -37,6 +38,7 @@ final class AccessKnows
             PartyPermissions::VIEW, PartyPermissions::REGISTER, PartyPermissions::CHANGE, PartyPermissions::PERSONAL_DATA,
             ProductPermissions::VIEW, ProductPermissions::DEFINE, ProductPermissions::PUBLISH,
             ProductAttributionPermissions::VIEW, ProductAttributionPermissions::LINK,
+            CrmPermissions::VIEW, CrmPermissions::EDIT, CrmPermissions::SELL, CrmPermissions::ERASE,
         ]]);
         self::publish($kernel, AccessEvents::ACCOUNT_REGISTERED, [
             'id' => self::accountId(),

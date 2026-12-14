@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace ArchIM\CrmSymfonyBundle\Behat;
 
 use ArchIM\Contract\Crm\CrmContract;
+use ArchIM\Crm\Infrastructure\Config\CrmConfig;
 use ArchIM\Crm\Interaction;
+use ArchIM\Crm\Opportunity;
+use ArchIM\Crm\PublishedLanguage\Distributed\CrmReplies;
+use ArchIM\Crm\PublishedLanguage\LeadId;
 use ArchIM\CrmSymfonyBundle\App\AccessKnows;
 use ArchIM\CrmSymfonyBundle\App\CrmKernel;
 use ArchIM\CrmSymfonyBundle\App\OwnersTell;
@@ -137,6 +141,50 @@ final class CrmApiContext implements Context
         $this->asAdministrator(fn() => $this->expectSuccess('PUT', \sprintf('/crm/v1/consents/%s/%s/%s', $person, $purpose, $channel), $body->getRaw()));
     }
 
+    #[Given('the opportunity :opportunityId is opened with:')]
+    public function anOpportunityIsOpened(string $opportunityId, PyStringNode $body): void
+    {
+        $this->asAdministrator(fn() => $this->expectSuccess('PUT', \sprintf('/crm/v1/opportunities/%s', $opportunityId), $body->getRaw()));
+    }
+
+    #[Given('the lead :leadId is captured with:')]
+    public function aLeadIsCaptured(string $leadId, PyStringNode $body): void
+    {
+        $this->asAdministrator(fn() => $this->expectSuccess('PUT', \sprintf('/crm/v1/leads/%s', $leadId), $body->getRaw()));
+    }
+
+    #[Given('the lead :leadId is qualified')]
+    public function aLeadIsQualified(string $leadId): void
+    {
+        $this->asAdministrator(fn() => $this->expectSuccess('PUT', \sprintf('/crm/v1/leads/%s/qualification', $leadId)));
+    }
+
+    /** Party's answer to registering the party a lead becomes: `registered`, or `refused` for a reason. */
+    #[Given('Party answers the registration of the party of the lead :leadId: :outcome')]
+    public function partyAnswersTheRegistration(string $leadId, string $outcome): void
+    {
+        [$outcome, $reason] = str_starts_with($outcome, 'refused: ') ? ['refused', substr($outcome, 9)] : [$outcome, null];
+        OwnersTell::answered($this->kernel, CrmReplies::LEAD_PARTY_REGISTERED, 'leadId', $leadId, [
+            'command' => 'party.register_person',
+            'partyId' => (string) LeadId::ofString($leadId)->partyItBecomes(),
+            'outcome' => $outcome,
+            'reason' => $reason,
+        ]);
+    }
+
+    #[Given('Party answers making the party :party of the opportunity :opportunityId a client: :outcome')]
+    public function partyAnswersTheClientRole(string $party, string $opportunityId, string $outcome): void
+    {
+        OwnersTell::answered($this->kernel, CrmReplies::OPPORTUNITY_CLIENT_ROLE, 'opportunityId', $opportunityId, ['command' => 'party.add_role', 'partyId' => $party, 'outcome' => $outcome, 'reason' => null]);
+    }
+
+    /** The commands to Party waiting on CRM's forwarding channel, which sends them over the Distributed Bus. */
+    #[Then('CRM sent Party :count commands')]
+    public function commandsSentToParty(int $count): void
+    {
+        Assert::assertSame($count, (int) $this->connection->fetchOne('SELECT count(*) FROM enqueue WHERE queue = ?', [CrmConfig::PARTY_COMMANDS]));
+    }
+
     #[When('I send a :method request to :path')]
     public function sendWithoutBody(string $method, string $path): void
     {
@@ -230,6 +278,15 @@ final class CrmApiContext implements Context
     public function interactionEventsRecorded(int $count, string $id): void
     {
         $table = $this->connection->fetchOne('SELECT stream_name FROM event_streams WHERE real_stream_name = ?', [Interaction::STREAM]);
+        $events = $table === false ? [] : $this->connection->fetchFirstColumn(\sprintf('SELECT event_name FROM %s WHERE metadata->>\'_aggregate_id\' = ? ORDER BY no', self::quoted((string) $table)), [$id]);
+
+        Assert::assertCount($count, $events);
+    }
+
+    #[Then('CRM recorded :count events for the opportunity :id')]
+    public function opportunityEventsRecorded(int $count, string $id): void
+    {
+        $table = $this->connection->fetchOne('SELECT stream_name FROM event_streams WHERE real_stream_name = ?', [Opportunity::STREAM]);
         $events = $table === false ? [] : $this->connection->fetchFirstColumn(\sprintf('SELECT event_name FROM %s WHERE metadata->>\'_aggregate_id\' = ? ORDER BY no', self::quoted((string) $table)), [$id]);
 
         Assert::assertCount($count, $events);

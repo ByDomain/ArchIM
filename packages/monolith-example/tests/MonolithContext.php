@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace ArchIM\MonolithExample;
 
+use ArchIM\Crm\Infrastructure\Config\CrmConfig;
 use ArchIM\Messaging\ModuleAddresses;
 use ArchIM\Messaging\Outbox\OutboxConfig;
+use ArchIM\Party\Infrastructure\Config\PartyConfig;
 use ArchIM\Party\PublishedLanguage\Distributed\PartyCommands;
 use ArchIM\ProductAttribution\Infrastructure\Config\ProductAttributionConfig;
 use ArchIM\Testing\Behat\Assert;
@@ -38,7 +40,7 @@ use Symfony\Component\HttpKernel\KernelInterface;
  * The monolith used as an installation uses it: the modules' HTTP APIs, a command another deployment sends Party over
  * the Distributed Bus, and the kernel's processes, run here one after another until nothing waits. Every scenario
  * starts on an empty database and an empty queue of the kernel's Distributed Bus consumer, as the administrator of the
- * three modules.
+ * four modules.
  */
 final class MonolithContext implements Context
 {
@@ -49,7 +51,15 @@ final class MonolithContext implements Context
         MonolithKernel::SERVICE_NAME,
         ProductAttributionConfig::PARTY_EVENTS,
         ProductAttributionConfig::PRODUCT_EVENTS,
+        CrmConfig::PARTY_EVENTS,
+        CrmConfig::PARTY_COMMANDS,
+        // Party's answers to CRM's commands: its outbox, then the broker's channel sending them to their replyTo
+        self::PARTY_REPLIES_OUTBOX,
+        PartyConfig::REPLIES,
     ];
+
+    /** `OutboxConfig::durableChannelName(PartyConfig::REPLIES)`, which a constant cannot call. */
+    private const string PARTY_REPLIES_OUTBOX = PartyConfig::REPLIES . '_dbal';
 
     /** The queue the broker keeps for the kernel's Distributed Bus consumer. */
     private const string QUEUE = AmqpDistributionModule::CHANNEL_PREFIX . MonolithKernel::SERVICE_NAME;
@@ -169,6 +179,18 @@ final class MonolithContext implements Context
             $field = $field[$key];
         }
         Assert::assertSame($text, $field, $path);
+    }
+
+    #[Then('the response field :path is null')]
+    public function theFieldIsNull(string $path): void
+    {
+        $field = $this->body();
+        foreach (explode('.', $path) as $key) {
+            Assert::assertIsArray($field, $path);
+            Assert::assertArrayHasKey($key, $field, \sprintf('%s in %s', $path, (string) $this->response()->getContent()));
+            $field = $field[$key];
+        }
+        Assert::assertSame(null, $field, $path);
     }
 
     /** As the administrator, with a token for the audience of the API the path is in. */

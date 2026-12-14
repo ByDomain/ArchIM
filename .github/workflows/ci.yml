@@ -188,6 +188,7 @@ jobs:
               - *party-symfony-bundle
               - *product-symfony-bundle
               - *product-attribution-symfony-bundle
+              - *crm-symfony-bundle
               - 'packages/monolith-example/**'
             catalog: &catalog
               - *messaging

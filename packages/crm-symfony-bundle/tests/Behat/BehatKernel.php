@@ -17,11 +17,15 @@ final class BehatKernel extends CrmKernel
 {
     public const string DATABASE = 'archim_crm_behat';
 
+    /** The stages of the scenarios' pipeline, written in the bundle's configuration. */
+    public const array PIPELINE = [['name' => 'qualification', 'probability' => 10], ['name' => 'proposal', 'probability' => 50], ['name' => 'negotiation', 'probability' => 80]];
+
     public function __construct(string $environment = 'test', bool $debug = false)
     {
         parent::__construct(
             [
                 'doctrine' => ['dbal' => ['url' => self::databaseOfScenarios()]],
+                'archim_crm' => ['pipeline' => self::PIPELINE],
             ],
             [CrmApiContext::class => CrmApiContext::class, ClockInterface::class => FixedClock::class],
         );
