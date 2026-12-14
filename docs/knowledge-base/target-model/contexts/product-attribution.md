@@ -129,7 +129,7 @@ components follow composition edges, which end with the withdrawal.
 | Public events with JSON schemas and contract tests | ✅ phase 7, consumer side with a stand-in Catalog |
 | History re-published to a consumer deployed later; Product's and Party's history re-published to it | ✅ phase 7: `ProductAttributionHistory`, `RepublishablePublicEvents` |
 | Architecture tests (published language, subscriptions by name, foreign events over the Distributed Bus) | ✅ `phparkitect.php`, `PublishedLanguageBoundaryTest`, `ArchitectureTest` |
-| HTTP API, deployment unit | 🟡 [phase 11d](../roadmap.md#phase-11--runtime): `ProductAttributionAssembly`, `product-attribution-symfony-bundle` with `/product-attribution/v1`, its OpenAPI definition, authorisation and Behat scenarios fed with Party's and Product's public events (part 2a); scenarios on one kernel with Party and Product next (2b), `product-attribution-app` (2c) |
+| HTTP API, deployment unit | 🟡 [phase 11d](../roadmap.md#phase-11--runtime): `ProductAttributionAssembly`, `product-attribution-symfony-bundle` with `/product-attribution/v1`, its OpenAPI definition, authorisation and Behat scenarios fed with Party's and Product's public events (part 2a); deployed as a monolith with Party and Product in `packages/monolith-example` (2b); `product-attribution-app` next (2c) |
 
 ## Open points
 

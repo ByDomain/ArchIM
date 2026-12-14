@@ -1,6 +1,6 @@
 # Splits every library package into its read-only repository, from which Packagist publishes it (ADR 0014):
 # packages/<package> → github.com/ByDomain/archim-<package>, published as archim/<package>. Runtime packages
-# (packages/*-app) are never split (ADR 0004).
+# (packages/*-app, ADR 0004) and examples of deployments (packages/*-example, ADR 0028) are never split.
 #
 # Runs only when the repository variable SPLIT_ENABLED is 'true', set once the target repositories exist and the
 # secret SPLIT_TOKEN holds a fine-grained token with write access to them only. SPLIT_TOKEN is a secret of the
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: list
         run: |
-          list=$(find packages -mindepth 1 -maxdepth 1 -type d ! -name '*-app' -printf '%f\n' | sort | jq -R . | jq -cs .)
+          list=$(find packages -mindepth 1 -maxdepth 1 -type d ! -name '*-app' ! -name '*-example' -printf '%f\n' | sort | jq -R . | jq -cs .)
           echo "list=$list" >> "$GITHUB_OUTPUT"
 
   split:

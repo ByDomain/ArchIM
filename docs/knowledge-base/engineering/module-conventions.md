@@ -12,6 +12,10 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
   (`archim/<module>-symfony-bundle`) and a runtime package `packages/<module>-app` (`archim/<module>-app`, [ADR
   0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)). The root `composer.json`
   (`bydomain/archim`) is the monorepo's own and is not published.
+- An example of a deployment, `packages/<topology>-example` ([ADR 0028](../../adr/0028-examples-of-deployments.md)),
+  installs several modules' bundles in one test kernel and proves with Behat scenarios that they run together:
+  `packages/monolith-example` is ArchIM deployed as a monolith. Tests only, never split nor published, with no PHPUnit
+  suite; a module that gets a bundle joins it.
 - The contract of a module's messages lives in a package of its own, `packages/<module>-contract`
   (`archim/<module>-contract`, [ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md)):
   the JSON Schemas of its public events (`schema/public-event/`) and of its Distributed Bus messages
@@ -305,6 +309,7 @@ review, it does not prove a module is well tested.
 | Model, database | Ecotone Lite with DBAL on PostgreSQL in a container | projections, repositories, outbox, deduplication |
 | Bundle | a test kernel of the bundle (`tests/App/`), each compiling its own container; the console for migrations and Ecotone's commands | configuration, services and ports in the container, Ecotone's channels and service name, migrations and a command through a gateway on PostgreSQL |
 | Functional HTTP | Behat scenarios in the module's bundle (`packages/<module>-symfony-bundle/features/`, `behat.dist.php`, run with `--strict`), sending requests through a test kernel of the bundle (Symfony extension for Behat) to the module on a PostgreSQL database of their own, emptied before every scenario, with a fixed clock; every response, and every request the module accepted, validated against the module's `api/openapi.yaml` in its contract package; a CI job per bundle with scenarios; from phase 11c requests carry `Authorization: Bearer` tokens signed by `ArchIM\Testing\Token\TestIssuer` (`loginUser()` does not work with stateless firewalls) | controllers: routing, authentication (401), authorisation (403), validation, response shape |
+| Example of a deployment | Behat scenarios in `packages/<topology>-example/features/` through one kernel installing several modules' bundles, on PostgreSQL and RabbitMQ, advanced by running the kernel's processes until nothing waits; run in the Behat job of CI | the modules' bundles installed together: one service name and the addresses of the modules, commands over the Distributed Bus, public events through the broker, re-publication to a module deployed later |
 | Runtime package | `packages/<module>-app/tests/smoke.sh`: the image built and every process started with Docker Compose | the migrations run to the end and again and create Ecotone's tables, `/health` and `/ready`, a command and a query through the API, a public event reaching the broker through the outbox, every consumer running |
 | Contract | JSON schemas of public events and the OpenAPI definition | provider side in the owner, consumer stubs validated in consumers |
 | Architecture | `phparkitect.php` (phparkitect, whole repository) and reflection tests per package | dependencies between packages (bundles and runtime packages included) and inside a module, private and public events; reflection tests keep what a namespace rule cannot see (public names, aggregates applying public events, every `#[BusinessMethod]` interface in a transaction, subscriptions by name) |

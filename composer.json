@@ -48,6 +48,7 @@
             "ArchIM\\Catalog\\": "packages/catalog/tests/",
             "ArchIM\\Crm\\": "packages/crm/tests/",
             "ArchIM\\Messaging\\": "packages/messaging/tests/",
+            "ArchIM\\MonolithExample\\": "packages/monolith-example/tests/",
             "ArchIM\\Ordering\\": "packages/ordering/tests/",
             "ArchIM\\PartySymfonyBundle\\": "packages/party-symfony-bundle/tests/",
             "ArchIM\\Party\\": "packages/party/tests/",
@@ -110,6 +111,7 @@
     },
     "minimum-stability": "stable",
     "require-dev": {
+        "ext-amqp": "*",
         "behat/behat": "^3.31 || ^4.0",
         "behat/gherkin": "^4.18",
         "devizzent/cebe-php-openapi": "^1.1",
@@ -140,6 +142,7 @@
         "archim/crm": "self.version",
         "archim/crm-contract": "self.version",
         "archim/messaging": "self.version",
+        "archim/monolith-example": "self.version",
         "archim/ordering": "self.version",
         "archim/ordering-contract": "self.version",
         "archim/party": "self.version",

@@ -158,11 +158,16 @@ jobs:
               - &product-attribution-contract 'packages/product-attribution-contract/**'
               - *product-contract
               - *party-contract
-            product-attribution-symfony-bundle:
+            product-attribution-symfony-bundle: &product-attribution-symfony-bundle
               - *product-attribution
               - *runtime-symfony-bundle
               - *security-symfony-bundle
               - 'packages/product-attribution-symfony-bundle/**'
+            monolith-example:
+              - *party-symfony-bundle
+              - *product-symfony-bundle
+              - *product-attribution-symfony-bundle
+              - 'packages/monolith-example/**'
             catalog:
               - *messaging
               - *testing
@@ -205,13 +210,14 @@ jobs:
               - 'app-locks.sh'
               - 'docker/keycloak/**'
               - 'docker/postgres/**'
-      # the changed libraries, tested with PHPUnit, and the changed runtime packages, whose images are smoke-tested
+      # the changed libraries, tested with PHPUnit, and the changed runtime packages, whose images are smoke-tested; an
+      # example of a deployment has Behat scenarios only
       - name: Libraries and runtime packages
         id: split
         env:
           CHANGED: ${{ steps.filter.outputs.changes }}
         run: |
-          echo "libraries=$(jq -c 'map(select(endswith("-app") | not))' <<< "$CHANGED")" >> "$GITHUB_OUTPUT"
+          echo "libraries=$(jq -c 'map(select((endswith("-app") or endswith("-example")) | not))' <<< "$CHANGED")" >> "$GITHUB_OUTPUT"
           echo "apps=$(jq -c 'map(select(endswith("-app")))' <<< "$CHANGED")" >> "$GITHUB_OUTPUT"
       # the changed packages with Behat scenarios: the bundles with an HTTP API
       - name: Bundles with Behat scenarios
@@ -270,7 +276,8 @@ jobs:
             var/coverage/${{ env.RUN }}/
 
   # A bundle's HTTP API: its Behat scenarios through its test kernel, on PostgreSQL, with every response checked against
-  # the module's OpenAPI definition; run with --strict, so that an undefined step fails.
+  # the module's OpenAPI definition; run with --strict, so that an undefined step fails. An example of a deployment runs
+  # its scenarios the same way, also on RabbitMQ.
   behat:
     name: behat (${{ matrix.bundle }}, ${{ matrix.dependencies }}, PHP ${{ matrix.php }})
     needs: changes
@@ -292,8 +299,17 @@ jobs:
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U archim" --health-interval 5s --health-timeout 5s --health-retries 10
+      rabbitmq:
+        image: rabbitmq:4-management-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: archim
+          RABBITMQ_DEFAULT_PASS: archim
+        ports: ['5672:5672']
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping" --health-interval 10s --health-timeout 10s --health-retries 10
     env:
       BEHAT_DATABASE_DSN: pgsql://archim:archim@localhost:5432/archim_behat
+      AMQP_DSN: amqp://archim:archim@localhost:5672/%2f
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2

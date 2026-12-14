@@ -553,11 +553,12 @@ reviewed on its own; 11a settles the pattern the others follow.
   authorisation), `ext-gmp` in the images of `party-app` and `access-app`, and the smoke test signing in as Access's
   first administrator after Access's history is re-published to Party. 11c is done.
 - **11d — The other modules**: a bundle and an app for Product, Product attribution, Catalog, CRM and Ordering, each
-  with its API, authorisation and scenarios from the start; scenarios on one kernel running several modules (Party,
-  Product and Product attribution, with a command over the Distributed Bus and a re-publication). CRM's keys of
-  personal data move to its own service id (`crm.personal_data_keys`, as Party's `party.personal_data_keys`), so that
-  CRM and Party in one kernel do not share one `PersonalDataKeys` service. In parts, each on its own branch: Product
-  first (1a, 1b, 1c), then Product attribution with the scenarios on one kernel, Catalog, CRM with its keys, Ordering.
+  with its API, authorisation and scenarios from the start; ArchIM deployed as a monolith, several modules in one
+  kernel (Party, Product and Product attribution, with a command over the Distributed Bus and a re-publication).
+  CRM's keys of personal data move to its own service id (`crm.personal_data_keys`, as Party's
+  `party.personal_data_keys`), so that CRM and Party in one kernel do not share one `PersonalDataKeys` service. In
+  parts, each on its own branch: Product first (1a, 1b, 1c), then Product attribution with the monolith, Catalog, CRM
+  with its keys, Ordering.
   Part 1a (done): `ProductAssembly` (the relationships' policy and the graph as ports), `product-symfony-bundle`
   with the definitions API (`/product/v1/definitions`: drafts defined and discarded under the ids clients choose,
   published as versions and withdrawn, versions read by number and at a moment, definitions found by what is valid at
@@ -579,8 +580,12 @@ reviewed on its own; 11a settles the pattern the others follow.
   and ended; the parties of a product and of an assembly's components, the products of a party, at a moment), its
   OpenAPI definition in `product-attribution-contract`, the catalogue `product-attribution` (`.view`, `.link`) and
   Behat scenarios receiving Party's and Product's public events, built from their schemas, on the module's channels;
-  the query of a request read once for every bundle (`JsonBody::ofQuery`). Part 2b: scenarios on one kernel running
-  Party, Product and Product attribution, with a command over the Distributed Bus and a re-publication. Part 2c:
+  the query of a request read once for every bundle (`JsonBody::ofQuery`). Part 2b (done): `packages/monolith-example`,
+  ArchIM deployed as a monolith ([ADR 0028](../../adr/0028-examples-of-deployments.md)): Party, Product and Product
+  attribution in one kernel under the service name `monolith`, reaching each module at it, with Behat scenarios on
+  PostgreSQL and RabbitMQ of a command another deployment sends Party over the Distributed Bus, Party's and Product's
+  public events reaching Product attribution through the broker, and the re-publication of their history to Product
+  attribution deployed after them; the Behat job of CI got RabbitMQ. Part 2c:
   `product-attribution-app`.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
