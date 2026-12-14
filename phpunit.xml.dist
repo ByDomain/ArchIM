@@ -54,6 +54,9 @@
         <testsuite name="CatalogSymfonyBundle">
             <directory>packages/catalog-symfony-bundle/tests</directory>
         </testsuite>
+        <testsuite name="CrmSymfonyBundle">
+            <directory>packages/crm-symfony-bundle/tests</directory>
+        </testsuite>
         <testsuite name="ProductAttributionSymfonyBundle">
             <directory>packages/product-attribution-symfony-bundle/tests</directory>
         </testsuite>
@@ -94,6 +97,7 @@
             <directory>packages/product-symfony-bundle/src</directory>
             <directory>packages/product-attribution-symfony-bundle/src</directory>
             <directory>packages/catalog-symfony-bundle/src</directory>
+            <directory>packages/crm-symfony-bundle/src</directory>
             <directory>packages/runtime-symfony-bundle/src</directory>
             <directory>packages/security-symfony-bundle/src</directory>
             <directory>packages/testing/src</directory>

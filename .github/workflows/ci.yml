@@ -221,13 +221,18 @@ jobs:
               - 'packages/product-app/**'
               - *product-attribution-symfony-bundle
               - 'packages/product-attribution-app/**'
-            crm:
+            crm: &crm
               - *messaging
               - *testing
               - *personal-data
               - 'packages/crm/**'
               - 'packages/crm-contract/**'
               - *party-contract
+            crm-symfony-bundle:
+              - *crm
+              - *runtime-symfony-bundle
+              - *security-symfony-bundle
+              - 'packages/crm-symfony-bundle/**'
             access:
               - *messaging
               - *testing
