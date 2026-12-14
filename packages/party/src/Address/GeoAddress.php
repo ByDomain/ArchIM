@@ -13,7 +13,6 @@ use ArchIM\Party\Event\GeoAddressUpdated;
 use ArchIM\Party\PublishedLanguage\AddressId;
 use ArchIM\Party\PublishedLanguage\PartyId;
 use ArchIM\Validity;
-use ArchIM\ZipCode;
 
 final class GeoAddress extends Address
 {

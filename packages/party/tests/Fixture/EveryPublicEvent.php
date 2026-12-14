@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Fixture;
 
-use ArchIM\GlobalLocationNumber;
 use ArchIM\Party\Address\AddressUseType;
 use ArchIM\Party\Address\EmailAddress;
 use ArchIM\Party\Address\EmailAddressDetails;
@@ -12,6 +11,7 @@ use ArchIM\Party\Address\GeoAddress;
 use ArchIM\Party\Address\GeoAddressDetails;
 use ArchIM\Party\Address\GLNAddress;
 use ArchIM\Party\Address\GLNAddressDetails;
+use ArchIM\Party\Address\ZipCode;
 use ArchIM\Party\Capability\Capability;
 use ArchIM\Party\Capability\OperatingScope\LocationScope;
 use ArchIM\Party\Capability\OperatingScope\QuantityScope;
@@ -54,7 +54,6 @@ use ArchIM\Party\Roles\HeadOffice;
 use ArchIM\Party\Roles\PartyRole;
 use ArchIM\Party\Roles\Subsidiary;
 use ArchIM\Validity;
-use ArchIM\ZipCode;
 use Ecotone\Lite\Test\FlowTestSupport;
 
 /**
@@ -88,7 +87,7 @@ final class EveryPublicEvent
 
         $email = AddressId::random();
         $addresses->defineAddress(new DefineAddress($person, new EmailAddress($email, $person, EmailAddressDetails::of('jan@example.com'), [AddressUseType::CONTACT]), $at));
-        $addresses->defineAddress(new DefineAddress($person, new GLNAddress(AddressId::random(), $person, GLNAddressDetails::of(new GlobalLocationNumber('5901234123457')), [], Validity::from($at)), $at));
+        $addresses->defineAddress(new DefineAddress($person, new GLNAddress(AddressId::random(), $person, GLNAddressDetails::of('5901234123457'), [], Validity::from($at)), $at));
         $officeId = AddressId::random();
         $office = static fn(string $flat): GeoAddress => new GeoAddress($officeId, $company, new GeoAddressDetails('Office', 'Długa', '1', $flat, 'Kraków', ZipCode::of('31-147'), 'PL'), [AddressUseType::BILLING]);
         $addresses->defineAddress(new DefineAddress($company, $office('2'), $at));

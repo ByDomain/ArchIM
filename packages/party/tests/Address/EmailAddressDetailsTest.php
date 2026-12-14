@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Address;
 
-use ArchIM\GlobalLocationNumber;
 use Assert\InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -94,7 +93,7 @@ class EmailAddressDetailsTest extends TestCase
     {
         // given
         $details = EmailAddressDetails::of('john.doe@example.com');
-        $otherType = GLNAddressDetails::of(new GlobalLocationNumber('1234567890123'));
+        $otherType = GLNAddressDetails::of('1234567890123');
 
         // expect
         $this->assertFalse($details->equals($otherType));

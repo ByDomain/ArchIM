@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Infrastructure\Converter;
 
-use ArchIM\GlobalLocationNumber;
 use ArchIM\Party\Address\AddressUseType;
 use ArchIM\Party\Address\EmailAddressDetails;
 use ArchIM\Party\Address\GeoAddressDetails;
 use ArchIM\Party\Address\GLNAddressDetails;
+use ArchIM\Party\Address\ZipCode;
 use ArchIM\Party\Capability\Capability;
 use ArchIM\Party\Capability\OperatingScope\LocationScope;
 use ArchIM\Party\Capability\OperatingScope\QuantityScope;
@@ -31,7 +31,6 @@ use ArchIM\Party\Roles\PartyRole;
 use ArchIM\Party\Roles\Subsidiary;
 use ArchIM\PersonalData\InMemoryPersonalDataKeys;
 use ArchIM\Validity;
-use ArchIM\ZipCode;
 use Ecotone\Modelling\Attribute\NamedEvent;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -125,7 +124,7 @@ final class PartyEventConvertersTest extends TestCase
         $registered = new Event\PersonRegistered($person, new PersonalData('Jan', 'Kowalski'), [Client::asRole()], [new Pesel('44051401359'), $passport], $at);
         $geo = new Event\GeoAddressDefined(AddressId::random(), $person, new GeoAddressDetails('Dom', 'Długa', '1', '2', 'Kraków', ZipCode::of('31-147'), 'PL'), [AddressUseType::RESIDENTIAL], Validity::always(), $at);
         $email = new Event\EmailAddressUpdated(AddressId::random(), $person, EmailAddressDetails::of('jan@example.com'), [], Validity::always(), $at);
-        $gln = new Event\GLNAddressDefined(AddressId::random(), $person, GLNAddressDetails::of(new GlobalLocationNumber('5901234123457')), [], Validity::always(), $at);
+        $gln = new Event\GLNAddressDefined(AddressId::random(), $person, GLNAddressDetails::of('5901234123457'), [], Validity::always(), $at);
         $stored = array_map($this->stored(...), [$registered, $geo, $email, $gln]);
 
         $this->keys->forget($person);
@@ -154,7 +153,7 @@ final class PartyEventConvertersTest extends TestCase
         $address = AddressId::random();
         $email = EmailAddressDetails::of('jan@example.com');
         $geo = new GeoAddressDetails('Office', 'Długa', '1', '2', 'Kraków', ZipCode::of('31-147'), 'PL');
-        $gln = GLNAddressDetails::of(new GlobalLocationNumber('5901234123457'));
+        $gln = GLNAddressDetails::of('5901234123457');
         $useTypes = [AddressUseType::BILLING, AddressUseType::SHIPPING];
         $capability = Capability::forParty($party)->type('SERVICE')->withScope(LocationScope::of('PL-MA'))->withScope(QuantityScope::maxPerDay(5))->validBetween($at, $later)->build();
 

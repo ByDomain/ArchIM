@@ -4,18 +4,25 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Address;
 
-use ArchIM\GlobalLocationNumber;
+use Assert\Assertion;
 
+/**
+ * A Global Location Number: the thirteen digits a party is reached at; its validity is the address's.
+ */
 final readonly class GLNAddressDetails implements AddressDetails
 {
-    public function __construct(public GlobalLocationNumber $gln) {}
+    public function __construct(public string $gln)
+    {
+        Assertion::length($this->gln, 13, 'Global Location Number must be a 13 characters long');
+        Assertion::digit($this->gln, 'Global Location Number must be a digit');
+    }
 
     public function __toString(): string
     {
-        return (string) $this->gln;
+        return $this->gln;
     }
 
-    public static function of(GlobalLocationNumber $gln): self
+    public static function of(string $gln): self
     {
         return new self($gln);
     }
@@ -26,6 +33,6 @@ final readonly class GLNAddressDetails implements AddressDetails
             return false;
         }
 
-        return (string) $this->gln === (string) $other->gln;
+        return $this->gln === $other->gln;
     }
 }

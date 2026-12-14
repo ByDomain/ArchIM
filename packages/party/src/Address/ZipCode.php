@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ArchIM;
+namespace ArchIM\Party\Address;
 
 final readonly class ZipCode
 {

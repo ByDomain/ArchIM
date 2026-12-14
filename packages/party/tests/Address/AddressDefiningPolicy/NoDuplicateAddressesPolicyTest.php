@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArchIM\Party\Address\AddressDefiningPolicy;
 
-use ArchIM\GlobalLocationNumber;
 use ArchIM\Party\Address\EmailAddress;
 use ArchIM\Party\Address\EmailAddressDetails;
 use ArchIM\Party\Address\GLNAddress;
@@ -36,11 +35,11 @@ final class NoDuplicateAddressesPolicyTest extends TestCase
         $until = Validity::until(new \DateTimeImmutable('2027-01-01T00:00:00+00:00'));
 
         self::assertTrue(self::gln($party, '1111111111111')->validity()->equals(Validity::always()));
-        self::assertTrue(new GLNAddress(AddressId::random(), $party, GLNAddressDetails::of(new GlobalLocationNumber('1111111111111')), [], $until)->validity()->equals($until));
+        self::assertTrue(new GLNAddress(AddressId::random(), $party, GLNAddressDetails::of('1111111111111'), [], $until)->validity()->equals($until));
     }
 
     private static function gln(PartyId $party, string $number): GLNAddress
     {
-        return new GLNAddress(AddressId::random(), $party, GLNAddressDetails::of(new GlobalLocationNumber($number)), []);
+        return new GLNAddress(AddressId::random(), $party, GLNAddressDetails::of($number), []);
     }
 }
