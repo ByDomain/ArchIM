@@ -2,4 +2,5 @@
 CREATE DATABASE archim_access OWNER archim;
 CREATE DATABASE archim_party OWNER archim;
 CREATE DATABASE archim_product OWNER archim;
+CREATE DATABASE archim_product_attribution OWNER archim;
 CREATE DATABASE archim_test OWNER archim;
