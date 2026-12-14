@@ -1,0 +1,483 @@
+openapi: 3.0.3
+info:
+  title: ArchIM Catalog API
+  version: 1.0.0
+  description: |
+    The HTTP API of ArchIM's Catalog module: catalog entries, the offers made of product definitions (what is offered,
+    under which name and description, in which channels and languages, from when to when), and what a channel offers
+    at a moment.
+
+    - Every moment is in UTC, with microseconds and the offset (`2026-12-01T10:00:00.000000+00:00`). A moment sent with
+      another offset is converted to UTC.
+    - An entry is identified by a UUID the client chooses, Catalog's own, never a product's. It offers one product
+      definition for good, named by the `id` of Product's public events (the value of the definition's identifier),
+      and shows the version of that definition valid at the moment asked about: a new version reaches the offer without
+      touching the entry. Catalog knows definitions only from Product's public events.
+    - Its content is sent and answered in the shape Catalog's public events carry it in (`catalog.definitions.json` of
+      `archim/catalog-contract`): a name and a description per locale (`texts`, a language and optionally a market,
+      `pl` or `pl-PL`), the channels it is offered in (Catalog's own vocabulary, lower-case words joined by hyphens),
+      a validity from `validFrom` to `validTo` (both inclusive; null is open), open metadata as key and value
+      (campaigns, badges, priorities) and its places in the category trees of its channels.
+    - An entry is a draft until it is published, and offered only while published, within its validity, until it is
+      withdrawn. It is drafted, revised and published only for a definition Catalog knows as published during its
+      validity, and published with at least one channel and one text. Catalog learns of a publication shortly after
+      it happens: an entry of a definition published a moment ago may be refused until then, and the client retries.
+      A definition Product withdraws withdraws its entries from the same moment.
+    - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
+      - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a field
+        missing, of the wrong type, an entry id that is no UUID, a channel, locale, category or metadata key not of
+        its form;
+      - `https://archim.bydomain/problem/not-found` (`404`): the entry does not exist;
+      - `https://archim.bydomain/problem/conflict` (`409`): the entry was changed by other requests at once so often
+        that the change could not be made, and the request is to be repeated; or the entry offers another product;
+      - `https://archim.bydomain/problem/invalid-value` (`422`): content Catalog does not accept, such as two texts in
+        one locale, an empty name, a metadata key given twice or a validity ending before it starts;
+      - `https://archim.bydomain/problem/refused` (`422`): the change breaks one of Catalog's rules, such as a
+        definition not published during the entry's validity, a withdrawn entry revised or published, a draft published
+        without a channel or a text.
+    - Every request carries an access token of an issuer the deployment trusts, for the audience `archim-catalog`
+      (`Authorization: Bearer …`); without one, or with one that cannot be validated, it is answered `401`. What the
+      caller may do comes from its account in Access, never from the token's claims, as Catalog knows it from Access's
+      public events: an account it does not know yet is answered `403` with the type
+      `https://archim.bydomain/problem/account-not-known` (registered through Access, it is known shortly after: the
+      client retries), and a request the caller may not make `403` without a reason. Every permission is held
+      everywhere:
+      - `catalog.view`: reading entries, drafts included, and the offer of a channel;
+      - `catalog.edit`: drafting entries and revising their content;
+      - `catalog.publish`: publishing entries and withdrawing them.
+    - A client ignores response fields it does not know: new ones are added without a new version.
+servers:
+  - url: /
+security:
+  - bearer: []
+paths:
+  /catalog/v1/entries/{entryId}:
+    parameters:
+      - $ref: '#/components/parameters/EntryId'
+    get:
+      operationId: getEntry
+      summary: An entry with its whole content, whatever its state
+      responses:
+        '200':
+          description: The entry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: putEntry
+      summary: Draft an entry under an id the client chose, or replace its content
+      description: >-
+        The first request drafts the entry offering `product`; every later one replaces its whole content, whether it
+        is a draft or published, and a published entry keeps at least one channel and one text. The same content
+        again changes nothing. The entry offers one product for good: another one under its id is a conflict (`409`).
+        A withdrawn entry is no longer revised (`422 refused`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntryDefinition'
+            example:
+              product: pen-p100
+              texts:
+                - locale: pl-PL
+                  name: Długopis P-100
+                  description: Długopis kulkowy
+              channels: [web]
+              validFrom: '2026-12-01T00:00:00.000000+00:00'
+              metadata:
+                - key: campaign
+                  value: winter-2026
+      responses:
+        '201':
+          description: The entry is drafted.
+          headers:
+            Location:
+              description: The entry's address, `/catalog/v1/entries/{entryId}`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+        '200':
+          description: The entry's content is the one sent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /catalog/v1/entries/{entryId}/publication:
+    parameters:
+      - $ref: '#/components/parameters/EntryId'
+    put:
+      operationId: publishEntry
+      summary: Publish an entry
+      description: >-
+        The entry is offered in its channels during its validity. It needs at least one channel and one text, and a
+        definition Catalog knows as published during its validity; a withdrawn entry is not published again
+        (`422 refused`). A published entry stays as it is.
+      responses:
+        '204':
+          description: The entry is published.
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /catalog/v1/entries/{entryId}/withdrawal:
+    parameters:
+      - $ref: '#/components/parameters/EntryId'
+    put:
+      operationId: withdrawEntry
+      summary: Withdraw an entry from a business date
+      description: >-
+        The entry is no longer offered from `withdrawnFrom` on, which may be ahead, and stays in its history with the
+        reason `manual`. A withdrawn entry stays withdrawn: a later withdrawal changes nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [withdrawnFrom]
+              properties:
+                withdrawnFrom:
+                  $ref: '#/components/schemas/Moment'
+            example:
+              withdrawnFrom: '2027-06-01T00:00:00.000000+00:00'
+      responses:
+        '204':
+          description: The entry is withdrawn.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /catalog/v1/products/{productId}/entries:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: findEntriesOfProduct
+      summary: Every entry of a product definition, whatever its state
+      description: >-
+        The entries a new version of the definition reaches, drafts and withdrawn ones included, by id. A product with
+        none has an empty list.
+      responses:
+        '200':
+          description: The entries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entries'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /catalog/v1/offer:
+    parameters:
+      - name: channel
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Channel'
+      - name: locale
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Locale'
+      - $ref: '#/components/parameters/ValidAt'
+    get:
+      operationId: findOffer
+      summary: What a channel offers in a locale at a moment
+      description: >-
+        Published entries offered in `channel`, with a text in `locale`, valid at `validAt` (now unless given) and not
+        withdrawn from it, whose definition has a version valid then; with that version's number and name, by the
+        entry's name.
+      responses:
+        '200':
+          description: The offer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  parameters:
+    ValidAt:
+      name: validAt
+      in: query
+      description: A moment with its offset, now unless given; `+` in the offset is sent encoded (`%2B`).
+      schema:
+        $ref: '#/components/schemas/Moment'
+    EntryId:
+      name: entryId
+      in: path
+      required: true
+      description: Chosen by the client, a UUID.
+      schema:
+        type: string
+        format: uuid
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      description: The id of Product's public events, the value of the definition's identifier.
+      schema:
+        $ref: '#/components/schemas/Product'
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthenticated:
+      description: No access token, or one that cannot be validated.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: >-
+        The caller may not do it: its account is not known to Catalog yet (`account-not-known`), is not active, or does
+        not hold the permission the request needs.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem:
+      description: The request was not carried out.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Moment:
+      type: string
+      format: date-time
+      description: ISO 8601 with its offset; Catalog answers in UTC with microseconds.
+    OpenMoment:
+      description: A bound of a validity, inclusive; null is open (always from, forever to).
+      allOf:
+        - $ref: '#/components/schemas/Moment'
+      nullable: true
+    Product:
+      type: string
+      minLength: 1
+      maxLength: 255
+      description: The id of Product's public events, the value of the definition's identifier.
+    Channel:
+      type: string
+      pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+      maxLength: 64
+      description: A sales channel, Catalog's vocabulary configured per customer.
+    Locale:
+      type: string
+      pattern: '^[a-z]{2,3}(-[A-Z]{2})?$'
+      description: A language and optionally a market, such as pl or pl-PL.
+    CategoryId:
+      type: string
+      pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+      maxLength: 64
+      description: A category within the tree of one channel.
+    Text:
+      type: object
+      required: [locale, name, description]
+      properties:
+        locale:
+          $ref: '#/components/schemas/Locale'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+    Metadata:
+      type: array
+      items:
+        type: object
+        required: [key, value]
+        properties:
+          key:
+            type: string
+            pattern: '^[a-z][a-z0-9_.-]{0,63}$'
+          value:
+            type: string
+    CategoryPlace:
+      type: object
+      required: [channel, category]
+      properties:
+        channel:
+          $ref: '#/components/schemas/Channel'
+        category:
+          $ref: '#/components/schemas/CategoryId'
+      description: A place in the category tree of one of the entry's channels.
+    EntryDefinition:
+      type: object
+      required: [product]
+      properties:
+        product:
+          $ref: '#/components/schemas/Product'
+        texts:
+          type: array
+          description: One per locale; a draft may have none. `description` is empty unless given.
+          items:
+            type: object
+            required: [locale, name]
+            properties:
+              locale:
+                $ref: '#/components/schemas/Locale'
+              name:
+                type: string
+                minLength: 1
+                maxLength: 255
+              description:
+                type: string
+        channels:
+          type: array
+          description: Each once; a draft may have none.
+          items:
+            $ref: '#/components/schemas/Channel'
+        validFrom:
+          $ref: '#/components/schemas/OpenMoment'
+        validTo:
+          $ref: '#/components/schemas/OpenMoment'
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        categories:
+          type: array
+          description: Places in categories of the trees of the entry's channels, each once.
+          items:
+            $ref: '#/components/schemas/CategoryPlace'
+    Entry:
+      type: object
+      required: [entryId, product, status, texts, channels, validFrom, validTo, metadata, categories, withdrawnFrom, withdrawalReason]
+      properties:
+        entryId:
+          type: string
+          format: uuid
+        product:
+          $ref: '#/components/schemas/Product'
+        status:
+          type: string
+          enum: [draft, published, withdrawn]
+        texts:
+          type: array
+          description: By locale.
+          items:
+            $ref: '#/components/schemas/Text'
+        channels:
+          type: array
+          description: By name.
+          items:
+            $ref: '#/components/schemas/Channel'
+        validFrom:
+          $ref: '#/components/schemas/OpenMoment'
+        validTo:
+          $ref: '#/components/schemas/OpenMoment'
+        metadata:
+          $ref: '#/components/schemas/Metadata'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryPlace'
+        withdrawnFrom:
+          description: When a withdrawn entry stops being offered; null for an entry not withdrawn.
+          allOf:
+            - $ref: '#/components/schemas/Moment'
+          nullable: true
+        withdrawalReason:
+          type: string
+          enum: [manual, product-withdrawn]
+          nullable: true
+          description: >-
+            `manual` when withdrawn through this API, `product-withdrawn` when Product withdrew the definition; null for
+            an entry not withdrawn.
+    Entries:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+    Offer:
+      type: object
+      required: [offer]
+      properties:
+        offer:
+          type: array
+          items:
+            type: object
+            required: [entryId, product, name, description, metadata, productVersion, productName]
+            properties:
+              entryId:
+                type: string
+                format: uuid
+              product:
+                $ref: '#/components/schemas/Product'
+              name:
+                type: string
+                description: The entry's name in the locale asked about.
+              description:
+                type: string
+              metadata:
+                $ref: '#/components/schemas/Metadata'
+              productVersion:
+                type: integer
+                minimum: 1
+                description: The version of the definition valid at the moment asked about.
+              productName:
+                type: string
+                description: The name of that version.
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

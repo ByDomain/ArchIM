@@ -591,6 +591,14 @@ reviewed on its own; 11a settles the pattern the others follow.
   `archim-product-attribution` for the realm's test client, and a smoke test deploying it after Access, Party and
   Product: what they made before is unknown until they re-publish their histories to it, what they make once it runs
   reaches it through the broker, and both are linked.
+  Catalog in three parts. Part 3a (done): `CatalogAssembly` (the requirements of completeness as its port, none by
+  default, its four channels, its migration and history), an entry by its id with its whole content
+  (`CatalogQueriesGateway::entry`, one `CatalogEntryRecord` for it and `entriesOf`), `catalog-symfony-bundle` with
+  `/catalog/v1` (entries under UUIDs clients choose, drafted by the first `PUT` and their whole content replaced by every
+  later one, read, published and withdrawn; the entries of a product; the offer of a channel in a locale at a moment),
+  its OpenAPI definition in `catalog-contract`, the catalogue `catalog` (`.view`, `.edit`, `.publish`) and Behat
+  scenarios receiving Product's public events, built from its schemas, on the module's channels. Part 3b: category
+  trees, search, completeness, related offers and the parties of a product over HTTP. Part 3c: `catalog-app`.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),

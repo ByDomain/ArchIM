@@ -12,4 +12,7 @@ final class CatalogContract
 {
     /** Public events, `<public name>.json`. */
     public const string PUBLIC_EVENTS = __DIR__ . '/../schema/public-event/';
+
+    /** The OpenAPI definition of Catalog's HTTP API (`/catalog/v1`). */
+    public const string OPENAPI = __DIR__ . '/../api/openapi.yaml';
 }

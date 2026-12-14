@@ -16,6 +16,7 @@
             "ArchIM\\AccessKeycloak\\": "packages/access-keycloak/src/",
             "ArchIM\\AccessSymfonyBundle\\": "packages/access-symfony-bundle/src/",
             "ArchIM\\Access\\": "packages/access/src/",
+            "ArchIM\\CatalogSymfonyBundle\\": "packages/catalog-symfony-bundle/src/",
             "ArchIM\\Catalog\\": "packages/catalog/src/",
             "ArchIM\\Contract\\Access\\": "packages/access-contract/src/",
             "ArchIM\\Contract\\Catalog\\": "packages/catalog-contract/src/",
@@ -45,6 +46,7 @@
             "ArchIM\\AccessKeycloak\\": "packages/access-keycloak/tests/",
             "ArchIM\\AccessSymfonyBundle\\": "packages/access-symfony-bundle/tests/",
             "ArchIM\\Access\\": "packages/access/tests/",
+            "ArchIM\\CatalogSymfonyBundle\\": "packages/catalog-symfony-bundle/tests/",
             "ArchIM\\Catalog\\": "packages/catalog/tests/",
             "ArchIM\\Crm\\": "packages/crm/tests/",
             "ArchIM\\Messaging\\": "packages/messaging/tests/",
@@ -58,7 +60,8 @@
             "ArchIM\\ProductSymfonyBundle\\": "packages/product-symfony-bundle/tests/",
             "ArchIM\\Product\\": "packages/product/tests/",
             "ArchIM\\RuntimeSymfonyBundle\\": "packages/runtime-symfony-bundle/tests/",
-            "ArchIM\\SecuritySymfonyBundle\\": "packages/security-symfony-bundle/tests/"
+            "ArchIM\\SecuritySymfonyBundle\\": "packages/security-symfony-bundle/tests/",
+            "ArchIM\\Testing\\": "packages/testing/tests/"
         }
     },
     "config": {
@@ -140,6 +143,7 @@
         "archim/access-symfony-bundle": "self.version",
         "archim/catalog": "self.version",
         "archim/catalog-contract": "self.version",
+        "archim/catalog-symfony-bundle": "self.version",
         "archim/common": "self.version",
         "archim/crm": "self.version",
         "archim/crm-contract": "self.version",
