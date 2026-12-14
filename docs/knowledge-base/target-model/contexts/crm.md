@@ -81,9 +81,17 @@ and CRM does not keep its own customer master data. Archetypes: [Party](../../ar
   given again, so a client never resends content it held from before the erasure),
   `/crm/v1/parties/{partyId}/timeline`, `/crm/v1/consents/{personId}` and
   `/crm/v1/consents/{personId}/{purpose}/{channel}` (in force at a moment; given by `PUT`, withdrawn from now by
-  `DELETE`). Permissions: `crm.view` reads, `crm.edit` records interactions and consents, `crm.sell` works leads and
-  opportunities, `crm.erase` erases a lead's personal data. Planned: `/crm/v1/leads`, `/crm/v1/opportunities`,
-  `/crm/v1/segments`.
+  `DELETE`), `/crm/v1/opportunities/{opportunityId}` (opened by the first `PUT` under the UUID the client chooses,
+  moved to the stage and revised to the plan of every later one, each only when it differs, whom it is with and its
+  title never changing; once its person is erased, the title is no longer compared and a next step sent again is
+  personal data given again), `…/won`, `…/lost` and `…/interactions/{interactionId}` (each `PUT`, the same again
+  changing nothing), `/crm/v1/opportunities` (the open ones), `/crm/v1/forecast` and `/crm/v1/forecast-accuracy`,
+  `/crm/v1/leads/{leadId}` (captured by the first `PUT`, its prospect never changing, nor given again once erased),
+  `…/qualification`, `…/disqualification`, `…/conversion` (`POST`, not repeated: `202` while Party registers the
+  party, `200` into a party CRM knows) and `…/personal-data` (`DELETE`), `/crm/v1/leads`. Permissions: `crm.view`
+  reads, `crm.edit` records interactions and consents, `crm.sell` works leads and opportunities, `crm.erase` erases a
+  lead's personal data. The pipeline is written in the bundle's configuration (`archim_crm.pipeline`) or is the
+  application's port. Planned: `/crm/v1/segments`.
 - Public events: `public.crm.interaction_recorded`, `public.crm.interaction_amended` and
   `public.crm.interaction_retracted` (kind, moment, parties and roles; never the subject or the notes), with JSON
   schemas, contract tests and re-publication (ADR 0010). `public.crm.consent_given` (purpose, channel, legal basis,
@@ -138,7 +146,8 @@ consents, pipeline) if their pace of change or their buyers differ — apply the
 | Leads converted into parties through Party's commands; won opportunities make clients | ✅ phase 4c: `Lead`, `LeadGateway`, `PartyCommandsSender` ([ADR 0012](../../../adr/0012-party-accepts-commands-over-the-distributed-bus.md)) |
 | Segments | ⬜ |
 | HTTP API: interactions, timelines, consents | ✅ phase 11d, part 4a: `crm-symfony-bundle` |
-| HTTP API: opportunities and leads; deployment unit | ⬜ phase 11d, parts 4b and 4c |
+| HTTP API: opportunities, forecast, leads; the pipeline configured; next to Party in one kernel | ✅ phase 11d, part 4b: `crm-symfony-bundle`, `monolith-example` |
+| Deployment unit | ⬜ phase 11d, part 4c |
 
 ## Decisions
 
@@ -151,8 +160,11 @@ consents, pipeline) if their pace of change or their buyers differ — apply the
 - CRM's keys of personal data are a service of their own, `crm.personal_data_keys`, in CRM's table, never the
   `PersonalDataKeys` of the kernel: in a kernel running Party too, each module seals with its own keys and forgets them
   on its own erasure (2026-12-14, phase 11d).
-- The pipeline is the bundle's port, empty unless the application gives one: a deployment without stages opens no
-  opportunity (2026-12-14, phase 11d).
+- The pipeline is written in the bundle's configuration (`archim_crm.pipeline`) or is the application's port, not
+  both, and empty unless one is given: a deployment without stages opens no opportunity (2026-12-14, phase 11d).
+- Over HTTP, an opportunity is one resource replaced by `PUT` (its stage and plan; whom it is with and its title fixed)
+  with its outcome and links as sub-resources; a lead's conversion is a `POST`, as it is not repeated; a lead's
+  prospect never changes (2026-12-14, phase 11d).
 
 ## Open points
 

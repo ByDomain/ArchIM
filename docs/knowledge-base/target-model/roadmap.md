@@ -619,9 +619,14 @@ reviewed on its own; 11a settles the pattern the others follow.
   changing, retracted and read; the timeline of a party; the consents of a person, given, withdrawn, read whole and in
   force at a moment), its OpenAPI definition in `crm-contract`, the catalogue `crm` (`.view`, `.edit`, `.sell`,
   `.erase`) and Behat scenarios receiving Party's public events, built from its schemas, on the module's channel,
-  Party's erasure included. Part 4b: opportunities (the pipeline, written in the bundle's configuration
-  (`archim_crm.pipeline`) or the application's port, not both; the forecast and its accuracy) and leads (converted
-  through Party's commands) over HTTP, and CRM in `monolith-example` next to Party. Part 4c: `crm-app` and a smoke test
+  Party's erasure included. Part 4b (done): opportunities over HTTP (one resource replaced by `PUT`, its stage and
+  plan changing, whom it is with and its title fixed; won, lost, interactions linked; the open ones, the forecast and
+  its accuracy), the pipeline written in the bundle's configuration (`archim_crm.pipeline`) or the application's port,
+  not both, leads over HTTP (captured, their prospect fixed, qualified, disqualified, converted by `POST` into a party
+  Party registers, `202`, or one CRM knows, `200`, their personal data erased), the value an opportunity was won for
+  read in its own currency, and CRM in `monolith-example` next to Party: a lead converted into a person Party
+  registers, made a client once its opportunity is won, and erased in Party and so in CRM, all through the broker,
+  with Party's answers to CRM's commands among the kernel's processes. Part 4c: `crm-app` and a smoke test
   deploying it after Access and Party (a lead converted, a won opportunity making a client, an erasure).
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and

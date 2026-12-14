@@ -1,9 +1,9 @@
 Feature: ArchIM deployed as a monolith
-  One kernel, monolith, runs Party, Product and Product attribution from their bundles, as one installation: each is
-  reached at the kernel's service name, and they share its database and broker. They still tell each other only
-  through the broker: a command another deployment sends Party over the Distributed Bus, the public events Party and
-  Product publish, and the history they re-publish to a consumer deployed later all travel through it, to the kernel's
-  own Distributed Bus consumer.
+  One kernel, monolith, runs Party, Product, Product attribution and CRM from their bundles, as one installation: each
+  is reached at the kernel's service name, and they share its database and broker. They still tell each other only
+  through the broker: a command another deployment or CRM sends Party over the Distributed Bus and Party's answer, the
+  public events Party and Product publish, and the history they re-publish to a consumer deployed later all travel
+  through it, to the kernel's own Distributed Bus consumer.
 
   Scenario: A party registered over the Distributed Bus and a product published are linked once the broker carried them
     When another deployment asks Party over the Distributed Bus to register the organization "6f1c2a64-3b1d-4c55-9a0e-2a4f8b7c9d10" named "ACME sp. z o.o."
@@ -82,3 +82,35 @@ Feature: ArchIM deployed as a monolith
       {"product": {"type": "TEXT", "value": "pen-p100"}, "role": "manufacturer", "party": "6f1c2a64-3b1d-4c55-9a0e-2a4f8b7c9d10"}
       """
     Then the response status is 201
+
+  Scenario: CRM next to Party converts a lead into a person Party registers, makes it a client, and erases with it
+    Given I send a "PUT" request to "/crm/v1/leads/1ead0000-0000-4000-8000-000000000001" with body:
+      """
+      {"prospect": {"kind": "person", "firstName": "Anna", "lastName": "Nowak"}}
+      """
+    And I send a "PUT" request to "/crm/v1/leads/1ead0000-0000-4000-8000-000000000001/qualification"
+    When I send a "POST" request to "/crm/v1/leads/1ead0000-0000-4000-8000-000000000001/conversion" with body:
+      """
+      {"opportunity": {"title": "Pióra dla Anny", "stage": "proposal", "plan": {"expectedValue": {"amount": "800", "currencyCode": "PLN"}, "expectedCloseOn": "2027-02-28", "nextStep": {"description": "Zadzwonić do Anny", "dueOn": "2026-12-10"}}}}
+      """
+    Then the response status is 202
+    When the kernel's processes have run
+    And I send a "GET" request to "/crm/v1/leads/1ead0000-0000-4000-8000-000000000001"
+    Then the response field "status" is the text "converted"
+    When I send a "GET" request to "/party/v1/parties/1c3e32f7-74ac-5760-bb6b-a2798fee0077"
+    Then the response status is 200
+    And the response field "lastName" is the text "Nowak"
+    When I send a "PUT" request to "/crm/v1/opportunities/8e5a56c5-3550-5d04-8eef-731f593bc740/won" with body:
+      """
+      {"actualValue": {"amount": "750", "currencyCode": "PLN"}}
+      """
+    And the kernel's processes have run
+    And I send a "GET" request to "/crm/v1/opportunities/8e5a56c5-3550-5d04-8eef-731f593bc740"
+    Then the response field "clientRole" is the text "added"
+    When I send a "GET" request to "/party/v1/parties/1c3e32f7-74ac-5760-bb6b-a2798fee0077"
+    Then the response field "roles.0" is the text "client"
+    When I send a "DELETE" request to "/party/v1/parties/1c3e32f7-74ac-5760-bb6b-a2798fee0077/personal-data"
+    And the kernel's processes have run
+    And I send a "GET" request to "/crm/v1/opportunities/8e5a56c5-3550-5d04-8eef-731f593bc740"
+    Then the response field "plan.nextStep.dueOn" is the text "2026-12-10"
+    And the response field "title" is null

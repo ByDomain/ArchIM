@@ -48,6 +48,20 @@ final class CrmApiDefinitionTest extends TestCase
         self::assertSame(self::definitions()['party']['format'], self::schema('Party')->format);
     }
 
+    #[Test]
+    public function money_is_read_as_the_public_events_carry_it(): void
+    {
+        $money = self::definitions()['money'];
+        $api = self::schema('Money');
+        $amount = $api->properties['amount'] ?? null;
+        $currency = $api->properties['currencyCode'] ?? null;
+        self::assertInstanceOf(Schema::class, $amount);
+        self::assertInstanceOf(Schema::class, $currency);
+
+        self::assertSame($money['required'], $api->required);
+        self::assertSame([$money['properties']['amount']['pattern'], $money['properties']['currencyCode']['pattern']], [$amount->pattern, $currency->pattern]);
+    }
+
     private static function schema(string $name): Schema
     {
         $schema = Reader::readFromYamlFile(CrmContract::OPENAPI)->components?->schemas[$name] ?? null;

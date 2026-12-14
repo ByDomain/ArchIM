@@ -14,6 +14,8 @@
   },
   "require-dev": {
     "ext-amqp": "*",
+    "archim/crm": "^0.1",
+    "archim/crm-symfony-bundle": "^0.1",
     "archim/messaging": "^0.1",
     "archim/party": "^0.1",
     "archim/party-symfony-bundle": "^0.1",

@@ -8,8 +8,11 @@ use ArchIM\Crm\Infrastructure\Config\CrmConfig;
 use ArchIM\Crm\Infrastructure\PersonalData\CrmPersonalDataKeys;
 use ArchIM\Crm\Infrastructure\PublicEvent\CrmHistory;
 use ArchIM\Crm\Infrastructure\ReadModel\DbalCrmQueries;
+use ArchIM\Crm\Opportunity\ConfiguredPipeline;
 use ArchIM\Crm\Opportunity\EmptyPipeline;
 use ArchIM\Crm\Opportunity\Pipeline;
+use ArchIM\Crm\Opportunity\PipelineStage;
+use ArchIM\Crm\Opportunity\StageName;
 use ArchIM\CrmSymfonyBundle\App\CrmKernel;
 use ArchIM\CrmSymfonyBundle\App\TwoStages;
 use ArchIM\CrmSymfonyBundle\Security\CrmPermissions;
@@ -18,6 +21,7 @@ use ArchIM\PersonalData\DbalPersonalDataKeys;
 use ArchIM\PersonalData\PersonalDataKeys;
 use ArchIM\SecuritySymfonyBundle\Catalogue\PermissionCatalogue;
 use ArchIM\Testing\Kernel\ExceptionHandlers;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -52,6 +56,45 @@ final class ArchIMCrmBundleTest extends TestCase
         $kernel = new CrmKernel(['archim_crm' => ['ports' => [Pipeline::class => 'app.pipeline']]], ['app.pipeline' => TwoStages::class]);
 
         self::assertInstanceOf(TwoStages::class, self::container($kernel)->get(Pipeline::class));
+    }
+
+    #[Test]
+    public function the_pipeline_is_written_in_the_configuration_its_stages_in_order(): void
+    {
+        $kernel = new CrmKernel(['archim_crm' => ['pipeline' => [['name' => 'proposal', 'probability' => 40], ['name' => 'negotiation', 'probability' => 75]]]]);
+
+        self::assertEquals(
+            new ConfiguredPipeline([new PipelineStage(StageName::of('proposal'), 40), new PipelineStage(StageName::of('negotiation'), 75)]),
+            self::container($kernel)->get(Pipeline::class),
+        );
+    }
+
+    #[Test]
+    public function the_pipeline_is_written_or_implemented_not_both(): void
+    {
+        $this->expectExceptionMessage(\sprintf('archim_crm: the pipeline is written in pipeline or implemented as the port %s, not both', Pipeline::class));
+
+        new CrmKernel(['archim_crm' => ['pipeline' => [['name' => 'proposal', 'probability' => 40]], 'ports' => [Pipeline::class => 'app.pipeline']]], ['app.pipeline' => TwoStages::class])->boot();
+    }
+
+    /** @return iterable<string, array{list<array<string, mixed>>, string}> */
+    public static function pipelinesNotOfTheirForm(): iterable
+    {
+        yield 'a probability over 100' => [[['name' => 'proposal', 'probability' => 101]], 'The value 101 is too big for path "archim_crm.pipeline.0.probability"'];
+        yield 'a negative probability' => [[['name' => 'proposal', 'probability' => -1]], 'The value -1 is too small for path "archim_crm.pipeline.0.probability"'];
+        yield 'a stage without a probability' => [[['name' => 'proposal']], 'The child config "probability" under "archim_crm.pipeline.0" must be configured'];
+        yield 'a stage not a word' => [[['name' => 'Proposal', 'probability' => 40]], '"Proposal" is not a stage'];
+        yield 'a stage twice' => [[['name' => 'proposal', 'probability' => 40], ['name' => 'proposal', 'probability' => 50]], 'Stage proposal is in the pipeline twice'];
+    }
+
+    /** @param list<array<string, mixed>> $pipeline */
+    #[Test]
+    #[DataProvider('pipelinesNotOfTheirForm')]
+    public function a_pipeline_not_of_its_form_is_refused(array $pipeline, string $refusal): void
+    {
+        $this->expectExceptionMessage($refusal);
+
+        self::container(new CrmKernel(['archim_crm' => ['pipeline' => $pipeline]]))->get(Pipeline::class);
     }
 
     /** CRM's keys under its own service id, in its own table: Party's keys in the same kernel are another service. */
