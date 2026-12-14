@@ -144,8 +144,10 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    # over TCP: on an empty volume the image first runs its init scripts on a server reachable through the socket
+    # only, then stops it; the socket answering then would report a server that is about to shut down
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U archim -d archim"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U archim -d archim"]
       interval: 2s
       timeout: 3s
       retries: 30
