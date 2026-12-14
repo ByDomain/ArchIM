@@ -8,7 +8,7 @@ use ArchIM\Contract\Party\PartyContract;
 use ArchIM\Contract\Product\ProductContract;
 use ArchIM\Messaging\MessageHeaders;
 use ArchIM\ProductAttribution\Infrastructure\Config\ProductAttributionConfig;
-use ArchIM\Testing\JsonSchemaContract;
+use ArchIM\Testing\Behat\Schemas;
 use Ecotone\Messaging\Config\ConfiguredMessagingSystem;
 use Ecotone\Messaging\Conversion\MediaType;
 use Ecotone\Messaging\Endpoint\ExecutionPollingMetadata;
@@ -35,7 +35,7 @@ final class OwnersTell
     public static function productTypePublished(KernelInterface $kernel, string $type, string $value, string $validFrom): void
     {
         $name = 'public.product.product_type_version_published';
-        $example = JsonSchemaContract::examples(ProductContract::PUBLIC_EVENTS . $name . '.json')[0];
+        $example = Schemas::examples(ProductContract::PUBLIC_EVENTS . $name . '.json')[0];
         \assert(\is_array($example['definition']));
         self::publish($kernel, ProductContract::PUBLIC_EVENTS, $name, [
             'id' => $value,
@@ -72,8 +72,8 @@ final class OwnersTell
     private static function publish(KernelInterface $kernel, string $schemas, string $name, array $fields, string $channel): void
     {
         $schema = $schemas . $name . '.json';
-        $payload = ['version' => ++self::$version, ...$fields] + JsonSchemaContract::examples($schema)[0];
-        JsonSchemaContract::assertMatches($schema, $payload);
+        $payload = ['version' => ++self::$version, ...$fields] + Schemas::examples($schema)[0];
+        Schemas::assertMatches($schema, $payload);
         $container = $kernel->getContainer()->get('test.service_container');
         $eventBus = $container->get(EventBus::class);
         \assert($eventBus instanceof EventBus);

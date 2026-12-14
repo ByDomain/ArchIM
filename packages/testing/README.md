@@ -20,6 +20,10 @@ Test helpers shared by the modules of [ArchIM](https://github.com/ByDomain/ArchI
 - `ArchIM\Testing\DistributedBusConsumer`: `drain()` consumes the messages waiting for a service on the Distributed
   Bus, in runs of half a second until RabbitMQ reports its queue empty. Ecotone declares that channel itself, with its
   ten seconds, and a run ending when no message is left cannot be limited in time.
+- `ArchIM\Testing\Behat\Assert`: the assertions of Behat contexts, named as PHPUnit's. PHPUnit's own `Assert` needs
+  the configuration its runner registers to write a failure, and under Behat ends in a `TypeError` instead; these say
+  what was expected and found, with a diff, and throw `ExpectationFailed`. `ArchIM\Testing\Behat\Schemas` is
+  `JsonSchemaContract` for them: a payload not matching its schema lists where.
 
 It brings Ecotone's AMQP support (`ecotone/amqp`, `enqueue/amqp-ext`), so a package requiring it needs the `amqp`
 extension.
