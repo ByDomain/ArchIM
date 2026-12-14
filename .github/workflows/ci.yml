@@ -189,7 +189,7 @@ jobs:
               - *product-symfony-bundle
               - *product-attribution-symfony-bundle
               - 'packages/monolith-example/**'
-            catalog:
+            catalog: &catalog
               - *messaging
               - *testing
               - 'packages/catalog/**'
@@ -197,6 +197,11 @@ jobs:
               - *product-contract
               - *product-attribution-contract
               - *party-contract
+            catalog-symfony-bundle:
+              - *catalog
+              - *runtime-symfony-bundle
+              - *security-symfony-bundle
+              - 'packages/catalog-symfony-bundle/**'
             crm:
               - *messaging
               - *testing

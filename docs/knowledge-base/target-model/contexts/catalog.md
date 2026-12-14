@@ -59,12 +59,28 @@ and inventory are three separate worlds), [Rules and applicability](../../archet
   anti-corruption layer reading Product's relationships and links in phase 3c maps their `product.value` to it.
 - The offer (`CatalogQueriesGateway::offer`): published entries offered in a channel, with a text in a locale, valid at
   a moment and not withdrawn from it, whose definition has a version valid then, with that version's number and name.
-  `entriesOf` lists every entry of a definition, the offers a new version reaches.
+  `entriesOf` lists every entry of a definition, the offers a new version reaches; `entry` reads one by its id, with its
+  whole content (the one a revision replaces), its state and its withdrawal.
 
 ## Published language
 
-- HTTP API (target): `/catalog/v1/entries`, `/catalog/v1/entries/{id}/publication`, `/catalog/v1/categories`,
-  `/catalog/v1/search`.
+- HTTP API `/catalog/v1` (`packages/catalog-symfony-bundle`, definition in `packages/catalog-contract/api/openapi.yaml`;
+  the content of an entry in the shape the public events carry it in, `catalog.definitions.json`). Entries under UUIDs
+  clients choose: `PUT /entries/{id}` (`product`, `texts`, `channels`, `validFrom`, `validTo`, `metadata`,
+  `categories`; the first drafts it, `201`, every later one replaces its whole content, `200`, the same content again
+  records nothing; another product under its id `409`; a channel, locale, category or metadata key out of its form
+  `400`; content breaking a rule of an entry `422 invalid-value`, a rule of the aggregate `422 refused`),
+  `GET /entries/{id}`, `PUT /entries/{id}/publication` (once; again `204`, nothing recorded),
+  `PUT /entries/{id}/withdrawal` (`withdrawnFrom`, a business date, reason `manual`; again `204`, nothing recorded),
+  `GET /products/{productId}/entries` (every entry, whatever its state), `GET /offer` (`channel`, `locale`, `validAt`
+  now unless given). Categories, search, completeness, related offers and the parties of a product come next
+  (`/catalog/v1/categories`, `/catalog/v1/search`).
+- Authorisation of the API (ADR 0007, ADR 0017): an access token for the audience `archim-catalog`; the catalogue of the
+  module `catalog` (`CatalogPermissions`): `catalog.view` (entries, drafts included, and the offer; viewer, editor,
+  administrator), `catalog.edit` (drafting and revising entries; editor, administrator), `catalog.publish` (publishing
+  and withdrawing; administrator), each held everywhere.
+- Its port in a deployment (`CatalogAssembly`): the customer's requirements of completeness (`CompletenessRules`), none
+  by default.
 - Public events: `public.catalog.catalog_entry_published`, `public.catalog.catalog_entry_changed` (the whole content
   of a published entry) and `public.catalog.catalog_entry_withdrawn` (with the reason), with JSON schemas and contract
   tests; drafts are not published. The content carries the entry's places in categories (`categories`, since phase 3b;
@@ -116,7 +132,7 @@ and Party's public events; running it is planned with the other modules in
 | Completeness per channel | ✅ phase 3c: `Completeness`, `CompletenessRules`, `completeness`, `incompleteEntries` |
 | Relationships and product–party links; names of parties from Party, erased with the person | ✅ phase 3c: `ProductConnections`, `CatalogParties`, `relatedOffers`, `productParties`, consumer-side contract tests on Party's and Product's schemas; links from Product attribution since phase 7 (`ProductPartyLinks`, `ProductAttributionEventsContractTest`) |
 | Authorised service partners from Party's capabilities | ⬜ outside the minimal scope: `ProductScope` holds product identifiers as plain strings |
-| HTTP API, deployment unit | ⬜ |
+| HTTP API, deployment unit | 🟡 [phase 11d](../roadmap.md#phase-11--runtime): `CatalogAssembly`, `catalog-symfony-bundle` with `/catalog/v1` (entries, publication, withdrawal, the entries of a product, the offer), its OpenAPI definition, authorisation and Behat scenarios fed with Product's public events (part 3a); category trees, search, completeness, related offers and parties next (3b), `catalog-app` (3c) |
 
 ## Decisions
 
