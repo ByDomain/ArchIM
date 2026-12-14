@@ -45,6 +45,9 @@ parameters:
         - packages/catalog-app/src
         - packages/catalog-symfony-bundle/config
         - packages/catalog-symfony-bundle/src
+        - packages/crm-app/config
+        - packages/crm-app/public
+        - packages/crm-app/src
         - packages/crm-symfony-bundle/config
         - packages/crm-symfony-bundle/src
         - packages/runtime-symfony-bundle/config

@@ -228,6 +228,21 @@ jobs:
               - *runtime-symfony-bundle
               - *security-symfony-bundle
               - 'packages/crm-symfony-bundle/**'
+            # CRM's smoke test runs next to Access and Party, deployed before it
+            crm-app:
+              - *crm-symfony-bundle
+              - 'packages/crm-app/**'
+              - 'compose.yaml'
+              - '.dockerignore'
+              - 'app-locks.sh'
+              - 'docker/keycloak/**'
+              - 'docker/postgres/**'
+              - 'packages/access/**'
+              - 'packages/access-keycloak/**'
+              - 'packages/access-symfony-bundle/**'
+              - 'packages/access-app/**'
+              - *party-symfony-bundle
+              - 'packages/party-app/**'
             # after the bundles it runs, whose anchors it refers to
             monolith-example:
               - *party-symfony-bundle

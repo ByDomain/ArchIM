@@ -104,6 +104,16 @@
             "access.token.claim": "true",
             "id.token.claim": "false"
           }
+        },
+        {
+          "name": "audience archim-crm",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "archim-crm",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
         }
       ],
       "fullScopeAllowed": false

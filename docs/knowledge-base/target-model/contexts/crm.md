@@ -147,7 +147,7 @@ consents, pipeline) if their pace of change or their buyers differ — apply the
 | Segments | ⬜ |
 | HTTP API: interactions, timelines, consents | ✅ phase 11d, part 4a: `crm-symfony-bundle` |
 | HTTP API: opportunities, forecast, leads; the pipeline configured; next to Party in one kernel | ✅ phase 11d, part 4b: `crm-symfony-bundle`, `monolith-example` |
-| Deployment unit | ⬜ phase 11d, part 4c |
+| Deployment unit | 🟡 phase 11d, part 4c: `crm-app`, its own deployment with no pipeline unless the customer writes one, smoke-tested after Access and Party; published images come with phase 11g |
 
 ## Decisions
 

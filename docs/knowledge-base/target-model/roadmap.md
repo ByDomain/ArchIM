@@ -626,8 +626,13 @@ reviewed on its own; 11a settles the pattern the others follow.
   Party registers, `202`, or one CRM knows, `200`, their personal data erased), the value an opportunity was won for
   read in its own currency, and CRM in `monolith-example` next to Party: a lead converted into a person Party
   registers, made a client once its opportunity is won, and erased in Party and so in CRM, all through the broker,
-  with Party's answers to CRM's commands among the kernel's processes. Part 4c: `crm-app` and a smoke test
-  deploying it after Access and Party (a lead converted, a won opportunity making a client, an erasure).
+  with Party's answers to CRM's commands among the kernel's processes. Part 4c (done): `crm-app`, its image running
+  the API and every consumer (`crm`, its channels of Party's events and of its commands to Party, the outbox
+  forwarders, Access's events and the catalogue), no pipeline unless the customer writes one, its processes in
+  `compose.yaml`, the audience `archim-crm` for the realm's test client, and a smoke test deploying it after Access
+  and Party on its image with a pipeline added: an organization registered before is unknown until Party re-publishes its history, then an opportunity
+  with it opens; a lead converted is registered in Party as a person, its opportunity won makes the person a client,
+  and Party's erasure of the person reaches CRM, all through the broker.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),

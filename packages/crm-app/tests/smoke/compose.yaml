@@ -1,0 +1,18 @@
+# The smoke test's CRM (tests/smoke.sh): every process of CRM on the smoke test's image, CRM's image with a pipeline.
+# Used over the root's compose.yaml: docker compose -f compose.yaml -f packages/crm-app/tests/smoke/compose.yaml
+x-crm-smoke: &crm-smoke
+  image: archim-crm-app-smoke
+  build:
+    context: .
+    dockerfile: packages/crm-app/tests/smoke/Dockerfile
+
+services:
+  crm-migrate: *crm-smoke
+  crm-api: *crm-smoke
+  crm-commands: *crm-smoke
+  crm-party-events: *crm-smoke
+  crm-party-commands: *crm-smoke
+  crm-public-events: *crm-smoke
+  crm-republication: *crm-smoke
+  crm-access-events: *crm-smoke
+  crm-catalogues: *crm-smoke
