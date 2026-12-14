@@ -1,7 +1,8 @@
 # Local development environment of ArchIM.
 # Host ports are shifted from the defaults so they do not collide with other projects;
 # override them with ARCHIM_DB_PORT, ARCHIM_AMQP_PORT, ARCHIM_AMQP_UI_PORT, ARCHIM_KEYCLOAK_PORT, ARCHIM_MAIL_UI_PORT,
-# ARCHIM_PARTY_PORT, ARCHIM_ACCESS_PORT, ARCHIM_PRODUCT_PORT, ARCHIM_PRODUCT_ATTRIBUTION_PORT, ARCHIM_CATALOG_PORT.
+# ARCHIM_PARTY_PORT, ARCHIM_ACCESS_PORT, ARCHIM_PRODUCT_PORT, ARCHIM_PRODUCT_ATTRIBUTION_PORT, ARCHIM_CATALOG_PORT,
+# ARCHIM_CRM_PORT.
 name: archim
 
 # What every process of Party shares: its image, its configuration, and the migrations having run.
@@ -84,6 +85,26 @@ x-catalog-app: &catalog-app
     keycloak: { condition: service_healthy }
     catalog-migrate: { condition: service_completed_successfully }
 
+# What every process of CRM shares: its image, its configuration, and the migrations having run.
+x-crm-app: &crm-app
+  profiles: ["apps"]
+  image: archim-crm-app
+  build:
+    context: .
+    dockerfile: packages/crm-app/Dockerfile
+  environment:
+    APP_SECRET: local-only
+    DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_crm
+    AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
+    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
+    CRM_ISSUER: http://keycloak:8080/realms/archim
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+    keycloak: { condition: service_healthy }
+    crm-migrate: { condition: service_completed_successfully }
+
 x-access-app: &access-app
   profiles: ["apps"]
   image: archim-access-app
@@ -123,8 +144,10 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    # over TCP: on an empty volume the image first runs its init scripts on a server reachable through the socket
+    # only, then stops it; the socket answering then would report a server that is about to shut down
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U archim -d archim"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U archim -d archim"]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -398,6 +421,63 @@ services:
     healthcheck: { disable: true }
   catalog-catalogues:
     <<: *catalog-app
+    command: ["bin/console", "ecotone:run", "security.catalogues"]
+    healthcheck: { disable: true }
+
+  # CRM (packages/crm-app), behind the `apps` profile.
+  # Its API: http://localhost:55086/crm/v1, with an access token of the Keycloak above as the processes reach it
+  # (http://keycloak:8080/realms/archim), for the audience archim-crm; /health, /ready.
+  # The migrations and the step of every deploy (its permission catalogue, in the outbox for Access) run once, before
+  # the others start.
+  crm-migrate:
+    <<: *crm-app
+    command: ["sh", "-c", "bin/console doctrine:migrations:migrate --no-interaction && bin/console ecotone:migration:database:setup --initialize=true && bin/console archim:security:publish-catalogues"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  crm-api:
+    <<: *crm-app
+    ports:
+      - "${ARCHIM_CRM_PORT:-55086}:8080"
+
+  # The Distributed Bus consumer of the service `crm`: Party's public events and its answers to CRM's commands, and
+  # the histories re-published to it (Access's, Party's).
+  crm-commands:
+    <<: *crm-app
+    command: ["bin/console", "ecotone:run", "crm"]
+    healthcheck: { disable: true }
+
+  # Party's public events, projected into the parties CRM knows; an erasure forgets a person's key.
+  crm-party-events:
+    <<: *crm-app
+    command: ["bin/console", "ecotone:run", "crm.party_events"]
+    healthcheck: { disable: true }
+
+  # CRM's commands to Party (a lead's party registered, a won opportunity's party made a client), forwarded over the
+  # Distributed Bus once their change committed, retried while the broker is down.
+  crm-party-commands:
+    <<: *crm-app
+    command: ["bin/console", "ecotone:run", "crm.party_commands"]
+    healthcheck: { disable: true }
+
+  # Forwarding the outbox to the broker: public events and re-publication.
+  crm-public-events:
+    <<: *crm-app
+    command: ["bin/console", "ecotone:run", "archim.public_events"]
+    healthcheck: { disable: true }
+  crm-republication:
+    <<: *crm-app
+    command: ["bin/console", "ecotone:run", "archim.republication"]
+    healthcheck: { disable: true }
+
+  # Access's public events, projected for the API's callers, and the permission catalogue forwarded to Access.
+  crm-access-events:
+    <<: *crm-app
+    command: ["bin/console", "ecotone:run", "security.access_events"]
+    healthcheck: { disable: true }
+  crm-catalogues:
+    <<: *crm-app
     command: ["bin/console", "ecotone:run", "security.catalogues"]
     healthcheck: { disable: true }
 

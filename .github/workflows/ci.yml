@@ -228,6 +228,21 @@ jobs:
               - *runtime-symfony-bundle
               - *security-symfony-bundle
               - 'packages/crm-symfony-bundle/**'
+            # CRM's smoke test runs next to Access and Party, deployed before it
+            crm-app:
+              - *crm-symfony-bundle
+              - 'packages/crm-app/**'
+              - 'compose.yaml'
+              - '.dockerignore'
+              - 'app-locks.sh'
+              - 'docker/keycloak/**'
+              - 'docker/postgres/**'
+              - 'packages/access/**'
+              - 'packages/access-keycloak/**'
+              - 'packages/access-symfony-bundle/**'
+              - 'packages/access-app/**'
+              - *party-symfony-bundle
+              - 'packages/party-app/**'
             # after the bundles it runs, whose anchors it refers to
             monolith-example:
               - *party-symfony-bundle
@@ -466,6 +481,10 @@ jobs:
           composer validate --no-check-publish -d "packages/${{ matrix.app }}"
           ./app-locks.sh "packages/${{ matrix.app }}" \
             || { echo "::error::the lock of ${{ matrix.app }} is stale: run composer app-locks and commit it"; exit 1; }
+      # compose.yaml's host ports (55081-55086, 55432, 55672, 55673, ...) lie in Linux's ephemeral range, 32768-60999:
+      # an outgoing connection of the runner, an image pulled for one, could hold one of them when a container binds it
+      - name: Ephemeral ports below the host ports of compose.yaml
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="32768 49999"
       - name: Smoke test of the image
         run: packages/${{ matrix.app }}/tests/smoke.sh
       - if: always()
