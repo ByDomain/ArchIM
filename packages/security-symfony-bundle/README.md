@@ -61,7 +61,8 @@ Requires `ArchIMRuntimeBundle`, `SecurityBundle`, `DoctrineBundle` and `EcotoneS
 
 ## Documentation
 
-- [Using a module][using-a-module]: installing a module's bundle, and what to run on every deployment.
+- [Using a module][using-a-module]: installing a module's bundle.
+- [Deploying a module][deploying-a-module]: what to run on every deployment, and once when it joins a running system.
 - Decisions: [authentication with Symfony Security][adr-0007], [Access][adr-0017], [Symfony bundles between the
   modules and their runtime packages][adr-0024], [one projection of Access per kernel][adr-0027].
 
@@ -69,7 +70,8 @@ Requires `ArchIMRuntimeBundle`, `SecurityBundle`, `DoctrineBundle` and `EcotoneS
 
 Apache License 2.0: see the `LICENSE` file.
 
-[using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/using-a-module.md
+[using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/guides/using-a-module.md
+[deploying-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/guides/deploying-a-module.md
 [adr-0007]: https://github.com/ByDomain/ArchIM/blob/master/docs/adr/0007-authentication-with-symfony-security.md
 [adr-0017]: https://github.com/ByDomain/ArchIM/blob/master/docs/adr/0017-access-module.md
 [adr-0024]: https://github.com/ByDomain/ArchIM/blob/master/docs/adr/0024-symfony-bundles-between-modules-and-runtime-packages.md

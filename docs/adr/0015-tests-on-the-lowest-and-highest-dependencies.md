@@ -56,7 +56,7 @@ Option 2.
   declarations nothing used: `ecotone/symfony-bundle` in the modules, `ext-sodium` in Party (which `archim/personal-data`
   requires), `ecotone/amqp` and `ramsey/uuid` in Messaging's `require` (only its tests use them), and a Symfony test case
   in Party that booted no kernel. An application now requires `ecotone/symfony-bundle` and its AMQP transport itself
-  ([using a module](../knowledge-base/engineering/using-a-module.md)).
+  ([using a module](../guides/using-a-module.md)).
 - The lowest set is resolved for the whole repository, so it is the highest of the lower bounds of all packages. A
   lower bound of one package can still hide behind a higher one of another.
 - A new release of a dependency or of a tool (PHPStan, PHP CS Fixer) can fail CI with no change in the repository.

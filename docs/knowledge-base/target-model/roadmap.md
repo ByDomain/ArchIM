@@ -283,7 +283,7 @@ PHP classes of the published language stay in their modules. Consumers keep mapp
   `ByDomain\ArchIM\…`.
 - A `README.md` in every package: the business scope of a module, what a contract or a library gives, absolute links
   to the documentation; technical requirements stay in `composer.json`. A guide for an application that installs a
-  module: [using a module](../engineering/using-a-module.md).
+  module: [using a module](../../guides/using-a-module.md).
 - The test helpers modules share moved to a package of their own, `archim/testing`, so that a split package's tests
   need only what its `composer.json` declares.
 - No lock file in the repository; CI tests on the lowest and the highest dependencies, for every supported PHP version
@@ -651,7 +651,12 @@ reviewed on its own; 11a settles the pattern the others follow.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),
-  deploying a module and its post-deploy steps.
+  deploying a module and its post-deploy steps. In two parts, in `docs/guides/`. Part 1: running ArchIM locally,
+  using a module moved there from the engineering practices and grown with installing a bundle into an existing
+  Symfony application (the kernel's connection, its service name, the addresses of other modules, the firewall, the
+  ports), and deploying a module (what a deployment needs, the steps of every deployment, the histories a module
+  joining a running system asks for, the checks). Part 2: the conventions of a bundle and a runtime package, adding a
+  permission and a voter, configuring an OpenID Connect provider.
 - **11f — Demo**: `demo-app` (Symfony, Twig, Symfony UX) as a backend for frontend: sign-in at the provider, screens
   over the modules' APIs (parties, products, catalog, CRM), demo data loaded through the APIs, all of it in
   `compose.yaml`.

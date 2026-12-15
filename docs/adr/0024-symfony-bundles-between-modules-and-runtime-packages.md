@@ -6,7 +6,7 @@
 ## Context
 
 Every module is a library with no framework kernel, HTTP API or migration runner ([ADR
-0014](./0014-publishing-the-packages.md), [using a module](../knowledge-base/engineering/using-a-module.md)). [ADR
+0014](./0014-publishing-the-packages.md), [using a module](../guides/using-a-module.md)). [ADR
 0016](./0016-runtime-packages.md) put everything a running module needs around it into its runtime package
 (`packages/<module>-app`): the Symfony kernel, the configuration, the migrations, the HTTP API, the firewall and the
 processes. A runtime package is a project, never published, so only ArchIM's own images can run a module with its API;

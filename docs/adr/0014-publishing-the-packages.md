@@ -37,7 +37,7 @@ Option 1.
   `split`, which admits only `master` and tags `v*`. The split action is pinned to a commit, and the workflow's own
   token can only read the monorepo.
 - Every package has a `README.md`. For a module, the README describes the business scope and links to the
-  documentation: the context card, the guide to [using a module](../knowledge-base/engineering/using-a-module.md) and
+  documentation: the context card, the guide to [using a module](../guides/using-a-module.md) and
   the contract package. For a contract or a library, the README describes what it gives and how it is used. Technical
   requirements are not repeated there: the package's `composer.json` states them. Links are absolute
   (`github.com/ByDomain/ArchIM`), because they are read on Packagist and in the split repositories.

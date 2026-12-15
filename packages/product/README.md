@@ -36,7 +36,7 @@ customers or the parties behind a product; those belong to the modules that use 
 
 Apache License 2.0: see the `LICENSE` file.
 
-[using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/using-a-module.md
+[using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/guides/using-a-module.md
 [product]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/target-model/contexts/product.md
 [product-contract]: https://github.com/ByDomain/ArchIM/tree/master/packages/product-contract
 [adr-0009]: https://github.com/ByDomain/ArchIM/blob/master/docs/adr/0009-event-sourced-product-definitions-with-immutable-versions.md
