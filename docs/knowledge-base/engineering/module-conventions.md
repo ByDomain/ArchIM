@@ -213,7 +213,8 @@ packages/<module>/
   Its configuration is read from the environment (`config/packages/`), its `Dockerfile` (built from the repository's
   root) gives one FrankenPHP image for every process: the HTTP API by default, the migrations and each consumer
   (`ecotone:run <consumer>`) by command; `compose.yaml` runs them, one container per process, behind the profile
-  `apps`. Party's runtime package is the example (`packages/party-app`).
+  `apps`. Party's runtime package is the example (`packages/party-app`); what a new bundle and runtime package hold
+  and register, step by step, is in [building a bundle](../../guides/building-a-bundle-and-a-runtime-package.md).
 
 ## Security
 
@@ -230,7 +231,8 @@ and [ADR 0017](../../adr/0017-access-module.md):
   every deploy, forwarded to Access by `ecotone:run security.catalogues` (a forwarding channel: a module may be
   deployed before Access);
 - `access_control` requires authentication; rights are checked with `#[IsGranted(attribute, subject)]` on the bundle's
-  controllers and decided by the module's voters, strategy `unanimous`.
+  controllers and decided by the module's voters, strategy `unanimous`
+  ([adding a permission and a voter](../../guides/adding-a-permission-and-a-voter.md)).
 
 ## Integration
 

@@ -651,12 +651,16 @@ reviewed on its own; 11a settles the pattern the others follow.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),
-  deploying a module and its post-deploy steps. In two parts, in `docs/guides/`. Part 1: running ArchIM locally,
+  deploying a module and its post-deploy steps. In two parts, in `docs/guides/`. Part 1 (done): running ArchIM locally,
   using a module moved there from the engineering practices and grown with installing a bundle into an existing
   Symfony application (the kernel's connection, its service name, the addresses of other modules, the firewall, the
   ports), and deploying a module (what a deployment needs, the steps of every deployment, the histories a module
-  joining a running system asks for, the checks). Part 2: the conventions of a bundle and a runtime package, adding a
-  permission and a voter, configuring an OpenID Connect provider.
+  joining a running system asks for, the checks). Part 2 (done): building a module's bundle and runtime package (their
+  files, their tests, what the repository registers for them), adding a permission (its catalogue entry, its check,
+  where it is told, its tests, how Access applies a changed catalogue) and a module's own voter (an example under the
+  `unanimous` strategy: a rule that only takes away what a permission gave), and configuring an OpenID Connect
+  provider (what ArchIM asks of one; Keycloak's realm, clients and audiences; the first callers in Access; another
+  provider).
 - **11f — Demo**: `demo-app` (Symfony, Twig, Symfony UX) as a backend for frontend: sign-in at the provider, screens
   over the modules' APIs (parties, products, catalog, CRM), demo data loaded through the APIs, all of it in
   `compose.yaml`.
