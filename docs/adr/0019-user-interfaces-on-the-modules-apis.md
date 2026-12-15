@@ -28,7 +28,8 @@ Option 1 for the demo; the rules below keep option 2 and mobile applications ope
 - **API first**: a user interface reads and changes data only through the modules' public HTTP APIs, as any other
   client would. Nothing is added to a module for one interface's sake that is not part of its API, so a SPA or a
   mobile application can do the same with the same contracts.
-- **Demo application**: `packages/demo-app` (`"type": "project"`, not published), Symfony with Twig and Symfony UX
+- **Demo application**: `demo-app` in the repository's root (`"type": "project"`, not published; first planned as
+  `packages/demo-app`, [ADR 0028](./0028-examples-of-deployments.md)), Symfony with Twig and Symfony UX
   (Turbo, Stimulus). It signs users in at the OpenID Connect provider (authorization code flow with PKCE, as a
   confidential client), keeps the session on its server and calls the modules with the user's access token. The
   browser never holds a token.

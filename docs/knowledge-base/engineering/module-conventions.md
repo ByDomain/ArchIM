@@ -12,10 +12,12 @@ deployable unit. The reasons are in the [ADRs](../../adr/README.md); the order i
   (`archim/<module>-symfony-bundle`) and a runtime package `packages/<module>-app` (`archim/<module>-app`, [ADR
   0024](../../adr/0024-symfony-bundles-between-modules-and-runtime-packages.md)). The root `composer.json`
   (`bydomain/archim`) is the monorepo's own and is not published.
-- An example of a deployment, `packages/<topology>-example` ([ADR 0028](../../adr/0028-examples-of-deployments.md)),
-  installs several modules' bundles in one test kernel and proves with Behat scenarios that they run together:
-  `packages/monolith-example` is ArchIM deployed as a monolith. Tests only, never split nor published, with no PHPUnit
-  suite; a module that gets a bundle joins it.
+- An example of a deployment, `<topology>-example` in the repository's root ([ADR
+  0028](../../adr/0028-examples-of-deployments.md)), installs several modules' bundles in one test kernel and proves
+  with Behat scenarios that they run together: `monolith-example` is ArchIM deployed as a monolith. Tests only, never
+  split nor published, with no PHPUnit suite; a module that gets a bundle joins it. `packages/` holds only what is
+  published, the libraries and the runtime packages whose images are; examples and the demo (`demo-app`) live in the
+  root beside it.
 - The contract of a module's messages lives in a package of its own, `packages/<module>-contract`
   (`archim/<module>-contract`, [ADR 0013](../../adr/0013-message-contracts-in-packages-of-their-own.md)):
   the JSON Schemas of its public events (`schema/public-event/`) and of its Distributed Bus messages

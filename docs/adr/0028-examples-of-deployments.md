@@ -30,7 +30,7 @@ bundle's own tests never meet them, and no module's bundle may use another modul
 
 ## Decision
 
-Option 3. `packages/monolith-example` is ArchIM deployed as a monolith: Party, Product and Product attribution in one
+Option 3. `monolith-example` is ArchIM deployed as a monolith: Party, Product and Product attribution in one
 kernel whose service name, `monolith`, is none of theirs, so each module is reached at the address the configuration
 gives it (`module_addresses`). Its scenarios cover a command another deployment sends Party over the Distributed Bus,
 the public events of Party and Product reaching Product attribution through the broker, and the re-publication of
@@ -39,7 +39,9 @@ bundle joins its kernel and its scenarios.
 
 An example is part of the monorepo's tooling (the root `vendor/`, `composer dependencies`, phparkitect) but is never
 split nor published, as a runtime package is not; it has no PHPUnit suite, and CI runs its scenarios in the Behat job,
-on the lowest and the highest dependencies.
+on the lowest and the highest dependencies. An example lives in the repository's root (`<topology>-example/`), not in
+`packages/`, which holds what is published: the libraries and the runtime packages whose images are published (moved
+there in phase 11f, part 1, with the demo of [ADR 0019](./0019-user-interfaces-on-the-modules-apis.md) beside it).
 
 ## Consequences
 

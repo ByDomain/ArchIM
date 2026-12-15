@@ -1,7 +1,7 @@
 # monolith-example
 
 [ArchIM](https://github.com/ByDomain/ArchIM) deployed as a monolith: an example of a deployment
-([ADR 0028](../../docs/adr/0028-examples-of-deployments.md)), tests only, never published.
+([ADR 0028](../docs/adr/0028-examples-of-deployments.md)), tests only, never published.
 
 One Symfony kernel, `MonolithKernel`, installs the bundles of Party, Product, Product attribution and CRM as an
 application would:
@@ -26,7 +26,7 @@ Distributed Bus consumer, Product attribution's and CRM's channels, Party's answ
 From the repository's root, with PostgreSQL and RabbitMQ of `compose.yaml` (`docker compose up -d postgres rabbitmq`):
 
 ```
-bin/behat -c packages/monolith-example/behat.dist.php --strict
+bin/behat -c monolith-example/behat.dist.php --strict
 ```
 
 The database is `archim_monolith_behat` next to the one of `DATABASE_DSN`, or `BEHAT_DATABASE_DSN`; the broker is

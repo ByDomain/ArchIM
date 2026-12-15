@@ -100,7 +100,7 @@ final class MonolithKernel extends Kernel
 
     public function getProjectDir(): string
     {
-        return InstalledPackagesRoot::in(\dirname(__DIR__, 3) . '/vendor', $this->root(), [__NAMESPACE__ . '\\' => [__DIR__]]);
+        return InstalledPackagesRoot::in(\dirname(__DIR__, 2) . '/vendor', $this->root(), [__NAMESPACE__ . '\\' => [__DIR__]]);
     }
 
     public function getCacheDir(): string

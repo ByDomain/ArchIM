@@ -6,3 +6,4 @@
 /var/
 /composer.lock
 /packages/*/.composer-dependency-analyser.json
+/*-example/.composer-dependency-analyser.json

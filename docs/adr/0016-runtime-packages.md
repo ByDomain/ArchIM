@@ -47,7 +47,8 @@ runtime package enables; the runtime package keeps the kernel, the configuration
 processes and the lock described below.)
 
 - A **runtime package** is `packages/<name>-app` (`archim/<name>-app`, `"type": "project"`): one per module, and the
-  demo of [ADR 0019](./0019-user-interfaces-on-the-modules-apis.md). It holds no domain logic. A module's app requires
+  demo of [ADR 0019](./0019-user-interfaces-on-the-modules-apis.md) (since phase 11f, part 1, `demo-app` in the
+  repository's root, [ADR 0028](./0028-examples-of-deployments.md)). It holds no domain logic. A module's app requires
   its module, `archim/messaging` and what the runtime needs (Symfony, `ecotone/symfony-bundle`, the AMQP transport,
   the security bundle of [ADR 0007](./0007-authentication-with-symfony-security.md)). It is never split nor published
   on Packagist.

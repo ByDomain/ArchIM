@@ -68,7 +68,8 @@ return static function (Config $config): void {
     $moduleNamespaces = array_map($namespace, array_keys($modules));
 
     $library = ClassSet::fromDir(...glob(__DIR__ . '/packages/*/src', \GLOB_ONLYDIR) ?: []);
-    $tests = ClassSet::fromDir(...glob(__DIR__ . '/packages/*/tests', \GLOB_ONLYDIR) ?: []);
+    // the examples of deployments (ADR 0028) live in the repository's root, outside packages/, and are tests only
+    $tests = ClassSet::fromDir(...[...glob(__DIR__ . '/packages/*/tests', \GLOB_ONLYDIR) ?: [], ...glob(__DIR__ . '/*-example/tests', \GLOB_ONLYDIR) ?: []]);
     $sharedKernel = ClassSet::fromDir(__DIR__ . '/packages/common/src', __DIR__ . '/packages/common/tests');
     $messaging = ClassSet::fromDir(__DIR__ . '/packages/messaging/src', __DIR__ . '/packages/messaging/tests');
     $personalData = ClassSet::fromDir(__DIR__ . '/packages/personal-data/src', __DIR__ . '/packages/personal-data/tests');
@@ -200,7 +201,8 @@ return static function (Config $config): void {
 function declaredPackageRules(): array
 {
     $packages = [];
-    foreach (glob(__DIR__ . '/packages/*/composer.json') ?: [] as $file) {
+    // and of the examples of deployments (ADR 0028), which live in the repository's root
+    foreach ([...glob(__DIR__ . '/packages/*/composer.json') ?: [], ...glob(__DIR__ . '/*-example/composer.json') ?: []] as $file) {
         $composer = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
         $namespaces = [];
         foreach (array_keys($composer['autoload']['psr-4'] ?? []) as $prefix) {
