@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace ArchIM\DemoApp\Modules;
 
+use ArchIM\DemoApp\SignIn\SignInRequired;
 use ArchIM\DemoApp\SignIn\Tokens;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
@@ -28,23 +30,63 @@ final readonly class Modules
      *
      * @return array<string, mixed>
      *
-     * @throws ModuleRefused when the module answers an error
+     * @throws ModuleRefused     when the module answers an error
+     * @throws ModuleUnreachable when it cannot be reached
+     * @throws SignInRequired    when it does not accept the access token
      */
     public function get(string $module, string $path, array $query = []): array
     {
+        return $this->call('GET', $module, $path, ['query' => $query]);
+    }
+
+    /**
+     * The JSON a module answers a PUT of a resource with: the resource as it is now.
+     *
+     * @param array<string, mixed> $resource
+     *
+     * @return array<string, mixed>
+     *
+     * @throws ModuleRefused     when the module answers an error
+     * @throws ModuleUnreachable when it cannot be reached
+     * @throws SignInRequired    when it does not accept the access token
+     */
+    public function put(string $module, string $path, array $resource): array
+    {
+        return $this->call('PUT', $module, $path, ['json' => $resource]);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return array<string, mixed>
+     */
+    private function call(string $method, string $module, string $path, array $options): array
+    {
         $address = $this->addresses[$module] ?? throw new \LogicException(\sprintf('The demo knows no address of %s', $module));
-        $response = $this->http->request('GET', rtrim($address, '/') . $path, [
-            'auth_bearer' => $this->tokens->accessToken(),
-            'headers' => ['Accept' => 'application/json'],
-            'query' => $query,
-        ]);
-        $status = $response->getStatusCode();
-        $body = json_decode($response->getContent(false), true);
+        try {
+            $response = $this->http->request($method, rtrim($address, '/') . $path, [
+                'auth_bearer' => $this->tokens->accessToken(),
+                'headers' => ['Accept' => 'application/json'],
+                ...$options,
+            ]);
+            $status = $response->getStatusCode();
+            $content = $response->getContent(false);
+        } catch (TransportExceptionInterface $unreachable) {
+            throw new ModuleUnreachable($module, $unreachable);
+        }
+        if ($status === 401) {
+            // the module did not accept the access token (the session ended at the provider, another issuer): the
+            // person signs in again
+            $this->tokens->forget();
+
+            throw new SignInRequired(\sprintf('%s did not accept the access token', $module));
+        }
+        $body = json_decode($content, true);
         if ($status >= 400) {
             throw new ModuleRefused($module, $status, \is_array($body) ? $body : []);
         }
         if (!\is_array($body)) {
-            throw new \UnexpectedValueException(\sprintf('%s answered no JSON object at %s', $module, $path));
+            throw new \UnexpectedValueException(\sprintf('%s answered no JSON object at %s %s', $module, $method, $path));
         }
 
         return $body;

@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Register a party{% endblock %}
+
+{% block main %}
+    <nav aria-label="breadcrumb">
+        <ul>
+            <li><a href="{{ path('parties') }}">Parties</a></li>
+            <li>Register a party</li>
+        </ul>
+    </nav>
+    <hgroup>
+        <h1>Register a party</h1>
+        <p>A person by their first and last name, or an organization by its name; Party says what is wrong.</p>
+    </hgroup>
+    {% if refused %}
+        <p class="refused">Party refused the registration: {{ refused.problem.detail ?? refused.problem.title ?? refused.message }}</p>
+    {% endif %}
+    <article>
+        <form method="post" action="{{ path('party_register') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+            <input type="hidden" name="partyId" value="{{ form.partyId }}">
+            <fieldset class="choices">
+                <legend><strong>Kind</strong></legend>
+                <label><input type="radio" name="kind" value="person" {{ form.kind == 'person' ? 'checked' }}> A person</label>
+                <label><input type="radio" name="kind" value="organization" {{ form.kind == 'organization' ? 'checked' }}> An organization</label>
+            </fieldset>
+            <fieldset>
+                <legend><strong>A person's name</strong></legend>
+                <div class="grid">
+                    <label>First name <input name="firstName" value="{{ form.firstName }}" autocomplete="off"></label>
+                    <label>Last name <input name="lastName" value="{{ form.lastName }}" autocomplete="off"></label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend><strong>An organization's name</strong></legend>
+                <input name="name" value="{{ form.name }}" aria-label="Name" autocomplete="off">
+            </fieldset>
+            <fieldset class="choices">
+                <legend><strong>Roles</strong></legend>
+                {% for role in roles %}
+                    <label><input type="checkbox" name="roles[]" value="{{ role }}" {{ role in form.roles ? 'checked' }}> {{ role }}</label>
+                {% endfor %}
+            </fieldset>
+            <fieldset>
+                <legend><strong>A registered identifier</strong> <small class="muted">(optional)</small></legend>
+                <div class="grid">
+                    <select name="identifierType" aria-label="Type">
+                        {% for type in identifierTypes %}
+                            <option value="{{ type }}" {{ form.identifierType == type ? 'selected' }}>{{ type }}</option>
+                        {% endfor %}
+                    </select>
+                    <input name="identifierValue" value="{{ form.identifierValue }}" placeholder="Value" aria-label="Value" autocomplete="off">
+                </div>
+            </fieldset>
+            <button type="submit">Register</button>
+        </form>
+    </article>
+{% endblock %}

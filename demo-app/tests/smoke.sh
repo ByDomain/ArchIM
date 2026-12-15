@@ -7,12 +7,16 @@
 #   PKCE, the browser's address of Keycloak);
 # - the provider sends the browser back with a code, which the demo exchanges for the person's tokens, and the first
 #   page greets the first administrator of Access (anna@example.com of the realm) with their account as Access tells it;
+# - next to Party, whom Access's history is re-published to, Party's screens find parties by name, register an
+#   organization through the demo's form (and show what Party refuses in it), and show a party;
 # - signing out takes the token of the demo's own form, and ends the session at the provider too: the next sign-in asks
 #   for the password again.
 set -euo pipefail
 
 demo="http://localhost:55090"
 access=(access-api access-commands access-party-events access-provider-directory access-public-events access-republication)
+party=(party-api party-commands party-public-events party-republication party-replies-outbox party-replies party-access-events
+    party-catalogues)
 jar=$(mktemp)
 trap 'rm -f "$jar"' EXIT
 
@@ -20,7 +24,7 @@ compose() { docker compose --profile apps "$@"; }
 fail() {
     echo "FAILED: $*" >&2
     compose ps -a >&2
-    compose logs --no-color --tail 50 demo access-api >&2
+    compose logs --no-color --tail 50 demo access-api party-api >&2
     exit 1
 }
 step() { echo "- $*"; }
@@ -28,14 +32,21 @@ browse() { curl -sS -c "$jar" -b "$jar" "$@"; }
 # where an answer sends the browser, and its status
 redirect() { browse -o /dev/null -w '%{http_code} %{redirect_url}\n' "$@"; }
 
-step "Access's database"
-# a PostgreSQL volume made before Access had its database (docker/postgres/init runs on an empty volume only)
+step "Access's and Party's databases"
+# a PostgreSQL volume made before a module had its database (docker/postgres/init runs on an empty volume only)
 compose up -d --wait postgres >/dev/null || fail "PostgreSQL did not start"
-compose exec -T postgres psql -U archim -d archim -tAc "SELECT 1 FROM pg_database WHERE datname = 'archim_access'" | grep -q 1 ||
-    compose exec -T postgres psql -U archim -d archim -c 'CREATE DATABASE archim_access OWNER archim' >/dev/null
+for database in archim_access archim_party; do
+    compose exec -T postgres psql -U archim -d archim -tAc "SELECT 1 FROM pg_database WHERE datname = '$database'" | grep -q 1 ||
+        compose exec -T postgres psql -U archim -d archim -c "CREATE DATABASE $database OWNER archim" >/dev/null
+done
 
-step "Access, deployed first, and the demo"
-compose up -d --build --wait "${access[@]}" demo || fail "Access or the demo did not start"
+step "Access, deployed first, Party and the demo"
+compose up -d --build --wait "${access[@]}" "${party[@]}" demo || fail "Access, Party or the demo did not start"
+compose run --rm --no-deps access-migrate bin/console archim:republish party \
+    public.access.account_registered public.access.account_activated public.access.account_suspended \
+    public.access.account_linked_to_party public.access.role_defined public.access.role_permissions_changed \
+    public.access.role_removed public.access.role_granted public.access.role_revoked >/dev/null ||
+    fail "Access's history cannot be re-published to Party"
 
 step "/health"
 [ "$(browse -o /dev/null -w '%{http_code}' "$demo/health")" = 200 ] || fail "the demo is not healthy"
@@ -70,6 +81,39 @@ read -r status location < <(redirect "$demo/sign-out")
 read -r status location < <(redirect -X POST "$demo/sign-out")
 [ "$location" != "${location#http://localhost:55480/}" ] && fail "a sign-out posted without the form's token reached the provider: $location"
 grep -q 'Hello, Anna Example' <<<"$(browse "$demo/")" || fail "a sign-out without the form's token signed the person out"
+
+step "Party's screens, once Party knows the first administrator's account"
+name="Smoke $(date +%s%N)"
+for _ in $(seq 30); do
+    status=$(browse -o /dev/null -w '%{http_code}' --get --data-urlencode "name=$name" "$demo/parties")
+    [ "$status" = 200 ] && break
+    sleep 2
+done
+[ "$status" = 200 ] || fail "the search of parties answered $status, not 200"
+grep -q 'No party is named so' <<<"$(browse --get --data-urlencode "name=$name" "$demo/parties")" || fail "a party named $name exists before it is registered"
+form=$(browse "$demo/parties/new")
+csrf=$(sed -n 's/.*name="_csrf_token" value="\([^"]*\)".*/\1/p' <<<"$form" | tail -1)
+partyId=$(sed -n 's/.*name="partyId" value="\([^"]*\)".*/\1/p' <<<"$form")
+[ -n "$csrf" ] && [ -n "$partyId" ] || fail "the form of a new party has no token or no id"
+refused=$(browse -w '\n%{http_code}' --data-urlencode "_csrf_token=$csrf" -d "partyId=$partyId" -d kind=person -d firstName=Ewa -d lastName= "$demo/parties/new")
+[ "$(tail -1 <<<"$refused")" = 422 ] || fail "a person without a last name answered $(tail -1 <<<"$refused"), not 422"
+grep -q 'Party refused the registration: lastName must not be blank' <<<"$refused" || fail "the form shows no refusal of Party: $refused"
+register() {
+    redirect --data-urlencode "_csrf_token=$csrf" -d "partyId=$partyId" -d kind=organization --data-urlencode "name=$name" \
+        -d 'roles[]=client' -d identifierType=VAT -d identifierValue=PL5260250995 "$demo/parties/new"
+}
+read -r status location < <(register)
+[ "$status" = 303 ] && [ "$location" = "$demo/parties/$partyId" ] || fail "the registration answered $status $location, not a redirect to the party"
+# a form sent twice (a double click, a browser sending it again) registers one party
+read -r status again < <(register)
+[ "$status" = 303 ] && [ "$again" = "$location" ] || fail "the form sent again answered $status $again, not the same party"
+[ "$(browse --get --data-urlencode "name=$name" "$demo/parties" | grep -cE 'href="/parties/[0-9a-f-]{36}"')" = 1 ] ||
+    fail "the form sent twice registered more than one party"
+party=$(browse "$location")
+grep -q "<h1>$name</h1>" <<<"$party" || fail "the party registered is not shown: $party"
+grep -q 'PL5260250995' <<<"$party" || fail "the party is shown without its VAT number"
+grep -q "$name" <<<"$(browse --get --data-urlencode "name=$name" -d kind=organization "$demo/parties")" || fail "the party registered is not found by its name"
+[ "$(browse -o /dev/null -w '%{http_code}' "$demo/parties/00000000-0000-4000-8000-000000000000")" = 404 ] || fail "an unknown party is not a 404"
 
 step "signing out ends the session at the provider too"
 csrf=$(browse "$demo/" | sed -n 's/.*name="_csrf_token" value="\([^"]*\)".*/\1/p')

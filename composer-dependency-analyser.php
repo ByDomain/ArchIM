@@ -90,10 +90,9 @@ if (($composer['type'] ?? 'library') === 'project') {
 
 // The demo (ADR 0019) has a vendor/ and tools of its own: its bin/console, outside the scanned code, runs Symfony's
 // console, PHPStan analyses it, FrameworkBundle gives the kernel's clock and HTTP client only with symfony/clock and
-// symfony/http-client installed (its code uses their contracts; its tests their mocks), and the CSRF tokens its
-// sign-out form carries only with symfony/security-csrf.
+// symfony/http-client installed (its code uses their contracts; its tests their mocks).
 if ($composer['name'] === 'archim/demo-app') {
-    $config->ignoreErrorsOnPackages(['symfony/console', 'phpstan/phpstan', 'symfony/security-csrf'], [ErrorType::UNUSED_DEPENDENCY]);
+    $config->ignoreErrorsOnPackages(['symfony/console', 'phpstan/phpstan'], [ErrorType::UNUSED_DEPENDENCY]);
     $config->ignoreErrorsOnPackages(['symfony/clock', 'symfony/http-client'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);
 }
 

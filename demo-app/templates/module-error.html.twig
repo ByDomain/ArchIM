@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ error.module|capitalize }}{% endblock %}
+
+{% block main %}
+    <article>
+        {% if error.status is defined %}
+            {% if error.status == 403 %}
+                <header><h1>Not allowed</h1></header>
+                <p class="refused">{{ error.module|capitalize }} does not let you see this: {{ error.message }}</p>
+                {% if error.type == 'account-not-known' %}
+                    <p>{{ error.module|capitalize }} does not know your account yet: Access's history is to be re-published to
+                        it (running locally: the "Signing in" section of docs/guides/running-locally.md).</p>
+                {% endif %}
+            {% elseif error.status == 404 %}
+                <header><h1>Not found</h1></header>
+                <p class="refused">{{ error.message }}</p>
+            {% else %}
+                <header><h1>{{ error.module|capitalize }} failed</h1></header>
+                <p class="refused">{{ error.message }}</p>
+            {% endif %}
+        {% else %}
+            <header><h1>{{ error.module|capitalize }} cannot be reached</h1></header>
+            <p class="refused">The demo cannot reach {{ error.module }}: it is not deployed, or not running.</p>
+        {% endif %}
+        <footer><a href="{{ path('home') }}">Back to the first page</a></footer>
+    </article>
+{% endblock %}

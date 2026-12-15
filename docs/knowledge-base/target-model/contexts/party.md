@@ -187,6 +187,9 @@ changes and personal data, erased with the person, since phase 3c), [Product att
 
 - Found in phase 0; they do not block a stable library and are decided with the first customer's identifier rules:
   - `PassportNumber` and `TextualRegisteredIdentifier` carry a `Validity`, `Pesel` and `TaxNumber` do not.
+  - Found with the demo (phase 11f): `Pesel` and `TaxNumber` check nothing of their value, so a PESEL `123` is
+    registered. Planned in the roadmap (phase 13): each checks its format and the API answers `422`; what becomes of
+    malformed identifiers already stored is decided then.
   - Registered identifier policies are hard-coded to `AlwaysAllowRegisteredIdentifierDefiningPolicy` in `Person` and
     `Organization`, so the check of the registered identifiers at registration never refuses anything. Decided
     (2026-12-04): it stays until further policies are added, and those policies, restrictions per role among them (as
