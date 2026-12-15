@@ -1,0 +1,604 @@
+openapi: 3.0.3
+info:
+  title: ArchIM Ordering API
+  version: 1.0.0
+  description: |
+    The HTTP API of ArchIM's Ordering module: orders of a process, coordinated until their fulfiller reports how their
+    fulfillment ended. Ordering does not fulfil orders: the process an order is of does, in this deployment or another,
+    and reports its progress over the Distributed Bus (`ordering.update_fulfillment_state`), not over this API.
+
+    - An order is identified by a UUID the client chooses. It is of a process (`processId`), placed as a draft with its
+      parties at order level, each a snapshot (`partySnapshot`) in its roles (`ORDERER`, `PAYER`, `RECEIVER`, `SENDER`,
+      `SELLER`, `EXECUTOR`, `DELIVERY_CONTACT`, `PICKUP_AUTHORIZED`, or a role of the process, upper-case words joined
+      by underscores), and the lines it starts with. Whose order of which process it is never changes.
+    - A line is identified by a UUID the client chooses, unique in its order. It points at a product (`productId`), a
+      quantity, the specification the orderer chose, the parties of the line, and the price the orderer computed
+      (`pricing`): not priced yet, calculated, estimated, or arbitrary with its reason, each with the moment the price
+      comes from (`pricedAt`). Ordering computes no totals. Lines are added to a draft, and removed from a draft or,
+      with a reason, from a confirmed order; a line is never changed, but removed and another added.
+    - Parties and lines are sent and answered in the shapes Ordering publishes them in (`public.ordering.order_confirmed`
+      of `archim/ordering-contract`).
+    - Status: `draft`, `confirmed`, `processing`, `fulfilled`, or `cancelled`. A failed fulfillment cancels the order,
+      with the issues the fulfiller reported (`issues`).
+    - Every moment is in UTC, with its offset (`2026-12-01T10:00:00+00:00`). A moment sent with another offset is
+      converted to UTC.
+    - Errors are `application/problem+json` (RFC 9457). Their `type` is stable; a client may branch on it:
+      - `https://archim.bydomain/problem/malformed-request` (`400`): the request cannot be read, for example a field
+        missing or of the wrong type, an id that is no UUID, a type of an address or of a pricing not of its list, an
+        amount of money that is no decimal number, a currency that is no ISO 4217 code, a moment without its offset, a
+        status not of its list, a role in the query that is no upper-case name;
+      - `https://archim.bydomain/problem/invalid-value` (`422`): a value the module does not accept, for example a role
+        that is no upper-case name, a quantity that is negative or no number, a line under an id another line of the
+        order has, a line of a confirmed order removed without a reason;
+      - `https://archim.bydomain/problem/refused` (`422`): what the order's state or its process refuses, for example
+        a line added to a confirmed order, a cancelled order confirmed, roles the process's policy does not allow;
+      - `https://archim.bydomain/problem/conflict` (`409`): an order placed again with another process, other parties or
+        a line it does not hold as sent, another line put under a line's id; or the order was changed by other requests
+        at once so often that the change could not be made, and the request is to be repeated;
+      - `https://archim.bydomain/problem/not-found` (`404`): no order or no line under the id;
+      - `about:blank` (`401`, `403`): no or an invalid access token, a caller who may not do it.
+    - Every request carries an access token. A permission is held everywhere:
+      - `ordering.view`: read and find orders;
+      - `ordering.order`: place orders, add and remove their lines, confirm and cancel them.
+    - A client ignores response fields it does not know: new ones are added without a new version.
+servers:
+  - url: /
+security:
+  - bearer: []
+paths:
+  /ordering/v1/orders:
+    get:
+      operationId: findOrders
+      summary: The orders matching every criterion given, by their ids
+      parameters:
+        - name: party
+          in: query
+          required: false
+          description: A party taking part at order level, by the id of its snapshot; line-level parties do not count.
+          schema:
+            type: string
+        - name: role
+          in: query
+          required: false
+          description: A role at order level; with `party`, the role that party plays.
+          schema:
+            type: string
+        - name: process
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+      responses:
+        '200':
+          description: The orders.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Orders'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /ordering/v1/orders/{orderId}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      operationId: getOrder
+      summary: An order as it stands
+      responses:
+        '200':
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: placeOrder
+      summary: Place an order under an id the client chose
+      description: 'The first request places the order, a draft of the process, with its parties and the lines it starts
+        with. Again, with the same process and parties, and lines the order holds as they are sent, nothing changes; the
+        order may hold more lines by then. Another process, other parties or a line the order does not hold as sent is
+        a conflict (`409`): lines change one by one, under their own paths.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderDefinition'
+            example:
+              processId: service-visit
+              parties:
+                - partySnapshot:
+                    partyId: 52409130-f7d0-4a67-8aa0-04b615fff7d7
+                    name: Acme
+                    addresses:
+                      - type: email
+                        address:
+                          email: orders@acme.example
+                    identifiers: []
+                  roles: [ORDERER, PAYER]
+              lines:
+                - id: 9a1e6b2c-7d4f-4e3a-8b5c-1f2e3d4c5b6a
+                  productId: coffee-machine-service
+                  quantity:
+                    amount: '2'
+                    unit:
+                      symbol: h
+                      name: hours
+                  specification:
+                    model: X1
+                  parties: []
+                  pricing:
+                    type: CalculatedPricing
+                    unitPrice:
+                      amount: '120'
+                      currencyCode: PLN
+                    totalPrice:
+                      amount: '240'
+                      currencyCode: PLN
+                    breakdownItems: []
+                    pricedAt: '2026-11-24T09:00:00+00:00'
+      responses:
+        '201':
+          description: The order is placed, a draft.
+          headers:
+            Location:
+              description: The order's address, `/ordering/v1/orders/{orderId}`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '200':
+          description: The order was placed so before; nothing changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /ordering/v1/orders/{orderId}/lines/{lineId}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+      - $ref: '#/components/parameters/LineId'
+    get:
+      operationId: getOrderLine
+      summary: A line as the order holds it
+      responses:
+        '200':
+          description: The line.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Line'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      operationId: addOrderLine
+      summary: Add a line to a draft under an id the client chose
+      description: 'The line is added to the draft, with the `reason` for it when given. Again, the same line changes
+        nothing. Another line under its id is a conflict (`409`): a line is never changed, but removed and another
+        added. A line is added to a draft only (`422 refused`).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LineDefinition'
+            example:
+              productId: coffee-machine-service
+              quantity:
+                amount: '1'
+                unit:
+                  symbol: h
+                  name: hours
+              specification:
+                model: X1
+              parties: []
+              pricing:
+                type: NotPricedYet
+              reason: Agreed on the phone
+      responses:
+        '201':
+          description: The line is added.
+          headers:
+            Location:
+              description: The line's address, `/ordering/v1/orders/{orderId}/lines/{lineId}`.
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Line'
+        '200':
+          description: The order held the line so before; nothing changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Line'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    delete:
+      operationId: removeOrderLine
+      summary: Remove a line from a draft or, with a reason, from a confirmed order
+      description: 'A line of a confirmed order is removed only with a `reason`, and its fulfiller learns of it
+        (`public.ordering.order_line_removed`). A line the order does not hold is removed already. The lines of an order
+        being processed, fulfilled or cancelled are not changed (`422 refused`).'
+      parameters:
+        - name: reason
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '204':
+          description: The order holds no such line.
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /ordering/v1/orders/{orderId}/confirmation:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    put:
+      operationId: confirmOrder
+      summary: Confirm a draft
+      description: 'The draft is confirmed: its fulfiller is started, in this deployment, or learns of it from the public
+        event `public.ordering.order_confirmed` in another. An order confirmed before stays as it is; a cancelled order
+        is not confirmed (`422 refused`).'
+      responses:
+        '204':
+          description: The order is confirmed.
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /ordering/v1/orders/{orderId}/cancellation:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    put:
+      operationId: cancelOrder
+      summary: Cancel an order
+      description: 'The order is cancelled; once its fulfillment started, its fulfiller learns of it
+        (`public.ordering.order_cancelled`). A cancelled order stays as it is.'
+      responses:
+        '204':
+          description: The order is cancelled.
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      description: Chosen by the client, a UUID.
+      schema:
+        type: string
+    LineId:
+      name: lineId
+      in: path
+      required: true
+      description: Chosen by the client, a UUID, unique in its order.
+      schema:
+        type: string
+  responses:
+    Unauthenticated:
+      description: No access token, or one that cannot be validated.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: 'The caller may not do it: its account is not known to Ordering yet (`account-not-known`), is not
+        active, or does not hold the permission the request needs.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem:
+      description: The request was not carried out.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+    Moment:
+      type: string
+      format: date-time
+      description: ISO 8601 with its offset; Ordering answers in UTC.
+    OrderStatus:
+      type: string
+      enum: [draft, confirmed, pending_allocation, processing, fulfilled, closed, cancelled]
+      description: '`pending_allocation` and `closed` are reserved: no order is in them yet.'
+    Money:
+      type: object
+      required: [amount, currencyCode]
+      properties:
+        amount:
+          type: string
+          pattern: '^-?[0-9]+(\.[0-9]+)?$'
+          description: A decimal number.
+        currencyCode:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: ISO 4217.
+    Address:
+      type: object
+      required: [type, address]
+      properties:
+        type:
+          type: string
+          enum: [email, geo]
+        address:
+          type: object
+          description: '`{email}` of an email address; `{name, supplement, street, city, zipCode, countryCode}` of a
+            geographic one, `supplement` null when there is none.'
+          properties:
+            email:
+              type: string
+            name:
+              type: string
+            supplement:
+              type: string
+              nullable: true
+            street:
+              type: string
+            city:
+              type: string
+            zipCode:
+              type: string
+            countryCode:
+              type: string
+    PartyInOrder:
+      type: object
+      required: [partySnapshot, roles]
+      properties:
+        partySnapshot:
+          type: object
+          required: [partyId, name, addresses, identifiers]
+          properties:
+            partyId:
+              type: string
+              minLength: 1
+            name:
+              type: string
+              minLength: 1
+            addresses:
+              type: array
+              items:
+                $ref: '#/components/schemas/Address'
+            identifiers:
+              type: array
+              items:
+                type: object
+                required: [type, value]
+                properties:
+                  type:
+                    type: string
+                  value:
+                    type: string
+        roles:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            pattern: '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$'
+    Breakdown:
+      type: object
+      required: [componentName, role, attributes, unitPrice, totalPrice, children]
+      properties:
+        componentName:
+          type: string
+        role:
+          type: string
+          nullable: true
+        attributes:
+          description: Recorded, never interpreted; an object, an empty list when there are none.
+        unitPrice:
+          $ref: '#/components/schemas/Money'
+        totalPrice:
+          $ref: '#/components/schemas/Money'
+        children:
+          type: array
+          items:
+            type: object
+            description: A breakdown item, of this shape.
+    Pricing:
+      type: object
+      required: [type]
+      description: '`NotPricedYet` carries nothing else; `CalculatedPricing` and `EstimatedPricing` carry their unit and
+        total price, `pricedAt` and `breakdownItems`; `ArbitraryPricing` its unit and total price, `pricedAt` and its
+        `reason`. `isDefinitive` is answered, never read.'
+      properties:
+        type:
+          type: string
+          enum: [NotPricedYet, CalculatedPricing, EstimatedPricing, ArbitraryPricing]
+        isDefinitive:
+          type: boolean
+        unitPrice:
+          $ref: '#/components/schemas/Money'
+        totalPrice:
+          $ref: '#/components/schemas/Money'
+        breakdownItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/Breakdown'
+        reason:
+          type: string
+        pricedAt:
+          $ref: '#/components/schemas/Moment'
+    LineDefinition:
+      type: object
+      required: [productId, quantity, specification, parties, pricing]
+      properties:
+        productId:
+          type: string
+        quantity:
+          type: object
+          required: [amount, unit]
+          properties:
+            amount:
+              type: string
+              pattern: '^[0-9]+(\.[0-9]+)?$'
+            unit:
+              type: object
+              required: [symbol, name]
+              properties:
+                symbol:
+                  type: string
+                name:
+                  type: string
+        specification:
+          description: The attributes the orderer chose, by their names; an object, an empty list when there are none.
+        parties:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartyInOrder'
+        pricing:
+          $ref: '#/components/schemas/Pricing'
+        reason:
+          type: string
+          description: Why the line is added; recorded with it.
+    Line:
+      allOf:
+        - $ref: '#/components/schemas/LineDefinition'
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+              format: uuid
+    OrderDefinition:
+      type: object
+      required: [processId, parties]
+      properties:
+        processId:
+          type: string
+        parties:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartyInOrder'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+    Issue:
+      type: object
+      required: [code, severity, foundAt, context]
+      properties:
+        code:
+          type: string
+        severity:
+          type: string
+          enum: [notice, warning, error]
+        foundAt:
+          $ref: '#/components/schemas/Moment'
+        context:
+          description: What the fulfiller tells of the issue; an object, an empty list when there is nothing.
+    Order:
+      type: object
+      required: [orderId, processId, status, issues, parties, lines]
+      properties:
+        orderId:
+          type: string
+        processId:
+          type: string
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        issues:
+          type: array
+          description: 'What the fulfiller reported with the last progress, an error among them when its fulfillment
+            failed; none once the orderer cancelled the order.'
+          items:
+            $ref: '#/components/schemas/Issue'
+        parties:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartyInOrder'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+    Orders:
+      type: object
+      required: [orders]
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'

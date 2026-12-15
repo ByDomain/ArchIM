@@ -237,6 +237,32 @@ final class OrderTest extends TestCase
     }
 
     #[Test]
+    public function an_order_is_placed_with_lines_of_their_own_ids(): void
+    {
+        $ecotone = OrderingTestSupport::bootstrap();
+        $lineId = OrderLineId::random();
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(\sprintf('Order line %s is in the order already', $lineId));
+
+        $this->orders($ecotone)->createOrder(Orders::create(OrderId::random(), lines: [Orders::line($lineId), Orders::line($lineId)]));
+    }
+
+    #[Test]
+    public function a_line_is_added_under_an_id_no_line_of_the_order_has(): void
+    {
+        $ecotone = OrderingTestSupport::bootstrap();
+        $orderId = OrderId::random();
+        $lineId = OrderLineId::random();
+        $this->orders($ecotone)->createOrder(Orders::create($orderId, lines: [Orders::line($lineId)]));
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(\sprintf('Order line %s is in the order already', $lineId));
+
+        $this->orders($ecotone)->addLine(new AddLine($orderId, Orders::line($lineId)));
+    }
+
+    #[Test]
     public function a_line_is_removed_once(): void
     {
         $ecotone = OrderingTestSupport::bootstrap();

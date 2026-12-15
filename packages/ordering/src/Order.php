@@ -87,7 +87,10 @@ final class Order
     public static function create(#[Payload] CreateOrder $command, #[Reference] RoleValidationPolicyLocator $roles): array
     {
         $parties = OrderParties::of($command->parties, $roles->forOrderLevel($command->processId));
-        $lines = array_map(static fn(OrderLine $line): OrderLine => self::validLine($line, $command->processId, $roles), $command->orderLines);
+        $lines = [];
+        foreach ($command->orderLines as $line) {
+            $lines[] = self::validLine($line, $lines, $command->processId, $roles);
+        }
 
         return [new OrderPlaced($command->orderId, $command->processId, $parties, $lines, $command->replyTo)];
     }
@@ -100,7 +103,7 @@ final class Order
             throw CannotAddLinesException::inStatus($this->status);
         }
 
-        return [new OrderLineAdded($this->orderId, self::validLine($command->line, $this->processId, $roles), $command->reason)];
+        return [new OrderLineAdded($this->orderId, self::validLine($command->line, $this->lines, $this->processId, $roles), $command->reason)];
     }
 
     /** @return list<object> */
@@ -263,8 +266,17 @@ final class Order
         return $line->hasLineLevelParties() ? OrderParties::merge($this->parties, OrderParties::validated(...$line->parties)) : $this->parties;
     }
 
-    private static function validLine(OrderLine $line, string $processId, RoleValidationPolicyLocator $roles): OrderLine
+    /**
+     * A line under an id no other line of the order has, its parties in the roles the process allows on a line.
+     *
+     * @param list<OrderLine> $others
+     */
+    private static function validLine(OrderLine $line, array $others, string $processId, RoleValidationPolicyLocator $roles): OrderLine
     {
+        Assertion::false(
+            array_any($others, static fn(OrderLine $other): bool => $other->id->equals($line->id)),
+            \sprintf('Order line %s is in the order already', $line->id),
+        );
         OrderParties::of($line->parties, $roles->forOrderLineLevel($processId));
 
         return $line;

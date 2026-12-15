@@ -127,11 +127,16 @@ jobs:
               - 'packages/access-keycloak/**'
               - 'packages/access-symfony-bundle/**'
               - 'packages/access-app/**'
-            ordering:
+            ordering: &ordering
               - *messaging
               - *testing
               - 'packages/ordering/**'
               - 'packages/ordering-contract/**'
+            ordering-symfony-bundle:
+              - *ordering
+              - *runtime-symfony-bundle
+              - *security-symfony-bundle
+              - 'packages/ordering-symfony-bundle/**'
             product: &product
               - *messaging
               - *testing

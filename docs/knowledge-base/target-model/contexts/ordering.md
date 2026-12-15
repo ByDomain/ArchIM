@@ -18,7 +18,7 @@ price the orderer computed. Archetype: [Ordering](../../archetypes/ordering.md).
   `OrderCancelled`, `FulfillmentStateUpdated`, `OrderReachedFinalState`. Hand-written converters
   (`Infrastructure/Converter/OrderEventConverters`) store the events in the published shape of the values.
 - Lines are added only to a draft; a line is removed from a draft or a confirmed order, from a confirmed one only with
-  a reason.
+  a reason. The lines of an order are unique by id: a line under the id of another line of the order is refused.
 - Status: `DRAFT → CONFIRMED → PROCESSING → FULFILLED`, or `CANCELLED`. A failed order is a cancelled order with an
   `ERROR` issue; there is no separate failed status. `CLOSED` and `PENDING_ALLOCATION` are reserved.
 - Fulfillment by process (`processId`):
@@ -42,7 +42,8 @@ price the orderer computed. Archetype: [Ordering](../../archetypes/ordering.md).
   snapshot carries `pricedAt`, the moment the price comes from: the price agreed then holds even if the pricing rules
   change. Ordering computes no totals.
 - Queries across orders read `Infrastructure/ReadModel/OrdersProjection`, a synchronous projection of the order stream
-  (table `ordering_orders`, JSONB with GIN indexes), written in the command's transaction.
+  (table `ordering_orders`, JSONB with GIN indexes), written in the command's transaction. It keeps the issues the
+  fulfiller reported with the last progress, so that an order is read as it stands, a failed one with its error.
 - No dependency on Party or Product: parties are snapshots (`PartySnapshot` with a text `partyId`, addresses,
   identifiers), the product is a text `productId`.
 
@@ -52,8 +53,9 @@ price the orderer computed. Archetype: [Ordering](../../archetypes/ordering.md).
   confirmed order), confirm, cancel, `UpdateFulfillmentState`; gateway `OrderGateway`
   (`#[DbalTransaction]`), returning only published types (`OrderState`, `OrderLine`, `OrderParties`).
 - Queries across orders: gateway `OrderQueriesGateway` — `HasOrderFor` (a party in an order-level role, processes,
-  statuses), `HasActiveOrderFor` (a line attribute in an active order of the processes), `LineSpecificationsForParty`.
-  Line-level parties do not count.
+  statuses), `HasActiveOrderFor` (a line attribute in an active order of the processes), `LineSpecificationsForParty`,
+  an order as it stands (`order`, an `OrderSummary`: process, status, issues, parties, lines) and orders found by a
+  party, its role, their process and status (`FindOrders`). Line-level parties do not count.
 - Outgoing command: `OrderFinished` to the orderer's `ReplyTo`.
 - SPI: `Fulfillment\OrderServices`, `Fulfillment\RoleValidationPolicy`.
 - Public events: `public.ordering.order_confirmed` (process, parties, lines), `public.ordering.order_line_removed`
@@ -81,7 +83,8 @@ Distributed Bus commands across deployments.
 | History of changes after placement, with reasons; a removed line of a confirmed order published (`order_line_removed`) | ✅ |
 | Moment of pricing (`pricedAt`) in the price snapshot | ✅ |
 | Queries across orders (has an order for a party / role / process, active order for a line attribute, line specifications for a party) | ✅ `OrderQueriesGateway`, answered by `Infrastructure/ReadModel/DbalOrderQueries` from `OrdersProjection` (GIN indexes); verified on PostgreSQL |
-| HTTP API with OpenAPI definition, migrations (the event store and the projection table, today created by Ecotone and `OrdersProjection`), runtime package, deployment unit | ⬜ [runtime and deployment](../roadmap.md#phase-11--runtime) |
+| HTTP API with OpenAPI definition (`/ordering/v1`, `ordering-contract/api/openapi.yaml`), migrations of the projection table, permissions (`ordering.view`, `ordering.order`) | ✅ `ordering-symfony-bundle`, Behat scenarios (phase 11d, part 5a) |
+| Runtime package, deployment unit | ⬜ [runtime and deployment](../roadmap.md#phase-11--runtime), phase 11d, part 5b |
 | JSON schemas of public events (`packages/ordering-contract/schema/public-event/`) and of `OrderFinished` / `ordering.update_fulfillment_state` (`schema/distributed/`) | ✅ contract tests from both sides (`ContractTest`) |
 | Remote flow (confirm, fulfil, fail, reply) tested end to end on RabbitMQ | ✅ `RemoteFulfillmentFlowIntegrationTest` |
 
@@ -93,6 +96,13 @@ Distributed Bus commands across deployments.
   moment of pricing (`pricedAt`), a decision of the orderer carried in the snapshot.
 - Event sourcing (2026-11-25, [ADR 0006](../../../adr/0006-ordering-across-deployments.md)): the order must keep its
   history after it is placed — what was ordered, what changed, when and why — and the stream is that history.
+
+- Over HTTP (2026-12-15), an order is placed by a `PUT` under the id the client chose, with its process, its parties
+  and its first lines; again, with the same process and parties and lines it holds as sent, it changes nothing, and
+  anything else is a conflict. Its lines change one by one under their own paths (`PUT` adds one to a draft, `DELETE`
+  removes one), a line never changed but removed and another added; confirmation and cancellation are resources of
+  their own (`PUT`). Parties and lines are sent in the shapes Ordering publishes them in. A fulfillment's progress is
+  reported over the Distributed Bus only: a fulfiller is another module, never a client of the API.
 
 ## Open points
 

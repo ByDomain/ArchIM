@@ -633,6 +633,17 @@ reviewed on its own; 11a settles the pattern the others follow.
   and Party on its image with a pipeline added: an organization registered before is unknown until Party re-publishes its history, then an opportunity
   with it opens; a lead converted is registered in Party as a person, its opportunity won makes the person a client,
   and Party's erasure of the person reaches CRM, all through the broker.
+  Ordering in two parts. Part 5a: `OrderingAssembly` (the local fulfillers and the role policies as its ports, none
+  by default, its channel `ordering.replies` behind the outbox, its migration, no history to re-publish), the lines of
+  an order unique by id, the issues of the last progress kept in `OrdersProjection`, an order read as it stands and
+  orders found by a party, its role, their process and status (`OrderQueriesGateway::order` and `::find`),
+  `ordering-symfony-bundle` with `/ordering/v1` (orders under UUIDs clients choose, placed as drafts by the first
+  `PUT` with their parties and first lines, whose process and parties never change, confirmed and cancelled under
+  their own paths; lines under UUIDs clients choose, added to a draft and removed, from a confirmed order with a
+  reason), its OpenAPI definition in `ordering-contract`, the catalogue `ordering` (`.view`, `.order`) and Behat
+  scenarios with the fulfiller's reports received as the Distributed Bus delivers them. A fulfillment is reported over
+  the Distributed Bus only. Part 5b: `ordering-app` and its smoke test, an order confirmed reaching a fulfiller in
+  another deployment through the broker, and its reports back.
 - **11e — Know-how**: guides for running ArchIM locally, installing a module's bundle into an existing Symfony
   application (the firewall, the kernel's connection, the addresses of other modules), the conventions of a bundle and
   a runtime package, adding a permission and a voter, configuring an OpenID Connect provider (Keycloak as the example),

@@ -2,8 +2,8 @@
 
 The contract of the messages of [ArchIM](https://github.com/ByDomain/ArchIM)'s Ordering module
 ([`archim/ordering`][ordering]): a JSON Schema (2020-12) for every message it publishes or accepts from other
-deployments, each with its `title`, `description` and `examples`. It contains no code of the module and has no
-dependencies.
+deployments, each with its `title`, `description` and `examples`, and the OpenAPI definition of its HTTP API. It
+contains no code of the module and has no dependencies.
 
 ## What it provides
 
@@ -11,8 +11,9 @@ dependencies.
   they share.
 - `schema/distributed/`: one schema per command or reply over the Distributed Bus, named after its routing key, and the
   definitions they share.
-- `ArchIM\Contract\Ordering\OrderingContract`: the directories as constants, so that tests find the schemas wherever the
-  package is installed.
+- `api/openapi.yaml`: the HTTP API, `/ordering/v1` (OpenAPI 3.0).
+- `ArchIM\Contract\Ordering\OrderingContract`: the directories and the definition as constants, so that tests find
+  them wherever the package is installed.
 
 ## How it is used
 

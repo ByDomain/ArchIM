@@ -11,6 +11,7 @@ use ArchIM\Ordering\Event\OrderLineAdded;
 use ArchIM\Ordering\Event\OrderLineRemoved;
 use ArchIM\Ordering\Event\OrderPlaced;
 use ArchIM\Ordering\Order;
+use ArchIM\Ordering\PublishedLanguage\Issue;
 use ArchIM\Ordering\PublishedLanguage\OrderLine;
 use ArchIM\Ordering\PublishedLanguage\OrderStatus;
 use Doctrine\DBAL\Connection;
@@ -26,8 +27,8 @@ use Enqueue\Dbal\DbalContext;
 use Interop\Queue\ConnectionFactory;
 
 /**
- * The orders as the queries across orders need them (`DbalOrderQueries`): process, status, order-level parties and
- * current lines, as JSONB with GIN indexes. Built from the order stream; it can be rebuilt from it.
+ * The orders as the queries across orders need them (`DbalOrderQueries`): process, status with the issues reported,
+ * order-level parties and current lines, as JSONB with GIN indexes. Built from the order stream; it can be rebuilt from it.
  */
 #[ProjectionV2(self::NAME)]
 #[FromAggregateStream(Order::class)]
@@ -66,6 +67,7 @@ final readonly class OrdersProjection
             'order_id' => (string) $event->orderId,
             'process_id' => $event->processId,
             'status' => OrderStatus::DRAFT->value,
+            'issues' => '[]',
             'parties' => json_encode($event->parties->toArray(), \JSON_THROW_ON_ERROR),
             'lines' => json_encode(array_map(static fn(OrderLine $line): array => $line->toArray(), $event->lines), \JSON_THROW_ON_ERROR),
         ]);
@@ -100,13 +102,13 @@ final readonly class OrdersProjection
     #[EventHandler]
     public function whenOrderCancelled(OrderCancelled $event): void
     {
-        $this->status((string) $event->orderId, OrderStatus::CANCELLED);
+        $this->status((string) $event->orderId, OrderStatus::CANCELLED, []);
     }
 
     #[EventHandler]
     public function whenFulfillmentStateUpdated(FulfillmentStateUpdated $event): void
     {
-        $this->status((string) $event->orderId, $event->status);
+        $this->status((string) $event->orderId, $event->status, $event->issues);
     }
 
     /**
@@ -124,15 +126,22 @@ final readonly class OrdersProjection
                 parties JSONB NOT NULL,
                 lines JSONB NOT NULL
             )',
+            // the issues the fulfiller reported, read with the order since its HTTP API
+            'ALTER TABLE ' . self::TABLE . ' ADD COLUMN IF NOT EXISTS issues JSONB NOT NULL DEFAULT \'[]\'',
             'CREATE INDEX IF NOT EXISTS ' . self::TABLE . '_process_status ON ' . self::TABLE . ' (process_id, status)',
             'CREATE INDEX IF NOT EXISTS ' . self::TABLE . '_parties ON ' . self::TABLE . ' USING GIN (parties jsonb_path_ops)',
             'CREATE INDEX IF NOT EXISTS ' . self::TABLE . '_lines ON ' . self::TABLE . ' USING GIN (lines jsonb_path_ops)',
         ];
     }
 
-    private function status(string $orderId, OrderStatus $status): void
+    /** @param list<Issue>|null $issues null when the change leaves the issues as they are */
+    private function status(string $orderId, OrderStatus $status, ?array $issues = null): void
     {
-        $this->connection()->update(self::TABLE, ['status' => $status->value], ['order_id' => $orderId]);
+        $changes = ['status' => $status->value];
+        if ($issues !== null) {
+            $changes['issues'] = json_encode(array_map(static fn(Issue $issue): array => $issue->toArray(), $issues), \JSON_THROW_ON_ERROR);
+        }
+        $this->connection()->update(self::TABLE, $changes, ['order_id' => $orderId]);
     }
 
     private function connection(): Connection
