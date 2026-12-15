@@ -132,11 +132,24 @@ jobs:
               - *testing
               - 'packages/ordering/**'
               - 'packages/ordering-contract/**'
-            ordering-symfony-bundle:
+            ordering-symfony-bundle: &ordering-symfony-bundle
               - *ordering
               - *runtime-symfony-bundle
               - *security-symfony-bundle
               - 'packages/ordering-symfony-bundle/**'
+            # Ordering's smoke test runs next to Access, deployed before it
+            ordering-app:
+              - *ordering-symfony-bundle
+              - 'packages/ordering-app/**'
+              - 'compose.yaml'
+              - '.dockerignore'
+              - 'app-locks.sh'
+              - 'docker/keycloak/**'
+              - 'docker/postgres/**'
+              - 'packages/access/**'
+              - 'packages/access-keycloak/**'
+              - 'packages/access-symfony-bundle/**'
+              - 'packages/access-app/**'
             product: &product
               - *messaging
               - *testing

@@ -50,6 +50,9 @@ parameters:
         - packages/crm-app/src
         - packages/crm-symfony-bundle/config
         - packages/crm-symfony-bundle/src
+        - packages/ordering-app/config
+        - packages/ordering-app/public
+        - packages/ordering-app/src
         - packages/ordering-symfony-bundle/config
         - packages/ordering-symfony-bundle/src
         - packages/runtime-symfony-bundle/config
