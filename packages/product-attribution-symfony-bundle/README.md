@@ -52,7 +52,8 @@ bin/behat -c packages/product-attribution-symfony-bundle/behat.dist.php --strict
 
 ## Documentation
 
-- [Using a module][using-a-module]: installing a module's bundle, and what to run on every deployment.
+- [Using a module][using-a-module]: installing a module's bundle.
+- [Deploying a module][deploying-a-module]: what to run on every deployment, and once when it joins a running system.
 - [Product attribution][product-attribution]: the module's model.
 - [Changing the HTTP API][http-api-changes].
 
@@ -60,6 +61,7 @@ bin/behat -c packages/product-attribution-symfony-bundle/behat.dist.php --strict
 
 Apache License 2.0: see the `LICENSE` file.
 
-[using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/using-a-module.md
+[using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/guides/using-a-module.md
+[deploying-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/guides/deploying-a-module.md
 [product-attribution]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/target-model/contexts/product-attribution.md
 [http-api-changes]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/http-api-changes.md

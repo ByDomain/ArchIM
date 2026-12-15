@@ -9,7 +9,8 @@ Archetype-based Information Management: product information management (PIM) and
 
 Start with the [target model](./docs/knowledge-base/target-model/README.md) and the
 [roadmap](./docs/knowledge-base/target-model/roadmap.md), then the rest of the knowledge base. An application that
-installs a module starts with [using a module](./docs/knowledge-base/engineering/using-a-module.md).
+installs a module starts with the [guides](./docs/guides/README.md): running ArchIM locally, using a module and
+deploying it.
 
 ## Packages
 
@@ -35,6 +36,7 @@ Each library is published on its own ([ADR 0014](./docs/adr/0014-publishing-the-
 
 | Directory | What you find there |
 |---|---|
+| [guides/](./docs/guides/README.md) | running ArchIM locally, installing a module into an application, deploying a module |
 | [knowledge-base/](./docs/knowledge-base/README.md) | target model and roadmap, engineering practices, modeling guidelines, archetypes |
 | [adr/](./docs/adr/README.md) | architecture decision records and the list of open decisions |
 | [architecture/](./docs/architecture/README.md) | C4 diagrams (PlantUML skins; diagrams are added per module) |

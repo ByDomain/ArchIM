@@ -8,6 +8,8 @@ The target model of ArchIM with the roadmap of modules, the engineering practice
 the modeling guidelines the team applies, and the archetypes the modules are built on. Read it before designing a new
 module, a new integration between modules, or a change to a generic module (Party, Product).
 
+Running ArchIM, installing a module and deploying it are in the [guides](../guides/README.md).
+
 The guidelines cover software archetypes, domain-driven design, testing strategies and working with existing code;
 every document separates general principles from how ArchIM applies them.
 
@@ -24,7 +26,6 @@ The [roadmap](./target-model/roadmap.md) sets the order of modules, their milest
 ### [Engineering practices](./engineering/)
 
 - [Module conventions](./engineering/module-conventions.md) — package layout, deployment unit, integration, Ecotone licence boundary, test tiers, CI.
-- [Using a module](./engineering/using-a-module.md) — for an application that installs a module package: requirements, wiring, database, processes, integration.
 - [Outbox](./engineering/outbox.md) — messages stored with the state write and forwarded to RabbitMQ.
 - [Public events](./engineering/public-events.md) — naming, publishing, consuming and versioning events between modules.
 - [Changing the HTTP API](./engineering/http-api-changes.md) — OpenAPI per module, compatible and breaking changes.

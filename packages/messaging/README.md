@@ -27,7 +27,7 @@ Apache License 2.0: see the `LICENSE` file.
 
 [public-events]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/public-events.md
 [outbox]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/outbox.md
-[using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/using-a-module.md
+[using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/guides/using-a-module.md
 [adr-0003]: https://github.com/ByDomain/ArchIM/blob/master/docs/adr/0003-integration-through-public-events-over-amqp-with-outbox.md
 [adr-0006]: https://github.com/ByDomain/ArchIM/blob/master/docs/adr/0006-ordering-across-deployments.md
 [adr-0010]: https://github.com/ByDomain/ArchIM/blob/master/docs/adr/0010-initial-state-of-a-new-consumer-of-public-events.md

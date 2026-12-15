@@ -35,7 +35,7 @@ refer to parties by their identifier and follow Party's public events; they neve
 
 Apache License 2.0: see the `LICENSE` file.
 
-[using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/engineering/using-a-module.md
+[using-a-module]: https://github.com/ByDomain/ArchIM/blob/master/docs/guides/using-a-module.md
 [party]: https://github.com/ByDomain/ArchIM/blob/master/docs/knowledge-base/target-model/contexts/party.md
 [party-contract]: https://github.com/ByDomain/ArchIM/tree/master/packages/party-contract
 [adr-0008]: https://github.com/ByDomain/ArchIM/blob/master/docs/adr/0008-erasure-of-personal-data-by-crypto-shredding.md
