@@ -57,9 +57,9 @@ jobs:
       - uses: ramsey/composer-install@v3
         with:
           dependency-versions: highest
-      # a runtime package's dependencies are checked on its own vendor/, from its lock
+      # a runtime package's dependencies, and the demo's, are checked on its own vendor/, from its lock
       - if: matrix.check == 'dependencies'
-        run: for app in packages/*-app; do composer install -d "$app" --no-interaction --no-progress; done
+        run: for app in packages/*-app demo-app; do composer install -d "$app" --no-interaction --no-progress; done
       - run: ${{ matrix.run }}
 
   # Which packages to test: a package is tested when it or a package it depends on changed.
