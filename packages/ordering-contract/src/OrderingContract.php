@@ -6,7 +6,8 @@ namespace ArchIM\Contract\Ordering;
 
 /**
  * Where the JSON Schemas of Ordering's messages are (ADR 0013): one file per message, named after it, with its examples, and
- * the definitions they share. Only tests read them: the owner's, to check what it sends and accepts, and its consumers'.
+ * the definitions they share, and the OpenAPI definition of its HTTP API. Only tests read them: the owner's, to check what it
+ * sends and accepts, and its consumers'.
  */
 final class OrderingContract
 {
@@ -15,4 +16,7 @@ final class OrderingContract
 
     /** Commands and replies over the Distributed Bus, `<routing key>.json`. */
     public const string DISTRIBUTED = __DIR__ . '/../schema/distributed/';
+
+    /** The OpenAPI definition of Ordering's HTTP API (`/ordering/v1`). */
+    public const string OPENAPI = __DIR__ . '/../api/openapi.yaml';
 }

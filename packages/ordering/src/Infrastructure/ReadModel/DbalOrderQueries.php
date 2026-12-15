@@ -4,9 +4,16 @@ declare(strict_types=1);
 
 namespace ArchIM\Ordering\Infrastructure\ReadModel;
 
+use ArchIM\Ordering\PublishedLanguage\Issue;
+use ArchIM\Ordering\PublishedLanguage\OrderId;
+use ArchIM\Ordering\PublishedLanguage\OrderLine;
 use ArchIM\Ordering\PublishedLanguage\OrderLineSpecification;
 use ArchIM\Ordering\PublishedLanguage\OrderQueriesGateway;
+use ArchIM\Ordering\PublishedLanguage\OrderStatus;
 use ArchIM\Ordering\PublishedLanguage\OrderStatuses;
+use ArchIM\Ordering\PublishedLanguage\OrderSummary;
+use ArchIM\Ordering\PublishedLanguage\PartyInOrder;
+use ArchIM\Ordering\PublishedLanguage\Query\FindOrders;
 use ArchIM\Ordering\PublishedLanguage\Query\HasActiveOrderFor;
 use ArchIM\Ordering\PublishedLanguage\Query\HasOrderFor;
 use ArchIM\Ordering\PublishedLanguage\Query\LineSpecificationsForParty;
@@ -28,6 +35,8 @@ use Interop\Queue\ConnectionFactory;
  */
 final readonly class DbalOrderQueries
 {
+    private const string SUMMARY = 'SELECT order_id, process_id, status, issues, parties, lines FROM ' . OrdersProjection::TABLE;
+
     /** Use the very `DbalConnectionFactory` service Ecotone uses, as for `OrdersProjection`. */
     public function __construct(private ConnectionFactory $connectionFactory) {}
 
@@ -91,6 +100,59 @@ final readonly class DbalOrderQueries
         return array_map(
             static fn(string $specification): OrderLineSpecification => new OrderLineSpecification(json_decode($specification, true, flags: \JSON_THROW_ON_ERROR)),
             $specifications,
+        );
+    }
+
+    #[QueryHandler(OrderQueriesGateway::ORDER)]
+    public function order(#[Payload] OrderId $orderId): ?OrderSummary
+    {
+        $row = $this->connection()->fetchAssociative(self::SUMMARY . ' WHERE order_id = :orderId', ['orderId' => (string) $orderId]);
+
+        return $row === false ? null : self::summaryOf($row);
+    }
+
+    /** @return list<OrderSummary> */
+    #[QueryHandler(OrderQueriesGateway::FIND)]
+    public function find(#[Payload] FindOrders $query): array
+    {
+        $conditions = [];
+        $parameters = [];
+        if ($query->partyId !== null || $query->role !== null) {
+            $party = ($query->partyId === null ? [] : ['partySnapshot' => ['partyId' => $query->partyId]])
+                + ($query->role === null ? [] : ['roles' => [$query->role->name]]);
+            $conditions[] = 'parties @> CAST(:parties AS JSONB)';
+            $parameters['parties'] = json_encode([$party], \JSON_THROW_ON_ERROR);
+        }
+        if ($query->processId !== null) {
+            $conditions[] = 'process_id = :processId';
+            $parameters['processId'] = $query->processId;
+        }
+        if ($query->status !== null) {
+            $conditions[] = 'status = :status';
+            $parameters['status'] = $query->status->value;
+        }
+        $where = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
+
+        return array_map(self::summaryOf(...), $this->connection()->fetchAllAssociative(self::SUMMARY . $where . ' ORDER BY order_id', $parameters));
+    }
+
+    /** @param array<string, mixed> $row */
+    private static function summaryOf(array $row): OrderSummary
+    {
+        /** @var list<array<string, mixed>> $issues */
+        $issues = json_decode((string) $row['issues'], true, flags: \JSON_THROW_ON_ERROR);
+        /** @var list<array<string, mixed>> $parties */
+        $parties = json_decode((string) $row['parties'], true, flags: \JSON_THROW_ON_ERROR);
+        /** @var list<array<string, mixed>> $lines */
+        $lines = json_decode((string) $row['lines'], true, flags: \JSON_THROW_ON_ERROR);
+
+        return new OrderSummary(
+            OrderId::ofString((string) $row['order_id']),
+            (string) $row['process_id'],
+            OrderStatus::from((string) $row['status']),
+            array_map(Issue::fromArray(...), $issues),
+            array_map(PartyInOrder::fromArray(...), $parties),
+            array_map(OrderLine::fromArray(...), $lines),
         );
     }
 

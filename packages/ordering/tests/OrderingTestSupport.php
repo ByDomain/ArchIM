@@ -38,7 +38,6 @@ final class OrderingTestSupport
                 OrderingPublicEventTranslator::class,
                 FulfillmentStateReceiver::class,
                 OrderReachedFinalStateConverter::class,
-                OrderingConfig::class,
                 Orderer::class,
             ],
             containerOrAvailableServices: [
@@ -46,13 +45,13 @@ final class OrderingTestSupport
                 new OrderingPublicEventTranslator(),
                 new FulfillmentStateReceiver(),
                 new OrderReachedFinalStateConverter(),
-                new OrderingConfig(),
                 OrderServicesLocator::class => $fulfillers,
                 RoleValidationPolicyLocator::class => $roles,
                 DistributedBus::class => $distributedBus,
             ],
             configuration: ServiceConfiguration::createWithDefaults()
                 ->withEnvironment('test')
+                ->withExtensionObjects(OrderingConfig::inMemory())
                 ->withSkippedModulePackageNames(ModulePackageList::allPackagesExcept([ModulePackageList::ASYNCHRONOUS_PACKAGE])),
             addInMemoryStateStoredRepository: true,
             addInMemoryEventSourcedRepository: true,

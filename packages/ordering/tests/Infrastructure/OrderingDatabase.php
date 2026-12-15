@@ -56,6 +56,14 @@ final class OrderingDatabase
         return getenv('AMQP_DSN') ?: 'amqp://archim:archim@localhost:55672/%2f';
     }
 
+    /** What Ordering's migration runs (`OrderingAssembly::schemaSql()`), before Ordering starts. */
+    public static function migrate(): void
+    {
+        foreach (new OrderingAssembly()->schemaSql() as $statement) {
+            self::connection()->executeStatement($statement);
+        }
+    }
+
     /** Skips the test locally (fails it in CI) when PostgreSQL is not reachable. */
     public static function requireDatabase(TestCase $test): void
     {
@@ -71,6 +79,7 @@ final class OrderingDatabase
 
     public static function bootstrap(?object $extraService = null, bool $distributed = false, RecordingDistributedBus $recordedBus = new RecordingDistributedBus()): FlowTestSupport
     {
+        self::migrate();
         // PHPUnit keeps every test, and the Ecotone it holds, until the run ends: the previous test's connection is
         // closed here, or the integration suite runs out of PostgreSQL's connections
         self::$previous?->createContext()->getDbalConnection()->close();
@@ -84,7 +93,6 @@ final class OrderingDatabase
             new DbalOrderQueries($connectionFactory),
             new OrderFinishedReplier(),
             new OrderingPublicEventTranslator(),
-            new OrderingConfig(),
             new PublicEventOutbox(),
             new FulfillmentStateReceiver(),
             OrderServicesLocator::class => new OrderServicesLocator(),
@@ -103,7 +111,7 @@ final class OrderingDatabase
             DbalConfiguration::createWithDefaults()->withTransactionOnCommandBus(true),
             EventSourcingConfiguration::createWithDefaults(),
             ...OutboxConfig::extensionObjects(),
-            ...OutboxConfig::durable(OrderingConfig::ASYNC_CHANNEL),
+            ...OrderingConfig::durableInMemory(),
         ];
         if ($distributed) {
             $packages[] = ModulePackageList::AMQP_PACKAGE;
