@@ -2,7 +2,7 @@
 # Host ports are shifted from the defaults so they do not collide with other projects;
 # override them with ARCHIM_DB_PORT, ARCHIM_AMQP_PORT, ARCHIM_AMQP_UI_PORT, ARCHIM_KEYCLOAK_PORT, ARCHIM_MAIL_UI_PORT,
 # ARCHIM_PARTY_PORT, ARCHIM_ACCESS_PORT, ARCHIM_PRODUCT_PORT, ARCHIM_PRODUCT_ATTRIBUTION_PORT, ARCHIM_CATALOG_PORT,
-# ARCHIM_CRM_PORT.
+# ARCHIM_CRM_PORT, ARCHIM_ORDERING_PORT.
 name: archim
 
 # What every process of Party shares: its image, its configuration, and the migrations having run.
@@ -104,6 +104,26 @@ x-crm-app: &crm-app
     rabbitmq: { condition: service_healthy }
     keycloak: { condition: service_healthy }
     crm-migrate: { condition: service_completed_successfully }
+
+# What every process of Ordering shares: its image, its configuration, and the migrations having run.
+x-ordering-app: &ordering-app
+  profiles: ["apps"]
+  image: archim-ordering-app
+  build:
+    context: .
+    dockerfile: packages/ordering-app/Dockerfile
+  environment:
+    APP_SECRET: local-only
+    DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_ordering
+    AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
+    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
+    ORDERING_ISSUER: http://keycloak:8080/realms/archim
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
+    keycloak: { condition: service_healthy }
+    ordering-migrate: { condition: service_completed_successfully }
 
 x-access-app: &access-app
   profiles: ["apps"]
@@ -478,6 +498,57 @@ services:
     healthcheck: { disable: true }
   crm-catalogues:
     <<: *crm-app
+    command: ["bin/console", "ecotone:run", "security.catalogues"]
+    healthcheck: { disable: true }
+
+  # Ordering (packages/ordering-app), behind the `apps` profile.
+  # Its API: http://localhost:55087/ordering/v1, with an access token of the Keycloak above as the processes reach it
+  # (http://keycloak:8080/realms/archim), for the audience archim-ordering; /health, /ready.
+  # The migrations and the step of every deploy (its permission catalogue, in the outbox for Access) run once, before
+  # the others start.
+  ordering-migrate:
+    <<: *ordering-app
+    command: ["sh", "-c", "bin/console doctrine:migrations:migrate --no-interaction && bin/console ecotone:migration:database:setup --initialize=true && bin/console archim:security:publish-catalogues"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  ordering-api:
+    <<: *ordering-app
+    ports:
+      - "${ARCHIM_ORDERING_PORT:-55087}:8080"
+
+  # The Distributed Bus consumer of the service `ordering`: the fulfillers' progress reports, and Access's history
+  # re-published to it.
+  ordering-commands:
+    <<: *ordering-app
+    command: ["bin/console", "ecotone:run", "ordering"]
+    healthcheck: { disable: true }
+
+  # The replies to orderers, once their orders reached their final state: taken from the outbox once the change
+  # committed, then sent to the deployments that asked.
+  ordering-replies-outbox:
+    <<: *ordering-app
+    command: ["bin/console", "ecotone:run", "ordering.replies_dbal"]
+    healthcheck: { disable: true }
+  ordering-replies:
+    <<: *ordering-app
+    command: ["bin/console", "ecotone:run", "ordering.replies"]
+    healthcheck: { disable: true }
+
+  # Forwarding the outbox of public events to the broker; Ordering re-publishes no history (ADR 0010).
+  ordering-public-events:
+    <<: *ordering-app
+    command: ["bin/console", "ecotone:run", "archim.public_events"]
+    healthcheck: { disable: true }
+
+  # Access's public events, projected for the API's callers, and the permission catalogue forwarded to Access.
+  ordering-access-events:
+    <<: *ordering-app
+    command: ["bin/console", "ecotone:run", "security.access_events"]
+    healthcheck: { disable: true }
+  ordering-catalogues:
+    <<: *ordering-app
     command: ["bin/console", "ecotone:run", "security.catalogues"]
     healthcheck: { disable: true }
 

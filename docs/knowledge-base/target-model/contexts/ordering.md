@@ -84,7 +84,7 @@ Distributed Bus commands across deployments.
 | Moment of pricing (`pricedAt`) in the price snapshot | ✅ |
 | Queries across orders (has an order for a party / role / process, active order for a line attribute, line specifications for a party) | ✅ `OrderQueriesGateway`, answered by `Infrastructure/ReadModel/DbalOrderQueries` from `OrdersProjection` (GIN indexes); verified on PostgreSQL |
 | HTTP API with OpenAPI definition (`/ordering/v1`, `ordering-contract/api/openapi.yaml`), migrations of the projection table, permissions (`ordering.view`, `ordering.order`) | ✅ `ordering-symfony-bundle`, Behat scenarios (phase 11d, part 5a) |
-| Runtime package, deployment unit | ⬜ [runtime and deployment](../roadmap.md#phase-11--runtime), phase 11d, part 5b |
+| Runtime package, deployment unit | 🟡 phase 11d, part 5b: `ordering-app`, its own deployment with no local fulfiller, smoke-tested after Access with a fulfiller of another deployment through the broker; published images come with phase 11g |
 | JSON schemas of public events (`packages/ordering-contract/schema/public-event/`) and of `OrderFinished` / `ordering.update_fulfillment_state` (`schema/distributed/`) | ✅ contract tests from both sides (`ContractTest`) |
 | Remote flow (confirm, fulfil, fail, reply) tested end to end on RabbitMQ | ✅ `RemoteFulfillmentFlowIntegrationTest` |
 
