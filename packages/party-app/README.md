@@ -24,10 +24,10 @@ docker compose --profile apps run --rm --no-deps access-migrate bin/console arch
     public.access.account_registered public.access.account_activated public.access.account_suspended \
     public.access.account_linked_to_party public.access.role_defined public.access.role_permissions_changed \
     public.access.role_removed public.access.role_granted public.access.role_revoked
-# a token of the realm's first administrator, issued as the processes reach Keycloak
-token=$(docker compose exec -T party-api curl -fsS -d grant_type=password -d client_id=archim-test \
+# a token of the realm's first administrator
+token=$(curl -fsS -d grant_type=password -d client_id=archim-test \
     -d username=anna@example.com -d password=anna-password \
-    http://keycloak:8080/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+    http://localhost:55480/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
 curl -X PUT http://localhost:55081/party/v1/parties/$(cat /proc/sys/kernel/random/uuid) \
      -H "Authorization: Bearer $token" -H 'Content-Type: application/json' -d '{"kind":"person","firstName":"Ewa","lastName":"Nowak"}'
 ```
@@ -42,7 +42,8 @@ curl -X PUT http://localhost:55081/party/v1/parties/$(cat /proc/sys/kernel/rando
 | `DATABASE_URL` | Party's PostgreSQL database, e.g. `pgsql://archim:archim@postgres:5432/archim_party` |
 | `DATABASE_SERVER_VERSION` | its PostgreSQL version, `18` unless given |
 | `AMQP_DSN` | the broker, e.g. `amqp://archim:archim@rabbitmq:5672/%2f` |
-| `PARTY_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery there |
+| `PARTY_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery |
+| `PARTY_DISCOVERY` | where the issuer's discovery document is fetched, when the processes reach the provider at another address than the issuer its tokens name (`compose.yaml`: Keycloak inside the network); `PARTY_ISSUER` unless given |
 | `PARTY_AUDIENCE` | the audience of Party's tokens, `archim-party` unless given |
 
 The service name over the Distributed Bus is `party`.

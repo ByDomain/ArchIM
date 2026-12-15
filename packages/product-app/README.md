@@ -24,10 +24,10 @@ docker compose --profile apps run --rm --no-deps access-migrate bin/console arch
     public.access.account_registered public.access.account_activated public.access.account_suspended \
     public.access.account_linked_to_party public.access.role_defined public.access.role_permissions_changed \
     public.access.role_removed public.access.role_granted public.access.role_revoked
-# a token of the realm's first administrator, issued as the processes reach Keycloak
-token=$(docker compose exec -T product-api curl -fsS -d grant_type=password -d client_id=archim-test \
+# a token of the realm's first administrator
+token=$(curl -fsS -d grant_type=password -d client_id=archim-test \
     -d username=anna@example.com -d password=anna-password \
-    http://keycloak:8080/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+    http://localhost:55480/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
 curl http://localhost:55083/product/v1/definitions -H "Authorization: Bearer $token"
 ```
 
@@ -41,7 +41,8 @@ curl http://localhost:55083/product/v1/definitions -H "Authorization: Bearer $to
 | `DATABASE_URL` | Product's PostgreSQL database, e.g. `pgsql://archim:archim@postgres:5432/archim_product` |
 | `DATABASE_SERVER_VERSION` | its PostgreSQL version, `18` unless given |
 | `AMQP_DSN` | the broker, e.g. `amqp://archim:archim@rabbitmq:5672/%2f` |
-| `PRODUCT_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery there |
+| `PRODUCT_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery |
+| `PRODUCT_DISCOVERY` | where the issuer's discovery document is fetched, when the processes reach the provider at another address than the issuer its tokens name (`compose.yaml`: Keycloak inside the network); `PRODUCT_ISSUER` unless given |
 | `PRODUCT_AUDIENCE` | the audience of Product's tokens, `archim-product` unless given |
 
 The service name over the Distributed Bus is `product`.

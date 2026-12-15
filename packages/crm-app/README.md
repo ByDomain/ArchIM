@@ -44,10 +44,10 @@ docker compose --profile apps run --rm --no-deps access-migrate bin/console arch
     public.access.role_removed public.access.role_granted public.access.role_revoked
 docker compose --profile apps run --rm --no-deps party-migrate bin/console archim:republish crm \
     public.party.person_registered public.party.organization_registered public.party.personal_data_erased
-# a token of the realm's first administrator, issued as the processes reach Keycloak
-token=$(docker compose exec -T crm-api curl -fsS -d grant_type=password -d client_id=archim-test \
+# a token of the realm's first administrator
+token=$(curl -fsS -d grant_type=password -d client_id=archim-test \
     -d username=anna@example.com -d password=anna-password \
-    http://keycloak:8080/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+    http://localhost:55480/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
 curl http://localhost:55086/crm/v1/leads -H "Authorization: Bearer $token"
 ```
 
@@ -64,7 +64,8 @@ had the audience `archim-crm`, every request answers `401` until `docker compose
 | `DATABASE_URL` | CRM's PostgreSQL database, e.g. `pgsql://archim:archim@postgres:5432/archim_crm` |
 | `DATABASE_SERVER_VERSION` | its PostgreSQL version, `18` unless given |
 | `AMQP_DSN` | the broker, e.g. `amqp://archim:archim@rabbitmq:5672/%2f` |
-| `CRM_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery there |
+| `CRM_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery |
+| `CRM_DISCOVERY` | where the issuer's discovery document is fetched, when the processes reach the provider at another address than the issuer its tokens name (`compose.yaml`: Keycloak inside the network); `CRM_ISSUER` unless given |
 | `CRM_AUDIENCE` | the audience of its tokens, `archim-crm` unless given |
 
 The service name over the Distributed Bus is `crm`.

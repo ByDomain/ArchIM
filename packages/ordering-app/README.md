@@ -30,10 +30,10 @@ docker compose --profile apps run --rm --no-deps access-migrate bin/console arch
     public.access.account_registered public.access.account_activated public.access.account_suspended \
     public.access.account_linked_to_party public.access.role_defined public.access.role_permissions_changed \
     public.access.role_removed public.access.role_granted public.access.role_revoked
-# a token of the realm's first administrator, issued as the processes reach Keycloak
-token=$(docker compose exec -T ordering-api curl -fsS -d grant_type=password -d client_id=archim-test \
+# a token of the realm's first administrator
+token=$(curl -fsS -d grant_type=password -d client_id=archim-test \
     -d username=anna@example.com -d password=anna-password \
-    http://keycloak:8080/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+    http://localhost:55480/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
 curl http://localhost:55087/ordering/v1/orders -H "Authorization: Bearer $token"
 ```
 
@@ -50,7 +50,8 @@ had the audience `archim-ordering`, every request answers `401` until `docker co
 | `DATABASE_URL` | Ordering's PostgreSQL database, e.g. `pgsql://archim:archim@postgres:5432/archim_ordering` |
 | `DATABASE_SERVER_VERSION` | its PostgreSQL version, `18` unless given |
 | `AMQP_DSN` | the broker, e.g. `amqp://archim:archim@rabbitmq:5672/%2f` |
-| `ORDERING_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery there |
+| `ORDERING_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery |
+| `ORDERING_DISCOVERY` | where the issuer's discovery document is fetched, when the processes reach the provider at another address than the issuer its tokens name (`compose.yaml`: Keycloak inside the network); `ORDERING_ISSUER` unless given |
 | `ORDERING_AUDIENCE` | the audience of its tokens, `archim-ordering` unless given |
 
 The service name over the Distributed Bus is `ordering`.

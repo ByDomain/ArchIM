@@ -16,7 +16,9 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  * - DATABASE_SERVER_VERSION: its PostgreSQL version, 18 unless given.
  * - AMQP_DSN: the broker, for example amqp://user:password@host:5672/%2f.
  * - PRODUCT_ATTRIBUTION_ISSUER: the OpenID Connect issuer whose access tokens Product attribution's API accepts, as its
- *   tokens name it (`iss`), for example https://id.example.com/realms/archim; its keys are found by discovery there.
+ *   tokens name it (`iss`), for example https://id.example.com/realms/archim; its keys are found by discovery.
+ * - PRODUCT_ATTRIBUTION_DISCOVERY: where the issuer's discovery document is fetched, when the processes reach the
+ *   provider at another address than the issuer; the issuer unless given.
  * - PRODUCT_ATTRIBUTION_AUDIENCE: the audience of its tokens, archim-product-attribution unless given.
  *
  * Every deploy runs, after the migrations, `bin/console archim:security:publish-catalogues`: Product attribution's
@@ -28,6 +30,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  */
 return static function (ContainerConfigurator $container): void {
     $container->parameters()
+        ->set('product_attribution_app.issuer', '%env(PRODUCT_ATTRIBUTION_ISSUER)%')
         ->set('env(DATABASE_SERVER_VERSION)', '18')
         ->set('env(PRODUCT_ATTRIBUTION_AUDIENCE)', 'archim-product-attribution');
 
@@ -60,7 +63,7 @@ return static function (ContainerConfigurator $container): void {
                         'audience' => '%env(PRODUCT_ATTRIBUTION_AUDIENCE)%',
                         'issuers' => ['%env(PRODUCT_ATTRIBUTION_ISSUER)%'],
                         'algorithms' => ['RS256', 'ES256'],
-                        'discovery' => ['base_uri' => ['%env(PRODUCT_ATTRIBUTION_ISSUER)%/']],
+                        'discovery' => ['base_uri' => ['%env(default:product_attribution_app.issuer:PRODUCT_ATTRIBUTION_DISCOVERY)%/']],
                     ]],
                     'failure_handler' => ApiFirewall::class,
                 ],

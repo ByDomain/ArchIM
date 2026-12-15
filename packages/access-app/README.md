@@ -18,14 +18,14 @@ curl http://localhost:55082/ready
 Every request to `/access/v1` takes an access token of the trusted issuer for the audience `archim-access`: `GET
 /access/v1/me` registers the caller, and the administration of accounts needs an active account holding Access's
 permissions: the first administrator the deployment names holds them. In `compose.yaml` the first administrator is
-`anna@example.com` of the realm, and the
-issuer is the Keycloak of the file as the processes reach it, `http://keycloak:8080/realms/archim`: a token is of that
-issuer only when it was asked for at that address, from inside the network, for example:
+`anna@example.com` of the realm, and the issuer is the Keycloak of the file, `http://localhost:55480/realms/archim`,
+the address the host reaches it at; its processes fetch its keys inside the network (`ACCESS_DISCOVERY`). For
+example:
 
 ```sh
-token=$(docker compose exec -T access-api curl -fsS -d grant_type=password -d client_id=archim-test \
+token=$(curl -fsS -d grant_type=password -d client_id=archim-test \
     -d username=anna@example.com -d password=anna-password \
-    http://keycloak:8080/realms/archim/protocol/openid-connect/token | jq -r .access_token)
+    http://localhost:55480/realms/archim/protocol/openid-connect/token | jq -r .access_token)
 curl -H "Authorization: Bearer $token" http://localhost:55082/access/v1/me
 ```
 
@@ -39,7 +39,8 @@ curl -H "Authorization: Bearer $token" http://localhost:55082/access/v1/me
 | `DATABASE_URL` | Access's PostgreSQL database, e.g. `pgsql://archim:archim@postgres:5432/archim_access` |
 | `DATABASE_SERVER_VERSION` | its PostgreSQL version, `18` unless given |
 | `AMQP_DSN` | the broker, e.g. `amqp://archim:archim@rabbitmq:5672/%2f` |
-| `ACCESS_ISSUER` | the OpenID Connect issuer Access trusts, as its tokens name it (`iss`); its keys are found by discovery there |
+| `ACCESS_ISSUER` | the OpenID Connect issuer Access trusts, as its tokens name it (`iss`); its keys are found by discovery |
+| `ACCESS_DISCOVERY` | where the issuer's discovery document is fetched, when the processes reach the provider at another address than the issuer its tokens name (`compose.yaml`: Keycloak inside the network); `ACCESS_ISSUER` unless given |
 | `ACCESS_ACTIVATE_ON_SIGN_IN` | whether its subjects are active at their first sign-in, `false` unless given |
 | `ACCESS_AUDIENCE` | the audience of Access's tokens, `archim-access` unless given |
 | `ACCESS_KEYCLOAK_URL` | where Access reaches the Keycloak of `ACCESS_ISSUER` to administer its people (invitations, disabling and enabling, credentials resets), e.g. `http://keycloak:8080`; none unless given, for a provider whose people its operator manages there. The realm and public URL are those of `ACCESS_ISSUER` |

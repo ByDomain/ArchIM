@@ -15,7 +15,9 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  * - DATABASE_SERVER_VERSION: its PostgreSQL version, 18 unless given.
  * - AMQP_DSN: the broker, for example amqp://user:password@host:5672/%2f.
  * - CATALOG_ISSUER: the OpenID Connect issuer whose access tokens Catalog's API accepts, as its tokens name it
- *   (`iss`), for example https://id.example.com/realms/archim; its keys are found by discovery there.
+ *   (`iss`), for example https://id.example.com/realms/archim; its keys are found by discovery.
+ * - CATALOG_DISCOVERY: where the issuer's discovery document is fetched, when the processes reach the provider at
+ *   another address than the issuer; the issuer unless given.
  * - CATALOG_AUDIENCE: the audience of its tokens, archim-catalog unless given.
  *
  * Every deploy runs, after the migrations, `bin/console archim:security:publish-catalogues`: Catalog's permission
@@ -29,6 +31,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  */
 return static function (ContainerConfigurator $container): void {
     $container->parameters()
+        ->set('catalog_app.issuer', '%env(CATALOG_ISSUER)%')
         ->set('env(DATABASE_SERVER_VERSION)', '18')
         ->set('env(CATALOG_AUDIENCE)', 'archim-catalog');
 
@@ -61,7 +64,7 @@ return static function (ContainerConfigurator $container): void {
                         'audience' => '%env(CATALOG_AUDIENCE)%',
                         'issuers' => ['%env(CATALOG_ISSUER)%'],
                         'algorithms' => ['RS256', 'ES256'],
-                        'discovery' => ['base_uri' => ['%env(CATALOG_ISSUER)%/']],
+                        'discovery' => ['base_uri' => ['%env(default:catalog_app.issuer:CATALOG_DISCOVERY)%/']],
                     ]],
                     'failure_handler' => ApiFirewall::class,
                 ],

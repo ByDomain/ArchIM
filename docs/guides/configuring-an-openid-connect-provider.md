@@ -11,8 +11,9 @@ the realm `docker/keycloak/archim-realm.json`, imported by the Keycloak of `comp
 - **Discovery**: the provider publishes its configuration and keys under its issuer
   (`<issuer>/.well-known/openid-configuration`); a module finds the keys there.
 - **One issuer, as the tokens name it**: a module trusts the issuer it is configured with (`<MODULE>_ISSUER`) and
-  compares it with the token's `iss` exactly. Every deployment of ArchIM, and every client, has to see the provider
-  at that one address.
+  compares it with the token's `iss` exactly, so the provider names one issuer whichever address a token is asked
+  for at. A deployment that reaches the provider at another address fetches its discovery document there
+  (`<MODULE>_DISCOVERY`, the issuer unless given).
 - **Asymmetric signatures**: the modules accept `RS256` and `ES256`, Access `RS256`; a token signed with a shared
   secret is refused.
 - **An audience per module**: a token is for the modules whose audience its `aud` names, `archim-<module>` unless a
@@ -27,10 +28,13 @@ The token's roles, groups and any `party_id` claim are not read: roles are grant
 ### The realm
 
 One realm for ArchIM; its issuer is `<Keycloak's public URL>/realms/<realm>`. Keycloak names the issuer after the
-address a token was asked at, so in production give it its public URL (`KC_HOSTNAME`, a full URL), and the issuer of
-every token is that one whichever address the client used. Locally, the issuer is `http://keycloak:8080/realms/archim`,
-the address the processes of `compose.yaml` reach it at, and a token is asked for inside the network ([running
-locally](./running-locally.md#signing-in)).
+address a token was asked at unless its hostname is fixed, so give it its public URL (`KC_HOSTNAME`, a full URL), and
+the issuer of every token is that one whichever address the client used. Where the deployments reach Keycloak at
+another address than the public one (inside a cluster or a Docker network), let them fetch its keys there: the
+backchannel dynamic (`KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true`, so that the discovery document fetched at that address
+names its keys and endpoints at it too) and `<MODULE>_DISCOVERY` set to that address, while `<MODULE>_ISSUER` stays
+the public issuer. Locally, the issuer is `http://localhost:55480/realms/archim`, and the processes fetch the keys at
+`http://keycloak:8080/realms/archim` ([running locally](./running-locally.md#signing-in)).
 
 Keep the realm's default signing key (`RS256`). Allow no self registration unless anyone may ask for an account:
 a person of a trusted issuer whom Access does not know yet is registered at their first `GET /access/v1/me`, awaiting
@@ -41,7 +45,10 @@ activation unless the issuer activates at once (`ACCESS_ACTIVATE_ON_SIGN_IN`,
 
 - **A client people sign in with**, one per application: a user interface with the authorisation code flow (PKCE,
   public), or a backend for frontend (confidential). The local realm's `archim-test` is public and also allows the
-  password grant, for the tests only; never enable it elsewhere.
+  password grant, for the tests only; never enable it elsewhere. Its `archim-demo` is the demo's
+  ([`demo-app`](../../demo-app/README.md)): confidential, the standard flow only, PKCE required (`S256`), the demo's
+  callback as its only redirect URI and its first page as the only address to come back to after signing out
+  (`post.logout.redirect.uris`).
 - **A machine client**, one per system calling ArchIM on its own (an ERP): confidential, with a service account and
   the client credentials grant only (`archim-erp-example` locally). The subject of its tokens is its service
   account's id.
@@ -72,7 +79,7 @@ the included custom audience, added to the access token.
 ```
 
 A client calling Party only has Party's mapper (`archim-erp-example`); one calling every module has one of each
-(`archim-test`). A module joining a running system needs its mapper on the clients that call it
+(`archim-test`, `archim-demo`). A module joining a running system needs its mapper on the clients that call it
 ([deploying a module](./deploying-a-module.md#its-audience-at-the-provider)).
 
 ## Registering the first callers in Access

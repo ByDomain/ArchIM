@@ -42,10 +42,10 @@ docker compose --profile apps run --rm --no-deps product-migrate bin/console arc
     public.product.product_relationship_added public.product.product_relationship_invalidated
 docker compose --profile apps run --rm --no-deps product-attribution-migrate bin/console archim:republish catalog \
     public.product_attribution.product_party_link_added public.product_attribution.product_party_link_invalidated
-# a token of the realm's first administrator, issued as the processes reach Keycloak
-token=$(docker compose exec -T catalog-api curl -fsS -d grant_type=password -d client_id=archim-test \
+# a token of the realm's first administrator
+token=$(curl -fsS -d grant_type=password -d client_id=archim-test \
     -d username=anna@example.com -d password=anna-password \
-    http://keycloak:8080/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+    http://localhost:55480/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
 curl 'http://localhost:55085/catalog/v1/offer?channel=web&locale=pl-PL' -H "Authorization: Bearer $token"
 ```
 
@@ -62,7 +62,8 @@ had the audience `archim-catalog`, every request answers `401` until `docker com
 | `DATABASE_URL` | Catalog's PostgreSQL database, e.g. `pgsql://archim:archim@postgres:5432/archim_catalog` |
 | `DATABASE_SERVER_VERSION` | its PostgreSQL version, `18` unless given |
 | `AMQP_DSN` | the broker, e.g. `amqp://archim:archim@rabbitmq:5672/%2f` |
-| `CATALOG_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery there |
+| `CATALOG_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery |
+| `CATALOG_DISCOVERY` | where the issuer's discovery document is fetched, when the processes reach the provider at another address than the issuer its tokens name (`compose.yaml`: Keycloak inside the network); `CATALOG_ISSUER` unless given |
 | `CATALOG_AUDIENCE` | the audience of its tokens, `archim-catalog` unless given |
 
 The service name over the Distributed Bus is `catalog`.

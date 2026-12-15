@@ -45,6 +45,8 @@ use Ecotone\Modelling\Attribute\NamedEvent;
  * - Private events are named (#[NamedEvent]) and live in the module's Event namespace; public events live in its
  *   PublishedLanguage\PublicEvent namespace, implement PublicEvent and are never stored.
  * - Every gateway runs in a database transaction.
+ * - The demo (`DemoApp`, demo-app in the repository's root) uses no archim/* package: it calls the modules' public
+ *   HTTP APIs only (ADR 0019).
  *
  * What a namespace rule cannot express stays in each module's PublishedLanguageBoundaryTest and ArchitectureTest
  * (public names, aggregates never applying public events, every #[BusinessMethod] interface in a transaction,
@@ -191,6 +193,10 @@ return static function (Config $config): void {
         ->that(new ResideInOneOfTheseNamespaces($contract))
         ->should(new DependsOnlyOnTheseNamespaces([]))
         ->because('a contract package holds only the schemas of a module\'s messages and where they are (ADR 0013)'));
+    $config->add(ClassSet::fromDir(__DIR__ . '/demo-app/src', __DIR__ . '/demo-app/tests'), Rule::allClasses()
+        ->that(new ResideInOneOfTheseNamespaces($namespace('DemoApp')))
+        ->should(new NotDependsOnTheseNamespaces(['ArchIM'], [$namespace('DemoApp')]))
+        ->because('the demo knows the modules only through their public HTTP APIs, as any other client (ADR 0019)'));
 };
 
 /**

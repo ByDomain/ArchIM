@@ -62,9 +62,12 @@ curl -fsS -u archim:archim -X DELETE "$broker/queues/%2f/$queue/contents" >/dev/
 curl -fsS -u archim:archim -X POST -H 'Content-Type: application/json' -d '{"routing_key":"#"}' "$broker/bindings/%2f/e/ecotone.distributed/q/$queue" >/dev/null
 trap 'curl -fsS -u archim:archim -X DELETE "$broker/queues/%2f/$queue" >/dev/null || true' EXIT
 
-# Keycloak as the processes reach it, from inside the network, so that a token names the issuer Access trusts
+# Keycloak as the processes reach it, inside the network; whichever address a token is asked for at, it names the
+# issuer Access trusts
 keycloak() { compose exec -T access-api curl -fsS "$@"; }
 kc=http://keycloak:8080
+# the issuer every token names, the address the host reaches Keycloak at
+issuer=http://localhost:55480/realms/archim
 field() { sed -n "s/.*\"$1\":\"\([^\"]*\)\".*/\1/p"; }
 
 step "a new user of the test realm, so that its first sign-in is a first one wherever the database comes from"
@@ -90,7 +93,7 @@ token=$(keycloak -d grant_type=password -d client_id=archim-test -d "username=$u
 
 step "the subject is registered at its first call, and found at the next"
 account=$(curl -fsS -H "Authorization: Bearer $token" "$api/access/v1/me") || fail "the signed-in subject got no account"
-grep -q '"issuer":"http:\\/\\/keycloak:8080\\/realms\\/archim"' <<<"$account" || fail "the account is not of Keycloak's issuer: $account"
+grep -q '"issuer":"http:\\/\\/localhost:55480\\/realms\\/archim"' <<<"$account" || fail "the account is not of Keycloak's issuer: $account"
 grep -q '"kind":"person"' <<<"$account" || fail "the account is not a person's: $account"
 curl -fsS -H "Authorization: Bearer $token" "$api/access/v1/me" | grep -q '"accountId"' || fail "a second call found no account"
 
@@ -105,7 +108,7 @@ root=$(keycloak -d grant_type=password -d client_id=archim-test -d username=anna
 status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $root" "$api/access/v1/accounts")
 [ "$status" = 200 ] || fail "GET /access/v1/accounts answered $status to the first administrator, not 200"
 status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $root" -H 'Content-Type: application/json' \
-    -d "{\"issuer\":\"$kc/realms/archim\",\"email\":\"$invited\"}" "$api/access/v1/invitations")
+    -d "{\"issuer\":\"$issuer\",\"email\":\"$invited\"}" "$api/access/v1/invitations")
 [ "$status" = 200 ] || fail "the invitation answered $status, not 200"
 keycloak -H "Authorization: Bearer $admin" "$kc/admin/realms/archim/users?exact=true&email=$invited" | grep -q '"id"' ||
     fail "Keycloak holds no person invited"
