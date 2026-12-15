@@ -12,7 +12,7 @@ use FriendsOfBehat\SymfonyExtension\ServiceContainer\SymfonyExtension;
 
 // ArchIM deployed as a monolith: the modules' bundles in one kernel, on PostgreSQL and RabbitMQ. Run from the
 // repository's root, always with --strict:
-//     bin/behat -c packages/monolith-example/behat.dist.php --strict
+//     bin/behat -c monolith-example/behat.dist.php --strict
 return new Config()
     ->withProfile(
         new Profile('default')

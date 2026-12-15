@@ -53,7 +53,7 @@
             "ArchIM\\CrmSymfonyBundle\\": "packages/crm-symfony-bundle/tests/",
             "ArchIM\\Crm\\": "packages/crm/tests/",
             "ArchIM\\Messaging\\": "packages/messaging/tests/",
-            "ArchIM\\MonolithExample\\": "packages/monolith-example/tests/",
+            "ArchIM\\MonolithExample\\": "monolith-example/tests/",
             "ArchIM\\OrderingSymfonyBundle\\": "packages/ordering-symfony-bundle/tests/",
             "ArchIM\\Ordering\\": "packages/ordering/tests/",
             "ArchIM\\PartySymfonyBundle\\": "packages/party-symfony-bundle/tests/",

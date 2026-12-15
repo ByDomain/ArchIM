@@ -9,7 +9,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * Every package declares in its composer.json each library its code and tests use directly; one its code uses is in
  * `require`, never only in `require-dev` (ADR 0015). Run with `composer dependencies`; CI runs it on every change.
  *
- * Run directly, this file checks every package in packages/ with composer-dependency-analyser, on the root vendor/.
+ * Run directly, this file checks every package in packages/, and every example of a deployment in the root (ADR 0028),
+ * with composer-dependency-analyser, on the root vendor/.
  * The analyser reads it back as its configuration, for the package named in ARCHIM_PACKAGE.
  *
  * In the monorepo the root composer.json replaces the archim/* packages, so they are not in vendor/ and the analyser
@@ -21,7 +22,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  */
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     $failed = [];
-    foreach (glob(__DIR__ . '/packages/*/composer.json') ?: [] as $file) {
+    // and the examples of deployments (ADR 0028), which live in the repository's root
+    foreach ([...glob(__DIR__ . '/packages/*/composer.json') ?: [], ...glob(__DIR__ . '/*-example/composer.json') ?: []] as $file) {
         $package = \dirname($file);
         $composer = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
         if (array_diff(array_keys([...$composer['require'] ?? [], ...$composer['require-dev'] ?? []]), ['php']) === []) {
@@ -35,8 +37,8 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
                 continue;
             }
         } else {
-            // the package's own composer.json, with the root vendor/
-            $composer['config']['vendor-dir'] = '../../vendor';
+            // the package's own composer.json, with the root vendor/, however deep the package is
+            $composer['config']['vendor-dir'] = str_repeat('../', substr_count(substr($package, \strlen(__DIR__)), '/')) . 'vendor';
         }
         $analysed = $package . '/.composer-dependency-analyser.json';
         file_put_contents($analysed, json_encode($composer, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES));

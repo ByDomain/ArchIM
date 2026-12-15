@@ -6,7 +6,8 @@ use Symplify\MonorepoBuilder\ComposerJsonManipulator\ValueObject\ComposerJsonSec
 use Symplify\MonorepoBuilder\Config\MBConfig;
 
 return static function (MBConfig $mbConfig): void {
-    $mbConfig->packageDirectories([__DIR__ . '/packages']);
+    // and the examples of deployments (ADR 0028), in the repository's root
+    $mbConfig->packageDirectories([__DIR__ . '/packages', ...glob(__DIR__ . '/*-example', \GLOB_ONLYDIR) ?: []]);
     // runtime packages are applications with locks of their own, outside the libraries' tooling (ADR 0016)
     $mbConfig->packageDirectoriesExcludes(array_map(basename(...), glob(__DIR__ . '/packages/*-app', \GLOB_ONLYDIR) ?: []));
     $mbConfig->defaultBranch('master');

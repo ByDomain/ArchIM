@@ -57,7 +57,8 @@ packages/
 - `*-app` packages are excluded with `MBConfig::packageDirectoriesExcludes()` if packages are ever split into separate
   repositories. (Since [ADR 0016](./0016-runtime-packages.md) they are always excluded.)
 - The demo user interface of [ADR 0019](./0019-user-interfaces-on-the-modules-apis.md) is a runtime package too
-  (`packages/demo-app`), though no module stands behind it.
+  (`packages/demo-app`), though no module stands behind it. (Since phase 11f, part 1, it is `demo-app` in the
+  repository's root: `packages/` holds what is published, [ADR 0028](./0028-examples-of-deployments.md).)
 
 ## Consequences
 

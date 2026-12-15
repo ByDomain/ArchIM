@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 $finder = PhpCsFixer\Finder::create()
-    ->in(__DIR__ . '/packages')
+    // and the examples of deployments (ADR 0028), in the repository's root
+    ->in([__DIR__ . '/packages', ...glob(__DIR__ . '/*-example', \GLOB_ONLYDIR) ?: []])
     // what a runtime package's kernel writes when it runs
     ->exclude('var')
     ->name('*.php')

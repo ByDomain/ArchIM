@@ -580,7 +580,7 @@ reviewed on its own; 11a settles the pattern the others follow.
   and ended; the parties of a product and of an assembly's components, the products of a party, at a moment), its
   OpenAPI definition in `product-attribution-contract`, the catalogue `product-attribution` (`.view`, `.link`) and
   Behat scenarios receiving Party's and Product's public events, built from their schemas, on the module's channels;
-  the query of a request read once for every bundle (`JsonBody::ofQuery`). Part 2b (done): `packages/monolith-example`,
+  the query of a request read once for every bundle (`JsonBody::ofQuery`). Part 2b (done): `monolith-example`,
   ArchIM deployed as a monolith ([ADR 0028](../../adr/0028-examples-of-deployments.md)): Party, Product and Product
   attribution in one kernel under the service name `monolith`, reaching each module at it, with Behat scenarios on
   PostgreSQL and RabbitMQ of a command another deployment sends Party over the Distributed Bus, Party's and Product's
@@ -663,7 +663,12 @@ reviewed on its own; 11a settles the pattern the others follow.
   provider).
 - **11f — Demo**: `demo-app` (Symfony, Twig, Symfony UX) as a backend for frontend: sign-in at the provider, screens
   over the modules' APIs (parties, products, catalog, CRM), demo data loaded through the APIs, all of it in
-  `compose.yaml`.
+  `compose.yaml`. `packages/` holds only what is published, so the demo lives in the repository's root as `demo-app`,
+  with the examples of deployments beside it. In parts. Part 1 (done): `monolith-example` moved from `packages/` to
+  the root, the monorepo's tooling (monorepo-builder, `composer dependencies`, phparkitect, PHP CS Fixer, the Behat
+  job of CI) following it there, and the split no longer excluding examples. Part 2: `demo-app` signing in at the
+  provider (authorization code with PKCE, `knpuniversity/oauth2-client-bundle`), signing out, and who is signed in as
+  Access tells it. Then the screens, module by module, and the demo data.
 - **11g — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image
   per runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on
   every merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the
