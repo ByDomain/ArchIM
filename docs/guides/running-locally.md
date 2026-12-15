@@ -111,12 +111,9 @@ docker compose exec postgres psql -U archim -d archim -c 'DROP DATABASE archim_a
 The demo ([`demo-app`](../../demo-app/README.md),
 [ADR 0019](../adr/0019-user-interfaces-on-the-modules-apis.md)) is a backend for frontend: it signs people in at
 Keycloak and shows what the modules' APIs give, calling them with the person's access token, which never reaches the
-browser. It is behind the profile `apps` too, next to Access:
-
-```sh
-docker compose --profile apps up -d --build --wait access-api access-commands access-party-events \
-    access-provider-directory access-public-events access-republication demo
-```
+browser. It is behind the profile `apps` too, next to Access and the modules whose screens are to be used: with every
+module started (`docker compose --profile apps up -d --build --wait`) and Access's history re-published to them, every
+screen works; a screen of a module not started says so. Its README lists the screens and the commands for Party.
 
 Open http://localhost:55090 and sign in as `anna@example.com` (`anna-password`). The port is fixed: the realm's client
 `archim-demo` sends the browser back to that address only.

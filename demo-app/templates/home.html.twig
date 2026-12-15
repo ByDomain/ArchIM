@@ -1,27 +1,37 @@
 {% extends 'base.html.twig' %}
 
 {% block main %}
-    <h1>Hello, {{ person.name }}</h1>
+    <hgroup>
+        <h1>Hello, {{ person.name }}</h1>
+        <p>Signed in at the provider; who you are to ArchIM is your account in Access.</p>
+    </hgroup>
     {% if account %}
-        <h2>Your account in Access</h2>
-        <dl>
-            <dt>Account</dt><dd>{{ account.accountId }}</dd>
-            <dt>Kind</dt><dd>{{ account.kind }}</dd>
-            <dt>Status</dt><dd>{{ account.status }}</dd>
-            <dt>Issuer</dt><dd>{{ account.issuer }}</dd>
-            <dt>Subject</dt><dd>{{ account.subject }}</dd>
-            <dt>Acts for</dt><dd>{{ account.partyId ?? 'no party' }}</dd>
-        </dl>
-        <h2>Roles</h2>
-        {% if account.grants is empty %}
-            <p>No role is granted to you yet.</p>
-        {% else %}
-            <ul>
-                {% for grant in account.grants %}
-                    <li>{{ grant.role }}{% if grant.resource %} on {{ grant.resource.kind }} {{ grant.resource.id }}{% else %} everywhere{% endif %}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
+        <div class="grid">
+            <article>
+                <header><strong>Your account in Access</strong></header>
+                <dl class="facts">
+                    <dt>Account</dt><dd>{{ account.accountId }}</dd>
+                    <dt>Kind</dt><dd>{{ account.kind }}</dd>
+                    <dt>Status</dt><dd><span class="tag">{{ account.status }}</span></dd>
+                    <dt>Issuer</dt><dd>{{ account.issuer }}</dd>
+                    <dt>Subject</dt><dd>{{ account.subject }}</dd>
+                    <dt>Acts for</dt><dd>{{ account.partyId ?? 'no party' }}</dd>
+                </dl>
+            </article>
+            <article>
+                <header><strong>Roles</strong></header>
+                {% if account.grants is empty %}
+                    <p class="muted">No role is granted to you yet.</p>
+                {% else %}
+                    <ul>
+                        {% for grant in account.grants %}
+                            <li><strong>{{ grant.role }}</strong> {% if grant.resource %}on {{ grant.resource.kind }} {{ grant.resource.id }}{% else %}<span class="muted">everywhere</span>{% endif %}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                <footer><a href="{{ path('parties') }}">Find a party</a> · <a href="{{ path('party_new') }}">Register a party</a></footer>
+            </article>
+        </div>
     {% else %}
         <p class="refused">Access refused to tell who you are: {{ refused.message }}</p>
     {% endif %}

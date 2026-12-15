@@ -295,11 +295,14 @@ jobs:
               - 'app-locks.sh'
               - 'docker/keycloak/**'
               - 'docker/postgres/**'
-            # the demo, in the repository's root (ADR 0019): its smoke test signs in next to Access, deployed before it
+            # the demo, in the repository's root (ADR 0019): its smoke test signs in next to Access, deployed before it,
+            # and uses Party's screens next to Party
             demo-app:
               - *access-symfony-bundle
               - 'packages/access-keycloak/**'
               - 'packages/access-app/**'
+              - *party-symfony-bundle
+              - 'packages/party-app/**'
               - 'demo-app/**'
               - 'compose.yaml'
               - '.dockerignore'

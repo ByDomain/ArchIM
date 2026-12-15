@@ -1,7 +1,11 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}Signing in failed{% endblock %}
+
 {% block main %}
-    <h1>Signing in failed</h1>
-    <p class="refused">{{ reason }}</p>
-    <p><a href="{{ path('sign_in') }}">Sign in again</a></p>
+    <article>
+        <header><h1>Signing in failed</h1></header>
+        <p class="refused">{{ reason }}</p>
+        <footer><a href="{{ path('sign_in') }}" role="button">Sign in again</a></footer>
+    </article>
 {% endblock %}

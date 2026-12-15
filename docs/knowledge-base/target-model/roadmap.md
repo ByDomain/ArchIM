@@ -671,8 +671,10 @@ reviewed on its own; 11a settles the pattern the others follow.
   `archim-demo`), refreshing the access token, signing out at the provider too, and who is signed in as Access tells
   it, with its own tests, analysis and smoke test in CI. With it every token of the local stack names one issuer, the
   address the browser reaches Keycloak at (`http://localhost:55480/realms/archim`), and each runtime package fetches
-  the issuer's keys where its processes reach the provider (`<MODULE>_DISCOVERY`). Then the screens, module by
-  module, and the demo data.
+  the issuer's keys where its processes reach the provider (`<MODULE>_DISCOVERY`). Part 3 (done): Party's screens,
+  finding parties by name, a party with its addresses, and registering a person or an organization through a form
+  showing what Party refuses; a page a module refuses, or that a module not started cannot give, says so. Then the
+  screens of Product, Catalog and CRM, and the demo data.
 - **11g — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image
   per runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on
   every merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the
@@ -705,6 +707,11 @@ with the first customer. Its connectors call the modules' APIs and authenticate 
 - **Runtime after phase 11**: staging and production deployment, FrankenPHP worker mode, the first end-to-end check on
   staging (a module deployed on its own accepts an authenticated HTTP command and publishes the public event through
   the outbox, consumed exactly once in effect by a second deployment).
+- **Party: well-formed registered identifiers** (found with the demo, phase 11f): `Pesel` and `TaxNumber` take any
+  text, so Party registers a PESEL `123`. Each checks its own format when it is made (a PESEL's eleven digits, its
+  date of birth and check digit; a VAT number's country prefix and checksum), and the API answers a malformed one
+  with `422`; a change of Party's library and contract, with the identifiers already stored left to a decision
+  ([Party, open points](./contexts/party.md#open-points)).
 - **Installation wizard**: the first installation of a system led step by step, from the command line or over HTTP
   (the issuer and its directory, the first administrator, the machine clients, the modules chosen), in place of the
   configuration the deploy command of `access-app` reads in phase 11b, building on the runtime's `Installations` (ADR

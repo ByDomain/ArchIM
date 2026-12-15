@@ -3,31 +3,53 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}ArchIM demo{% endblock %}</title>
+    <meta name="color-scheme" content="light dark">
+    <title>{% block title %}Home{% endblock %} · ArchIM demo</title>
+    {# Pico CSS (public/pico, MIT): styles the semantic HTML of the pages, so they need few classes of their own #}
+    <link rel="stylesheet" href="/pico/pico.min.css">
     <style>
-        body { font-family: system-ui, sans-serif; margin: 0; color: #1d2433; }
-        header { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1.5rem; background: #1d2433; color: #fff; }
-        header a { color: #fff; }
-        header form { margin: 0; }
-        header button { background: none; border: 0; padding: 0; color: #fff; text-decoration: underline; cursor: pointer; font: inherit; }
-        main { padding: 1.5rem; max-width: 60rem; }
-        dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
-        dt { font-weight: 600; }
-        .refused { padding: .75rem 1rem; background: #fdecea; border-left: 4px solid #c62828; }
+        body > header { background: var(--pico-card-sectioning-background-color); border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color); }
+        body > header nav li { padding-block: .6rem; }
+        body > header form { margin: 0; display: flex; align-items: center; gap: .75rem; white-space: nowrap; }
+        body > header form button { margin: 0; padding: .3rem .9rem; font-size: .9em; }
+        .brand { color: var(--pico-primary); }
+        .who { color: var(--pico-muted-color); }
+        nav a[aria-current="page"] { font-weight: 600; text-decoration: underline; }
+        dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.5rem; margin: 0; }
+        dl.facts dt { color: var(--pico-muted-color); font-weight: 500; }
+        dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+        .refused { padding: var(--pico-spacing); border-left: .3rem solid var(--pico-del-color); background: var(--pico-card-background-color); border-radius: var(--pico-border-radius); }
+        .tag { display: inline-block; padding: .05rem .55rem; margin: 0 .25rem .25rem 0; border-radius: 1rem; font-size: .8em; background: var(--pico-secondary-background); color: var(--pico-secondary-inverse); }
+        .muted { color: var(--pico-muted-color); }
+        hgroup p { color: var(--pico-muted-color); }
+        fieldset.choices label { display: inline-flex; align-items: center; margin-right: 1.25rem; }
     </style>
 </head>
 <body>
 <header>
-    <strong>ArchIM demo</strong>
-    {% if app.user %}
-        <form method="post" action="{{ path('sign_out') }}">
-            {{ app.user.name }} ·
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
-            <button type="submit">Sign out</button>
-        </form>
-    {% endif %}
+    <nav class="container">
+        <ul>
+            <li><strong class="brand">ArchIM demo</strong></li>
+            {% if app.user %}
+                {% set route = app.request.attributes.get('_route') %}
+                <li><a href="{{ path('home') }}" {{ route == 'home' ? 'aria-current="page"' }}>Home</a></li>
+                <li><a href="{{ path('parties') }}" {{ route starts with 'part' ? 'aria-current="page"' }}>Parties</a></li>
+            {% endif %}
+        </ul>
+        {% if app.user %}
+            <ul>
+                <li>
+                    <form method="post" action="{{ path('sign_out') }}">
+                        <span class="who">{{ app.user.name }}</span>
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                        <button type="submit" class="secondary outline">Sign out</button>
+                    </form>
+                </li>
+            </ul>
+        {% endif %}
+    </nav>
 </header>
-<main>
+<main class="container">
     {% block main %}{% endblock %}
 </main>
 </body>

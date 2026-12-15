@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% macro validity(held) %}
+    {%- if held.validFrom or held.validTo -%}
+        {{ held.validFrom ? held.validFrom|date('Y-m-d H:i T') : '…' }} – {{ held.validTo ? held.validTo|date('Y-m-d H:i T') : '…' }}
+    {%- else -%}
+        <span class="muted">always</span>
+    {%- endif -%}
+{% endmacro %}
+
+{% set current = party.kind == 'person' ? (party.firstName ? party.firstName ~ ' ' ~ party.lastName : null) : (party.names|first.name ?? null) %}
+
+{% block title %}{{ current ?? 'A party' }}{% endblock %}
+
+{% block main %}
+    <nav aria-label="breadcrumb">
+        <ul>
+            <li><a href="{{ path('parties') }}">Parties</a></li>
+            <li>{{ current ?? '(personal data erased)' }}</li>
+        </ul>
+    </nav>
+    <hgroup>
+        <h1>{{ current ?? '(personal data erased)' }}</h1>
+        <p>{{ party.kind == 'person' ? 'A person' : 'An organization' }}, registered {{ party.registeredAt|date('Y-m-d H:i T') }}</p>
+    </hgroup>
+
+    <article>
+        <dl class="facts">
+            <dt>Party</dt><dd><code>{{ party.partyId }}</code></dd>
+            <dt>Roles</dt><dd>{% for role in party.roles %}<span class="tag">{{ role }}</span>{% else %}<span class="muted">none</span>{% endfor %}</dd>
+        </dl>
+    </article>
+
+    {% if party.kind == 'organization' %}
+        <article>
+            <header><strong>Names</strong></header>
+            <div class="overflow-auto">
+                <table>
+                    <thead><tr><th>Name</th><th>Use</th><th>Valid</th></tr></thead>
+                    <tbody>
+                    {% for name in party.names %}
+                        <tr><td>{{ name.name }}</td><td>{{ name.use }}</td><td>{{ _self.validity(name) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    {% endif %}
+
+    <article>
+        <header><strong>Registered identifiers</strong></header>
+        {% if party.registeredIdentifiers is empty %}
+            <p class="muted">None.</p>
+        {% else %}
+            <div class="overflow-auto">
+                <table>
+                    <thead><tr><th>Type</th><th>Value</th><th>Valid</th></tr></thead>
+                    <tbody>
+                    {% for identifier in party.registeredIdentifiers %}
+                        <tr><td>{{ identifier.type }}</td><td><code>{{ identifier.value }}</code></td><td>{{ _self.validity(identifier) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </article>
+
+    <article>
+        <header><strong>Addresses</strong></header>
+        {% if addresses is empty %}
+            <p class="muted">None.</p>
+        {% else %}
+            <div class="overflow-auto">
+                <table>
+                    <thead><tr><th>Type</th><th>Uses</th><th>Address</th><th>Valid</th></tr></thead>
+                    <tbody>
+                    {% for address in addresses %}
+                        <tr>
+                            <td>{{ address.type }}</td>
+                            <td>{% for use in address.useTypes %}<span class="tag">{{ use }}</span>{% endfor %}</td>
+                            <td>{{ address.details|filter(value => value is not empty)|join(', ') }}</td>
+                            <td>{{ _self.validity(address) }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </article>
+{% endblock %}

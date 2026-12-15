@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Parties{% endblock %}
+
+{% block main %}
+    <hgroup>
+        <h1>Parties</h1>
+        <p>People and organizations, as Party knows them.</p>
+    </hgroup>
+    <form method="get" action="{{ path('parties') }}">
+        <div class="grid">
+            <input type="search" name="name" value="{{ name }}" placeholder="A name, or a part of one" aria-label="Name" required>
+            <select name="kind" aria-label="Kind">
+                <option value="">Any kind</option>
+                <option value="person" {{ kind == 'person' ? 'selected' }}>People</option>
+                <option value="organization" {{ kind == 'organization' ? 'selected' }}>Organizations</option>
+            </select>
+            <button type="submit">Find</button>
+        </div>
+    </form>
+    <p><a href="{{ path('party_new') }}" role="button" class="secondary">Register a party</a></p>
+    {% if refused %}
+        <p class="refused">Party refused the search: {{ refused.problem.detail ?? refused.problem.title ?? refused.message }}</p>
+    {% elseif parties is null %}
+        <p class="muted">Give a name, or a part of one, to find the parties named so.</p>
+    {% elseif parties is empty %}
+        <p class="muted">No party is named so.</p>
+    {% else %}
+        <div class="overflow-auto">
+            <table class="striped">
+                <thead><tr><th>Name</th><th>Kind</th><th>Roles</th></tr></thead>
+                <tbody>
+                {% for party in parties %}
+                    <tr>
+                        <td><a href="{{ path('party', {partyId: party.partyId}) }}">{{ party.name ?? '(personal data erased)' }}</a></td>
+                        <td>{{ party.kind }}</td>
+                        <td>{% for role in party.roles %}<span class="tag">{{ role }}</span>{% else %}<span class="muted">none</span>{% endfor %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="muted">{{ parties|length }} {{ parties|length == 1 ? 'party' : 'parties' }} found.</p>
+    {% endif %}
+{% endblock %}

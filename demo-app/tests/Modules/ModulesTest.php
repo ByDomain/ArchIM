@@ -6,6 +6,8 @@ namespace ArchIM\DemoApp\Tests\Modules;
 
 use ArchIM\DemoApp\Modules\ModuleRefused;
 use ArchIM\DemoApp\Modules\Modules;
+use ArchIM\DemoApp\Modules\ModuleUnreachable;
+use ArchIM\DemoApp\SignIn\SignInRequired;
 use ArchIM\DemoApp\Tests\SignIn\Provider;
 use ArchIM\DemoApp\Tests\SignIn\Session;
 use League\OAuth2\Client\Token\AccessToken;
@@ -13,6 +15,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 final class ModulesTest extends TestCase
 {
@@ -69,6 +72,52 @@ final class ModulesTest extends TestCase
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('The demo knows no address of party');
         $this->modules($http)->get('party', '/party/v1/parties');
+    }
+
+    #[Test]
+    public function a_resource_is_put_as_json_and_answered_as_it_is_now(): void
+    {
+        $seen = [];
+        $http = new MockHttpClient(static function (string $method, string $url, array $options) use (&$seen): JsonMockResponse {
+            $seen = [$method, $url, $options['normalized_headers']['authorization'][0] ?? null, $options['body'] ?? null];
+
+            return new JsonMockResponse(['partyId' => 'p1', 'kind' => 'person'], ['http_code' => 201]);
+        });
+
+        $party = $this->modules($http)->put('access', '/party/v1/parties/p1', ['kind' => 'person', 'firstName' => 'Ewa']);
+
+        self::assertSame(['partyId' => 'p1', 'kind' => 'person'], $party);
+        self::assertSame(['PUT', 'http://access-api:8080/party/v1/parties/p1', 'Authorization: Bearer the-token', '{"kind":"person","firstName":"Ewa"}'], $seen);
+    }
+
+    #[Test]
+    public function an_access_token_a_module_does_not_accept_ends_the_sign_in(): void
+    {
+        $session = new Session(Provider::keycloak()->provider);
+        $session->tokens()->keep(new AccessToken(['access_token' => 'revoked', 'expires' => $session->in(300), 'id_token' => 'id']));
+        $modules = new Modules(new MockHttpClient(new JsonMockResponse(['type' => 'about:blank', 'status' => 401], ['http_code' => 401])), $session->tokens(), ['access' => 'http://access-api:8080']);
+
+        try {
+            $modules->get('access', '/access/v1/me');
+            self::fail('a token the module does not accept lets nobody in');
+        } catch (SignInRequired $required) {
+            self::assertSame('access did not accept the access token', $required->getMessage());
+        }
+        self::assertNull($session->tokens()->idToken(), 'the tokens are forgotten');
+    }
+
+    #[Test]
+    public function a_module_that_cannot_be_reached_says_which(): void
+    {
+        $http = new MockHttpClient(new MockResponse(info: ['error' => 'Could not resolve host: party-api']));
+
+        try {
+            $this->modules($http)->get('access', '/access/v1/me');
+            self::fail('an unreachable module answers nothing');
+        } catch (ModuleUnreachable $unreachable) {
+            self::assertSame('access', $unreachable->module);
+            self::assertSame('access cannot be reached', $unreachable->getMessage());
+        }
     }
 
     private function modules(MockHttpClient $http): Modules
