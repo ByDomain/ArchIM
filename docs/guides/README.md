@@ -17,6 +17,12 @@ How to run ArchIM, install its modules into an application and deploy them. The 
   modules.
 - [Deploying a module](./deploying-a-module.md) — what a deployment needs, the steps of every deployment, a module
   joining a running system (histories, its name on the Distributed Bus, its audience), checking a deployment.
+- [Configuring an OpenID Connect provider](./configuring-an-openid-connect-provider.md) — what ArchIM asks of a
+  provider, Keycloak's realm, clients and audiences, the first callers registered in Access, another provider.
+- [Building a module's bundle and runtime package](./building-a-bundle-and-a-runtime-package.md) — their files and
+  tests, and what the repository registers for each, with Ordering as the example.
+- [Adding a permission and a voter](./adding-a-permission-and-a-voter.md) — a permission in a module's catalogue,
+  checked and tested, and a module's own voter for a rule that follows from its data.
 
 Each runtime package's README (`packages/<module>-app`) has its module's configuration, processes and smoke test, and
 each bundle's README (`packages/<module>-symfony-bundle`) its ports, permissions and HTTP API.
