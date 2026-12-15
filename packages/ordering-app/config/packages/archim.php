@@ -15,7 +15,9 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  * - DATABASE_SERVER_VERSION: its PostgreSQL version, 18 unless given.
  * - AMQP_DSN: the broker, for example amqp://user:password@host:5672/%2f.
  * - ORDERING_ISSUER: the OpenID Connect issuer whose access tokens Ordering's API accepts, as its tokens name it
- *   (`iss`), for example https://id.example.com/realms/archim; its keys are found by discovery there.
+ *   (`iss`), for example https://id.example.com/realms/archim; its keys are found by discovery.
+ * - ORDERING_DISCOVERY: where the issuer's discovery document is fetched, when the processes reach the provider at
+ *   another address than the issuer; the issuer unless given.
  * - ORDERING_AUDIENCE: the audience of its tokens, archim-ordering unless given.
  *
  * Every deploy runs, after the migrations, `bin/console archim:security:publish-catalogues`: Ordering's permission
@@ -30,6 +32,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  */
 return static function (ContainerConfigurator $container): void {
     $container->parameters()
+        ->set('ordering_app.issuer', '%env(ORDERING_ISSUER)%')
         ->set('env(DATABASE_SERVER_VERSION)', '18')
         ->set('env(ORDERING_AUDIENCE)', 'archim-ordering');
 
@@ -62,7 +65,7 @@ return static function (ContainerConfigurator $container): void {
                         'audience' => '%env(ORDERING_AUDIENCE)%',
                         'issuers' => ['%env(ORDERING_ISSUER)%'],
                         'algorithms' => ['RS256', 'ES256'],
-                        'discovery' => ['base_uri' => ['%env(ORDERING_ISSUER)%/']],
+                        'discovery' => ['base_uri' => ['%env(default:ordering_app.issuer:ORDERING_DISCOVERY)%/']],
                     ]],
                     'failure_handler' => ApiFirewall::class,
                 ],

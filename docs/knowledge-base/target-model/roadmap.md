@@ -666,9 +666,13 @@ reviewed on its own; 11a settles the pattern the others follow.
   `compose.yaml`. `packages/` holds only what is published, so the demo lives in the repository's root as `demo-app`,
   with the examples of deployments beside it. In parts. Part 1 (done): `monolith-example` moved from `packages/` to
   the root, the monorepo's tooling (monorepo-builder, `composer dependencies`, phparkitect, PHP CS Fixer, the Behat
-  job of CI) following it there, and the split no longer excluding examples. Part 2: `demo-app` signing in at the
-  provider (authorization code with PKCE, `knpuniversity/oauth2-client-bundle`), signing out, and who is signed in as
-  Access tells it. Then the screens, module by module, and the demo data.
+  job of CI) following it there, and the split no longer excluding examples. Part 2 (done): `demo-app` signing in
+  at the provider (authorization code with PKCE, `knpuniversity/oauth2-client-bundle`, the confidential client
+  `archim-demo`), refreshing the access token, signing out at the provider too, and who is signed in as Access tells
+  it, with its own tests, analysis and smoke test in CI. With it every token of the local stack names one issuer, the
+  address the browser reaches Keycloak at (`http://localhost:55480/realms/archim`), and each runtime package fetches
+  the issuer's keys where its processes reach the provider (`<MODULE>_DISCOVERY`). Then the screens, module by
+  module, and the demo data.
 - **11g — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image
   per runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on
   every merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the

@@ -10,7 +10,7 @@ How to run ArchIM, install its modules into an application and deploy them. The 
 [target model](../knowledge-base/target-model/README.md) for what each module does.
 
 - [Running ArchIM locally](./running-locally.md) — every module in its own deployment with Docker Compose: the
-  infrastructure, the modules' APIs, signing in, the histories a module needs, the tests.
+  infrastructure, the modules' APIs, signing in, the histories a module needs, the demo, the tests.
 - [Using a module](./using-a-module.md) — for an application that installs a module package: requirements, its
   bundle in a Symfony kernel, into an existing application (the kernel's connection, the service name, the addresses
   of other modules, the firewall, the ports), wiring Ecotone without Symfony, database, processes, working with other

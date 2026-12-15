@@ -20,7 +20,8 @@ here ([running locally](./running-locally.md)).
 - **Access**, deployed before the module: what a caller may do comes from its account in Access, and the module's
   permissions reach Access through its catalogue. Access itself needs only the provider.
 - **Its configuration from the environment**: `APP_SECRET`, `DATABASE_URL`, `AMQP_DSN`, `<MODULE>_ISSUER` and
-  `<MODULE>_AUDIENCE`; Access takes more (its first administrator, its machine clients, its provider directory: its
+  `<MODULE>_AUDIENCE`, and `<MODULE>_DISCOVERY` where the deployment reaches the provider at another address than its
+  issuer ([configuring a provider](./configuring-an-openid-connect-provider.md#the-realm)); Access takes more (its first administrator, its machine clients, its provider directory: its
   README).
 
 ## On every deployment

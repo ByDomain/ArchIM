@@ -15,7 +15,9 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  * - DATABASE_SERVER_VERSION: its PostgreSQL version, 18 unless given.
  * - AMQP_DSN: the broker, for example amqp://user:password@host:5672/%2f.
  * - CRM_ISSUER: the OpenID Connect issuer whose access tokens CRM's API accepts, as its tokens name it
- *   (`iss`), for example https://id.example.com/realms/archim; its keys are found by discovery there.
+ *   (`iss`), for example https://id.example.com/realms/archim; its keys are found by discovery.
+ * - CRM_DISCOVERY: where the issuer's discovery document is fetched, when the processes reach the provider at another
+ *   address than the issuer; the issuer unless given.
  * - CRM_AUDIENCE: the audience of its tokens, archim-crm unless given.
  *
  * Every deploy runs, after the migrations, `bin/console archim:security:publish-catalogues`: CRM's permission
@@ -31,6 +33,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  */
 return static function (ContainerConfigurator $container): void {
     $container->parameters()
+        ->set('crm_app.issuer', '%env(CRM_ISSUER)%')
         ->set('env(DATABASE_SERVER_VERSION)', '18')
         ->set('env(CRM_AUDIENCE)', 'archim-crm');
 
@@ -63,7 +66,7 @@ return static function (ContainerConfigurator $container): void {
                         'audience' => '%env(CRM_AUDIENCE)%',
                         'issuers' => ['%env(CRM_ISSUER)%'],
                         'algorithms' => ['RS256', 'ES256'],
-                        'discovery' => ['base_uri' => ['%env(CRM_ISSUER)%/']],
+                        'discovery' => ['base_uri' => ['%env(default:crm_app.issuer:CRM_DISCOVERY)%/']],
                     ]],
                     'failure_handler' => ApiFirewall::class,
                 ],

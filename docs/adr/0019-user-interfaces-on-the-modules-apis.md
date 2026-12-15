@@ -32,7 +32,8 @@ Option 1 for the demo; the rules below keep option 2 and mobile applications ope
   `packages/demo-app`, [ADR 0028](./0028-examples-of-deployments.md)), Symfony with Twig and Symfony UX
   (Turbo, Stimulus). It signs users in at the OpenID Connect provider (authorization code flow with PKCE, as a
   confidential client), keeps the session on its server and calls the modules with the user's access token. The
-  browser never holds a token.
+  browser never holds a token. It signs in with `knpuniversity/oauth2-client-bundle` and `league/oauth2-client`,
+  finding the provider's endpoints in its discovery document, so another provider needs no code of its own.
 - **Tokens for several modules**: the demo asks the provider for an access token whose `aud` lists the modules it calls.
   Each module still checks that its own audience is among them: Symfony's `oidc` handler uses web-token's
   `AudienceChecker`, which accepts an `aud` array containing the configured audience. Where a provider cannot issue such

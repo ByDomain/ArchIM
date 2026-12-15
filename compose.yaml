@@ -16,8 +16,10 @@ x-party-app: &party-app
     APP_SECRET: local-only
     DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_party
     AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
-    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
-    PARTY_ISSUER: http://keycloak:8080/realms/archim
+    # the Keycloak of this file: its tokens name the address the browser and the host reach it at, and the
+    # processes fetch its keys inside the network
+    PARTY_ISSUER: http://localhost:${ARCHIM_KEYCLOAK_PORT:-55480}/realms/archim
+    PARTY_DISCOVERY: http://keycloak:8080/realms/archim
   restart: unless-stopped
   depends_on:
     postgres: { condition: service_healthy }
@@ -36,8 +38,10 @@ x-product-app: &product-app
     APP_SECRET: local-only
     DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_product
     AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
-    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
-    PRODUCT_ISSUER: http://keycloak:8080/realms/archim
+    # the Keycloak of this file: its tokens name the address the browser and the host reach it at, and the
+    # processes fetch its keys inside the network
+    PRODUCT_ISSUER: http://localhost:${ARCHIM_KEYCLOAK_PORT:-55480}/realms/archim
+    PRODUCT_DISCOVERY: http://keycloak:8080/realms/archim
   restart: unless-stopped
   depends_on:
     postgres: { condition: service_healthy }
@@ -56,8 +60,10 @@ x-product-attribution-app: &product-attribution-app
     APP_SECRET: local-only
     DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_product_attribution
     AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
-    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
-    PRODUCT_ATTRIBUTION_ISSUER: http://keycloak:8080/realms/archim
+    # the Keycloak of this file: its tokens name the address the browser and the host reach it at, and the
+    # processes fetch its keys inside the network
+    PRODUCT_ATTRIBUTION_ISSUER: http://localhost:${ARCHIM_KEYCLOAK_PORT:-55480}/realms/archim
+    PRODUCT_ATTRIBUTION_DISCOVERY: http://keycloak:8080/realms/archim
   restart: unless-stopped
   depends_on:
     postgres: { condition: service_healthy }
@@ -76,8 +82,10 @@ x-catalog-app: &catalog-app
     APP_SECRET: local-only
     DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_catalog
     AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
-    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
-    CATALOG_ISSUER: http://keycloak:8080/realms/archim
+    # the Keycloak of this file: its tokens name the address the browser and the host reach it at, and the
+    # processes fetch its keys inside the network
+    CATALOG_ISSUER: http://localhost:${ARCHIM_KEYCLOAK_PORT:-55480}/realms/archim
+    CATALOG_DISCOVERY: http://keycloak:8080/realms/archim
   restart: unless-stopped
   depends_on:
     postgres: { condition: service_healthy }
@@ -96,8 +104,10 @@ x-crm-app: &crm-app
     APP_SECRET: local-only
     DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_crm
     AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
-    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
-    CRM_ISSUER: http://keycloak:8080/realms/archim
+    # the Keycloak of this file: its tokens name the address the browser and the host reach it at, and the
+    # processes fetch its keys inside the network
+    CRM_ISSUER: http://localhost:${ARCHIM_KEYCLOAK_PORT:-55480}/realms/archim
+    CRM_DISCOVERY: http://keycloak:8080/realms/archim
   restart: unless-stopped
   depends_on:
     postgres: { condition: service_healthy }
@@ -116,8 +126,10 @@ x-ordering-app: &ordering-app
     APP_SECRET: local-only
     DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_ordering
     AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
-    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
-    ORDERING_ISSUER: http://keycloak:8080/realms/archim
+    # the Keycloak of this file: its tokens name the address the browser and the host reach it at, and the
+    # processes fetch its keys inside the network
+    ORDERING_ISSUER: http://localhost:${ARCHIM_KEYCLOAK_PORT:-55480}/realms/archim
+    ORDERING_DISCOVERY: http://keycloak:8080/realms/archim
   restart: unless-stopped
   depends_on:
     postgres: { condition: service_healthy }
@@ -135,8 +147,10 @@ x-access-app: &access-app
     APP_SECRET: local-only
     DATABASE_URL: pgsql://archim:archim@postgres:5432/archim_access
     AMQP_DSN: amqp://archim:archim@rabbitmq:5672/%2f
-    # the Keycloak of this file, as the processes reach it; a token is of this issuer only when it was issued here
-    ACCESS_ISSUER: http://keycloak:8080/realms/archim
+    # the Keycloak of this file: its tokens name the address the browser and the host reach it at, and the
+    # processes fetch its keys inside the network
+    ACCESS_ISSUER: http://localhost:${ARCHIM_KEYCLOAK_PORT:-55480}/realms/archim
+    ACCESS_DISCOVERY: http://keycloak:8080/realms/archim
     # its people administered through the realm's directory client (docker/keycloak)
     ACCESS_KEYCLOAK_URL: http://keycloak:8080
     ACCESS_KEYCLOAK_CLIENT_ID: archim-access-directory
@@ -189,10 +203,15 @@ services:
   # The OpenID Connect provider of the local environment and of the integration tests (ADR 0017): the realm `archim`
   # is imported from docker/keycloak at start (its clients and test users), and its mail goes to Mailpit.
   # Administration console: http://localhost:55480/admin (admin / admin).
+  # Every token names one issuer, http://localhost:55480/realms/archim, the address at which the browser and the host
+  # reach it, whichever address it was asked for at; the processes reach it inside the network at http://keycloak:8080,
+  # where its discovery document gives the addresses of its keys and endpoints (the backchannel, dynamic).
   keycloak:
     image: quay.io/keycloak/keycloak:26.8
     command: ["start-dev", "--import-realm"]
     environment:
+      KC_HOSTNAME: http://localhost:${ARCHIM_KEYCLOAK_PORT:-55480}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_HEALTH_ENABLED: "true"
@@ -223,8 +242,8 @@ services:
       retries: 30
 
   # Party (packages/party-app), behind the `apps` profile: `docker compose --profile apps up -d --build`.
-  # Its API: http://localhost:55081/party/v1, with an access token of the Keycloak above as the processes reach it
-  # (http://keycloak:8080/realms/archim), for the audience archim-party; /health, /ready.
+  # Its API: http://localhost:55081/party/v1, with an access token of the Keycloak above
+  # (http://localhost:55480/realms/archim), for the audience archim-party; /health, /ready.
   # Every process runs from the one image; the migrations and the step of every deploy (Party's permission catalogue,
   # in the outbox for Access) run once, before the others start.
   party-migrate:
@@ -278,8 +297,8 @@ services:
     healthcheck: { disable: true }
 
   # Product (packages/product-app), behind the `apps` profile.
-  # Its API: http://localhost:55083/product/v1, with an access token of the Keycloak above as the processes reach it
-  # (http://keycloak:8080/realms/archim), for the audience archim-product; /health, /ready.
+  # Its API: http://localhost:55083/product/v1, with an access token of the Keycloak above
+  # (http://localhost:55480/realms/archim), for the audience archim-product; /health, /ready.
   # The migrations and the step of every deploy (Product's permission catalogue, in the outbox for Access) run once,
   # before the others start.
   product-migrate:
@@ -328,8 +347,8 @@ services:
     healthcheck: { disable: true }
 
   # Product attribution (packages/product-attribution-app), behind the `apps` profile.
-  # Its API: http://localhost:55084/product-attribution/v1, with an access token of the Keycloak above as the processes
-  # reach it (http://keycloak:8080/realms/archim), for the audience archim-product-attribution; /health, /ready.
+  # Its API: http://localhost:55084/product-attribution/v1, with an access token of the Keycloak above
+  # (http://localhost:55480/realms/archim), for the audience archim-product-attribution; /health, /ready.
   # The migrations and the step of every deploy (its permission catalogue, in the outbox for Access) run once, before
   # the others start.
   product-attribution-migrate:
@@ -382,8 +401,8 @@ services:
     healthcheck: { disable: true }
 
   # Catalog (packages/catalog-app), behind the `apps` profile.
-  # Its API: http://localhost:55085/catalog/v1, with an access token of the Keycloak above as the processes reach it
-  # (http://keycloak:8080/realms/archim), for the audience archim-catalog; /health, /ready.
+  # Its API: http://localhost:55085/catalog/v1, with an access token of the Keycloak above
+  # (http://localhost:55480/realms/archim), for the audience archim-catalog; /health, /ready.
   # The migrations and the step of every deploy (its permission catalogue, in the outbox for Access) run once, before
   # the others start.
   catalog-migrate:
@@ -445,8 +464,8 @@ services:
     healthcheck: { disable: true }
 
   # CRM (packages/crm-app), behind the `apps` profile.
-  # Its API: http://localhost:55086/crm/v1, with an access token of the Keycloak above as the processes reach it
-  # (http://keycloak:8080/realms/archim), for the audience archim-crm; /health, /ready.
+  # Its API: http://localhost:55086/crm/v1, with an access token of the Keycloak above
+  # (http://localhost:55480/realms/archim), for the audience archim-crm; /health, /ready.
   # The migrations and the step of every deploy (its permission catalogue, in the outbox for Access) run once, before
   # the others start.
   crm-migrate:
@@ -502,8 +521,8 @@ services:
     healthcheck: { disable: true }
 
   # Ordering (packages/ordering-app), behind the `apps` profile.
-  # Its API: http://localhost:55087/ordering/v1, with an access token of the Keycloak above as the processes reach it
-  # (http://keycloak:8080/realms/archim), for the audience archim-ordering; /health, /ready.
+  # Its API: http://localhost:55087/ordering/v1, with an access token of the Keycloak above
+  # (http://localhost:55480/realms/archim), for the audience archim-ordering; /health, /ready.
   # The migrations and the step of every deploy (its permission catalogue, in the outbox for Access) run once, before
   # the others start.
   ordering-migrate:
@@ -553,8 +572,8 @@ services:
     healthcheck: { disable: true }
 
   # Access (packages/access-app), behind the `apps` profile, next to Party.
-  # Its API: http://localhost:55082/access/v1/me, with an access token of the Keycloak above as the processes reach it
-  # (http://keycloak:8080/realms/archim), for the audience archim-access; /health, /ready.
+  # Its API: http://localhost:55082/access/v1/me, with an access token of the Keycloak above
+  # (http://localhost:55480/realms/archim), for the audience archim-access; /health, /ready.
   # The migrations, then the step of every deploy: Access's catalogue, its first administrator and machine clients.
   access-migrate:
     <<: *access-app
@@ -594,6 +613,29 @@ services:
     <<: *access-app
     command: ["bin/console", "ecotone:run", "archim.republication"]
     healthcheck: { disable: true }
+
+  # The demo (demo-app), behind the `apps` profile: http://localhost:55090, signing in at the Keycloak above as
+  # anna@example.com / anna-password. A backend for frontend: it keeps the person's tokens on its server and calls the
+  # modules' APIs inside the network, Access's to begin with; it reads the provider's discovery document inside the
+  # network too, which names the browser's address of authorisation (Keycloak's fixed hostname).
+  demo:
+    profiles: ["apps"]
+    image: archim-demo-app
+    build:
+      context: .
+      dockerfile: demo-app/Dockerfile
+    environment:
+      APP_SECRET: local-only
+      DEMO_DISCOVERY: http://keycloak:8080/realms/archim
+      DEMO_CLIENT_SECRET: archim-demo-secret
+      DEMO_ACCESS_URL: http://access-api:8080
+    # fixed: the client archim-demo of the realm sends the browser back to this address only
+    ports:
+      - "55090:8080"
+    restart: unless-stopped
+    depends_on:
+      keycloak: { condition: service_healthy }
+      access-api: { condition: service_healthy }
 
   # Optional: run tooling in a container with the same PHP setup as CI
   # (docker compose --profile php run --rm php bin/phpunit).

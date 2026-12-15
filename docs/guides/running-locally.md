@@ -62,14 +62,15 @@ README.
 
 ## Signing in
 
-A module accepts only tokens of the issuer it trusts, `http://keycloak:8080/realms/archim`, the address at which the
-processes reach Keycloak inside the network. A token asked for at `localhost:55480` names another issuer and is
-refused, so ask for it from inside the network:
+Every token names one issuer, `http://localhost:55480/realms/archim`, the address at which the browser and the host
+reach Keycloak, whichever address it was asked for at: Keycloak's hostname is fixed (`KC_HOSTNAME`), and the
+processes, which reach it inside the network at `http://keycloak:8080`, fetch its keys there (`<MODULE>_DISCOVERY`,
+the backchannel being dynamic). So a token is asked for from the host:
 
 ```sh
-token=$(docker compose exec -T access-api curl -fsS -d grant_type=password -d client_id=archim-test \
+token=$(curl -fsS -d grant_type=password -d client_id=archim-test \
     -d username=anna@example.com -d password=anna-password \
-    http://keycloak:8080/realms/archim/protocol/openid-connect/token | jq -r .access_token)
+    http://localhost:55480/realms/archim/protocol/openid-connect/token | jq -r .access_token)
 curl -H "Authorization: Bearer $token" http://localhost:55082/access/v1/me
 ```
 
@@ -93,6 +94,33 @@ Keycloak imports the realm only when its container is created. After a change of
 audience, for example), a stack started before answers `401` until
 `docker compose up -d --force-recreate keycloak`.
 
+A stack started while the tokens still named `http://keycloak:8080/realms/archim` as their issuer holds Access's
+accounts under that issuer, and Access sets up its first administrator at installation only: every call then answers
+`403`. Recreate Keycloak, then Access's database, and start Access again, which installs itself anew:
+
+```sh
+docker compose up -d --force-recreate --wait keycloak
+docker compose --profile apps stop access-api access-commands access-party-events access-provider-directory \
+    access-public-events access-republication
+docker compose exec postgres psql -U archim -d archim -c 'DROP DATABASE archim_access WITH (FORCE)' \
+    -c 'CREATE DATABASE archim_access OWNER archim'
+```
+
+## The demo
+
+The demo ([`demo-app`](../../demo-app/README.md),
+[ADR 0019](../adr/0019-user-interfaces-on-the-modules-apis.md)) is a backend for frontend: it signs people in at
+Keycloak and shows what the modules' APIs give, calling them with the person's access token, which never reaches the
+browser. It is behind the profile `apps` too, next to Access:
+
+```sh
+docker compose --profile apps up -d --build --wait access-api access-commands access-party-events \
+    access-provider-directory access-public-events access-republication demo
+```
+
+Open http://localhost:55090 and sign in as `anna@example.com` (`anna-password`). The port is fixed: the realm's client
+`archim-demo` sends the browser back to that address only.
+
 ## Tests
 
 The test suites run against the same infrastructure:
@@ -103,7 +131,11 @@ bin/phpunit                          # unit and in-memory tests
 bin/phpunit --group integration      # PostgreSQL and RabbitMQ: archim_test on localhost:55432, the broker on 55672
 bin/behat -c packages/crm-symfony-bundle/behat.dist.php --strict   # a module's HTTP API
 packages/crm-app/tests/smoke.sh      # a module's image, deployed next to the modules it needs
+demo-app/tests/smoke.sh              # the demo's image: signing in and out as a browser does
 ```
+
+The demo has a `vendor/` of its own: `composer install -d demo-app`, then `demo-app/vendor/bin/phpunit -c demo-app`
+and `demo-app/vendor/bin/phpstan analyse -c demo-app/phpstan.neon.dist`.
 
 `DATABASE_DSN` and `AMQP_DSN` point the integration tests elsewhere. Without PHP on the host, run them in the `php`
 service: `docker compose --profile php run --rm php bin/phpunit`.

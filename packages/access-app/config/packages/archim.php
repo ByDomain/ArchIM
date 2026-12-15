@@ -18,7 +18,9 @@ use Symfony\Component\DependencyInjection\Reference;
  * - DATABASE_SERVER_VERSION: its PostgreSQL version, 18 unless given.
  * - AMQP_DSN: the broker, for example amqp://user:password@host:5672/%2f.
  * - ACCESS_ISSUER: the OpenID Connect issuer Access trusts, as its tokens name it (`iss`), for example
- *   https://id.example.com/realms/archim; its keys are found by discovery at that address.
+ *   https://id.example.com/realms/archim; its keys are found by discovery.
+ * - ACCESS_DISCOVERY: where the issuer's discovery document is fetched, when the processes reach the provider at
+ *   another address than the issuer; the issuer unless given.
  * - ACCESS_ACTIVATE_ON_SIGN_IN: whether a subject of that issuer is active at its first sign-in, false unless given.
  * - ACCESS_AUDIENCE: the audience Access's tokens are issued for, archim-access unless given.
  * - ACCESS_KEYCLOAK_URL: where Access reaches the Keycloak of ACCESS_ISSUER to administer its people (invitations,
@@ -38,6 +40,7 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 return static function (ContainerConfigurator $container): void {
     $container->parameters()
+        ->set('access_app.issuer', '%env(ACCESS_ISSUER)%')
         ->set('env(DATABASE_SERVER_VERSION)', '18')
         ->set('env(ACCESS_ACTIVATE_ON_SIGN_IN)', 'false')
         ->set('env(ACCESS_AUDIENCE)', 'archim-access')
@@ -86,7 +89,7 @@ return static function (ContainerConfigurator $container): void {
                         'audience' => '%env(ACCESS_AUDIENCE)%',
                         'issuers' => ['%env(ACCESS_ISSUER)%'],
                         'algorithms' => ['RS256'],
-                        'discovery' => ['base_uri' => ['%env(ACCESS_ISSUER)%/']],
+                        'discovery' => ['base_uri' => ['%env(default:access_app.issuer:ACCESS_DISCOVERY)%/']],
                     ]],
                     'failure_handler' => InvalidAccessToken::class,
                 ],

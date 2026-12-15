@@ -23,7 +23,7 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     $failed = [];
     // and the examples of deployments (ADR 0028), which live in the repository's root
-    foreach ([...glob(__DIR__ . '/packages/*/composer.json') ?: [], ...glob(__DIR__ . '/*-example/composer.json') ?: []] as $file) {
+    foreach ([...glob(__DIR__ . '/packages/*/composer.json') ?: [], ...glob(__DIR__ . '/*-example/composer.json') ?: [], __DIR__ . '/demo-app/composer.json'] as $file) {
         $package = \dirname($file);
         $composer = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
         if (array_diff(array_keys([...$composer['require'] ?? [], ...$composer['require-dev'] ?? []]), ['php']) === []) {
@@ -88,9 +88,18 @@ if (($composer['type'] ?? 'library') === 'project') {
     $config->ignoreErrorsOnPackage('symfony/runtime', [ErrorType::UNUSED_DEPENDENCY]);
 }
 
+// The demo (ADR 0019) has a vendor/ and tools of its own: its bin/console, outside the scanned code, runs Symfony's
+// console, PHPStan analyses it, FrameworkBundle gives the kernel's clock and HTTP client only with symfony/clock and
+// symfony/http-client installed (its code uses their contracts; its tests their mocks), and the CSRF tokens its
+// sign-out form carries only with symfony/security-csrf.
+if ($composer['name'] === 'archim/demo-app') {
+    $config->ignoreErrorsOnPackages(['symfony/console', 'phpstan/phpstan', 'symfony/security-csrf'], [ErrorType::UNUSED_DEPENDENCY]);
+    $config->ignoreErrorsOnPackages(['symfony/clock', 'symfony/http-client'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV]);
+}
+
 // The `oidc` token handler an application's firewall configures validates the tokens with web-token and finds the
 // issuer's keys over HTTP (discovery): Symfony Security only suggests both, so the application requires them.
-if (($composer['type'] ?? 'library') === 'project' && isset($composer['require']['symfony/security-bundle'])) {
+if (($composer['type'] ?? 'library') === 'project' && isset($composer['require']['web-token/jwt-library'])) {
     $config->ignoreErrorsOnPackages(['symfony/http-client', 'web-token/jwt-library'], [ErrorType::UNUSED_DEPENDENCY]);
 }
 

@@ -37,10 +37,10 @@ docker compose --profile apps run --rm --no-deps product-migrate bin/console arc
     public.product.product_type_version_published public.product.package_type_version_published \
     public.product.product_type_withdrawn public.product.package_type_withdrawn \
     public.product.product_relationship_added public.product.product_relationship_invalidated
-# a token of the realm's first administrator, issued as the processes reach Keycloak
-token=$(docker compose exec -T product-attribution-api curl -fsS -d grant_type=password -d client_id=archim-test \
+# a token of the realm's first administrator
+token=$(curl -fsS -d grant_type=password -d client_id=archim-test \
     -d username=anna@example.com -d password=anna-password \
-    http://keycloak:8080/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+    http://localhost:55480/realms/archim/protocol/openid-connect/token | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
 curl http://localhost:55084/product-attribution/v1/parties/<partyId>/products -H "Authorization: Bearer $token"
 ```
 
@@ -54,7 +54,8 @@ curl http://localhost:55084/product-attribution/v1/parties/<partyId>/products -H
 | `DATABASE_URL` | Product attribution's PostgreSQL database, e.g. `pgsql://archim:archim@postgres:5432/archim_product_attribution` |
 | `DATABASE_SERVER_VERSION` | its PostgreSQL version, `18` unless given |
 | `AMQP_DSN` | the broker, e.g. `amqp://archim:archim@rabbitmq:5672/%2f` |
-| `PRODUCT_ATTRIBUTION_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery there |
+| `PRODUCT_ATTRIBUTION_ISSUER` | the OpenID Connect issuer whose tokens the API accepts, as they name it (`iss`), e.g. `https://id.example.com/realms/archim`; its keys are found by discovery |
+| `PRODUCT_ATTRIBUTION_DISCOVERY` | where the issuer's discovery document is fetched, when the processes reach the provider at another address than the issuer its tokens name (`compose.yaml`: Keycloak inside the network); `PRODUCT_ATTRIBUTION_ISSUER` unless given |
 | `PRODUCT_ATTRIBUTION_AUDIENCE` | the audience of its tokens, `archim-product-attribution` unless given |
 
 The service name over the Distributed Bus is `product_attribution`.

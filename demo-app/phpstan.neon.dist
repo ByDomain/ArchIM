@@ -1,0 +1,10 @@
+# The demo's own analysis, on its own vendor/ (it shares no package with the monorepo); CI runs it in the app job.
+parameters:
+    level: 8
+    paths:
+        - bin
+        - config
+        - public
+        - src
+        - tests
+    tmpDir: var/phpstan

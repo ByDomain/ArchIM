@@ -295,6 +295,17 @@ jobs:
               - 'app-locks.sh'
               - 'docker/keycloak/**'
               - 'docker/postgres/**'
+            # the demo, in the repository's root (ADR 0019): its smoke test signs in next to Access, deployed before it
+            demo-app:
+              - *access-symfony-bundle
+              - 'packages/access-keycloak/**'
+              - 'packages/access-app/**'
+              - 'demo-app/**'
+              - 'compose.yaml'
+              - '.dockerignore'
+              - 'app-locks.sh'
+              - 'docker/keycloak/**'
+              - 'docker/postgres/**'
       # the changed libraries, tested with PHPUnit, and the changed runtime packages, whose images are smoke-tested; an
       # example of a deployment has Behat scenarios only
       - name: Libraries and runtime packages
@@ -493,6 +504,8 @@ jobs:
       fail-fast: false
       matrix:
         app: ${{ fromJSON(needs.changes.outputs.apps) }}
+    env:
+      APP: ${{ matrix.app }}
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -500,17 +513,30 @@ jobs:
           php-version: ${{ env.PHP_VERSION }}
           extensions: ${{ env.PHP_EXTENSIONS }}
           coverage: none
+      # a module's runtime package is in packages/, the demo in the repository's root
+      - name: Where the app is
+        run: |
+          directory="packages/$APP"
+          if [ ! -d "$directory" ]; then directory="$APP"; fi
+          echo "APP_DIRECTORY=$directory" >> "$GITHUB_ENV"
       - name: The lock records the packages as they are
         run: |
-          composer validate --no-check-publish -d "packages/${{ matrix.app }}"
-          ./app-locks.sh "packages/${{ matrix.app }}" \
-            || { echo "::error::the lock of ${{ matrix.app }} is stale: run composer app-locks and commit it"; exit 1; }
+          composer validate --no-check-publish -d "$APP_DIRECTORY"
+          ./app-locks.sh "$APP_DIRECTORY" \
+            || { echo "::error::the lock of $APP is stale: run composer app-locks and commit it"; exit 1; }
+      # an app with code of its own beyond its kernel (the demo) has its own tests and analysis, on its own vendor/
+      - name: The app's own tests and analysis
+        if: hashFiles(format('{0}/phpunit.xml.dist', env.APP_DIRECTORY)) != ''
+        run: |
+          composer install -d "$APP_DIRECTORY" --no-interaction --no-progress
+          "$APP_DIRECTORY/vendor/bin/phpunit" -c "$APP_DIRECTORY/phpunit.xml.dist" --colors=never
+          "$APP_DIRECTORY/vendor/bin/phpstan" analyse --no-progress -c "$APP_DIRECTORY/phpstan.neon.dist"
       # compose.yaml's host ports (55081-55086, 55432, 55672, 55673, ...) lie in Linux's ephemeral range, 32768-60999:
       # an outgoing connection of the runner, an image pulled for one, could hold one of them when a container binds it
       - name: Ephemeral ports below the host ports of compose.yaml
         run: sudo sysctl -w net.ipv4.ip_local_port_range="32768 49999"
       - name: Smoke test of the image
-        run: packages/${{ matrix.app }}/tests/smoke.sh
+        run: "$APP_DIRECTORY/tests/smoke.sh"
       - if: always()
         run: docker compose --profile apps down --volumes
 

@@ -113,8 +113,8 @@ compose up -d --build --wait "${access[@]}" "${party[@]}" "${product[@]}" "${att
 access_history_to party
 access_history_to product
 access_history_to product_attribution
-# Keycloak as the processes reach it, from inside the network, so that a token names the issuer the modules trust;
-# the realm's test client issues it for every module's audience
+# Keycloak as the processes reach it, inside the network; whichever address a token is asked for at, it names the
+# issuer the modules trust; the realm's test client issues it for every module's audience
 token=$(compose exec -T party-api curl -fsS -d grant_type=password -d client_id=archim-test -d username=anna@example.com \
     -d password=anna-password http://keycloak:8080/realms/archim/protocol/openid-connect/token | field access_token)
 [ -n "$token" ] || fail "Keycloak issued no access token"

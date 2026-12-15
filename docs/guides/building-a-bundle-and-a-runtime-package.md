@@ -96,8 +96,9 @@ is created before the first split, with an empty initial commit.
   DoctrineMigrations, Ecotone and the module's bundle) and `config/routes.php` (the runtime's routes and the
   module's).
 - `config/packages/archim.php`: everything from the environment, documented at the top of the file: `APP_SECRET`,
-  `DATABASE_URL` (`DATABASE_SERVER_VERSION`, `18` unless given), `AMQP_DSN`, `<MODULE>_ISSUER` and
-  `<MODULE>_AUDIENCE` (`archim-<module>` unless given); `archim_runtime.service_name`, the firewall over the module's
+  `DATABASE_URL` (`DATABASE_SERVER_VERSION`, `18` unless given), `AMQP_DSN`, `<MODULE>_ISSUER`,
+  `<MODULE>_DISCOVERY` (the firewall's discovery address, the issuer unless given) and `<MODULE>_AUDIENCE`
+  (`archim-<module>` unless given); `archim_runtime.service_name`, the firewall over the module's
   prefix ([using a module](./using-a-module.md#into-an-existing-symfony-application)), and the module's
   configuration.
 - `Dockerfile` (built from the repository's root, one FrankenPHP image for every process) and `docker/php.ini`;

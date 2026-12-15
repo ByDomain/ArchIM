@@ -66,7 +66,8 @@ compose run --rm --no-deps access-migrate bin/console archim:republish party \
 
 step "the first administrator of Access is let in once Access and Party told each other"
 field() { sed -n "s/.*\"$1\":\"\([^\"]*\)\".*/\1/p"; }
-# Keycloak as the processes reach it, from inside the network, so that a token names the issuer Party trusts
+# Keycloak as the processes reach it, inside the network; whichever address a token is asked for at, it names the
+# issuer Party trusts
 token=$(compose exec -T party-api curl -fsS -d grant_type=password -d client_id=archim-test -d username=anna@example.com \
     -d password=anna-password http://keycloak:8080/realms/archim/protocol/openid-connect/token | field access_token)
 [ -n "$token" ] || fail "Keycloak issued no access token"

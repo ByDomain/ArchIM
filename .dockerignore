@@ -1,7 +1,10 @@
-# The context of the runtime packages' images is the repository, of which they copy only packages/, without what an
-# install or a run leaves behind.
+# The context of the images is the repository, of which a module's image copies only packages/ and the demo's only
+# demo-app/, without what an install or a run leaves behind.
 *
 !packages
+!demo-app
+demo-app/vendor
+demo-app/var
 packages/*/vendor
 packages/*/var
 packages/*/.composer-dependency-analyser.json
