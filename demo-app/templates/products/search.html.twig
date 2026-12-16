@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Products{% endblock %}
+
+{% block main %}
+    <hgroup>
+        <h1>Products</h1>
+        <p>Product and package types with a version valid now, as Product defines them.</p>
+    </hgroup>
+    <form method="get" action="{{ path('products') }}">
+        <div class="grid">
+            <input type="search" name="name" value="{{ name }}" placeholder="A name, or a part of one" aria-label="Name">
+            <select name="kind" aria-label="Kind">
+                <option value="">Any kind</option>
+                <option value="PRODUCT_TYPE" {{ kind == 'PRODUCT_TYPE' ? 'selected' }}>Product types</option>
+                <option value="PACKAGE_TYPE" {{ kind == 'PACKAGE_TYPE' ? 'selected' }}>Package types</option>
+            </select>
+            <button type="submit">Find</button>
+        </div>
+    </form>
+    <p><a href="{{ path('product_new') }}" role="button" class="secondary">Define a product type</a></p>
+    {% if refused %}
+        <p class="refused">Product refused the search: {{ refused.problem.detail ?? refused.problem.title ?? refused.message }}</p>
+    {% elseif definitions is empty %}
+        <p class="muted">No definition {{ name ? 'named so ' }}has a version valid now. A draft shows here once it is published.</p>
+    {% else %}
+        <div class="overflow-auto">
+            <table class="striped">
+                <thead><tr><th>Name</th><th>Kind</th><th>Version</th><th>Valid</th></tr></thead>
+                <tbody>
+                {% for definition in definitions %}
+                    <tr>
+                        <td><a href="{{ path('product', {productId: definition.productId}) }}">{{ definition.name }}</a></td>
+                        <td>{{ definition.kind == 'PRODUCT_TYPE' ? 'product type' : 'package type' }}</td>
+                        <td><span class="tag">v{{ definition.versionNumber }}</span></td>
+                        <td>{{ definition.validFrom|date('Y-m-d H:i T') }} – {{ definition.validTo ? definition.validTo|date('Y-m-d H:i T') : '…' }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="muted">{{ definitions|length }} {{ definitions|length == 1 ? 'definition' : 'definitions' }} found{{ definitions|length >= 50 ? ': the first 50 by name; a name narrows them' }}.</p>
+    {% endif %}
+{% endblock %}

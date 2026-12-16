@@ -56,6 +56,22 @@ final readonly class Modules
     }
 
     /**
+     * The JSON a module answers a POST of a request with.
+     *
+     * @param array<string, mixed> $request
+     *
+     * @return array<string, mixed>
+     *
+     * @throws ModuleRefused     when the module answers an error
+     * @throws ModuleUnreachable when it cannot be reached
+     * @throws SignInRequired    when it does not accept the access token
+     */
+    public function post(string $module, string $path, array $request): array
+    {
+        return $this->call('POST', $module, $path, ['json' => $request]);
+    }
+
+    /**
      * @param array<string, mixed> $options
      *
      * @return array<string, mixed>

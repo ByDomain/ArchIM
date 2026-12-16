@@ -34,6 +34,7 @@
                 {% set route = app.request.attributes.get('_route') %}
                 <li><a href="{{ path('home') }}" {{ route == 'home' ? 'aria-current="page"' }}>Home</a></li>
                 <li><a href="{{ path('parties') }}" {{ route starts with 'part' ? 'aria-current="page"' }}>Parties</a></li>
+                <li><a href="{{ path('products') }}" {{ route starts with 'product' ? 'aria-current="page"' }}>Products</a></li>
             {% endif %}
         </ul>
         {% if app.user %}

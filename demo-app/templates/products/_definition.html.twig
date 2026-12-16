@@ -1,0 +1,54 @@
+{# A definition, as a version or the draft gives it: `definition` #}
+<dl class="facts">
+    <dt>Kind</dt><dd>{{ definition.kind == 'PRODUCT_TYPE' ? 'product type' : 'package type' }}</dd>
+    <dt>Id</dt><dd><code>{{ definition.id.value }}</code> <span class="muted">{{ definition.id.type }}</span></dd>
+    {% if definition.description %}<dt>Description</dt><dd>{{ definition.description }}</dd>{% endif %}
+    <dt>Tracking</dt><dd>{{ definition.trackingStrategy|lower|replace({'_': ' '}) }}</dd>
+    {% if definition.preferredUnit is defined %}<dt>Unit</dt><dd>{{ definition.preferredUnit.name }} ({{ definition.preferredUnit.symbol }})</dd>{% endif %}
+    <dt>Applies</dt><dd>{{ definition.applicability.type == 'alwaysTrue' ? 'always' : definition.applicability|json_encode }}</dd>
+    {% for entry in definition.metadata %}<dt>{{ entry.key }}</dt><dd>{{ entry.value }}</dd>{% endfor %}
+</dl>
+{% if definition.features is defined and definition.features is not empty %}
+    <div class="overflow-auto">
+        <table>
+            <thead><tr><th>Feature</th><th>Mandatory</th><th>Values</th></tr></thead>
+            <tbody>
+            {% for feature in definition.features %}
+                {% set constraint = feature.constraint %}
+                <tr>
+                    <td>{{ feature.name }}</td>
+                    <td>{{ feature.mandatory ? 'yes' : 'no' }}</td>
+                    <td>
+                        {%- if constraint.type == 'ALLOWED_VALUES' -%}
+                            {% for value in constraint.allowedValues %}<span class="tag">{{ value }}</span>{% endfor %}
+                        {%- elseif constraint.type == 'UNCONSTRAINED' -%}
+                            any {{ constraint.valueType|lower }}
+                        {%- elseif constraint.type == 'REGEX' -%}
+                            matching <code>{{ constraint.pattern }}</code>
+                        {%- elseif constraint.min is defined -%}
+                            {{ constraint.min }} – {{ constraint.max }}
+                        {%- else -%}
+                            {{ constraint|json_encode }}
+                        {%- endif -%}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% if definition.productSets is defined and definition.productSets is not empty %}
+    <div class="overflow-auto">
+        <table>
+            <thead><tr><th>Set</th><th>Products</th></tr></thead>
+            <tbody>
+            {% for set in definition.productSets %}
+                <tr>
+                    <td>{{ set.name }}</td>
+                    <td>{% for product in set.products %}<a href="{{ path('product', {productId: product.value}) }}"><code>{{ product.value }}</code></a> {% endfor %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
