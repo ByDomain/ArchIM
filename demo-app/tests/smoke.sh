@@ -9,6 +9,9 @@
 #   page greets the first administrator of Access (anna@example.com of the realm) with their account as Access tells it;
 # - next to Party, whom Access's history is re-published to, Party's screens find parties by name, register an
 #   organization through the demo's form (and show what Party refuses in it), and show a party;
+# - next to Product, whom Access's history is re-published to too, Product's screens define the draft of a product type
+#   through the demo's form (and show what Product refuses in it), publish it as its first version, refuse to publish
+#   it again, and find it among the definitions valid now;
 # - signing out takes the token of the demo's own form, and ends the session at the provider too: the next sign-in asks
 #   for the password again.
 set -euo pipefail
@@ -17,6 +20,8 @@ demo="http://localhost:55090"
 access=(access-api access-commands access-party-events access-provider-directory access-public-events access-republication)
 party=(party-api party-commands party-public-events party-republication party-replies-outbox party-replies party-access-events
     party-catalogues)
+product=(product-api product-commands product-housekeeping product-public-events product-republication product-access-events
+    product-catalogues)
 jar=$(mktemp)
 trap 'rm -f "$jar"' EXIT
 
@@ -24,7 +29,7 @@ compose() { docker compose --profile apps "$@"; }
 fail() {
     echo "FAILED: $*" >&2
     compose ps -a >&2
-    compose logs --no-color --tail 50 demo access-api party-api >&2
+    compose logs --no-color --tail 50 demo access-api party-api product-api >&2
     exit 1
 }
 step() { echo "- $*"; }
@@ -32,21 +37,23 @@ browse() { curl -sS -c "$jar" -b "$jar" "$@"; }
 # where an answer sends the browser, and its status
 redirect() { browse -o /dev/null -w '%{http_code} %{redirect_url}\n' "$@"; }
 
-step "Access's and Party's databases"
+step "Access's, Party's and Product's databases"
 # a PostgreSQL volume made before a module had its database (docker/postgres/init runs on an empty volume only)
 compose up -d --wait postgres >/dev/null || fail "PostgreSQL did not start"
-for database in archim_access archim_party; do
+for database in archim_access archim_party archim_product; do
     compose exec -T postgres psql -U archim -d archim -tAc "SELECT 1 FROM pg_database WHERE datname = '$database'" | grep -q 1 ||
         compose exec -T postgres psql -U archim -d archim -c "CREATE DATABASE $database OWNER archim" >/dev/null
 done
 
-step "Access, deployed first, Party and the demo"
-compose up -d --build --wait "${access[@]}" "${party[@]}" demo || fail "Access, Party or the demo did not start"
-compose run --rm --no-deps access-migrate bin/console archim:republish party \
-    public.access.account_registered public.access.account_activated public.access.account_suspended \
-    public.access.account_linked_to_party public.access.role_defined public.access.role_permissions_changed \
-    public.access.role_removed public.access.role_granted public.access.role_revoked >/dev/null ||
-    fail "Access's history cannot be re-published to Party"
+step "Access, deployed first, Party, Product and the demo"
+compose up -d --build --wait "${access[@]}" "${party[@]}" "${product[@]}" demo || fail "a module or the demo did not start"
+for module in party product; do
+    compose run --rm --no-deps access-migrate bin/console archim:republish "$module" \
+        public.access.account_registered public.access.account_activated public.access.account_suspended \
+        public.access.account_linked_to_party public.access.role_defined public.access.role_permissions_changed \
+        public.access.role_removed public.access.role_granted public.access.role_revoked >/dev/null ||
+        fail "Access's history cannot be re-published to $module"
+done
 
 step "/health"
 [ "$(browse -o /dev/null -w '%{http_code}' "$demo/health")" = 200 ] || fail "the demo is not healthy"
@@ -114,6 +121,38 @@ grep -q "<h1>$name</h1>" <<<"$party" || fail "the party registered is not shown:
 grep -q 'PL5260250995' <<<"$party" || fail "the party is shown without its VAT number"
 grep -q "$name" <<<"$(browse --get --data-urlencode "name=$name" -d kind=organization "$demo/parties")" || fail "the party registered is not found by its name"
 [ "$(browse -o /dev/null -w '%{http_code}' "$demo/parties/00000000-0000-4000-8000-000000000000")" = 404 ] || fail "an unknown party is not a 404"
+
+step "Product's screens, once Product knows the first administrator's account"
+for _ in $(seq 30); do
+    status=$(browse -o /dev/null -w '%{http_code}' "$demo/products")
+    [ "$status" = 200 ] && break
+    sleep 2
+done
+[ "$status" = 200 ] || fail "the definitions answered $status, not 200"
+form=$(browse "$demo/products/new")
+csrf=$(sed -n 's/.*name="_csrf_token" value="\([^"]*\)".*/\1/p' <<<"$form" | tail -1)
+productId=$(sed -n 's/.*name="productId" value="\([^"]*\)".*/\1/p' <<<"$form")
+[ -n "$csrf" ] && [ -n "$productId" ] || fail "the form of a new product type has no token or no id"
+refused=$(browse -w '\n%{http_code}' --data-urlencode "_csrf_token=$csrf" -d "productId=$productId" -d name= -d trackingStrategy=IDENTICAL \
+    -d unitSymbol=pcs -d unitName=pieces "$demo/products/new")
+[ "$(tail -1 <<<"$refused")" = 422 ] || fail "a product type without a name answered $(tail -1 <<<"$refused"), not 422"
+grep -q 'Product refused the draft: ' <<<"$refused" || fail "the form shows no refusal of Product: $refused"
+read -r status location < <(redirect --data-urlencode "_csrf_token=$csrf" -d "productId=$productId" --data-urlencode "name=$name" \
+    -d trackingStrategy=BATCH_TRACKED -d unitSymbol=pcs -d unitName=pieces -d 'features[0][name]=colour' \
+    --data-urlencode 'features[0][values]=blue, black' -d 'features[0][mandatory]=1' "$demo/products/new")
+[ "$status" = 303 ] && [ "$location" = "$demo/products/$productId" ] || fail "the draft answered $status $location, not a redirect to the product"
+product=$(browse "$location")
+grep -q 'Not published yet' <<<"$product" || fail "the product drafted is shown as published: $product"
+grep -q 'colour' <<<"$product" || fail "the draft is shown without its feature"
+publish=$(sed -n 's/.*name="_csrf_token" value="\([^"]*\)".*/\1/p' <<<"$product" | tail -1)
+read -r status location < <(redirect --data-urlencode "_csrf_token=$publish" "$demo/products/$productId/publication")
+[ "$status" = 303 ] && [ "$location" = "$demo/products/$productId" ] || fail "the publication answered $status $location"
+grep -q 'Version 1, valid from' <<<"$(browse "$location")" || fail "the draft published is not version 1, valid now"
+redirect --data-urlencode "_csrf_token=$publish" "$demo/products/$productId/publication" >/dev/null
+grep -q "Product refused the publication: Definition $productId has no draft." <<<"$(browse "$location")" ||
+    fail "a publication without a draft is not told as Product's refusal"
+grep -q "/products/$productId\"" <<<"$(browse --get --data-urlencode "name=$name" -d kind=PRODUCT_TYPE "$demo/products")" ||
+    fail "the product type published is not found among the definitions valid now"
 
 step "signing out ends the session at the provider too"
 csrf=$(browse "$demo/" | sed -n 's/.*name="_csrf_token" value="\([^"]*\)".*/\1/p')

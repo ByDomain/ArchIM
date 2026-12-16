@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Define a product type{% endblock %}
+
+{% block main %}
+    <nav aria-label="breadcrumb">
+        <ul>
+            <li><a href="{{ path('products') }}">Products</a></li>
+            <li>Define a product type</li>
+        </ul>
+    </nav>
+    <hgroup>
+        <h1>Define a product type</h1>
+        <p>Its draft: published from its page, it becomes the first version. Product says what is wrong.</p>
+    </hgroup>
+    {% if refused %}
+        <p class="refused">Product refused the draft: {{ refused.problem.detail ?? refused.problem.title ?? refused.message }}</p>
+    {% endif %}
+    <article>
+        <form method="post" action="{{ path('product_define') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+            <input type="hidden" name="productId" value="{{ form.productId }}">
+            <label>Name <input name="name" value="{{ form.name }}" autocomplete="off"></label>
+            <label>Description <textarea name="description" rows="2">{{ form.description }}</textarea></label>
+            <div class="grid">
+                <label>Tracking
+                    <select name="trackingStrategy">
+                        {% for strategy in trackingStrategies %}
+                            <option value="{{ strategy }}" {{ form.trackingStrategy == strategy ? 'selected' }}>{{ strategy|lower|replace({'_': ' '}) }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Unit symbol <input name="unitSymbol" value="{{ form.unitSymbol }}" autocomplete="off"></label>
+                <label>Unit name <input name="unitName" value="{{ form.unitName }}" autocomplete="off"></label>
+            </div>
+            <fieldset>
+                <legend><strong>Features</strong> <small class="muted">(values comma-separated; none for any text)</small></legend>
+                {% for feature in form.rows %}
+                    <div class="grid">
+                        <input name="features[{{ loop.index0 }}][name]" value="{{ feature.name }}" placeholder="Feature, e.g. colour" aria-label="Feature {{ loop.index }}" autocomplete="off">
+                        <input name="features[{{ loop.index0 }}][values]" value="{{ feature.values }}" placeholder="e.g. blue, black" aria-label="Values of feature {{ loop.index }}" autocomplete="off">
+                        <label><input type="checkbox" name="features[{{ loop.index0 }}][mandatory]" value="1" {{ feature.mandatory ? 'checked' }}> mandatory</label>
+                    </div>
+                {% endfor %}
+            </fieldset>
+            <button type="submit">Define the draft</button>
+        </form>
+    </article>
+{% endblock %}

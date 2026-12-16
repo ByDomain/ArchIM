@@ -6,24 +6,28 @@ acting as a backend for frontend. It signs people in at the OpenID Connect provi
 with their access token, as any other client would. The browser never holds a token. It uses no archim/* package, has
 a `vendor/` of its own, and is never published.
 
-So far it signs people in and out, shows who is signed in, as Access tells it (`GET /access/v1/me`), and has Party's
-screens. The screens of the other modules come next, module by module, then the demo data.
+So far it signs people in and out, shows who is signed in, as Access tells it (`GET /access/v1/me`), and has the screens
+of Party and Product. The screens of the other modules come next, module by module, then the demo data.
 
 ## Running it
 
 From the root of the repository, next to Access, which it asks who is signed in, and the modules whose screens are to
-be used, Party here:
+be used, Party and Product here:
 
 ```sh
 docker compose --profile apps up -d --build --wait access-api access-commands access-party-events \
     access-provider-directory access-public-events access-republication \
     party-api party-commands party-public-events party-republication party-replies-outbox party-replies \
-    party-access-events party-catalogues demo
-# Access's history, for Party to know the accounts (ADR 0010)
-docker compose --profile apps run --rm --no-deps access-migrate bin/console archim:republish party \
-    public.access.account_registered public.access.account_activated public.access.account_suspended \
-    public.access.account_linked_to_party public.access.role_defined public.access.role_permissions_changed \
-    public.access.role_removed public.access.role_granted public.access.role_revoked
+    party-access-events party-catalogues \
+    product-api product-commands product-housekeeping product-public-events product-republication \
+    product-access-events product-catalogues demo
+# Access's history, for each of them to know the accounts (ADR 0010)
+for module in party product; do
+    docker compose --profile apps run --rm --no-deps access-migrate bin/console archim:republish "$module" \
+        public.access.account_registered public.access.account_activated public.access.account_suspended \
+        public.access.account_linked_to_party public.access.role_defined public.access.role_permissions_changed \
+        public.access.role_removed public.access.role_granted public.access.role_revoked
+done
 ```
 
 Open http://localhost:55090 and sign in as `anna@example.com` with the password `anna-password`, Access's first
@@ -41,8 +45,17 @@ shows, so the demo checks nothing the module checks.
   registered identifier). The party's id is chosen when the form is shown and goes with it, so a form sent twice (a
   double click, a browser sending it again) registers one party: Party answers the second as the party is. What
   Party refuses in a registration (`400`, `409`, `422`) shows in the form, with what was filled in.
+- **Products** (`/products`, Product's API): the definitions with a version valid now (`GET /product/v1/definitions`,
+  by a name and a kind when given, the first 50 by name), a definition with the version valid now, its draft and
+  every version, the form defining the draft of a new product type (`PUT /product/v1/definitions/{productId}/draft`:
+  its name and description, how its items are tracked, its unit and up to three features, each taking the values
+  listed or any text; it applies always), and publishing the draft as the next version, valid from now
+  (`POST …/versions`). The product's id, a UUID, is chosen with the form, as a party's is. What Product refuses in a
+  draft shows in the form, and in a publication (no draft any more, for one) on the definition's page: a second click
+  on "Publish" shows the version the first one published, and that the draft is gone. Package types,
+  withdrawals and the relationships between products are Product's API's; the demo does not show them yet.
 - A page a module does not let the person see answers `403` and says so (with what to do when the module does not
-  know their account yet, `account-not-known`), a party that does not exist `404`, and a module not started, or
+  know their account yet, `account-not-known`), a party or a definition that does not exist `404`, and a module not started, or
   failing, `502`: the demo runs without the modules whose screens are not used. A module that does not accept the
   access token (`401`: the session ended at the provider, for example) ends the sign-in: the person signs in again.
 - Moments, given by the modules in UTC, are shown in `DEMO_TIME_ZONE`.
@@ -80,6 +93,7 @@ shows, so the demo checks nothing the module checks.
 | `DEMO_CLIENT_SECRET` | its secret |
 | `DEMO_ACCESS_URL` | where the demo reaches Access's API, for example `http://access-api:8080` |
 | `DEMO_PARTY_URL` | where it reaches Party's, for example `http://party-api:8080` |
+| `DEMO_PRODUCT_URL` | where it reaches Product's, for example `http://product-api:8080` |
 | `DEMO_TIME_ZONE` | the time zone the pages show moments in, `UTC` unless given (locally `ARCHIM_DEMO_TIME_ZONE`), for example `Europe/Warsaw` |
 
 ## Tests
@@ -93,6 +107,7 @@ demo-app/tests/smoke.sh
 
 The unit tests cover the provider's endpoints from discovery, the tokens and their refresh, the calls to the modules,
 the screens and their errors, and signing out, with the provider's and the modules' answers mocked. The smoke test
-builds the image, starts it next to Access and Party and uses it as a browser does, against the local Keycloak: it
-signs in, finds, registers and shows a party, and signs out. CI runs all of them on every change of the demo, of
-Access's or Party's runtime package or of what builds and runs the images.
+builds the image, starts it next to Access, Party and Product and uses it as a browser does, against the local
+Keycloak: it signs in, finds, registers and shows a party, defines, publishes and finds a product type, and signs
+out. CI runs all of them on every change of the demo, of the runtime package of Access, Party or Product or of what
+builds and runs the images.

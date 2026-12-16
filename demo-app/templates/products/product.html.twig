@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% set name = current.definition.name ?? draft.name ?? (versions|last).definition.name ?? productId %}
+
+{% block title %}{{ name }}{% endblock %}
+
+{% block main %}
+    <nav aria-label="breadcrumb">
+        <ul>
+            <li><a href="{{ path('products') }}">Products</a></li>
+            <li>{{ name }}</li>
+        </ul>
+    </nav>
+    <hgroup>
+        <h1>{{ name }}</h1>
+        <p>
+            {%- if current -%}
+                Version {{ current.versionNumber }}, valid from {{ current.validFrom|date('Y-m-d H:i T') }}
+            {%- elseif versions is empty -%}
+                Not published yet: only its draft
+            {%- else -%}
+                No version is valid now
+            {%- endif -%}
+        </p>
+    </hgroup>
+    {% for message in app.flashes('refused') %}
+        <p class="refused">{{ message }}</p>
+    {% endfor %}
+
+    {% if current %}
+        <article>
+            <header><strong>Version valid now</strong> <span class="tag">v{{ current.versionNumber }}</span></header>
+            {% include 'products/_definition.html.twig' with {definition: current.definition} only %}
+        </article>
+    {% endif %}
+
+    <article>
+        <header><strong>Draft</strong></header>
+        {% if draft %}
+            {% include 'products/_definition.html.twig' with {definition: draft} only %}
+            <footer>
+                <form method="post" action="{{ path('product_publish', {productId: productId}) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token(publish) }}">
+                    <button type="submit">Publish as version {{ (versions|length) + 1 }}, valid from now</button>
+                </form>
+            </footer>
+        {% else %}
+            <p class="muted">None: the next version starts with a new draft.</p>
+        {% endif %}
+    </article>
+
+    <article>
+        <header><strong>Versions</strong></header>
+        {% if versions is empty %}
+            <p class="muted">None published yet.</p>
+        {% else %}
+            <div class="overflow-auto">
+                <table>
+                    <thead><tr><th>Version</th><th>Name</th><th>Valid</th><th>Published</th></tr></thead>
+                    <tbody>
+                    {% for version in versions|reverse %}
+                        <tr>
+                            <td><span class="tag">v{{ version.versionNumber }}</span></td>
+                            <td>{{ version.definition.name }}</td>
+                            <td>{{ version.validFrom|date('Y-m-d H:i T') }} – {{ version.validTo ? version.validTo|date('Y-m-d H:i T') : '…' }}</td>
+                            <td>{{ version.publishedAt|date('Y-m-d H:i T') }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </article>
+{% endblock %}

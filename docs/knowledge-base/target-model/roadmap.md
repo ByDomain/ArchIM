@@ -673,8 +673,10 @@ reviewed on its own; 11a settles the pattern the others follow.
   address the browser reaches Keycloak at (`http://localhost:55480/realms/archim`), and each runtime package fetches
   the issuer's keys where its processes reach the provider (`<MODULE>_DISCOVERY`). Part 3 (done): Party's screens,
   finding parties by name, a party with its addresses, and registering a person or an organization through a form
-  showing what Party refuses; a page a module refuses, or that a module not started cannot give, says so. Then the
-  screens of Product, Catalog and CRM, and the demo data.
+  showing what Party refuses; a page a module refuses, or that a module not started cannot give, says so. Part 4
+  (done): Product's screens, finding the definitions valid now, a definition with the version valid now, its draft
+  and its versions, defining the draft of a product type with its features, and publishing it as the next version.
+  Then the screens of Catalog and CRM, and the demo data.
 - **11g — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image
   per runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on
   every merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the
