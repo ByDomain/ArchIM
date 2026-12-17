@@ -107,6 +107,22 @@ final class ModulesTest extends TestCase
     }
 
     #[Test]
+    public function a_resource_is_deleted_with_the_access_token(): void
+    {
+        $asked = [];
+        $http = new MockHttpClient(function (string $method, string $url, array $options) use (&$asked): MockResponse {
+            $asked[] = [$method, $url, $options['normalized_headers']['authorization'][0] ?? null];
+
+            return new MockResponse('', ['http_code' => 204]);
+        });
+
+        self::assertSame([], $this->modules($http)->delete('access', '/crm/v1/interactions/i1'));
+        self::assertSame('DELETE', $asked[0][0]);
+        self::assertStringEndsWith('/crm/v1/interactions/i1', $asked[0][1]);
+        self::assertStringStartsWith('Authorization: Bearer ', (string) $asked[0][2]);
+    }
+
+    #[Test]
     public function a_change_answered_with_no_content_is_answered_with_nothing(): void
     {
         $http = new MockHttpClient(new MockResponse('', ['http_code' => 204]));

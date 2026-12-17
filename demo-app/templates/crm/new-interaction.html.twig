@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Record an interaction{% endblock %}
+
+{% block main %}
+    <nav aria-label="breadcrumb">
+        <ul>
+            {% if form.about %}<li><a href="{{ path('crm_timeline', {partyId: form.about}) }}">Its timeline in CRM</a></li>{% endif %}
+            <li>Record an interaction</li>
+        </ul>
+    </nav>
+    <hgroup>
+        <h1>Record an interaction</h1>
+        <p>What happened with a party, when ({{ 'now'|date('T') }}), with a subject and notes. CRM says what is wrong.</p>
+    </hgroup>
+    {% if refused %}
+        <p class="refused">{{ refused }}</p>
+    {% endif %}
+    <article>
+        <form method="post" action="{{ path('crm_interaction_record') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+            <input type="hidden" name="interactionId" value="{{ form.interactionId }}">
+            <input type="hidden" name="about" value="{{ form.about }}">
+            <div class="grid">
+                <label>Kind <input name="kind" value="{{ form.kind }}" placeholder="call, meeting, email" autocomplete="off"></label>
+                <label>Happened <input type="datetime-local" name="occurredAt" value="{{ form.occurredAt }}"></label>
+            </div>
+            <label>Subject <input name="subject" value="{{ form.subject }}" autocomplete="off"></label>
+            <label>Notes <textarea name="notes" rows="3">{{ form.notes }}</textarea></label>
+            <button type="submit">Record the interaction</button>
+        </form>
+    </article>
+{% endblock %}

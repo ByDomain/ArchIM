@@ -296,8 +296,8 @@ jobs:
               - 'docker/keycloak/**'
               - 'docker/postgres/**'
             # the demo, in the repository's root (ADR 0019): its smoke test signs in next to Access, deployed before it,
-            # and uses the screens of Party, Product and Catalog next to them, with Product attribution, whose events
-            # Catalog follows
+            # and uses the screens of Party, Product, Catalog and CRM next to them, with Product attribution, whose
+            # events Catalog follows
             demo-app:
               - *access-symfony-bundle
               - 'packages/access-keycloak/**'
@@ -310,6 +310,8 @@ jobs:
               - 'packages/product-attribution-app/**'
               - *catalog-symfony-bundle
               - 'packages/catalog-app/**'
+              - *crm-symfony-bundle
+              - 'packages/crm-app/**'
               - 'demo-app/**'
               - 'compose.yaml'
               - '.dockerignore'

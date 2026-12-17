@@ -72,6 +72,20 @@ final readonly class Modules
     }
 
     /**
+     * What a module answers a DELETE with: nothing for `204 No Content`, as a retraction or a withdrawal answers.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws ModuleRefused     when the module answers an error
+     * @throws ModuleUnreachable when it cannot be reached
+     * @throws SignInRequired    when it does not accept the access token
+     */
+    public function delete(string $module, string $path): array
+    {
+        return $this->call('DELETE', $module, $path, []);
+    }
+
+    /**
      * @param array<string, mixed> $options
      *
      * @return array<string, mixed>

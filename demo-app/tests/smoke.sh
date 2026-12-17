@@ -14,6 +14,9 @@
 #   it again, and find it among the definitions valid now;
 # - next to Catalog (and Product attribution, whose events it follows), Catalog's screens draft an entry of that product
 #   type once Catalog knows it is published, publish it into the offer of web in Polish, and withdraw it from there;
+# - next to CRM, CRM's screens record an interaction about the organization once CRM knows it (and show what CRM
+#   refuses in it), find it on the organization's timeline and retract it; then give a person registered through the
+#   demo a consent and withdraw it;
 # - signing out takes the token of the demo's own form, and ends the session at the provider too: the next sign-in asks
 #   for the password again.
 set -euo pipefail
@@ -29,6 +32,8 @@ attribution=(product-attribution-api product-attribution-commands product-attrib
     product-attribution-access-events product-attribution-catalogues)
 catalog=(catalog-api catalog-commands catalog-product-events catalog-product-attribution-events catalog-party-events
     catalog-housekeeping catalog-public-events catalog-republication catalog-access-events catalog-catalogues)
+crm=(crm-api crm-commands crm-party-events crm-party-commands crm-public-events crm-republication crm-access-events
+    crm-catalogues)
 jar=$(mktemp)
 trap 'rm -f "$jar"' EXIT
 
@@ -36,7 +41,7 @@ compose() { docker compose --profile apps "$@"; }
 fail() {
     echo "FAILED: $*" >&2
     compose ps -a >&2
-    compose logs --no-color --tail 50 demo access-api party-api product-api catalog-api >&2
+    compose logs --no-color --tail 50 demo access-api party-api product-api catalog-api crm-api >&2
     exit 1
 }
 step() { echo "- $*"; }
@@ -47,15 +52,15 @@ redirect() { browse -o /dev/null -w '%{http_code} %{redirect_url}\n' "$@"; }
 step "the modules' databases"
 # a PostgreSQL volume made before a module had its database (docker/postgres/init runs on an empty volume only)
 compose up -d --wait postgres >/dev/null || fail "PostgreSQL did not start"
-for database in archim_access archim_party archim_product archim_product_attribution archim_catalog; do
+for database in archim_access archim_party archim_product archim_product_attribution archim_catalog archim_crm; do
     compose exec -T postgres psql -U archim -d archim -tAc "SELECT 1 FROM pg_database WHERE datname = '$database'" | grep -q 1 ||
         compose exec -T postgres psql -U archim -d archim -c "CREATE DATABASE $database OWNER archim" >/dev/null
 done
 
-step "Access, deployed first, Party, Product, Product attribution, Catalog and the demo"
-compose up -d --build --wait "${access[@]}" "${party[@]}" "${product[@]}" "${attribution[@]}" "${catalog[@]}" demo ||
+step "Access, deployed first, Party, Product, Product attribution, Catalog, CRM and the demo"
+compose up -d --build --wait "${access[@]}" "${party[@]}" "${product[@]}" "${attribution[@]}" "${catalog[@]}" "${crm[@]}" demo ||
     fail "a module or the demo did not start"
-for module in party product product_attribution catalog; do
+for module in party product product_attribution catalog crm; do
     compose run --rm --no-deps access-migrate bin/console archim:republish "$module" \
         public.access.account_registered public.access.account_activated public.access.account_suspended \
         public.access.account_linked_to_party public.access.role_defined public.access.role_permissions_changed \
@@ -194,6 +199,55 @@ read -r status location < <(redirect --data-urlencode "_csrf_token=$change" "$de
 [ "$status" = 303 ] || fail "the withdrawal answered $status"
 grep -q 'An entry of the catalog, <span class="tag">withdrawn' <<<"$(browse "$location")" || fail "the entry is not withdrawn"
 ! grep -q "/catalog/entries/$entryId\"" <<<"$(browse "$demo/catalog?channel=web&locale=pl-PL")" || fail "the entry withdrawn is still offered"
+
+step "CRM's screens, once CRM knows the first administrator's account and the organization registered"
+# the token of a form on the page (the sign-out form comes first), and a field of it
+token() { sed -n 's/.*name="_csrf_token" value="\([^"]*\)".*/\1/p' <<<"$1" | tail -1; }
+field() { sed -n 's/.*name="'"$2"'" value="\([^"]*\)".*/\1/p' <<<"$1"; }
+for _ in $(seq 30); do
+    status=$(browse -o /dev/null -w '%{http_code}' "$demo/crm/parties/$partyId/timeline")
+    [ "$status" = 200 ] && break
+    sleep 2
+done
+[ "$status" = 200 ] || fail "the organization's timeline answered $status, not 200"
+grep -q "/crm/parties/$partyId/timeline\"" <<<"$(browse "$demo/parties/$partyId")" ||
+    fail "the organization's page does not lead to its timeline"
+form=$(browse "$demo/crm/interactions/new?about=$partyId")
+interactionId=$(field "$form" interactionId)
+occurredAt=$(field "$form" occurredAt)
+[ -n "$(token "$form")" ] && [ -n "$interactionId" ] && [ -n "$occurredAt" ] || fail "the form of an interaction has no token, id or moment"
+refused=$(browse -w '\n%{http_code}' --data-urlencode "_csrf_token=$(token "$form")" -d "interactionId=$interactionId" -d "about=$partyId" \
+    -d kind=Call -d "occurredAt=$occurredAt" -d subject=Smoke "$demo/crm/interactions/new")
+[ "$(tail -1 <<<"$refused")" = 422 ] && grep -q 'class="refused">CRM refused the interaction' <<<"$refused" ||
+    fail "a kind CRM does not accept is not shown in the form"
+read -r status location < <(redirect --data-urlencode "_csrf_token=$(token "$form")" -d "interactionId=$interactionId" -d "about=$partyId" \
+    -d kind=call -d "occurredAt=$occurredAt" --data-urlencode "subject=$name call" "$demo/crm/interactions/new")
+[ "$status" = 303 ] && [ "$location" = "$demo/crm/interactions/$interactionId" ] || fail "the interaction answered $status $location"
+grep -q "/crm/interactions/$interactionId\"" <<<"$(browse "$demo/crm/parties/$partyId/timeline")" || fail "the interaction is not on the timeline"
+read -r status _ < <(redirect --data-urlencode "_csrf_token=$(token "$(browse "$location")")" "$demo/crm/interactions/$interactionId/retraction")
+[ "$status" = 303 ] || fail "the retraction answered $status"
+grep -q 'tag">retracted' <<<"$(browse "$location")" || fail "the interaction is not retracted"
+! grep -q "/crm/interactions/$interactionId\"" <<<"$(browse "$demo/crm/parties/$partyId/timeline")" || fail "the interaction retracted is still on the timeline"
+form=$(browse "$demo/parties/new")
+personId=$(field "$form" partyId)
+read -r status _ < <(redirect --data-urlencode "_csrf_token=$(token "$form")" -d "partyId=$personId" -d kind=person -d firstName=Ewa \
+    -d lastName=Smoke "$demo/parties/new")
+[ "$status" = 303 ] || fail "the person answered $status"
+page=$(browse "$demo/crm/persons/$personId/consents")
+grep -q 'None given' <<<"$page" || fail "the person has consents before any is given"
+# CRM learns of a person shortly after Party registers it: until then it refuses the consent, and the page says so
+for _ in $(seq 30); do
+    read -r status _ < <(redirect --data-urlencode "_csrf_token=$(token "$page")" -d purpose=marketing -d channel=email \
+        -d legalBasis=consent -d sourceKind=web-form "$demo/crm/persons/$personId/consents")
+    [ "$status" = 303 ] && break
+    sleep 2
+done
+[ "$status" = 303 ] || fail "the consent answered $status"
+grep -q 'tag">holds' <<<"$(browse "$demo/crm/persons/$personId/consents")" || fail "the consent given does not hold"
+read -r status _ < <(redirect --data-urlencode "_csrf_token=$(token "$page")" "$demo/crm/persons/$personId/consents/marketing/email/withdrawal")
+[ "$status" = 303 ] || fail "the withdrawal answered $status"
+page=$(browse "$demo/crm/persons/$personId/consents")
+grep -q 'withdrawn, ' <<<"$page" && ! grep -q 'tag">holds' <<<"$page" || fail "the consent is not withdrawn"
 
 step "signing out ends the session at the provider too"
 csrf=$(browse "$demo/" | sed -n 's/.*name="_csrf_token" value="\([^"]*\)".*/\1/p')

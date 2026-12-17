@@ -24,6 +24,11 @@
         <p>{{ party.kind == 'person' ? 'A person' : 'An organization' }}, registered {{ party.registeredAt|date('Y-m-d H:i T') }}</p>
     </hgroup>
 
+    <p>
+        <a href="{{ path('crm_timeline', {partyId: party.partyId}) }}" role="button" class="secondary">Its timeline in CRM</a>
+        {% if party.kind == 'person' %}<a href="{{ path('crm_consents', {personId: party.partyId}) }}" role="button" class="secondary">Consents in CRM</a>{% endif %}
+    </p>
+
     <article>
         <dl class="facts">
             <dt>Party</dt><dd><code>{{ party.partyId }}</code></dd>

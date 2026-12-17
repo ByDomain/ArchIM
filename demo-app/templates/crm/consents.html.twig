@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Consents{% endblock %}
+
+{% block main %}
+    <nav aria-label="breadcrumb">
+        <ul>
+            <li><a href="{{ path('parties') }}">Parties</a></li>
+            <li><a href="{{ path('party', {partyId: personId}) }}">The person</a></li>
+            <li>Consents in CRM</li>
+        </ul>
+    </nav>
+    <hgroup>
+        <h1>Consents in CRM</h1>
+        <p>What the person allows, by purpose and channel, with every grant of terms as given.</p>
+    </hgroup>
+    {% for message in app.flashes('refused') %}
+        <p class="refused">{{ message }}</p>
+    {% endfor %}
+    {% if consents is empty %}
+        <p class="muted">None given.</p>
+    {% else %}
+        <div class="overflow-auto">
+            <table class="striped">
+                <thead><tr><th>Purpose</th><th>Channel</th><th>Legal basis</th><th>Valid</th><th>Source</th><th>Ended</th><th></th></tr></thead>
+                <tbody>
+                {% for consent in consents %}
+                    <tr>
+                        <td>{{ consent.purpose }}</td>
+                        <td>{{ consent.channel }}</td>
+                        <td>{{ consent.legalBasis }}</td>
+                        <td>{% include 'crm/_moment.html.twig' with {moment: consent.validFrom} only %} – {% include 'crm/_moment.html.twig' with {moment: consent.validUntil} only %}</td>
+                        <td>{{ consent.source.kind }}{% if consent.source.detail %}: {{ consent.source.detail }}{% endif %}</td>
+                        <td>{% if consent.endsAt %}{{ consent.endedBy }}, {% include 'crm/_moment.html.twig' with {moment: consent.endsAt} only %}{% else %}<span class="tag">holds</span>{% endif %}</td>
+                        <td>
+                            {% if consent.endsAt is null %}
+                                <form method="post" action="{{ path('crm_consent_withdraw', {personId: personId, purpose: consent.purpose, channel: consent.channel}) }}">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+                                    <button type="submit" class="secondary outline">Withdraw</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+    <article>
+        <header><strong>Give a consent, from now</strong></header>
+        {% if refused %}
+            <p class="refused">{{ refused }}</p>
+        {% endif %}
+        <form method="post" action="{{ path('crm_consent_give', {personId: personId}) }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+            <div class="grid">
+                <label>Purpose <input name="purpose" value="{{ form.purpose }}" autocomplete="off"></label>
+                <label>Channel <input name="channel" value="{{ form.channel }}" autocomplete="off"></label>
+                <label>Legal basis
+                    <select name="legalBasis">
+                        {% for basis in legalBases %}<option value="{{ basis }}" {{ basis == form.legalBasis ? 'selected' }}>{{ basis }}</option>{% endfor %}
+                    </select>
+                </label>
+            </div>
+            <div class="grid">
+                <label>Source <input name="sourceKind" value="{{ form.sourceKind }}" autocomplete="off"></label>
+                <label>Its detail <input name="sourceDetail" value="{{ form.sourceDetail }}" placeholder="which form, which document" autocomplete="off"></label>
+                <label>Valid until <small class="muted">(open unless given)</small> <input type="datetime-local" name="validUntil" value="{{ form.validUntil }}"></label>
+            </div>
+            <button type="submit">Give the consent</button>
+        </form>
+    </article>
+{% endblock %}

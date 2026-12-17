@@ -168,6 +168,8 @@ consents, pipeline) if their pace of change or their buyers differ — apply the
 
 ## Open points
 
+- The timeline is read further back by the moment alone (`before`): an interaction at the same moment as the last one
+  of a page, beyond it, is skipped. A cursor of the moment and the interaction's id reads every one (roadmap, phase 13).
 - A lead whose registration Party dead-letters (a failure other than a refusal) stays `converting`, and its
   personal data cannot be erased in CRM until an operator replays Party's dead letter; whether erasure while
   converting is allowed instead is decided with the first team using leads (ADR 0012).
