@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% set subject = interaction.subject ?? '(personal data erased)' %}
+
+{% block title %}{{ subject }}{% endblock %}
+
+{% block main %}
+    <nav aria-label="breadcrumb">
+        <ul>
+            <li><a href="{{ path('party', {partyId: interaction.about}) }}">The party</a></li>
+            <li><a href="{{ path('crm_timeline', {partyId: interaction.about}) }}">Its timeline in CRM</a></li>
+            <li>{{ subject }}</li>
+        </ul>
+    </nav>
+    <hgroup>
+        <h1>{{ subject }}</h1>
+        <p>An interaction in CRM{% if interaction.retracted %}, <span class="tag">retracted</span>{% endif %}</p>
+    </hgroup>
+    {% for message in app.flashes('refused') %}
+        <p class="refused">{{ message }}</p>
+    {% endfor %}
+    <article>
+        <dl class="facts">
+            <dt>Interaction</dt><dd><code>{{ interaction.interactionId }}</code></dd>
+            <dt>About</dt><dd><a href="{{ path('party', {partyId: interaction.about}) }}"><code>{{ interaction.about }}</code></a></dd>
+            <dt>Kind</dt><dd><span class="tag">{{ interaction.kind }}</span></dd>
+            <dt>Happened</dt><dd>{% include 'crm/_moment.html.twig' with {moment: interaction.occurredAt} only %}</dd>
+            {% for participant in interaction.participants %}
+                <dt>{{ participant.role }}</dt><dd><a href="{{ path('party', {partyId: participant.party}) }}"><code>{{ participant.party }}</code></a></dd>
+            {% endfor %}
+            <dt>Notes</dt><dd>{{ interaction.notes is null ? '(personal data erased)' : (interaction.notes ?: '—') }}</dd>
+        </dl>
+        {% if not interaction.retracted %}
+            <footer>
+                <form method="post" action="{{ path('crm_interaction_retract', {interactionId: interaction.interactionId}) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+                    <button type="submit" class="secondary outline">Retract, recorded by mistake</button>
+                </form>
+            </footer>
+        {% endif %}
+    </article>
+{% endblock %}

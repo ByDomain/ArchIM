@@ -22,7 +22,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY demo-app /src/demo-app
 WORKDIR /src/demo-app
 RUN composer install --no-dev --no-interaction --no-progress --classmap-authoritative \
- && APP_SECRET=build DEMO_DISCOVERY=http://build DEMO_CLIENT_SECRET=build DEMO_ACCESS_URL=http://build DEMO_PARTY_URL=http://build DEMO_PRODUCT_URL=http://build DEMO_CATALOG_URL=http://build bin/console cache:warmup
+ && APP_SECRET=build DEMO_DISCOVERY=http://build DEMO_CLIENT_SECRET=build DEMO_ACCESS_URL=http://build DEMO_PARTY_URL=http://build DEMO_PRODUCT_URL=http://build DEMO_CATALOG_URL=http://build DEMO_CRM_URL=http://build bin/console cache:warmup
 
 FROM base
 

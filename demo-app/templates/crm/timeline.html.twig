@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Timeline{% endblock %}
+
+{% block main %}
+    <nav aria-label="breadcrumb">
+        <ul>
+            <li><a href="{{ path('parties') }}">Parties</a></li>
+            <li><a href="{{ path('party', {partyId: partyId}) }}">The party</a></li>
+            <li>Its timeline in CRM</li>
+        </ul>
+    </nav>
+    <hgroup>
+        <h1>Its timeline in CRM</h1>
+        <p>What the party is about or took part in, latest first; interactions retracted are left out.</p>
+    </hgroup>
+    <p><a href="{{ path('crm_interaction_new', {about: partyId}) }}" role="button">Record an interaction</a></p>
+    {% if interactions is empty %}
+        <p class="muted">Nothing {{ app.request.query.has('before') ? 'earlier' : 'yet' }}.</p>
+    {% else %}
+        <div class="overflow-auto">
+            <table class="striped">
+                <thead><tr><th>When</th><th>Kind</th><th>Subject</th><th>Notes</th></tr></thead>
+                <tbody>
+                {% for interaction in interactions %}
+                    <tr>
+                        <td>{% include 'crm/_moment.html.twig' with {moment: interaction.occurredAt} only %}</td>
+                        <td><span class="tag">{{ interaction.kind }}</span>{% if interaction.about != partyId %} <span class="muted">(took part)</span>{% endif %}</td>
+                        <td><a href="{{ path('crm_interaction', {interactionId: interaction.interactionId}) }}">{{ interaction.subject ?? '(personal data erased)' }}</a></td>
+                        <td>{{ interaction.notes ?? '' }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if earlier %}
+            <p><a href="{{ path('crm_timeline', {partyId: partyId, before: earlier}) }}">Earlier</a></p>
+        {% endif %}
+    {% endif %}
+{% endblock %}

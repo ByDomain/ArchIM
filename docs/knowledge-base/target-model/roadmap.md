@@ -678,8 +678,11 @@ reviewed on its own; 11a settles the pattern the others follow.
   and its versions, defining the draft of a product type with its features, and publishing it as the next version.
   Part 5 (done): Catalog's screens, what a channel offers now in a locale, the entries of a product definition,
   drafting an entry of it under a name in one locale in its channels, and an entry with its publication and its
-  withdrawal from now; the demo's smoke test deploys Product attribution and Catalog too. Then the screens of CRM, and
-  the demo data.
+  withdrawal from now; the demo's smoke test deploys Product attribution and Catalog too. CRM's screens in two parts.
+  Part 6a (done): from a party's page its timeline, recording an interaction about it and retracting one, and a
+  person's consents, giving one from now and withdrawing it; moments filled in in the demo's time zone and sent in
+  UTC. Part 6b: CRM's selling, the pipeline of opportunities, opening, winning and losing one, the forecast, and leads
+  with their qualification and conversion. Then the demo data.
 - **11g — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image
   per runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on
   every merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the
@@ -717,6 +720,11 @@ with the first customer. Its connectors call the modules' APIs and authenticate 
   date of birth and check digit; a VAT number's country prefix and checksum), and the API answers a malformed one
   with `422`; a change of Party's library and contract, with the identifiers already stored left to a decision
   ([Party, open points](./contexts/party.md#open-points)).
+- **CRM: a timeline read further back without gaps** (found with the demo, phase 11f): the timeline is paged by the
+  moment alone (`before`, the interactions that happened strictly before it), so an interaction at the same moment as
+  the last one of a page, beyond the page, is never read: two calls entered for 10:00 are enough. A keyset cursor of
+  the moment and the interaction's id (or an opaque cursor) reads every one; a change of CRM's query and contract
+  ([CRM, open points](./contexts/crm.md#open-points)).
 - **Installation wizard**: the first installation of a system led step by step, from the command line or over HTTP
   (the issuer and its directory, the first administrator, the machine clients, the modules chosen), in place of the
   configuration the deploy command of `access-app` reads in phase 11b, building on the runtime's `Installations` (ADR

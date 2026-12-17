@@ -22,7 +22,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  * - DEMO_PARTY_URL: where it reaches Party's, for example http://party-api:8080.
  * - DEMO_PRODUCT_URL: where it reaches Product's, for example http://product-api:8080.
  * - DEMO_CATALOG_URL: where it reaches Catalog's, for example http://catalog-api:8080.
- * - DEMO_TIME_ZONE: the time zone the pages show moments in, UTC unless given, for example Europe/Warsaw.
+ * - DEMO_CRM_URL: where it reaches CRM's, for example http://crm-api:8080.
+ * - DEMO_TIME_ZONE: the time zone the pages show moments in and the forms take them in, UTC unless given, for example Europe/Warsaw.
  *
  * The provider sends the browser back to /sign-in/callback and, after signing out, to /, at the address the browser
  * reached the demo at: both are registered with the client.
@@ -79,8 +80,8 @@ return static function (ContainerConfigurator $container): void {
     ]);
 
     $services = $container->services();
-    $services->defaults()->autowire()->autoconfigure();
+    $services->defaults()->autowire()->autoconfigure()->bind('string $timeZone', '%env(DEMO_TIME_ZONE)%');
     $services->load('ArchIM\\DemoApp\\', '../../src/')->exclude('../../src/Kernel.php');
     $services->load('ArchIM\\DemoApp\\Http\\', '../../src/Http/')->tag('controller.service_arguments');
-    $services->set(Modules::class)->arg('$addresses', ['access' => '%env(DEMO_ACCESS_URL)%', 'party' => '%env(DEMO_PARTY_URL)%', 'product' => '%env(DEMO_PRODUCT_URL)%', 'catalog' => '%env(DEMO_CATALOG_URL)%']);
+    $services->set(Modules::class)->arg('$addresses', ['access' => '%env(DEMO_ACCESS_URL)%', 'party' => '%env(DEMO_PARTY_URL)%', 'product' => '%env(DEMO_PRODUCT_URL)%', 'catalog' => '%env(DEMO_CATALOG_URL)%', 'crm' => '%env(DEMO_CRM_URL)%']);
 };
