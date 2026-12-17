@@ -23,6 +23,7 @@
             {%- endif -%}
         </p>
     </hgroup>
+    <p><a href="{{ path('catalog_product', {productId: productId}) }}" role="button" class="secondary">Its entries in the catalog</a></p>
     {% for message in app.flashes('refused') %}
         <p class="refused">{{ message }}</p>
     {% endfor %}

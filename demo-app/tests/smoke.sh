@@ -12,6 +12,8 @@
 # - next to Product, whom Access's history is re-published to too, Product's screens define the draft of a product type
 #   through the demo's form (and show what Product refuses in it), publish it as its first version, refuse to publish
 #   it again, and find it among the definitions valid now;
+# - next to Catalog (and Product attribution, whose events it follows), Catalog's screens draft an entry of that product
+#   type once Catalog knows it is published, publish it into the offer of web in Polish, and withdraw it from there;
 # - signing out takes the token of the demo's own form, and ends the session at the provider too: the next sign-in asks
 #   for the password again.
 set -euo pipefail
@@ -22,6 +24,11 @@ party=(party-api party-commands party-public-events party-republication party-re
     party-catalogues)
 product=(product-api product-commands product-housekeeping product-public-events product-republication product-access-events
     product-catalogues)
+attribution=(product-attribution-api product-attribution-commands product-attribution-party-events
+    product-attribution-product-events product-attribution-public-events product-attribution-republication
+    product-attribution-access-events product-attribution-catalogues)
+catalog=(catalog-api catalog-commands catalog-product-events catalog-product-attribution-events catalog-party-events
+    catalog-housekeeping catalog-public-events catalog-republication catalog-access-events catalog-catalogues)
 jar=$(mktemp)
 trap 'rm -f "$jar"' EXIT
 
@@ -29,7 +36,7 @@ compose() { docker compose --profile apps "$@"; }
 fail() {
     echo "FAILED: $*" >&2
     compose ps -a >&2
-    compose logs --no-color --tail 50 demo access-api party-api product-api >&2
+    compose logs --no-color --tail 50 demo access-api party-api product-api catalog-api >&2
     exit 1
 }
 step() { echo "- $*"; }
@@ -37,17 +44,18 @@ browse() { curl -sS -c "$jar" -b "$jar" "$@"; }
 # where an answer sends the browser, and its status
 redirect() { browse -o /dev/null -w '%{http_code} %{redirect_url}\n' "$@"; }
 
-step "Access's, Party's and Product's databases"
+step "the modules' databases"
 # a PostgreSQL volume made before a module had its database (docker/postgres/init runs on an empty volume only)
 compose up -d --wait postgres >/dev/null || fail "PostgreSQL did not start"
-for database in archim_access archim_party archim_product; do
+for database in archim_access archim_party archim_product archim_product_attribution archim_catalog; do
     compose exec -T postgres psql -U archim -d archim -tAc "SELECT 1 FROM pg_database WHERE datname = '$database'" | grep -q 1 ||
         compose exec -T postgres psql -U archim -d archim -c "CREATE DATABASE $database OWNER archim" >/dev/null
 done
 
-step "Access, deployed first, Party, Product and the demo"
-compose up -d --build --wait "${access[@]}" "${party[@]}" "${product[@]}" demo || fail "a module or the demo did not start"
-for module in party product; do
+step "Access, deployed first, Party, Product, Product attribution, Catalog and the demo"
+compose up -d --build --wait "${access[@]}" "${party[@]}" "${product[@]}" "${attribution[@]}" "${catalog[@]}" demo ||
+    fail "a module or the demo did not start"
+for module in party product product_attribution catalog; do
     compose run --rm --no-deps access-migrate bin/console archim:republish "$module" \
         public.access.account_registered public.access.account_activated public.access.account_suspended \
         public.access.account_linked_to_party public.access.role_defined public.access.role_permissions_changed \
@@ -153,6 +161,39 @@ grep -q "Product refused the publication: Definition $productId has no draft." <
     fail "a publication without a draft is not told as Product's refusal"
 grep -q "/products/$productId\"" <<<"$(browse --get --data-urlencode "name=$name" -d kind=PRODUCT_TYPE "$demo/products")" ||
     fail "the product type published is not found among the definitions valid now"
+
+step "Catalog's screens, once Catalog knows the first administrator's account and the product type published"
+for _ in $(seq 30); do
+    status=$(browse -o /dev/null -w '%{http_code}' "$demo/catalog")
+    [ "$status" = 200 ] && break
+    sleep 2
+done
+[ "$status" = 200 ] || fail "the offer answered $status, not 200"
+grep -q 'None yet' <<<"$(browse "$demo/catalog/products/$productId")" || fail "the product type has entries before any is drafted"
+form=$(browse "$demo/catalog/entries/new?product=$productId")
+csrf=$(sed -n 's/.*name="_csrf_token" value="\([^"]*\)".*/\1/p' <<<"$form" | tail -1)
+entryId=$(sed -n 's/.*name="entryId" value="\([^"]*\)".*/\1/p' <<<"$form")
+[ -n "$csrf" ] && [ -n "$entryId" ] || fail "the form of a new entry has no token or no id"
+# Catalog learns of a publication shortly after it: until then it refuses the entry, and the form says so
+for _ in $(seq 30); do
+    read -r status location < <(redirect --data-urlencode "_csrf_token=$csrf" -d "entryId=$entryId" -d "product=$productId" \
+        -d locale=pl-PL --data-urlencode "name=$name" -d description=Smoke -d channels=web "$demo/catalog/entries/new")
+    [ "$status" = 303 ] && break
+    sleep 2
+done
+[ "$status" = 303 ] && [ "$location" = "$demo/catalog/entries/$entryId" ] || fail "the entry answered $status $location, not a redirect to it"
+entry=$(browse "$location")
+grep -q 'An entry of the catalog, <span class="tag">draft' <<<"$entry" || fail "the entry drafted is not a draft: $entry"
+change=$(sed -n 's/.*name="_csrf_token" value="\([^"]*\)".*/\1/p' <<<"$entry" | sed -n 2p)
+read -r status location < <(redirect --data-urlencode "_csrf_token=$change" "$demo/catalog/entries/$entryId/publication")
+[ "$status" = 303 ] || fail "the publication answered $status"
+grep -q 'An entry of the catalog, <span class="tag">published' <<<"$(browse "$location")" || fail "the entry is not published"
+grep -q "/catalog/entries/$entryId\"" <<<"$(browse "$demo/catalog?channel=web&locale=pl-PL")" || fail "the entry published is not in the offer of web"
+grep -q "/catalog/entries/$entryId\"" <<<"$(browse "$demo/catalog/products/$productId")" || fail "the entry is not among the product's"
+read -r status location < <(redirect --data-urlencode "_csrf_token=$change" "$demo/catalog/entries/$entryId/withdrawal")
+[ "$status" = 303 ] || fail "the withdrawal answered $status"
+grep -q 'An entry of the catalog, <span class="tag">withdrawn' <<<"$(browse "$location")" || fail "the entry is not withdrawn"
+! grep -q "/catalog/entries/$entryId\"" <<<"$(browse "$demo/catalog?channel=web&locale=pl-PL")" || fail "the entry withdrawn is still offered"
 
 step "signing out ends the session at the provider too"
 csrf=$(browse "$demo/" | sed -n 's/.*name="_csrf_token" value="\([^"]*\)".*/\1/p')

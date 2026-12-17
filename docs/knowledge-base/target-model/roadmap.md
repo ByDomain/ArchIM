@@ -676,7 +676,10 @@ reviewed on its own; 11a settles the pattern the others follow.
   showing what Party refuses; a page a module refuses, or that a module not started cannot give, says so. Part 4
   (done): Product's screens, finding the definitions valid now, a definition with the version valid now, its draft
   and its versions, defining the draft of a product type with its features, and publishing it as the next version.
-  Then the screens of Catalog and CRM, and the demo data.
+  Part 5 (done): Catalog's screens, what a channel offers now in a locale, the entries of a product definition,
+  drafting an entry of it under a name in one locale in its channels, and an entry with its publication and its
+  withdrawal from now; the demo's smoke test deploys Product attribution and Catalog too. Then the screens of CRM, and
+  the demo data.
 - **11g — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image
   per runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on
   every merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the

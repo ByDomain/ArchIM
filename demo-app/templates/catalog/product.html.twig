@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Entries of {{ productId }}{% endblock %}
+
+{% block main %}
+    <nav aria-label="breadcrumb">
+        <ul>
+            <li><a href="{{ path('products') }}">Products</a></li>
+            <li><a href="{{ path('product', {productId: productId}) }}">{{ productId }}</a></li>
+            <li>Its entries in the catalog</li>
+        </ul>
+    </nav>
+    <hgroup>
+        <h1>Its entries in the catalog</h1>
+        <p>Every entry offering the product, drafts and withdrawn ones too; each shows the version of the product valid at the moment asked about.</p>
+    </hgroup>
+    <p><a href="{{ path('entry_new', {product: productId}) }}" role="button">Draft an entry</a></p>
+    {% if entries is empty %}
+        <p class="muted">None yet.</p>
+    {% else %}
+        <div class="overflow-auto">
+            <table class="striped">
+                <thead><tr><th>Name</th><th>Status</th><th>Channels</th><th>Valid</th></tr></thead>
+                <tbody>
+                {% for entry in entries %}
+                    <tr>
+                        <td><a href="{{ path('entry', {entryId: entry.entryId}) }}">{{ (entry.texts|first).name ?? '(no text yet)' }}</a></td>
+                        <td><span class="tag">{{ entry.status }}</span></td>
+                        <td>{{ entry.channels is empty ? '—' : entry.channels|join(', ') }}</td>
+                        <td>{% include 'catalog/_validity.html.twig' %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

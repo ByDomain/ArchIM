@@ -1,0 +1,5 @@
+{%- if entry.validFrom or entry.validTo -%}
+    {{ entry.validFrom ? entry.validFrom|date('Y-m-d H:i T') : '…' }} – {{ entry.validTo ? entry.validTo|date('Y-m-d H:i T') : '…' }}
+{%- else -%}
+    <span class="muted">always</span>
+{%- endif -%}

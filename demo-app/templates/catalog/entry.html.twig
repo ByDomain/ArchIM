@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% set name = (entry.texts|first).name ?? 'An entry' %}
+
+{% block title %}{{ name }}{% endblock %}
+
+{% block main %}
+    <nav aria-label="breadcrumb">
+        <ul>
+            <li><a href="{{ path('offer') }}">Catalog</a></li>
+            <li><a href="{{ path('catalog_product', {productId: entry.product}) }}">Entries of {{ entry.product }}</a></li>
+            <li>{{ name }}</li>
+        </ul>
+    </nav>
+    <hgroup>
+        <h1>{{ name }}</h1>
+        <p>An entry of the catalog, <span class="tag">{{ entry.status }}</span></p>
+    </hgroup>
+    {% for message in app.flashes('refused') %}
+        <p class="refused">{{ message }}</p>
+    {% endfor %}
+    <article>
+        <dl class="facts">
+            <dt>Entry</dt><dd><code>{{ entry.entryId }}</code></dd>
+            <dt>Offers</dt><dd><a href="{{ path('product', {productId: entry.product}) }}"><code>{{ entry.product }}</code></a></dd>
+            <dt>Channels</dt><dd>{% for channel in entry.channels %}<span class="tag">{{ channel }}</span>{% else %}<span class="muted">none</span>{% endfor %}</dd>
+            <dt>Valid</dt><dd>{% include 'catalog/_validity.html.twig' %}</dd>
+            {% if entry.withdrawnFrom %}<dt>Withdrawn</dt><dd>from {{ entry.withdrawnFrom|date('Y-m-d H:i T') }} ({{ entry.withdrawalReason }})</dd>{% endif %}
+            {% for item in entry.metadata %}<dt>{{ item.key }}</dt><dd>{{ item.value }}</dd>{% endfor %}
+        </dl>
+        {% if entry.status != 'withdrawn' %}
+            <footer class="grid">
+                {% if entry.status == 'draft' %}
+                    <form method="post" action="{{ path('entry_publish', {entryId: entry.entryId}) }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+                        <button type="submit">Publish</button>
+                    </form>
+                {% endif %}
+                <form method="post" action="{{ path('entry_withdraw', {entryId: entry.entryId}) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+                    <button type="submit" class="secondary outline">Withdraw from now</button>
+                </form>
+            </footer>
+        {% endif %}
+    </article>
+    <article>
+        <header><strong>Texts</strong></header>
+        {% if entry.texts is empty %}
+            <p class="muted">None: an entry is published with at least one.</p>
+        {% else %}
+            <div class="overflow-auto">
+                <table>
+                    <thead><tr><th>Locale</th><th>Name</th><th>Description</th></tr></thead>
+                    <tbody>
+                    {% for text in entry.texts %}
+                        <tr><td>{{ text.locale }}</td><td>{{ text.name }}</td><td>{{ text.description }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </article>
+{% endblock %}

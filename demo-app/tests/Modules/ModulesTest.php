@@ -107,6 +107,14 @@ final class ModulesTest extends TestCase
     }
 
     #[Test]
+    public function a_change_answered_with_no_content_is_answered_with_nothing(): void
+    {
+        $http = new MockHttpClient(new MockResponse('', ['http_code' => 204]));
+
+        self::assertSame([], $this->modules($http)->put('access', '/catalog/v1/entries/e1/publication', []));
+    }
+
+    #[Test]
     public function a_module_that_cannot_be_reached_says_which(): void
     {
         $http = new MockHttpClient(new MockResponse(info: ['error' => 'Could not resolve host: party-api']));
