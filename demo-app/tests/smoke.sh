@@ -17,6 +17,9 @@
 # - next to CRM, CRM's screens record an interaction about the organization once CRM knows it (and show what CRM
 #   refuses in it), find it on the organization's timeline and retract it; then give a person registered through the
 #   demo a consent and withdraw it;
+# - on CRM's image with the demo's sales pipeline (demo-app/compose.yaml), the selling screens open an opportunity with
+#   the organization (and show what CRM refuses in it), move it, find it in the forecast and win it; then capture a
+#   lead, qualify it and convert it into a party Party registers, with an opportunity;
 # - signing out takes the token of the demo's own form, and ends the session at the provider too: the next sign-in asks
 #   for the password again.
 set -euo pipefail
@@ -37,7 +40,8 @@ crm=(crm-api crm-commands crm-party-events crm-party-commands crm-public-events 
 jar=$(mktemp)
 trap 'rm -f "$jar"' EXIT
 
-compose() { docker compose --profile apps "$@"; }
+# the root's compose.yaml, CRM on the demo's image with its sales pipeline (demo-app/compose.yaml)
+compose() { docker compose -f compose.yaml -f demo-app/compose.yaml --profile apps "$@"; }
 fail() {
     echo "FAILED: $*" >&2
     compose ps -a >&2
@@ -58,6 +62,8 @@ for database in archim_access archim_party archim_product archim_product_attribu
 done
 
 step "Access, deployed first, Party, Product, Product attribution, Catalog, CRM and the demo"
+# CRM's own image first, which the demo's CRM image adds the pipeline to
+docker compose --profile apps build crm-api >/dev/null || fail "CRM's image was not built"
 compose up -d --build --wait "${access[@]}" "${party[@]}" "${product[@]}" "${attribution[@]}" "${catalog[@]}" "${crm[@]}" demo ||
     fail "a module or the demo did not start"
 for module in party product product_attribution catalog crm; do
@@ -248,6 +254,58 @@ read -r status _ < <(redirect --data-urlencode "_csrf_token=$(token "$page")" "$
 [ "$status" = 303 ] || fail "the withdrawal answered $status"
 page=$(browse "$demo/crm/persons/$personId/consents")
 grep -q 'withdrawn, ' <<<"$page" && ! grep -q 'tag">holds' <<<"$page" || fail "the consent is not withdrawn"
+
+step "CRM's selling, on the demo's pipeline"
+form=$(browse "$demo/crm/opportunities/new?party=$partyId")
+opportunityId=$(field "$form" opportunityId)
+closeOn=$(field "$form" expectedCloseOn)
+[ -n "$(token "$form")" ] && [ -n "$opportunityId" ] && [ -n "$closeOn" ] || fail "the form of an opportunity has no token, id or day"
+# the opportunity of the form at a stage, as the browser sends it
+opportunity() {
+    redirect --data-urlencode "_csrf_token=$(token "$form")" -d "opportunityId=$opportunityId" -d "party=$partyId" \
+        --data-urlencode "title=$name deal" -d "stage=$1" -d amount=12000 -d currencyCode=PLN -d "expectedCloseOn=$closeOn" \
+        "$demo/crm/opportunities/new"
+}
+refused=$(browse -w '\n%{http_code}' --data-urlencode "_csrf_token=$(token "$form")" -d "opportunityId=$opportunityId" \
+    -d "party=$partyId" --data-urlencode "title=$name deal" -d stage=closing -d amount=12000 -d currencyCode=PLN \
+    -d "expectedCloseOn=$closeOn" "$demo/crm/opportunities/new")
+[ "$(tail -1 <<<"$refused")" = 422 ] && grep -q 'class="refused">CRM refused the opportunity' <<<"$refused" ||
+    fail "a stage not in the pipeline is not shown in the form"
+read -r status location < <(opportunity proposal)
+[ "$status" = 303 ] && [ "$location" = "$demo/crm/opportunities/$opportunityId" ] || fail "the opportunity answered $status $location"
+grep -q "/crm/opportunities/$opportunityId\"" <<<"$(browse "$demo/crm/opportunities?party=$partyId")" ||
+    fail "the opportunity is not among the organization's"
+page=$(browse "$location")
+read -r status _ < <(redirect --data-urlencode "_csrf_token=$(token "$page")" -d stage=negotiation -d amount=15000 -d currencyCode=PLN \
+    -d "expectedCloseOn=$closeOn" "$location")
+[ "$status" = 303 ] || fail "the revision answered $status"
+grep -q 'negotiation</span> 60%' <<<"$(browse "$location")" || fail "the opportunity is not moved to negotiation"
+grep -q '<td>PLN</td>' <<<"$(browse "$demo/crm/forecast")" || fail "the forecast has no line in złoty"
+read -r status _ < <(redirect --data-urlencode "_csrf_token=$(token "$page")" -d amount=14000 -d currencyCode=PLN "$location/won")
+[ "$status" = 303 ] || fail "winning it answered $status"
+grep -q 'An opportunity, <span class="tag">won' <<<"$(browse "$location")" || fail "the opportunity is not won"
+page=$(browse "$demo/crm/leads")
+leadId=$(field "$page" leadId)
+read -r status location < <(redirect --data-urlencode "_csrf_token=$(token "$page")" -d "leadId=$leadId" -d kind=person -d firstName=Jan \
+    -d "lastName=Smoke $leadId" "$demo/crm/leads")
+[ "$status" = 303 ] && [ "$location" = "$demo/crm/leads/$leadId" ] || fail "the lead answered $status $location"
+page=$(browse "$location")
+read -r status _ < <(redirect --data-urlencode "_csrf_token=$(token "$page")" "$location/qualification")
+[ "$status" = 303 ] || fail "the qualification answered $status"
+page=$(browse "$location")
+grep -q 'A lead, <span class="tag">qualified' <<<"$page" || fail "the lead is not qualified"
+read -r status _ < <(redirect --data-urlencode "_csrf_token=$(token "$page")" -d "title=Smoke conversion" -d stage=qualification \
+    -d amount=5000 -d currencyCode=PLN -d "expectedCloseOn=$closeOn" "$location/conversion")
+[ "$status" = 303 ] || fail "the conversion answered $status"
+# converting until Party registers its party
+for _ in $(seq 30); do
+    page=$(browse "$location")
+    grep -q 'A lead, <span class="tag">converted' <<<"$page" && break
+    sleep 2
+done
+grep -q 'A lead, <span class="tag">converted' <<<"$page" || fail "the lead is not converted"
+grep -qE '/parties/[0-9a-f-]{36}"' <<<"$page" && grep -qE '/crm/opportunities/[0-9a-f-]{36}"' <<<"$page" ||
+    fail "the lead converted names no party or no opportunity"
 
 step "signing out ends the session at the provider too"
 csrf=$(browse "$demo/" | sed -n 's/.*name="_csrf_token" value="\([^"]*\)".*/\1/p')

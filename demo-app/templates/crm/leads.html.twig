@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Leads{% endblock %}
+
+{% block main %}
+    {% include 'crm/_sales-nav.html.twig' with {current: 'leads'} only %}
+    <hgroup>
+        <h1>Leads</h1>
+        <p>Prospects not yet parties, in the order captured: qualified, then converted into a party with an opportunity.</p>
+    </hgroup>
+    <form method="get" action="{{ path('crm_leads') }}">
+        <div class="grid">
+            <label>Status
+                <select name="status">
+                    <option value="">any</option>
+                    {% for one in statuses %}<option value="{{ one }}" {{ one == status ? 'selected' }}>{{ one }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>&nbsp;<button type="submit" class="secondary">Show</button></label>
+        </div>
+    </form>
+    {% if leads is empty %}
+        <p class="muted">None{{ status ? ' ' ~ status }}.</p>
+    {% else %}
+        <div class="overflow-auto">
+            <table class="striped">
+                <thead><tr><th>Prospect</th><th>Kind</th><th>Status</th><th>Captured</th></tr></thead>
+                <tbody>
+                {% for lead in leads %}
+                    <tr>
+                        <td><a href="{{ path('crm_lead', {leadId: lead.leadId}) }}">{% include 'crm/_prospect.html.twig' with {prospect: lead.prospect} only %}</a></td>
+                        <td>{{ lead.prospect.kind }}</td>
+                        <td><span class="tag">{{ lead.status }}</span></td>
+                        <td>{{ lead.capturedAt|date('Y-m-d H:i T') }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+    <article>
+        <header><strong>Capture a lead</strong></header>
+        {% if refused %}
+            <p class="refused">{{ refused }}</p>
+        {% endif %}
+        <form method="post" action="{{ path('crm_lead_capture') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+            <input type="hidden" name="leadId" value="{{ form.leadId }}">
+            <fieldset class="choices">
+                <label><input type="radio" name="kind" value="person" {{ form.kind != 'organization' ? 'checked' }}> A person</label>
+                <label><input type="radio" name="kind" value="organization" {{ form.kind == 'organization' ? 'checked' }}> An organization</label>
+            </fieldset>
+            <div class="grid">
+                <label>First name <small class="muted">(a person)</small> <input name="firstName" value="{{ form.firstName }}" autocomplete="off"></label>
+                <label>Last name <small class="muted">(a person)</small> <input name="lastName" value="{{ form.lastName }}" autocomplete="off"></label>
+                <label>Name <small class="muted">(an organization)</small> <input name="name" value="{{ form.name }}" autocomplete="off"></label>
+            </div>
+            <button type="submit">Capture the lead</button>
+        </form>
+    </article>
+{% endblock %}

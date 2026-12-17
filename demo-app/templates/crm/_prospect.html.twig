@@ -1,0 +1,5 @@
+{%- if prospect.kind == 'organization' -%}
+    {{ prospect.name ?? '(personal data erased)' }}
+{%- else -%}
+    {{ prospect.firstName is null ? '(personal data erased)' : prospect.firstName ~ ' ' ~ prospect.lastName }}
+{%- endif -%}

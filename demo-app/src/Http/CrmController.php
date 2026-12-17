@@ -13,7 +13,6 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -92,7 +91,7 @@ final readonly class CrmController
         try {
             $this->modules->put('crm', '/crm/v1/interactions/' . $form->interactionId, $interaction);
         } catch (ModuleRefused $refusal) {
-            return $this->interactionForm($form, self::refusedInForm($refusal, 'CRM refused the interaction: '), Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->interactionForm($form, Refusals::inForm($refusal, 'CRM refused the interaction: '), Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         return $this->redirect('crm_interaction', ['interactionId' => $form->interactionId]);
@@ -115,7 +114,7 @@ final readonly class CrmController
         try {
             $this->modules->delete('crm', '/crm/v1/interactions/' . $interactionId);
         } catch (ModuleRefused $refusal) {
-            $this->refusedOnThePage($request, $refusal, 'CRM refused the retraction: ');
+            Refusals::onThePage($request, $refusal, 'CRM refused the retraction: ');
         }
 
         return $this->redirect('crm_interaction', ['interactionId' => $interactionId]);
@@ -145,7 +144,7 @@ final readonly class CrmController
         try {
             $this->modules->put('crm', '/crm/v1/consents/' . $personId . $form->path(), $terms);
         } catch (ModuleRefused $refusal) {
-            return $this->consentsPage($personId, $form, self::refusedInForm($refusal, 'CRM refused the consent: '), Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->consentsPage($personId, $form, Refusals::inForm($refusal, 'CRM refused the consent: '), Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         return $this->redirect('crm_consents', ['personId' => $personId]);
@@ -159,47 +158,10 @@ final readonly class CrmController
         try {
             $this->modules->delete('crm', '/crm/v1/consents/' . $personId . '/' . rawurlencode($purpose) . '/' . rawurlencode($channel));
         } catch (ModuleRefused $refusal) {
-            $this->refusedOnThePage($request, $refusal, 'CRM refused the withdrawal: ');
+            Refusals::onThePage($request, $refusal, 'CRM refused the withdrawal: ');
         }
 
         return $this->redirect('crm_consents', ['personId' => $personId]);
-    }
-
-    /**
-     * What CRM refuses in a form (`400`, `409`, `422`) shows in it; any other refusal is the page's.
-     *
-     * @throws ModuleRefused
-     */
-    private static function refusedInForm(ModuleRefused $refusal, string $refusedAs): string
-    {
-        if (!\in_array($refusal->status, [Response::HTTP_BAD_REQUEST, Response::HTTP_CONFLICT, Response::HTTP_UNPROCESSABLE_ENTITY], true)) {
-            throw $refusal;
-        }
-
-        return $refusedAs . self::detail($refusal);
-    }
-
-    /**
-     * What CRM refuses in a change (`409`, `422`) shows on the page it was asked from; any other refusal is the page's.
-     *
-     * @throws ModuleRefused
-     */
-    private function refusedOnThePage(Request $request, ModuleRefused $refusal, string $refusedAs): void
-    {
-        if (!\in_array($refusal->status, [Response::HTTP_CONFLICT, Response::HTTP_UNPROCESSABLE_ENTITY], true)) {
-            throw $refusal;
-        }
-        $session = $request->getSession();
-        if ($session instanceof FlashBagAwareSessionInterface) {
-            $session->getFlashBag()->add('refused', $refusedAs . self::detail($refusal));
-        }
-    }
-
-    private static function detail(ModuleRefused $refusal): string
-    {
-        $detail = $refusal->problem['detail'] ?? $refusal->problem['title'] ?? null;
-
-        return \is_string($detail) ? $detail : $refusal->getMessage();
     }
 
     private function checkToken(Request $request, string $id): void

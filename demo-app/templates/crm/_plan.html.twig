@@ -1,0 +1,10 @@
+{# The fields of a plan, of the PlanForm `plan` #}
+<div class="grid">
+    <label>Expected value <input name="amount" value="{{ plan.amount }}" inputmode="decimal" placeholder="12000" autocomplete="off"></label>
+    <label>Currency <input name="currencyCode" value="{{ plan.currencyCode }}" placeholder="PLN" autocomplete="off"></label>
+    <label>Expected to close on <input type="date" name="expectedCloseOn" value="{{ plan.expectedCloseOn }}"></label>
+</div>
+<div class="grid">
+    <label>Next step <small class="muted">(none unless given)</small> <input name="nextStep" value="{{ plan.nextStep }}" autocomplete="off"></label>
+    <label>Due on <input type="date" name="nextStepDueOn" value="{{ plan.nextStepDueOn }}"></label>
+</div>

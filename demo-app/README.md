@@ -7,16 +7,19 @@ with their access token, as any other client would. The browser never holds a to
 a `vendor/` of its own, and is never published.
 
 So far it signs people in and out, shows who is signed in, as Access tells it (`GET /access/v1/me`), and has the screens
-of Party, Product, Catalog and CRM (a party's timeline and a person's consents; its selling comes next). The screens
+of Party, Product, Catalog and CRM. The screens
 of the other modules come next, module by module, then the demo data.
 
 ## Running it
 
 From the root of the repository, next to Access, which it asks who is signed in, and the modules whose screens are to
-be used, Party, Product, Catalog and CRM here, with Product attribution, whose events Catalog follows:
+be used, Party, Product, Catalog and CRM here, with Product attribution, whose events Catalog follows. CRM runs on its
+image with the demo's sales pipeline (`crm/`: CRM's image ships none, a customer's deployment writes its own), by
+`compose.yaml` here over the root's:
 
 ```sh
-docker compose --profile apps up -d --build --wait access-api access-commands access-party-events \
+docker compose --profile apps build crm-api      # CRM's image, which the demo's CRM image adds the pipeline to
+docker compose -f compose.yaml -f demo-app/compose.yaml --profile apps up -d --build --wait access-api access-commands access-party-events \
     access-provider-directory access-public-events access-republication \
     party-api party-commands party-public-events party-republication party-replies-outbox party-replies \
     party-access-events party-catalogues \
@@ -84,9 +87,21 @@ shows, so the demo checks nothing the module checks.
   one that holds (`DELETE`). The interaction's id is chosen with the form. Moments are filled in in `DEMO_TIME_ZONE`
   and sent in UTC; one that is no moment there (02:30 when summer time starts, for one) the form refuses. CRM takes part only with parties it knows: shortly after Party registers one it still refuses an
   interaction or a consent, and the form says so. Participants, amending an interaction, a consent in force at a
-  moment, and CRM's selling (opportunities, the forecast, leads) are CRM's API's; the demo does not show them yet.
+  moment are CRM's API's; the demo does not show them yet.
+- **Sales** (`/crm/opportunities`, CRM's API, on the demo's pipeline: qualification 10%, proposal 30%, negotiation
+  60%, commitment 90%): the open opportunities by the day they are expected to close (`GET /crm/v1/opportunities`, of
+  a party from its page), opening one with a party CRM knows (`PUT /crm/v1/opportunities/{id}`: its title, stage and
+  plan, an expected value, the day it is expected to close and a next step), an opportunity with moving it and
+  revising its plan (the same `PUT`, whom it is with and its title as CRM gave them), winning it for a value and
+  losing it for a reason (`PUT …/won`, `PUT …/lost`); the forecast of a period, from today for three months unless
+  asked (`GET /crm/v1/forecast`); the leads, of a status when asked (`GET /crm/v1/leads`), capturing one, a person or
+  an organization (`PUT /crm/v1/leads/{id}`), qualifying and disqualifying it, and converting it into a party CRM
+  knows or one Party registers from the prospect, with an opportunity (`POST …/conversion`: converting until Party
+  answers). The ids of an opportunity and a lead are chosen with their forms; days are calendar days. What CRM refuses
+  shows in the form, or on the page a change was asked from. Linking an interaction to an opportunity, the accuracy of
+  the forecast and erasing a lead's personal data are CRM's API's; the demo does not show them yet.
 - A page a module does not let the person see answers `403` and says so (with what to do when the module does not
-  know their account yet, `account-not-known`), a party, a definition, an entry or an interaction that does not exist `404`, and a module not started, or
+  know their account yet, `account-not-known`), a party, a definition, an entry, an interaction, an opportunity or a lead that does not exist `404`, and a module not started, or
   failing, `502`: the demo runs without the modules whose screens are not used. A module that does not accept the
   access token (`401`: the session ended at the provider, for example) ends the sign-in: the person signs in again.
 - Moments, given by the modules in UTC, are shown in `DEMO_TIME_ZONE`; a moment filled in a form is taken in it and sent
@@ -143,7 +158,8 @@ The unit tests cover the provider's endpoints from discovery, the tokens and the
 the screens and their errors, and signing out, with the provider's and the modules' answers mocked. The smoke test
 builds the image, starts it next to Access, Party, Product, Product attribution, Catalog and CRM and uses it as a
 browser does, against the local Keycloak: it signs in, finds, registers and shows a party, defines, publishes and finds
-a product type, drafts, publishes and withdraws an entry of it in the catalog, records and retracts an interaction on
+a product type, drafts, publishes and withdraws an entry of it in the catalog, opens, moves and wins an opportunity
+and converts a lead on the demo's pipeline, records and retracts an interaction on
 the party's timeline, gives a person a consent and withdraws it, and signs out. CI runs all of them on every change of
 the demo, of the runtime package of Access, Party, Product, Product attribution, Catalog or CRM or of what
 builds and runs the images.

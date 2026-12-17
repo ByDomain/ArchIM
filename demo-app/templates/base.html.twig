@@ -36,6 +36,7 @@
                 <li><a href="{{ path('parties') }}" {{ route starts with 'part' ? 'aria-current="page"' }}>Parties</a></li>
                 <li><a href="{{ path('products') }}" {{ route starts with 'product' ? 'aria-current="page"' }}>Products</a></li>
                 <li><a href="{{ path('offer') }}" {{ route == 'offer' or route starts with 'entry' or route starts with 'catalog' ? 'aria-current="page"' }}>Catalog</a></li>
+                <li><a href="{{ path('crm_opportunities') }}" {{ route starts with 'crm_opportunit' or route == 'crm_forecast' or route starts with 'crm_lead' ? 'aria-current="page"' }}>Sales</a></li>
             {% endif %}
         </ul>
         {% if app.user %}

@@ -681,8 +681,10 @@ reviewed on its own; 11a settles the pattern the others follow.
   withdrawal from now; the demo's smoke test deploys Product attribution and Catalog too. CRM's screens in two parts.
   Part 6a (done): from a party's page its timeline, recording an interaction about it and retracting one, and a
   person's consents, giving one from now and withdrawing it; moments filled in in the demo's time zone and sent in
-  UTC. Part 6b: CRM's selling, the pipeline of opportunities, opening, winning and losing one, the forecast, and leads
-  with their qualification and conversion. Then the demo data.
+  UTC. Part 6b (done): CRM's selling, the open opportunities, opening one, moving it and revising its plan, winning and
+  losing it, the forecast of a period, and leads with their capture, qualification, disqualification and conversion
+  into a party; CRM runs in the demo on its image with the demo's sales pipeline (`demo-app/crm`, a customer's part
+  CRM's image ships none of). Then the demo data.
 - **11g — Deployment descriptions** ([ADR 0020](../../adr/0020-deployments-composed-of-chosen-modules.md)): one image
   per runtime package, every image built on every build from one commit and tagged alike in `ghcr.io` (`dev-master` on
   every merge to `master`, the version and `latest` on a `v*` tag), a reference `compose.yaml` and a Helm chart with the
