@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% set title = opportunity.title ?? '(personal data erased)' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block main %}
+    {% include 'crm/_sales-nav.html.twig' with {current: 'opportunities'} only %}
+    <hgroup>
+        <h1>{{ title }}</h1>
+        <p>An opportunity, <span class="tag">{{ opportunity.status }}</span></p>
+    </hgroup>
+    {% for message in app.flashes('refused') %}
+        <p class="refused">{{ message }}</p>
+    {% endfor %}
+    <article>
+        <dl class="facts">
+            <dt>Opportunity</dt><dd><code>{{ opportunity.opportunityId }}</code></dd>
+            <dt>With</dt><dd><a href="{{ path('party', {partyId: opportunity.party}) }}"><code>{{ opportunity.party }}</code></a></dd>
+            <dt>Stage</dt><dd><span class="tag">{{ opportunity.stage }}</span> {{ opportunity.probability }}%</dd>
+            <dt>Expected value</dt><dd>{% include 'crm/_money.html.twig' with {money: opportunity.plan.expectedValue} only %}</dd>
+            <dt>To close on</dt><dd>{{ opportunity.plan.expectedCloseOn }}</dd>
+            <dt>Next step</dt><dd>{% if opportunity.plan.nextStep %}{{ opportunity.plan.nextStep.description ?? '(personal data erased)' }} <span class="muted">by {{ opportunity.plan.nextStep.dueOn }}</span>{% else %}—{% endif %}</dd>
+            {% if opportunity.status == 'won' %}
+                <dt>Won for</dt><dd>{% include 'crm/_money.html.twig' with {money: opportunity.actualValue} only %}</dd>
+                <dt>Client in Party</dt><dd>{{ opportunity.clientRole ?? 'not answered yet' }}{% if opportunity.clientRoleRefusal %}: {{ opportunity.clientRoleRefusal }}{% endif %}</dd>
+            {% elseif opportunity.status == 'lost' %}
+                <dt>Lost for</dt><dd>{{ opportunity.lossReason }}</dd>
+            {% endif %}
+        </dl>
+    </article>
+    {% if opportunity.status == 'open' %}
+        <article>
+            <header><strong>Move it, revise its plan</strong></header>
+            {% if refused %}
+                <p class="refused">{{ refused }}</p>
+            {% endif %}
+            <form method="post" action="{{ path('crm_opportunity_revise', {opportunityId: opportunity.opportunityId}) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+                <label>Stage <input name="stage" value="{{ form.stage }}" autocomplete="off"> {% include 'crm/_stages.html.twig' %}</label>
+                {% include 'crm/_plan.html.twig' with {plan: form.plan} only %}
+                <button type="submit">Save</button>
+            </form>
+        </article>
+        <div class="grid">
+            <article>
+                <header><strong>Win it</strong></header>
+                <form method="post" action="{{ path('crm_opportunity_win', {opportunityId: opportunity.opportunityId}) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+                    <div class="grid">
+                        <label>Won for <input name="amount" value="{{ opportunity.plan.expectedValue.amount }}" inputmode="decimal" autocomplete="off"></label>
+                        <label>Currency <input name="currencyCode" value="{{ opportunity.plan.expectedValue.currencyCode }}" autocomplete="off"></label>
+                    </div>
+                    <button type="submit">Won</button>
+                </form>
+            </article>
+            <article>
+                <header><strong>Lose it</strong></header>
+                <form method="post" action="{{ path('crm_opportunity_lose', {opportunityId: opportunity.opportunityId}) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+                    <label>Reason <input name="reason" placeholder="competitor, no-budget" autocomplete="off"></label>
+                    <button type="submit" class="secondary outline">Lost</button>
+                </form>
+            </article>
+        </div>
+    {% endif %}
+{% endblock %}

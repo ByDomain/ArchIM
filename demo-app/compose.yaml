@@ -1,0 +1,20 @@
+# The demo's CRM: every process of CRM on CRM's image with the demo's sales pipeline (crm/Dockerfile), as a customer's
+# deployment runs it. Used over the root's compose.yaml, once CRM's image is built:
+#   docker compose --profile apps build crm-api
+#   docker compose -f compose.yaml -f demo-app/compose.yaml --profile apps up -d --build --wait …
+x-crm-demo: &crm-demo
+  image: archim-crm-app-demo
+  build:
+    context: .
+    dockerfile: demo-app/crm/Dockerfile
+
+services:
+  crm-migrate: *crm-demo
+  crm-api: *crm-demo
+  crm-commands: *crm-demo
+  crm-party-events: *crm-demo
+  crm-party-commands: *crm-demo
+  crm-public-events: *crm-demo
+  crm-republication: *crm-demo
+  crm-access-events: *crm-demo
+  crm-catalogues: *crm-demo

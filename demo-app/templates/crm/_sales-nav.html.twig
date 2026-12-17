@@ -1,0 +1,7 @@
+<nav>
+    <ul>
+        <li><a href="{{ path('crm_opportunities') }}" {{ current == 'opportunities' ? 'aria-current="page"' }}>Opportunities</a></li>
+        <li><a href="{{ path('crm_forecast') }}" {{ current == 'forecast' ? 'aria-current="page"' }}>Forecast</a></li>
+        <li><a href="{{ path('crm_leads') }}" {{ current == 'leads' ? 'aria-current="page"' }}>Leads</a></li>
+    </ul>
+</nav>

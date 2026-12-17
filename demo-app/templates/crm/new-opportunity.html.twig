@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Open an opportunity{% endblock %}
+
+{% block main %}
+    {% include 'crm/_sales-nav.html.twig' with {current: 'opportunities'} only %}
+    <hgroup>
+        <h1>Open an opportunity</h1>
+        <p>With a party CRM knows, at a stage of the pipeline, with its plan. CRM says what is wrong.</p>
+    </hgroup>
+    {% if refused %}
+        <p class="refused">{{ refused }}</p>
+    {% endif %}
+    <article>
+        <form method="post" action="{{ path('crm_opportunity_open') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+            <input type="hidden" name="opportunityId" value="{{ form.opportunityId }}">
+            <label>Party <input name="party" value="{{ form.party }}" placeholder="the party's id, from its page" autocomplete="off"></label>
+            <div class="grid">
+                <label>Title <input name="title" value="{{ form.title }}" autocomplete="off"></label>
+                <label>Stage <input name="stage" value="{{ form.stage }}" autocomplete="off"> {% include 'crm/_stages.html.twig' %}</label>
+            </div>
+            {% include 'crm/_plan.html.twig' with {plan: form.plan} only %}
+            <button type="submit">Open the opportunity</button>
+        </form>
+    </article>
+{% endblock %}

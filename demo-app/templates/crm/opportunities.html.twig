@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Opportunities{% endblock %}
+
+{% block main %}
+    {% include 'crm/_sales-nav.html.twig' with {current: 'opportunities'} only %}
+    <hgroup>
+        <h1>Opportunities</h1>
+        <p>The open ones{% if party %} with <a href="{{ path('party', {partyId: party}) }}">the party</a>{% endif %}, by the day they are expected to close.</p>
+    </hgroup>
+    <p><a href="{{ path('crm_opportunity_new', party ? {party: party} : {}) }}" role="button">Open an opportunity</a></p>
+    {% if opportunities is empty %}
+        <p class="muted">None open.</p>
+    {% else %}
+        <div class="overflow-auto">
+            <table class="striped">
+                <thead><tr><th>Title</th><th>Stage</th><th>Expected value</th><th>To close on</th><th>Next step</th></tr></thead>
+                <tbody>
+                {% for opportunity in opportunities %}
+                    <tr>
+                        <td><a href="{{ path('crm_opportunity', {opportunityId: opportunity.opportunityId}) }}">{{ opportunity.title ?? '(personal data erased)' }}</a></td>
+                        <td><span class="tag">{{ opportunity.stage }}</span> {{ opportunity.probability }}%</td>
+                        <td>{% include 'crm/_money.html.twig' with {money: opportunity.plan.expectedValue} only %}</td>
+                        <td>{{ opportunity.plan.expectedCloseOn }}</td>
+                        <td>{% if opportunity.plan.nextStep %}{{ opportunity.plan.nextStep.description ?? '' }} <span class="muted">by {{ opportunity.plan.nextStep.dueOn }}</span>{% else %}—{% endif %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

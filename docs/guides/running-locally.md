@@ -113,8 +113,9 @@ The demo ([`demo-app`](../../demo-app/README.md),
 Keycloak and shows what the modules' APIs give, calling them with the person's access token, which never reaches the
 browser. It is behind the profile `apps` too, next to Access and the modules whose screens are to be used: with every
 module started (`docker compose --profile apps up -d --build --wait`) and Access's history re-published to them, every
-screen works; a screen of a module not started says so. Its README lists the screens and the commands for the
-modules it has screens of.
+screen works; a screen of a module not started says so. CRM's selling needs a sales pipeline, which CRM's image ships
+none of: the demo runs CRM on its own image with one, by `demo-app/compose.yaml` over the root's. Its README lists the
+screens and the commands for the modules it has screens of.
 
 Open http://localhost:55090 and sign in as `anna@example.com` (`anna-password`). The port is fixed: the realm's client
 `archim-demo` sends the browser back to that address only.

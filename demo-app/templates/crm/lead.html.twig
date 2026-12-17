@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}A lead{% endblock %}
+
+{% block main %}
+    {% include 'crm/_sales-nav.html.twig' with {current: 'leads'} only %}
+    <hgroup>
+        <h1>{% include 'crm/_prospect.html.twig' with {prospect: lead.prospect} only %}</h1>
+        <p>A lead, <span class="tag">{{ lead.status }}</span></p>
+    </hgroup>
+    {% for message in app.flashes('refused') %}
+        <p class="refused">{{ message }}</p>
+    {% endfor %}
+    <article>
+        <dl class="facts">
+            <dt>Lead</dt><dd><code>{{ lead.leadId }}</code></dd>
+            <dt>Prospect</dt><dd>{{ lead.prospect.kind }}</dd>
+            <dt>Captured</dt><dd>{{ lead.capturedAt|date('Y-m-d H:i T') }}</dd>
+            {% if lead.disqualificationReason %}<dt>Disqualified for</dt><dd>{{ lead.disqualificationReason }}</dd>{% endif %}
+            {% if lead.conversionRefusal %}<dt>Party refused its party</dt><dd>{{ lead.conversionRefusal }}</dd>{% endif %}
+            {% if lead.party %}<dt>Converted into</dt><dd><a href="{{ path('party', {partyId: lead.party}) }}"><code>{{ lead.party }}</code></a>{% if lead.convertedAt %} <span class="muted">{{ lead.convertedAt|date('Y-m-d H:i T') }}</span>{% endif %}</dd>{% endif %}
+            {% if lead.opportunity %}<dt>Its opportunity</dt><dd><a href="{{ path('crm_opportunity', {opportunityId: lead.opportunity}) }}"><code>{{ lead.opportunity }}</code></a></dd>{% endif %}
+        </dl>
+        {% if lead.status == 'converting' %}
+            <p class="muted">Converting until Party answers the registration of its party: <a href="{{ path('crm_lead', {leadId: lead.leadId}) }}">look again</a>.</p>
+        {% endif %}
+    </article>
+    {% if lead.status in ['captured', 'qualified'] %}
+        <div class="grid">
+            {% if lead.status == 'captured' %}
+                <article>
+                    <header><strong>Qualify it</strong></header>
+                    <form method="post" action="{{ path('crm_lead_qualify', {leadId: lead.leadId}) }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+                        <button type="submit">Qualified</button>
+                    </form>
+                </article>
+            {% endif %}
+            <article>
+                <header><strong>Disqualify it</strong></header>
+                <form method="post" action="{{ path('crm_lead_disqualify', {leadId: lead.leadId}) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+                    <label>Reason <input name="reason" placeholder="no-budget" autocomplete="off"></label>
+                    <button type="submit" class="secondary outline">Disqualified</button>
+                </form>
+            </article>
+        </div>
+    {% endif %}
+    {% if lead.status == 'qualified' %}
+        <article>
+            <header><strong>Convert it into a party, with an opportunity</strong></header>
+            {% if refused %}
+                <p class="refused">{{ refused }}</p>
+            {% endif %}
+            <form method="post" action="{{ path('crm_lead_convert', {leadId: lead.leadId}) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token(csrf) }}">
+                <label>Into the party <small class="muted">(one CRM knows; Party registers one from the prospect unless given)</small> <input name="party" value="{{ form.party }}" autocomplete="off"></label>
+                <div class="grid">
+                    <label>Title of the opportunity <input name="title" value="{{ form.title }}" autocomplete="off"></label>
+                    <label>Stage <input name="stage" value="{{ form.stage }}" autocomplete="off"> {% include 'crm/_stages.html.twig' %}</label>
+                </div>
+                {% include 'crm/_plan.html.twig' with {plan: form.plan} only %}
+                <button type="submit">Convert</button>
+            </form>
+        </article>
+    {% endif %}
+{% endblock %}

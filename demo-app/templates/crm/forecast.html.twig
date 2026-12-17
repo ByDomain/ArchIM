@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Forecast{% endblock %}
+
+{% block main %}
+    {% include 'crm/_sales-nav.html.twig' with {current: 'forecast'} only %}
+    <hgroup>
+        <h1>Forecast</h1>
+        <p>What the open opportunities expected to close in a period are worth, per currency, and weighted by the probability of their stages.</p>
+    </hgroup>
+    <form method="get" action="{{ path('crm_forecast') }}">
+        <div class="grid">
+            <label>From <input type="date" name="from" value="{{ from }}"></label>
+            <label>Until <input type="date" name="until" value="{{ until }}"></label>
+            <label>&nbsp;<button type="submit">Show the forecast</button></label>
+        </div>
+    </form>
+    {% if refused %}
+        <p class="refused">{{ refused }}</p>
+    {% elseif lines is empty %}
+        <p class="muted">No open opportunity is expected to close from {{ from }} until {{ until }}.</p>
+    {% else %}
+        <table class="striped">
+            <thead><tr><th>Currency</th><th>Opportunities</th><th>Expected</th><th>Weighted</th></tr></thead>
+            <tbody>
+            {% for line in lines %}
+                <tr><td>{{ line.currencyCode }}</td><td>{{ line.opportunities }}</td><td>{{ line.expected }}</td><td>{{ line.weighted }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
