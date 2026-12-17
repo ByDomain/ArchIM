@@ -40,7 +40,7 @@ final readonly class Modules
     }
 
     /**
-     * The JSON a module answers a PUT of a resource with: the resource as it is now.
+     * The JSON a module answers a PUT of a resource with: the resource as it is now, nothing for `204 No Content`.
      *
      * @param array<string, mixed> $resource
      *
@@ -96,6 +96,9 @@ final readonly class Modules
             $this->tokens->forget();
 
             throw new SignInRequired(\sprintf('%s did not accept the access token', $module));
+        }
+        if ($status === 204) {
+            return [];
         }
         $body = json_decode($content, true);
         if ($status >= 400) {

@@ -7,12 +7,12 @@ with their access token, as any other client would. The browser never holds a to
 a `vendor/` of its own, and is never published.
 
 So far it signs people in and out, shows who is signed in, as Access tells it (`GET /access/v1/me`), and has the screens
-of Party and Product. The screens of the other modules come next, module by module, then the demo data.
+of Party, Product and Catalog. The screens of the other modules come next, module by module, then the demo data.
 
 ## Running it
 
 From the root of the repository, next to Access, which it asks who is signed in, and the modules whose screens are to
-be used, Party and Product here:
+be used, Party, Product and Catalog here, with Product attribution, whose events Catalog follows:
 
 ```sh
 docker compose --profile apps up -d --build --wait access-api access-commands access-party-events \
@@ -20,15 +20,23 @@ docker compose --profile apps up -d --build --wait access-api access-commands ac
     party-api party-commands party-public-events party-republication party-replies-outbox party-replies \
     party-access-events party-catalogues \
     product-api product-commands product-housekeeping product-public-events product-republication \
-    product-access-events product-catalogues demo
+    product-access-events product-catalogues \
+    product-attribution-api product-attribution-commands product-attribution-party-events \
+    product-attribution-product-events product-attribution-public-events product-attribution-republication \
+    product-attribution-access-events product-attribution-catalogues \
+    catalog-api catalog-commands catalog-product-events catalog-product-attribution-events catalog-party-events \
+    catalog-housekeeping catalog-public-events catalog-republication catalog-access-events catalog-catalogues demo
 # Access's history, for each of them to know the accounts (ADR 0010)
-for module in party product; do
+for module in party product product_attribution catalog; do
     docker compose --profile apps run --rm --no-deps access-migrate bin/console archim:republish "$module" \
         public.access.account_registered public.access.account_activated public.access.account_suspended \
         public.access.account_linked_to_party public.access.role_defined public.access.role_permissions_changed \
         public.access.role_removed public.access.role_granted public.access.role_revoked
 done
 ```
+
+Started together, Catalog follows what Party, Product and Product attribution publish from then on. Started later than
+them, it gets their histories the same way, from each of them: the README of `catalog-app` has the commands.
 
 Open http://localhost:55090 and sign in as `anna@example.com` with the password `anna-password`, Access's first
 administrator. The port is fixed: the realm's client `archim-demo` sends the browser back to that address only.
@@ -54,8 +62,17 @@ shows, so the demo checks nothing the module checks.
   draft shows in the form, and in a publication (no draft any more, for one) on the definition's page: a second click
   on "Publish" shows the version the first one published, and that the draft is gone. Package types,
   withdrawals and the relationships between products are Product's API's; the demo does not show them yet.
+- **Catalog** (`/catalog`, Catalog's API): what a channel offers now in a locale (`GET /catalog/v1/offer`, `web` in
+  `pl-PL` unless asked otherwise), with the version of each product valid now; from a product's page, every entry of it
+  (`GET /catalog/v1/products/{productId}/entries`) and the form drafting a new one (`PUT /catalog/v1/entries/{entryId}`:
+  a name and a description in one locale and its channels; it is valid always, with no metadata and no categories);
+  an entry with publishing it and withdrawing it from now (`PUT …/publication`, `PUT …/withdrawal`). The entry's id is
+  chosen with the form. Catalog drafts an entry only of a definition it knows as published: shortly after a
+  publication it still refuses one, and the form says so. What Catalog refuses in a publication (no channel or no
+  text, for one) shows on the entry's page. Revising an entry, its completeness, the incomplete entries, the
+  categories and the related offers are Catalog's API's; the demo does not show them yet.
 - A page a module does not let the person see answers `403` and says so (with what to do when the module does not
-  know their account yet, `account-not-known`), a party or a definition that does not exist `404`, and a module not started, or
+  know their account yet, `account-not-known`), a party, a definition or an entry that does not exist `404`, and a module not started, or
   failing, `502`: the demo runs without the modules whose screens are not used. A module that does not accept the
   access token (`401`: the session ended at the provider, for example) ends the sign-in: the person signs in again.
 - Moments, given by the modules in UTC, are shown in `DEMO_TIME_ZONE`.
@@ -94,6 +111,7 @@ shows, so the demo checks nothing the module checks.
 | `DEMO_ACCESS_URL` | where the demo reaches Access's API, for example `http://access-api:8080` |
 | `DEMO_PARTY_URL` | where it reaches Party's, for example `http://party-api:8080` |
 | `DEMO_PRODUCT_URL` | where it reaches Product's, for example `http://product-api:8080` |
+| `DEMO_CATALOG_URL` | where it reaches Catalog's, for example `http://catalog-api:8080` |
 | `DEMO_TIME_ZONE` | the time zone the pages show moments in, `UTC` unless given (locally `ARCHIM_DEMO_TIME_ZONE`), for example `Europe/Warsaw` |
 
 ## Tests
@@ -107,7 +125,8 @@ demo-app/tests/smoke.sh
 
 The unit tests cover the provider's endpoints from discovery, the tokens and their refresh, the calls to the modules,
 the screens and their errors, and signing out, with the provider's and the modules' answers mocked. The smoke test
-builds the image, starts it next to Access, Party and Product and uses it as a browser does, against the local
-Keycloak: it signs in, finds, registers and shows a party, defines, publishes and finds a product type, and signs
-out. CI runs all of them on every change of the demo, of the runtime package of Access, Party or Product or of what
+builds the image, starts it next to Access, Party, Product, Product attribution and Catalog and uses it as a browser
+does, against the local Keycloak: it signs in, finds, registers and shows a party, defines, publishes and finds a
+product type, drafts, publishes and withdraws an entry of it in the catalog, and signs out. CI runs all of them on every
+change of the demo, of the runtime package of Access, Party, Product, Product attribution or Catalog or of what
 builds and runs the images.

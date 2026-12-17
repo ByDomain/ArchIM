@@ -35,6 +35,7 @@
                 <li><a href="{{ path('home') }}" {{ route == 'home' ? 'aria-current="page"' }}>Home</a></li>
                 <li><a href="{{ path('parties') }}" {{ route starts with 'part' ? 'aria-current="page"' }}>Parties</a></li>
                 <li><a href="{{ path('products') }}" {{ route starts with 'product' ? 'aria-current="page"' }}>Products</a></li>
+                <li><a href="{{ path('offer') }}" {{ route == 'offer' or route starts with 'entry' or route starts with 'catalog' ? 'aria-current="page"' }}>Catalog</a></li>
             {% endif %}
         </ul>
         {% if app.user %}

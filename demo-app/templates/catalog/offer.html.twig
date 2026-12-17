@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalog{% endblock %}
+
+{% block main %}
+    <hgroup>
+        <h1>Catalog</h1>
+        <p>What a channel offers now, in a language: the published entries and the version of their product valid now.</p>
+    </hgroup>
+    <form method="get" action="{{ path('offer') }}">
+        <div class="grid">
+            <label>Channel <input name="channel" value="{{ channel }}" placeholder="web"></label>
+            <label>Locale <input name="locale" value="{{ locale }}" placeholder="pl-PL"></label>
+            <label>&nbsp;<button type="submit">Show the offer</button></label>
+        </div>
+    </form>
+    <p class="muted">An entry is drafted for a product from the product's page: Products, a product, its entries in the catalog.</p>
+    {% if refused %}
+        <p class="refused">Catalog refused the offer: {{ refused.problem.detail ?? refused.problem.title ?? refused.message }}</p>
+    {% elseif offer is empty %}
+        <p class="muted">The channel {{ channel }} offers nothing in {{ locale }} now.</p>
+    {% else %}
+        <div class="overflow-auto">
+            <table class="striped">
+                <thead><tr><th>Name</th><th>Description</th><th>Product</th></tr></thead>
+                <tbody>
+                {% for offered in offer %}
+                    <tr>
+                        <td><a href="{{ path('entry', {entryId: offered.entryId}) }}">{{ offered.name }}</a></td>
+                        <td>{{ offered.description }}</td>
+                        <td><a href="{{ path('product', {productId: offered.product}) }}">{{ offered.productName }}</a> <span class="tag">v{{ offered.productVersion }}</span></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="muted">{{ offer|length }} {{ offer|length == 1 ? 'entry' : 'entries' }} offered.</p>
+    {% endif %}
+{% endblock %}

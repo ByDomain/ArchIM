@@ -616,7 +616,7 @@ services:
 
   # The demo (demo-app), behind the `apps` profile: http://localhost:55090, signing in at the Keycloak above as
   # anna@example.com / anna-password. A backend for frontend: it keeps the person's tokens on its server and calls the
-  # modules' APIs inside the network (Access, Party and Product so far); it reads the provider's discovery document inside the
+  # modules' APIs inside the network (Access, Party, Product and Catalog so far); it reads the provider's discovery document inside the
   # network too, which names the browser's address of authorisation (Keycloak's fixed hostname). It needs Access to
   # tell who is signed in; a page of another module not started says that the module cannot be reached.
   demo:
@@ -632,6 +632,7 @@ services:
       DEMO_ACCESS_URL: http://access-api:8080
       DEMO_PARTY_URL: http://party-api:8080
       DEMO_PRODUCT_URL: http://product-api:8080
+      DEMO_CATALOG_URL: http://catalog-api:8080
       DEMO_TIME_ZONE: ${ARCHIM_DEMO_TIME_ZONE:-UTC}
     # fixed: the client archim-demo of the realm sends the browser back to this address only
     ports:
